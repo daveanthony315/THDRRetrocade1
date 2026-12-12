@@ -117,52 +117,65 @@ await check('Phase 1 NES emulator core (jsnes) boot, input & frame render', () =
   return `2 frames rendered (256x240, input A verified)`;
 });
 
-// 3. Multi-ROM ZIP Pack Extraction, Filtering & SHA-256 Deduplication
-await check('Multi-ROM ZIP archive unpacking & SHA-256 duplicate detection', () => {
-  const nesRom = buildMinimalValidINesRom();
-  const gbRom = new Uint8Array(32768).fill(0x00);
-  gbRom[0x134] = 0x54; // 'T'
-  const readme = new TextEncoder().encode('Legal homebrew pack readme');
+// 3. Recursive Nested ZIP Folder Unpacking, BIOS Classification, Arcade Protection & SHA-256 Deduplication
+await check('Recursive ZIP unpacker (nested ZIPs, BIOS, Arcade guard & dedup)', () => {
+  const testScript = `
+    import assert from 'node:assert/strict';
+    import { zipSync } from 'fflate';
+    import { scanFilesForInstall } from './src/data/romInstaller.ts';
 
-  const archive = zipSync({
-    'nes/vector_test.nes': nesRom,
-    'nes/vector_test_copy.nes': nesRom, // exact duplicate payload
-    'gb/homebrew_demo.gb': gbRom,
-    '__MACOSX/._vector_test.nes': new Uint8Array([0, 1, 2]),
-    'README.txt': readme,
-  });
+    const nesRom = new Uint8Array(16 + 16384 + 8192);
+    nesRom.set([0x4e, 0x45, 0x53, 0x1a, 1, 1, 0, 0], 0);
+    const gbRom = new Uint8Array(32768);
+    gbRom[0x134] = 0x54;
+    const ps1Bios = new Uint8Array(524288).fill(0x5a); // valid 512 KB PS1 BIOS
+    const innerNesZip = zipSync({ 'vector_inner.nes': nesRom });
+    const innerArcadeZip = zipSync({
+      'epr-1001.ic1': new Uint8Array(4096).fill(0x11),
+      'epr-1002.ic2': new Uint8Array(4096).fill(0x22),
+    });
 
-  const entries = unzipSync(archive);
-  const supportedExts = new Set(['.nes', '.gb', '.gbc', '.sfc', '.smc', '.md', '.gen', '.gba']);
-  const seenHashes = new Set();
-  const imported = [];
-  const duplicates = [];
-  const skipped = [];
+    const outerPack = zipSync({
+      'NES/homebrew_nested.zip': innerNesZip,
+      'NES/vector_dup.nes': nesRom, // duplicate of nested NES ROM
+      'GB/pocket_demo.gb': gbRom,
+      'BIOS/SCPH1001.BIN': ps1Bios,
+      'Arcade/coinop_set.zip': innerArcadeZip,
+      '__MACOSX/._vector_dup.nes': new Uint8Array([1, 2, 3]),
+      'README.txt': new TextEncoder().encode('Pack notes'),
+    });
 
-  for (const [entryPath, bytes] of Object.entries(entries)) {
-    const base = path.posix.basename(entryPath);
-    if (entryPath.startsWith('__MACOSX/') || base.startsWith('._')) {
-      skipped.push(entryPath);
-      continue;
-    }
-    const ext = path.posix.extname(base).toLowerCase();
-    if (!supportedExts.has(ext)) {
-      skipped.push(entryPath);
-      continue;
-    }
-    const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
-    if (seenHashes.has(sha256)) {
-      duplicates.push(entryPath);
-    } else {
-      seenHashes.add(sha256);
-      imported.push(entryPath);
-    }
-  }
+    const packFile = new File([outerPack], 'RetroPack.zip', { type: 'application/zip' });
+    const res = await scanFilesForInstall([{ file: packFile, sourcePath: 'RetroPack.zip' }], [], new Set(), undefined, []);
 
-  assert.equal(imported.length, 2, `Expected 2 unique ROMs, got ${imported.length}`);
-  assert.equal(duplicates.length, 1, `Expected 1 duplicate ROM, got ${duplicates.length}`);
-  assert.equal(skipped.length, 2, `Expected 2 skipped non-ROM/metadata files, got ${skipped.length}`);
-  return `${imported.length} imported, ${duplicates.length} duplicate blocked, ${skipped.length} non-ROM skipped`;
+    const readyRoms = res.candidates.filter((c) => c.targetKind === 'rom' && c.status === 'ready');
+    const readyBios = res.candidates.filter((c) => c.targetKind === 'bios' && c.status === 'ready');
+    const dups = res.candidates.filter((c) => c.status === 'duplicate');
+    const arcadeIntact = readyRoms.find((c) => c.fileName === 'coinop_set.zip' && c.detectedSystemId === 'ARCADE');
+
+    assert.equal(readyRoms.length, 3, 'Expected 3 ready ROMs (nested NES, GB, intact Arcade ZIP), got ' + readyRoms.length);
+    assert.ok(arcadeIntact, 'Expected Arcade MAME romset ZIP to stay intact as ARCADE');
+    assert.equal(readyBios.length, 1, 'Expected 1 verified 512 KB BIOS candidate, got ' + readyBios.length);
+    assert.equal(dups.length, 1, 'Expected 1 duplicate NES ROM blocked, got ' + dups.length);
+    assert.equal(res.unpackedZipCount, 2, 'Expected 2 unpacked ZIPs (outer + nested NES), got ' + res.unpackedZipCount);
+    assert.equal(res.skippedEntries.length, 1, 'Expected 1 skipped non-game file (README.txt), got ' + res.skippedEntries.length);
+
+    console.log(JSON.stringify({
+      readyRoms: readyRoms.length,
+      readyBios: readyBios.length,
+      duplicates: dups.length,
+      unpackedZips: res.unpackedZipCount,
+      skipped: res.skippedEntries.length,
+    }));
+  `;
+
+  const out = execFileSync('npx', ['tsx', '--input-type=module', '-e', testScript], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+  const parsed = JSON.parse(out.split('\n').pop());
+  return `${parsed.unpackedZips} ZIPs unpacked, ${parsed.readyRoms} ROMs (incl. intact Arcade), ${parsed.readyBios} BIOS, ${parsed.duplicates} dup blocked, ${parsed.skipped} non-game logged`;
 });
 
 // 4. Android Capacitor, Gradle Java 21 Alignment, Manifest & Kotlin Plugins Audit

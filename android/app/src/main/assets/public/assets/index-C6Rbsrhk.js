@@ -11776,6 +11776,16 @@ var Check = createLucideIcon("check", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ChevronDown = createLucideIcon("chevron-down", [["path", {
+	d: "m6 9 6 6 6-6",
+	key: "qrunsl"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ChevronLeft = createLucideIcon("chevron-left", [["path", {
 	d: "m15 18-6-6 6-6",
 	key: "1wnfg3"
@@ -11789,6 +11799,16 @@ var ChevronLeft = createLucideIcon("chevron-left", [["path", {
 var ChevronRight = createLucideIcon("chevron-right", [["path", {
 	d: "m9 18 6-6-6-6",
 	key: "mthhwq"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChevronUp = createLucideIcon("chevron-up", [["path", {
+	d: "m18 15-6-6-6 6",
+	key: "153udz"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12341,6 +12361,38 @@ var Link2 = createLucideIcon("link-2", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var List = createLucideIcon("list", [
+	["path", {
+		d: "M3 5h.01",
+		key: "18ugdj"
+	}],
+	["path", {
+		d: "M3 12h.01",
+		key: "nlz23k"
+	}],
+	["path", {
+		d: "M3 19h.01",
+		key: "noohij"
+	}],
+	["path", {
+		d: "M8 5h13",
+		key: "1pao27"
+	}],
+	["path", {
+		d: "M8 12h13",
+		key: "1za7za"
+	}],
+	["path", {
+		d: "M8 19h13",
+		key: "m83p4d"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var LoaderCircle = createLucideIcon("loader-circle", [["path", {
 	d: "M21 12a9 9 0 1 1-6.219-8.56",
 	key: "13zald"
@@ -12835,14 +12887,16 @@ var SYSTEM_CATALOG = [
 		extensions: [
 			".md",
 			".gen",
-			".smd"
+			".smd",
+			".sms",
+			".gg"
 		],
 		biosRequired: false,
 		recommendedCore: "Genesis Plus GX",
 		coreLicense: "Custom Open Source (Non-Commercial)",
 		imagePath: "/src/assets/images/system_genesis_hardware_1797017683984.jpg",
 		accentHex: "#F59E0B",
-		summary: "High-speed 16-bit home console featuring FM synthesis audio and 6-button pad support."
+		summary: "Sega Genesis / Mega Drive, Master System, and Game Gear cartridges with FM synthesis audio."
 	},
 	{
 		id: "GAMEBOY",
@@ -12972,6 +13026,17 @@ function detectSystemAndHeader(fileName, bytes) {
 		};
 	}
 	const isSegaSignature = readAscii(bytes, 256, 4) === "SEGA";
+	if (ext === ".sms" || ext === ".gg") {
+		const tmrSega = readAscii(bytes, 32752, 8) === "TMR SEGA" || readAscii(bytes, 16368, 8) === "TMR SEGA" || readAscii(bytes, 8176, 8) === "TMR SEGA";
+		return {
+			systemId: "GENESIS",
+			headerInfo: {
+				formatLabel: ext === ".gg" ? "Sega Game Gear ROM" : "Sega Master System ROM",
+				details: tmrSega ? "TMR SEGA cartridge header verified (Genesis Plus GX compatible)." : "Detected Sega 8-bit cartridge by extension (Genesis Plus GX compatible).",
+				validSignature: tmrSega
+			}
+		};
+	}
 	if (ext === ".md" || ext === ".gen" || ext === ".smd" || ext === ".bin" && isSegaSignature) {
 		const internalTitle = isSegaSignature ? readAscii(bytes, 288, 48) : void 0;
 		return {
@@ -14011,7 +14076,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/network/dist/esm/index.js
-var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web-Byw1p87p.js").then((m) => new m.NetworkWeb()), []) });
+var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web-OBL2BVqW.js").then((m) => new m.NetworkWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -14199,7 +14264,6 @@ var STORE_BLOBS = "romBlobs";
 var STORE_BIOS = "biosFiles";
 var STORE_BIOS_BLOBS = "biosBlobs";
 var STORE_SAVES = "saveStates";
-var PS1_BIOS_EXPECTED_SIZE = 524288;
 var KNOWN_PS1_BIOS_HASHES = {
 	"62f5a9923d60b67e6d687b56b7d4e66f09f8d9c8e9c9a6a9b68b4397e8e2c7c1": {
 		model: "SCPH-1001",
@@ -14222,6 +14286,49 @@ var KNOWN_PS1_BIOS_HASHES = {
 		region: "North America (NTSC-U)"
 	}
 };
+function classifyBiosCandidate(fileName, sizeBytes, sha256, sourcePath = "") {
+	const ext = getFileExtension(fileName);
+	const lowerName = fileName.toLowerCase();
+	const lowerPath = sourcePath.toLowerCase().replace(/\\/g, "/");
+	if (KNOWN_PS1_BIOS_HASHES[sha256]) return {
+		isBios: true,
+		systemId: SystemId.PLAYSTATION,
+		status: "verified",
+		detectedModel: KNOWN_PS1_BIOS_HASHES[sha256].model,
+		region: KNOWN_PS1_BIOS_HASHES[sha256].region
+	};
+	if (!(ext === ".bin" || ext === ".rom")) return null;
+	const hasBiosFolderHint = /(^|\/)(bios|firmware|system)(\/|$)/i.test(lowerPath);
+	const hasPs1NameHint = /scph[-_]?\d{4}/i.test(lowerName) || /(^|[^a-z])(psx|ps1|psone|playstation).*bios/i.test(lowerName) || /^bios.*\.(bin|rom)$/i.test(lowerName);
+	if (sizeBytes === 524288 && (hasPs1NameHint || hasBiosFolderHint)) {
+		const match = fileName.toUpperCase().match(/SCPH[-_]?(\d{4})/);
+		return {
+			isBios: true,
+			systemId: SystemId.PLAYSTATION,
+			status: "verified",
+			detectedModel: match ? `SCPH-${match[1]} (512 KB Validated)` : "PlayStation 512 KB BIOS",
+			region: "Size-Verified Local Image"
+		};
+	}
+	if (sizeBytes === 524288 && ext === ".bin") {
+		const match = fileName.toUpperCase().match(/SCPH[-_]?(\d{4})/);
+		return {
+			isBios: true,
+			systemId: SystemId.PLAYSTATION,
+			status: "verified",
+			detectedModel: match ? `SCPH-${match[1]} (512 KB Validated)` : "PlayStation 512 KB BIOS",
+			region: "Size-Verified Local Image"
+		};
+	}
+	if (hasPs1NameHint || hasBiosFolderHint && /scph|psx|ps1/i.test(lowerName)) return {
+		isBios: true,
+		systemId: SystemId.PLAYSTATION,
+		status: "invalid_size",
+		detectedModel: `Unexpected size (${sizeBytes.toLocaleString()} bytes, expected 524,288 bytes)`,
+		region: "Invalid image length"
+	};
+	return null;
+}
 function openDb() {
 	return new Promise((resolve, reject) => {
 		const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -14258,15 +14365,18 @@ function detectWithZipInspection(fileName, bytes) {
 	if (getFileExtension(fileName) === ".zip" && bytes.length >= 4 && bytes[0] === 80 && bytes[1] === 75 && bytes[2] === 3 && bytes[3] === 4 && bytes.byteLength <= 16777216) try {
 		const files = unzipSync(bytes);
 		for (const [innerName, innerData] of Object.entries(files)) {
+			const normalized = innerName.replace(/\\/g, "/");
+			const baseName = normalized.split("/").pop() || "";
+			if (normalized.endsWith("/") || normalized.startsWith("__MACOSX/") || normalized.includes("/__MACOSX/") || baseName.startsWith("._")) continue;
 			const innerExt = getFileExtension(innerName);
-			if (innerExt === ".nes" || innerExt === ".sfc" || innerExt === ".smc" || innerExt === ".md" || innerExt === ".gen" || innerExt === ".gb" || innerExt === ".gbc" || innerExt === ".gba") {
+			if (innerExt === ".nes" || innerExt === ".sfc" || innerExt === ".smc" || innerExt === ".md" || innerExt === ".gen" || innerExt === ".smd" || innerExt === ".sms" || innerExt === ".gg" || innerExt === ".gb" || innerExt === ".gbc" || innerExt === ".gba" || innerExt === ".bin") {
 				const innerDetect = detectSystemAndHeader(innerName, innerData);
 				if (innerDetect) return {
 					systemId: innerDetect.systemId,
 					headerInfo: {
 						...innerDetect.headerInfo,
 						formatLabel: `ZIP → ${innerDetect.headerInfo.formatLabel}`,
-						details: `${innerName}: ${innerDetect.headerInfo.details}`
+						details: `${baseName}: ${innerDetect.headerInfo.details}`
 					}
 				};
 			}
@@ -14595,7 +14705,7 @@ var gameRepository = {
 		let detectedModel = "User-supplied BIOS image";
 		let region = "Unverified region";
 		if (systemId === SystemId.PLAYSTATION) {
-			if (file.size !== PS1_BIOS_EXPECTED_SIZE) {
+			if (file.size !== 524288) {
 				status = "invalid_size";
 				detectedModel = `Unexpected size (${file.size.toLocaleString()} bytes, expected 524,288 bytes)`;
 				region = "Invalid image length";
@@ -15249,7 +15359,9 @@ var CORE_REGISTRY = [
 		supportedExtensions: [
 			".md",
 			".gen",
-			".smd"
+			".smd",
+			".sms",
+			".gg"
 		],
 		biosRequirement: "None",
 		runtimeTarget: "Libretro Native (.so) / WASM Adapter (Planned)",
@@ -15304,13 +15416,10 @@ function isCoreRunnable(systemId) {
 	const core = getCoreForSystem(systemId);
 	return core.status === "installed_active" || core.status === "built_in_diagnostic";
 }
-// src/data/romInstaller.ts
-var MAX_ZIP_ARCHIVE_BYTES = 50331648;
-var MAX_ZIP_UNPACKED_TOTAL_BYTES = 67108864;
-var MAX_ZIP_SINGLE_ENTRY_BYTES = 33554432;
-var MAX_ZIP_ENTRIES = 100;
 var CONSOLE_ROM_EXTENSIONS = /* @__PURE__ */ new Set([
 	".nes",
+	".unf",
+	".fds",
 	".sfc",
 	".smc",
 	".fig",
@@ -15318,6 +15427,8 @@ var CONSOLE_ROM_EXTENSIONS = /* @__PURE__ */ new Set([
 	".md",
 	".gen",
 	".smd",
+	".sms",
+	".gg",
 	".gb",
 	".gbc",
 	".gba",
@@ -15325,6 +15436,39 @@ var CONSOLE_ROM_EXTENSIONS = /* @__PURE__ */ new Set([
 	".chd",
 	".iso",
 	".pbp"
+]);
+var BIOS_CANDIDATE_EXTENSIONS = /* @__PURE__ */ new Set([".bin", ".rom"]);
+var NON_GAME_SKIP_EXTENSIONS = /* @__PURE__ */ new Set([
+	".png",
+	".jpg",
+	".jpeg",
+	".webp",
+	".gif",
+	".svg",
+	".bmp",
+	".ico",
+	".json",
+	".md",
+	".txt",
+	".nfo",
+	".xml",
+	".yml",
+	".yaml",
+	".html",
+	".htm",
+	".css",
+	".js",
+	".ts",
+	".pdf",
+	".csv",
+	".ini",
+	".cfg",
+	".sh",
+	".bat",
+	".ps1",
+	".gitignore",
+	".gitattributes",
+	".license"
 ]);
 function isZipSignature$1(bytes) {
 	return bytes.length >= 4 && bytes[0] === 80 && bytes[1] === 75 && bytes[2] === 3 && bytes[3] === 4;
@@ -15335,105 +15479,363 @@ function isJunkPath(rawPath) {
 	if (normalized.includes("..") || normalized.startsWith("/")) return true;
 	return normalized.split("/").some((part) => part === "__MACOSX" || part.startsWith(".") || part.startsWith("._") || part.toLowerCase() === "thumbs.db" || part.toLowerCase() === "desktop.ini");
 }
-function baseFileName(path) {
-	const clean = path.replace(/\\/g, "/");
+function baseFileName(filePath) {
+	const clean = filePath.replace(/\\/g, "/");
 	const idx = clean.lastIndexOf("/");
 	return idx >= 0 ? clean.slice(idx + 1) : clean;
+}
+function computeFolderGroup(sourcePath, archiveRoot) {
+	const parts = sourcePath.replace(/\\/g, "/").replace(/\s*→\s*/g, "/").split("/").filter(Boolean);
+	if (parts.length <= 1) return archiveRoot || "Selected Files";
+	return parts.slice(0, -1).join(" / ");
+}
+function isLikelyBiosEntryMeta(entryPath, originalSize) {
+	const name = baseFileName(entryPath);
+	const ext = getFileExtension(name);
+	if (!BIOS_CANDIDATE_EXTENSIONS.has(ext)) return false;
+	const lowerName = name.toLowerCase();
+	const lowerPath = entryPath.toLowerCase().replace(/\\/g, "/");
+	const hasBiosFolder = /(^|\/)(bios|firmware|system)(\/|$)/i.test(lowerPath);
+	const hasBiosName = /scph[-_]?\d{4}/i.test(lowerName) || /(^|[^a-z])(psx|ps1|psone|playstation).*bios/i.test(lowerName) || /^bios.*\.(bin|rom)$/i.test(lowerName);
+	if (originalSize === 524288) return true;
+	return hasBiosFolder || hasBiosName;
+}
+function hasArcadeFolderHint(pathHint) {
+	return /(^|\/)(arcade|mame|fbneo|fba|neogeo|cps1|cps2|cps3)(\/|$)/i.test(pathHint.replace(/\\/g, "/"));
 }
 function getEffectiveSystemId(candidate) {
 	return candidate.overrideSystemId ?? candidate.detectedSystemId;
 }
 function isCandidatePlayable(candidate) {
+	if (candidate.targetKind === "bios") return false;
 	const sys = getEffectiveSystemId(candidate);
 	return sys !== null && isCoreRunnable(sys);
 }
 /**
-* Inspects a ZIP file in memory. If it contains 2 or more distinct console ROMs
-* (e.g., an NES/SNES/GB pack), returns them as individual extracted Files.
-* Single-ROM ZIPs (like EmuDeck homebrew) and Arcade romsets are preserved intact.
+* Recursively inspects and unpacks a ZIP archive containing subfolders, console ROMs,
+* PlayStation BIOS images, and nested ZIP files (up to MAX_ZIP_NESTING_DEPTH levels),
+* while keeping multi-chip Arcade/MAME romset ZIPs intact.
 */
-function inspectZipForMultiRomPack(zipFileName, bytes) {
+function unpackZipArchiveRecursively(zipFileName, bytes, options = {}) {
+	const archiveRoot = options.archiveRoot || zipFileName;
+	const breadcrumbPrefix = options.breadcrumbPrefix || zipFileName;
+	const depth = options.depth ?? 1;
+	const budget = options.budget ?? {
+		totalEntries: 0,
+		totalUnpackedBytes: 0,
+		unpackedZips: 0,
+		warnings: [],
+		skippedEntries: [],
+		limitWarned: false
+	};
 	if (!isZipSignature$1(bytes)) return {
 		mode: "keep_intact",
-		extracted: []
-	};
-	if (bytes.byteLength > MAX_ZIP_ARCHIVE_BYTES) return {
-		mode: "keep_intact",
 		extracted: [],
-		warning: `"${zipFileName}" exceeds the 48 MB in-app ZIP unpacking cap and will be inspected as a single archive.`
+		skippedEntries: budget.skippedEntries,
+		warnings: budget.warnings,
+		unpackedZipCount: budget.unpackedZips
 	};
-	let unzipped;
-	try {
-		let seenEntries = 0;
-		let totalUnpacked = 0;
-		unzipped = unzipSync(bytes, { filter(file) {
-			if (isJunkPath(file.name)) return false;
-			const ext = getFileExtension(file.name);
-			if (!CONSOLE_ROM_EXTENSIONS.has(ext)) return false;
-			seenEntries++;
-			if (seenEntries > MAX_ZIP_ENTRIES) return false;
-			if (file.originalSize > MAX_ZIP_SINGLE_ENTRY_BYTES) return false;
-			if (totalUnpacked + file.originalSize > MAX_ZIP_UNPACKED_TOTAL_BYTES) return false;
-			totalUnpacked += file.originalSize;
-			return true;
-		} });
-	} catch {
+	if (bytes.byteLength > 0x8000000) {
+		budget.warnings.push(`"${zipFileName}" exceeds the 128 MB in-app ZIP unpacking cap and will be inspected as a single archive.`);
 		return {
 			mode: "keep_intact",
 			extracted: [],
-			warning: `Could not unpack "${zipFileName}" — inspecting it as a single archive instead.`
+			skippedEntries: budget.skippedEntries,
+			warnings: budget.warnings,
+			unpackedZipCount: budget.unpackedZips
 		};
 	}
-	const consoleEntries = Object.entries(unzipped).filter(([name, data]) => {
-		if (isJunkPath(name) || data.byteLength === 0) return false;
-		return CONSOLE_ROM_EXTENSIONS.has(getFileExtension(name));
-	});
-	if (consoleEntries.length < 2) return {
+	const metas = [];
+	const allowedToExtract = /* @__PURE__ */ new Set();
+	try {
+		unzipSync(bytes, { filter(file) {
+			if (isJunkPath(file.name)) return false;
+			const ext = getFileExtension(file.name);
+			let kind = "other";
+			if (CONSOLE_ROM_EXTENSIONS.has(ext)) kind = "console_rom";
+			else if (ext === ".zip") kind = "nested_zip";
+			else if (isLikelyBiosEntryMeta(file.name, file.originalSize)) kind = "bios_bin";
+			metas.push({
+				name: file.name,
+				originalSize: file.originalSize,
+				kind
+			});
+			return false;
+		} });
+	} catch {
+		budget.warnings.push(`Could not open "${zipFileName}" — it may be corrupted or password-protected.`);
+		return {
+			mode: "keep_intact",
+			extracted: [],
+			skippedEntries: budget.skippedEntries,
+			warnings: budget.warnings,
+			unpackedZipCount: budget.unpackedZips
+		};
+	}
+	const consoleMetas = metas.filter((m) => m.kind === "console_rom");
+	const biosMetas = metas.filter((m) => m.kind === "bios_bin");
+	const nestedZipMetas = metas.filter((m) => m.kind === "nested_zip");
+	const otherMetas = metas.filter((m) => m.kind === "other");
+	if (!(consoleMetas.length > 0 || biosMetas.length > 0 || nestedZipMetas.length > 0)) return {
 		mode: "keep_intact",
-		extracted: []
+		extracted: [],
+		skippedEntries: budget.skippedEntries,
+		warnings: budget.warnings,
+		unpackedZipCount: budget.unpackedZips
 	};
+	if (options.preserveSingleConsoleZip && consoleMetas.length < 2 && biosMetas.length === 0 && nestedZipMetas.length === 0) return {
+		mode: "keep_intact",
+		extracted: [],
+		skippedEntries: budget.skippedEntries,
+		warnings: budget.warnings,
+		unpackedZipCount: budget.unpackedZips
+	};
+	if (depth > 1 && hasArcadeFolderHint(breadcrumbPrefix) && consoleMetas.length === 0 && nestedZipMetas.length === 0 && biosMetas.every((b) => b.originalSize !== 524288)) return {
+		mode: "keep_intact",
+		extracted: [],
+		skippedEntries: budget.skippedEntries,
+		warnings: budget.warnings,
+		unpackedZipCount: budget.unpackedZips
+	};
+	for (const other of otherMetas) if (budget.skippedEntries.length < 200) budget.skippedEntries.push({
+		id: `skip_${crypto.randomUUID()}`,
+		fileName: baseFileName(other.name),
+		sourcePath: `${breadcrumbPrefix} → ${other.name}`,
+		sizeBytes: other.originalSize,
+		reason: "Non-ROM / non-BIOS archive file",
+		archiveRoot
+	});
+	const targets = [
+		...consoleMetas,
+		...biosMetas,
+		...nestedZipMetas
+	];
+	for (const target of targets) {
+		if (target.originalSize > 67108864) {
+			budget.skippedEntries.push({
+				id: `skip_${crypto.randomUUID()}`,
+				fileName: baseFileName(target.name),
+				sourcePath: `${breadcrumbPrefix} → ${target.name}`,
+				sizeBytes: target.originalSize,
+				reason: "Exceeds 64 MB single-file unpacking cap",
+				archiveRoot
+			});
+			continue;
+		}
+		if (budget.totalEntries >= 300) {
+			if (!budget.limitWarned) {
+				budget.limitWarned = true;
+				budget.warnings.push(`Reached the 300-file safety limit while unpacking "${archiveRoot}". Remaining archive entries were skipped.`);
+			}
+			continue;
+		}
+		if (budget.totalUnpackedBytes + target.originalSize > 0x8000000) {
+			if (!budget.limitWarned) {
+				budget.limitWarned = true;
+				budget.warnings.push(`Reached the 128 MB unpacked memory cap for "${archiveRoot}". Split larger packs into smaller ZIPs if needed.`);
+			}
+			budget.skippedEntries.push({
+				id: `skip_${crypto.randomUUID()}`,
+				fileName: baseFileName(target.name),
+				sourcePath: `${breadcrumbPrefix} → ${target.name}`,
+				sizeBytes: target.originalSize,
+				reason: "Skipped after 128 MB cumulative archive cap",
+				archiveRoot
+			});
+			continue;
+		}
+		budget.totalEntries++;
+		budget.totalUnpackedBytes += target.originalSize;
+		allowedToExtract.add(target.name);
+	}
+	if (allowedToExtract.size === 0) return {
+		mode: "unpacked",
+		extracted: [],
+		skippedEntries: budget.skippedEntries,
+		warnings: budget.warnings,
+		unpackedZipCount: budget.unpackedZips
+	};
+	let unzipped;
+	try {
+		unzipped = unzipSync(bytes, { filter(file) {
+			return allowedToExtract.has(file.name);
+		} });
+	} catch {
+		budget.warnings.push(`Failed while decompressing entries inside "${zipFileName}".`);
+		return {
+			mode: "keep_intact",
+			extracted: [],
+			skippedEntries: budget.skippedEntries,
+			warnings: budget.warnings,
+			unpackedZipCount: budget.unpackedZips
+		};
+	}
+	budget.unpackedZips++;
+	const extracted = [];
+	for (const [innerPath, data] of Object.entries(unzipped)) {
+		if (isJunkPath(innerPath) || data.byteLength === 0) continue;
+		const cleanName = baseFileName(innerPath);
+		const ext = getFileExtension(cleanName);
+		const fullBreadcrumb = `${breadcrumbPrefix} → ${innerPath}`;
+		if (ext === ".zip") {
+			if (depth < 3) {
+				const nestedResult = unpackZipArchiveRecursively(cleanName, data, {
+					archiveRoot,
+					breadcrumbPrefix: fullBreadcrumb,
+					depth: depth + 1,
+					budget
+				});
+				if (nestedResult.mode === "unpacked") {
+					extracted.push(...nestedResult.extracted);
+					continue;
+				}
+			} else budget.warnings.push(`Skipped unpacking "${cleanName}" (nested deeper than 3 ZIP levels) — staged as an archive.`);
+		}
+		const copied = new Uint8Array(data.byteLength);
+		copied.set(data);
+		const file = new File([copied.buffer], cleanName, { type: "application/octet-stream" });
+		extracted.push({
+			file,
+			sourcePath: fullBreadcrumb,
+			archiveRoot,
+			nestingDepth: depth,
+			extractedFromZip: archiveRoot
+		});
+	}
 	return {
-		mode: "multi_rom_pack",
-		extracted: consoleEntries.map(([innerPath, data]) => {
-			const cleanName = baseFileName(innerPath);
-			const copied = new Uint8Array(data.byteLength);
-			copied.set(data);
-			return {
-				file: new File([copied.buffer], cleanName, { type: "application/octet-stream" }),
-				innerPath
-			};
-		})
+		mode: "unpacked",
+		extracted,
+		skippedEntries: budget.skippedEntries,
+		warnings: budget.warnings,
+		unpackedZipCount: budget.unpackedZips
 	};
 }
 /**
-* Scans a list of local Files (from file picker, folder picker, ZIP picker, or drag-and-drop),
-* safely unpacks multi-ROM ZIP packs, detects consoles/headers, and checks SHA-256 duplicates.
+* Scans a list of local Files (from file picker, folder picker, Unzip Folder picker, or drag-and-drop),
+* recursively unpacks zipped folders and nested ZIPs, classifies ROMs and BIOS files,
+* and checks SHA-256 duplicates against both the Game Library and BIOS Vault.
 */
-async function scanFilesForInstall(items, existingGames, alreadyStagedHashes = /* @__PURE__ */ new Set(), onProgress) {
-	const existingHashes = /* @__PURE__ */ new Set([...existingGames.map((g) => g.sha256), ...alreadyStagedHashes]);
+async function scanFilesForInstall(items, existingGames, alreadyStagedHashes = /* @__PURE__ */ new Set(), onProgress, existingBios = []) {
+	const existingRomHashes = /* @__PURE__ */ new Set([...existingGames.map((g) => g.sha256), ...alreadyStagedHashes]);
+	const existingBiosHashes = /* @__PURE__ */ new Set([...existingBios.map((b) => b.sha256), ...alreadyStagedHashes]);
 	const candidates = [];
+	const skippedEntries = [];
 	const warnings = [];
 	let unpackedZipCount = 0;
+	let romCount = 0;
+	let biosCount = 0;
 	const cleanedItems = items.filter((item) => {
 		return !isJunkPath(item.sourcePath || item.file.webkitRelativePath || item.file.name);
 	});
 	const total = cleanedItems.length;
 	let processed = 0;
-	const pushSingleCandidate = async (file, sourcePath, nativeStoragePath, extractedFromZip) => {
+	const pushSingleCandidate = async (file, sourcePath, nativeStoragePath, extractedFromZip, archiveRoot, nestingDepth) => {
 		const buffer = await file.arrayBuffer();
 		const bytes = new Uint8Array(buffer);
 		const sha256 = await computeSha256Hex(buffer);
 		const ext = getFileExtension(file.name);
+		const folderGroup = computeFolderGroup(sourcePath, archiveRoot);
+		const biosMatch = classifyBiosCandidate(file.name, file.size, sha256, sourcePath);
+		if (biosMatch) {
+			if (existingBiosHashes.has(sha256)) {
+				candidates.push({
+					id: `stage_${crypto.randomUUID()}`,
+					fileName: file.name,
+					title: file.name,
+					sourcePath,
+					folderGroup,
+					extension: ext,
+					sizeBytes: file.size,
+					sha256,
+					targetKind: "bios",
+					detectedSystemId: biosMatch.systemId,
+					overrideSystemId: null,
+					headerSummary: `${biosMatch.detectedModel} · ${biosMatch.region}`,
+					status: "duplicate",
+					reason: "Already stored in your BIOS Vault (identical SHA-256 checksum).",
+					selected: false,
+					file,
+					nativeStoragePath,
+					extractedFromZip,
+					archiveRoot,
+					nestingDepth,
+					biosModel: biosMatch.detectedModel,
+					biosRegion: biosMatch.region,
+					biosStatus: biosMatch.status,
+					canToggleBiosMode: ext === ".bin"
+				});
+				return;
+			}
+			if (biosMatch.status === "invalid_size") {
+				candidates.push({
+					id: `stage_${crypto.randomUUID()}`,
+					fileName: file.name,
+					title: file.name,
+					sourcePath,
+					folderGroup,
+					extension: ext,
+					sizeBytes: file.size,
+					sha256,
+					targetKind: "bios",
+					detectedSystemId: biosMatch.systemId,
+					overrideSystemId: null,
+					headerSummary: biosMatch.detectedModel,
+					status: "unsupported",
+					reason: `${biosMatch.detectedModel}. PlayStation BIOS images must be exactly 524,288 bytes (512 KB).`,
+					selected: false,
+					file,
+					nativeStoragePath,
+					extractedFromZip,
+					archiveRoot,
+					nestingDepth,
+					biosModel: biosMatch.detectedModel,
+					biosRegion: biosMatch.region,
+					biosStatus: biosMatch.status,
+					canToggleBiosMode: ext === ".bin"
+				});
+				return;
+			}
+			existingBiosHashes.add(sha256);
+			biosCount++;
+			candidates.push({
+				id: `stage_${crypto.randomUUID()}`,
+				fileName: file.name,
+				title: file.name,
+				sourcePath,
+				folderGroup,
+				extension: ext,
+				sizeBytes: file.size,
+				sha256,
+				targetKind: "bios",
+				detectedSystemId: biosMatch.systemId,
+				overrideSystemId: null,
+				headerSummary: `${biosMatch.detectedModel} · ${biosMatch.region}`,
+				status: "ready",
+				selected: true,
+				file,
+				nativeStoragePath,
+				extractedFromZip,
+				archiveRoot,
+				nestingDepth,
+				biosModel: biosMatch.detectedModel,
+				biosRegion: biosMatch.region,
+				biosStatus: biosMatch.status,
+				canToggleBiosMode: ext === ".bin"
+			});
+			return;
+		}
 		const detection = detectWithZipInspection(file.name, bytes);
-		if (existingHashes.has(sha256)) {
+		if (existingRomHashes.has(sha256)) {
 			candidates.push({
 				id: `stage_${crypto.randomUUID()}`,
 				fileName: file.name,
 				title: deriveGameTitle(file.name),
 				sourcePath,
+				folderGroup,
 				extension: ext,
 				sizeBytes: file.size,
 				sha256,
+				targetKind: "rom",
 				detectedSystemId: detection?.systemId ?? null,
 				overrideSystemId: null,
 				headerSummary: detection?.headerInfo.formatLabel ?? `${ext.toUpperCase() || "FILE"}`,
@@ -15442,7 +15844,10 @@ async function scanFilesForInstall(items, existingGames, alreadyStagedHashes = /
 				selected: false,
 				file,
 				nativeStoragePath,
-				extractedFromZip
+				extractedFromZip,
+				archiveRoot,
+				nestingDepth,
+				canToggleBiosMode: ext === ".bin"
 			});
 			return;
 		}
@@ -15452,9 +15857,11 @@ async function scanFilesForInstall(items, existingGames, alreadyStagedHashes = /
 				fileName: file.name,
 				title: deriveGameTitle(file.name),
 				sourcePath,
+				folderGroup,
 				extension: ext,
 				sizeBytes: file.size,
 				sha256,
+				targetKind: "rom",
 				detectedSystemId: null,
 				overrideSystemId: null,
 				headerSummary: ext ? `${ext.toUpperCase()} File` : "Unknown File",
@@ -15463,19 +15870,24 @@ async function scanFilesForInstall(items, existingGames, alreadyStagedHashes = /
 				selected: false,
 				file,
 				nativeStoragePath,
-				extractedFromZip
+				extractedFromZip,
+				archiveRoot,
+				nestingDepth
 			});
 			return;
 		}
-		existingHashes.add(sha256);
+		existingRomHashes.add(sha256);
+		romCount++;
 		candidates.push({
 			id: `stage_${crypto.randomUUID()}`,
 			fileName: file.name,
 			title: deriveGameTitle(file.name),
 			sourcePath,
+			folderGroup,
 			extension: ext,
 			sizeBytes: file.size,
 			sha256,
+			targetKind: "rom",
 			detectedSystemId: detection.systemId,
 			overrideSystemId: null,
 			headerSummary: detection.headerInfo.formatLabel,
@@ -15483,50 +15895,120 @@ async function scanFilesForInstall(items, existingGames, alreadyStagedHashes = /
 			selected: true,
 			file,
 			nativeStoragePath,
-			extractedFromZip
+			extractedFromZip,
+			archiveRoot,
+			nestingDepth,
+			canToggleBiosMode: ext === ".bin"
 		});
 	};
 	for (const item of cleanedItems) {
 		const file = item.file;
 		const relPath = item.sourcePath || file.webkitRelativePath || file.name;
-		if (getFileExtension(file.name) === ".zip") {
+		const ext = getFileExtension(file.name);
+		if (ext === ".zip") {
+			onProgress?.({
+				done: processed,
+				total,
+				label: `Unpacking ${file.name}...`,
+				unpackedZips: unpackedZipCount,
+				romCount,
+				biosCount
+			});
 			const buffer = await file.arrayBuffer();
 			const bytes = new Uint8Array(buffer);
-			const packCheck = inspectZipForMultiRomPack(file.name, bytes);
-			if (packCheck.warning) warnings.push(packCheck.warning);
-			if (packCheck.mode === "multi_rom_pack") {
-				unpackedZipCount++;
-				for (const inner of packCheck.extracted) await pushSingleCandidate(inner.file, `${relPath} → ${inner.innerPath}`, void 0, file.name);
+			const unpacked = unpackZipArchiveRecursively(file.name, bytes, {
+				archiveRoot: file.name,
+				breadcrumbPrefix: relPath,
+				depth: 1
+			});
+			if (unpacked.warnings.length > 0) warnings.push(...unpacked.warnings);
+			if (unpacked.skippedEntries.length > 0) skippedEntries.push(...unpacked.skippedEntries);
+			if (unpacked.mode === "unpacked") {
+				unpackedZipCount += unpacked.unpackedZipCount;
+				for (let idx = 0; idx < unpacked.extracted.length; idx++) {
+					const inner = unpacked.extracted[idx];
+					await pushSingleCandidate(inner.file, inner.sourcePath, void 0, inner.extractedFromZip, inner.archiveRoot, inner.nestingDepth);
+					if (idx % 6 === 0) {
+						onProgress?.({
+							done: processed,
+							total,
+							label: `Inspecting ${inner.file.name} (${idx + 1}/${unpacked.extracted.length})...`,
+							unpackedZips: unpackedZipCount,
+							romCount,
+							biosCount
+						});
+						await new Promise((r) => setTimeout(r, 0));
+					}
+				}
 				processed++;
-				onProgress?.(processed, total);
+				onProgress?.({
+					done: processed,
+					total,
+					label: `Finished unpacking ${file.name}`,
+					unpackedZips: unpackedZipCount,
+					romCount,
+					biosCount
+				});
 				continue;
 			}
 		}
+		if (NON_GAME_SKIP_EXTENSIONS.has(ext) || file.name.toLowerCase() === "license") {
+			if (skippedEntries.length < 300) skippedEntries.push({
+				id: `skip_${crypto.randomUUID()}`,
+				fileName: file.name,
+				sourcePath: relPath,
+				sizeBytes: file.size,
+				reason: "Metadata, artwork, or documentation file",
+				archiveRoot: relPath.split("/")[0] || "Folder"
+			});
+			processed++;
+			onProgress?.({
+				done: processed,
+				total,
+				label: `Scanning ${file.name}...`,
+				unpackedZips: unpackedZipCount,
+				romCount,
+				biosCount
+			});
+			continue;
+		}
 		await pushSingleCandidate(file, relPath, item.nativeStoragePath);
 		processed++;
-		onProgress?.(processed, total);
+		onProgress?.({
+			done: processed,
+			total,
+			label: `Inspecting ${file.name}...`,
+			unpackedZips: unpackedZipCount,
+			romCount,
+			biosCount
+		});
 	}
 	return {
 		candidates,
+		skippedEntries,
 		warnings,
-		unpackedZipCount
+		unpackedZipCount,
+		romCount,
+		biosCount
 	};
 }
 /**
 * Stages files returned from Android's native Storage Access Framework
-* (either multi-file picker or recursive folder tree picker) into the
-* exact same review queue used on desktop.
+* (multi-file picker, ZIP picker, or recursive folder tree picker) into the
+* exact same preview & review queue used on desktop.
 */
-async function stageAndroidSafResult(safResult, existingGames, alreadyStagedHashes = /* @__PURE__ */ new Set(), onProgress) {
+async function stageAndroidSafResult(safResult, existingGames, alreadyStagedHashes = /* @__PURE__ */ new Set(), onProgress, existingBios = []) {
 	const sourceItems = [];
 	const duplicateCandidates = safResult.duplicates.map((d) => ({
 		id: `stage_${crypto.randomUUID()}`,
 		fileName: d.fileName,
 		title: deriveGameTitle(d.fileName),
 		sourcePath: d.sourcePath || d.fileName,
+		folderGroup: computeFolderGroup(d.sourcePath || d.fileName),
 		extension: getFileExtension(d.fileName),
 		sizeBytes: d.sizeBytes,
 		sha256: d.sha256,
+		targetKind: "rom",
 		detectedSystemId: null,
 		overrideSystemId: null,
 		headerSummary: "Android Private Vault",
@@ -15543,11 +16025,14 @@ async function stageAndroidSafResult(safResult, existingGames, alreadyStagedHash
 			nativeStoragePath: item.relativePath
 		});
 	} catch {}
-	const scanned = await scanFilesForInstall(sourceItems, existingGames, alreadyStagedHashes, onProgress);
+	const scanned = await scanFilesForInstall(sourceItems, existingGames, alreadyStagedHashes, onProgress, existingBios);
 	return {
 		candidates: [...scanned.candidates, ...duplicateCandidates],
+		skippedEntries: scanned.skippedEntries,
 		warnings: scanned.warnings,
-		unpackedZipCount: scanned.unpackedZipCount
+		unpackedZipCount: scanned.unpackedZipCount,
+		romCount: scanned.romCount,
+		biosCount: scanned.biosCount
 	};
 }
 /**
@@ -15558,7 +16043,7 @@ async function extractFilesFromDataTransfer(dataTransfer) {
 	const items = Array.from(dataTransfer.items || []);
 	const results = [];
 	const walkEntry = async (entry, depth) => {
-		if (depth > 5 || results.length >= 200) return;
+		if (depth > 6 || results.length >= 600) return;
 		if (entry.isFile && entry.file) {
 			const file = await new Promise((resolve) => {
 				entry.file((f) => resolve(f), () => resolve(null));
@@ -15579,9 +16064,9 @@ async function extractFilesFromDataTransfer(dataTransfer) {
 				});
 				for (const child of batch) {
 					await walkEntry(child, depth + 1);
-					if (results.length >= 200) break;
+					if (results.length >= 600) break;
 				}
-			} while (batch.length > 0 && results.length < 200);
+			} while (batch.length > 0 && results.length < 600);
 		}
 	};
 	const entries = [];
@@ -16131,110 +16616,103 @@ function ControllerMapper({ bindings, profiles, activeProfileId, onSelectProfile
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "retro-panel rounded-xl overflow-hidden",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "overflow-x-auto",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-						className: "w-full text-left border-collapse",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "border-b border-white/[0.1] text-xs font-semibold text-amber-200 bg-[#080C1F]/65",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4",
-									children: "Control"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4",
-									children: "Group"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4",
-									children: "Keyboard Key"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4",
-									children: "Gamepad Index"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4",
-									children: "Android KeyEvent"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4 text-right",
-									children: "Actions"
-								})
-							]
-						}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-							className: "divide-y divide-white/[0.06] text-sm",
-							children: bindings.map((b) => {
-								const active = isPressed(b.control);
-								const waitingKey = remappingTarget?.control === b.control && remappingTarget.mode === "keyboard";
-								const waitingPad = remappingTarget?.control === b.control && remappingTarget.mode === "gamepad";
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-									className: `transition-colors ${active ? "bg-cyan-500/[0.09]" : "hover:bg-white/[0.02]"}`,
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-											className: "py-3 px-5 font-medium text-white whitespace-nowrap",
-											children: [b.label, active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "ml-2 text-xs font-mono text-cyan-300",
-												children: "Pressed"
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-3 px-5 text-slate-400 whitespace-nowrap",
-											children: b.group
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-3 px-5 font-mono text-slate-200 whitespace-nowrap",
-											children: waitingKey ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-cyan-300",
-												children: "Press any key..."
-											}) : formatKeyboardCode(b.keyboardCode)
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-3 px-5 font-mono text-slate-300 tabular-nums whitespace-nowrap",
-											children: waitingPad ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-amber-300",
-												children: "Press pad button..."
-											}) : `Button ${b.gamepadButtonIndex}`
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-											className: "py-3 px-5 font-mono text-xs text-slate-400 tabular-nums whitespace-nowrap",
-											children: [
-												b.androidKeyCodeName,
-												" (",
-												b.androidKeyCode,
-												")"
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-3 px-5 text-right whitespace-nowrap",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "inline-flex items-center gap-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-													type: "button",
-													onClick: () => setRemappingTarget(waitingKey ? null : {
-														control: b.control,
-														mode: "keyboard"
-													}),
-													className: `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${waitingKey ? "bg-cyan-400 text-[#090C12] border-cyan-300" : "bg-[#171E2C] text-slate-200 border-white/[0.08] hover:bg-[#1E2738]"}`,
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Keyboard, { className: "w-3.5 h-3.5" }), waitingKey ? "Listening" : "Map Key"]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-													type: "button",
-													onClick: () => setRemappingTarget(waitingPad ? null : {
-														control: b.control,
-														mode: "gamepad"
-													}),
-													className: `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${waitingPad ? "bg-amber-400 text-[#090C12] border-amber-300" : "bg-[#171E2C] text-slate-200 border-white/[0.08] hover:bg-[#1E2738]"}`,
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Gamepad2, { className: "w-3.5 h-3.5" }), waitingPad ? "Listening" : "Map Pad"]
-												})]
-											})
+				className: "retro-panel rounded-xl overflow-hidden divide-y divide-white/[0.08]",
+				children: bindings.map((b) => {
+					const active = isPressed(b.control);
+					const waitingKey = remappingTarget?.control === b.control && remappingTarget.mode === "keyboard";
+					const waitingPad = remappingTarget?.control === b.control && remappingTarget.mode === "gamepad";
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: `px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5 transition-colors ${active ? "bg-cyan-500/[0.12]" : "hover:bg-white/[0.02]"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0 space-y-0.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-2 text-sm",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-bold text-white",
+										children: b.label
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										className: "text-slate-500",
+										children: "·"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs text-slate-300",
+										children: b.group
+									}),
+									active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-mono font-bold text-cyan-300",
+										children: "Pressed"
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-slate-300 tabular-nums",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"Key:",
+										" ",
+										waitingKey ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-cyan-300 font-bold",
+											children: "Press any key..."
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-white",
+											children: formatKeyboardCode(b.keyboardCode)
 										})
-									]
-								}, b.control);
-							})
+									] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										className: "text-slate-500",
+										children: "·"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"Pad:",
+										" ",
+										waitingPad ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-amber-300 font-bold",
+											children: "Press pad button..."
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "text-slate-100",
+											children: ["Button ", b.gamepadButtonIndex]
+										})
+									] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										className: "text-slate-500",
+										children: "·"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-slate-400",
+										children: [
+											b.androidKeyCodeName,
+											" (",
+											b.androidKeyCode,
+											")"
+										]
+									})
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 shrink-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setRemappingTarget(waitingKey ? null : {
+									control: b.control,
+									mode: "keyboard"
+								}),
+								className: `min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 ${waitingKey ? "bg-cyan-400 text-[#090C12] border-cyan-300" : "retro-btn-cobalt text-slate-100"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Keyboard, { className: "w-3.5 h-3.5" }), waitingKey ? "Listening" : "Map Key"]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setRemappingTarget(waitingPad ? null : {
+									control: b.control,
+									mode: "gamepad"
+								}),
+								className: `min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 ${waitingPad ? "bg-amber-400 text-[#090C12] border-amber-300" : "retro-btn-cobalt text-slate-100"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Gamepad2, { className: "w-3.5 h-3.5" }), waitingPad ? "Listening" : "Map Pad"]
+							})]
 						})]
-					})
+					}, b.control);
 				})
 			})
 		]
@@ -16408,12 +16886,13 @@ function OfflineIndicator() {
 	});
 }
 // src/components/CoresAndBiosView.tsx
-function CoresAndBiosView({ biosList, games, displayPrefs, activeControllerProfileName, onChangeDisplayPrefs, onImportBios, onDeleteBios, onLaunchDiagnosticCore, onOpenControllers, onExportManifest, onRestoreBackup, onClearAllStorage }) {
+function CoresAndBiosView({ biosList, games, displayPrefs, activeControllerProfileName, onChangeDisplayPrefs, onImportBios, onDeleteBios, onLaunchDiagnosticCore, onOpenControllers, onOpenSystemPage, onExportManifest, onRestoreBackup, onClearAllStorage }) {
 	const biosInputRef = (0, import_react.useRef)(null);
 	const restoreInputRef = (0, import_react.useRef)(null);
 	const [confirmClear, setConfirmClear] = (0, import_react.useState)(false);
 	const [biosBusy, setBiosBusy] = (0, import_react.useState)(false);
 	const [restoreBusy, setRestoreBusy] = (0, import_react.useState)(false);
+	const [expandedCoreId, setExpandedCoreId] = (0, import_react.useState)("core_nes_jsnes");
 	const [backendSettings, setBackendSettings] = (0, import_react.useState)(() => loadBackendSettings());
 	const [backendUrlDraft, setBackendUrlDraft] = (0, import_react.useState)(() => loadBackendSettings().apiBaseUrl);
 	const [urlError, setUrlError] = (0, import_react.useState)(null);
@@ -16785,94 +17264,107 @@ function CoresAndBiosView({ biosList, games, displayPrefs, activeControllerProfi
 						]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "overflow-x-auto",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-						className: "w-full text-left border-collapse",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "border-b border-white/[0.1] bg-[#080C1F]/45 text-xs font-semibold text-slate-300",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4",
-									children: "Phase & System"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4",
-									children: "Engine / Target"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4",
-									children: "Verified License"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4",
-									children: "BIOS Requirement"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-									className: "py-2.5 px-4",
-									children: "Status"
-								})
-							]
-						}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-							className: "divide-y divide-white/[0.06] text-sm",
-							children: CORE_REGISTRY.map((core) => {
-								const isBuiltIn = core.status === "built_in_diagnostic";
-								const isActiveEmulator = core.status === "installed_active";
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-									className: "hover:bg-white/[0.02] transition-colors",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-											className: "py-3.5 px-4",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center gap-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/[0.08] text-amber-200",
+					className: "divide-y divide-white/[0.1]",
+					children: CORE_REGISTRY.map((core) => {
+						const isBuiltIn = core.status === "built_in_diagnostic";
+						const isActiveEmulator = core.status === "installed_active";
+						const isExpanded = expandedCoreId === core.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "transition-colors hover:bg-white/[0.02]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setExpandedCoreId((prev) => prev === core.id ? null : core.id),
+									"aria-expanded": isExpanded,
+									className: "flex items-start sm:items-center gap-2.5 text-left min-w-0 flex-1 min-h-[40px]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "mt-0.5 sm:mt-0 text-amber-300 shrink-0",
+										children: isExpanded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-x-2.5 gap-y-0.5",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs font-mono text-amber-200",
 													children: core.phase
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-medium text-white",
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													className: "text-slate-500",
+													children: "·"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-sm font-bold text-white",
 													children: core.displayName
-												})]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "mt-0.5 text-xs font-mono text-slate-400",
-												children: core.supportedExtensions.join(", ")
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
-											className: "py-3.5 px-4 text-slate-200",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "text-xs font-semibold",
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs font-mono text-slate-400 truncate",
+											children: core.supportedExtensions.join(", ")
+										})]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-2.5 pl-6 sm:pl-0 shrink-0",
+									children: [isBuiltIn ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: onLaunchDiagnosticCore,
+										className: "min-h-[36px] retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-md whitespace-nowrap",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), "Launch Test"]
+									}) : isActiveEmulator ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 whitespace-nowrap",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), "Active Core"]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 whitespace-nowrap",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5" }), "Not Installed"]
+									}), onOpenSystemPage && core.systemId !== "DIAGNOSTIC" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => onOpenSystemPage(core.systemId),
+										className: "min-h-[36px] retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-200 rounded-md whitespace-nowrap shrink-0",
+										children: ["Open Page", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
+									})]
+								})]
+							}), isExpanded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-4 pb-4 pt-2.5 pl-10 border-t border-white/[0.08] bg-[#070B1E]/65 space-y-2 text-xs",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-slate-400",
+												children: "Engine / Target"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "font-semibold text-white mt-0.5",
 												children: core.engineName
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "mt-0.5 text-[11px] text-slate-400",
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[11px] text-slate-300",
 												children: core.targetLibretroCore
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-3.5 px-4 text-xs text-slate-300 whitespace-nowrap",
-											children: core.license
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-3.5 px-4 text-xs text-slate-300 whitespace-nowrap",
-											children: core.biosRequirement
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-3.5 px-4 whitespace-nowrap",
-											children: isBuiltIn ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: onLaunchDiagnosticCore,
-												className: "inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), "Active — Launch Test"]
-											}) : isActiveEmulator ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), "Active — Phase 1 NES Core"]
-											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "inline-flex items-center gap-1.5 text-xs font-medium text-amber-400",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5" }), "Not Installed"]
 											})
-										})
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-400",
+											children: "Verified License"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-medium text-slate-100 mt-0.5",
+											children: core.license
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-slate-400",
+											children: "BIOS Requirement"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-medium text-slate-100 mt-0.5",
+											children: core.biosRequirement
+										})] })
 									]
-								}, core.id);
-							})
-						})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-slate-300 leading-relaxed",
+									children: core.notes
+								})]
+							})]
+						}, core.id);
 					})
 				})]
 			}),
@@ -26870,6 +27362,7 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 	const [formError, setFormError] = (0, import_react.useState)(null);
 	const [busyPath, setBusyPath] = (0, import_react.useState)(null);
 	const [previewFile, setPreviewFile] = (0, import_react.useState)(null);
+	const [expandPreview, setExpandPreview] = (0, import_react.useState)(false);
 	const loadSnapshot = (0, import_react.useCallback)(async (targetConfig, path) => {
 		setLoading(true);
 		setError(null);
@@ -27232,25 +27725,41 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 								})]
 							})
 						}),
-						previewFile && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "retro-panel rounded-xl overflow-hidden",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "px-4 py-2.5 border-b border-white/[0.1] bg-[#080C1F]/65 flex items-center justify-between gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs font-mono text-amber-200 truncate",
-									children: previewFile.path
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setPreviewFile(null),
-									"aria-label": "Close file preview",
-									className: "p-1 text-slate-300 hover:text-white",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+						previewFile && (() => {
+							const lines = previewFile.content.split("\n");
+							const isLong = lines.length > 24;
+							const visibleContent = expandPreview || !isLong ? previewFile.content : lines.slice(0, 24).join("\n");
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "retro-panel rounded-xl overflow-hidden",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "px-4 py-2.5 border-b border-white/[0.1] bg-[#080C1F]/65 flex items-center justify-between gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-mono text-amber-200 truncate",
+										children: previewFile.path
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2 shrink-0",
+										children: [isLong && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setExpandPreview((v) => !v),
+											className: "retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-amber-200 rounded whitespace-nowrap",
+											children: expandPreview ? "Collapse" : `Expand Full (${lines.length} lines)`
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => {
+												setPreviewFile(null);
+												setExpandPreview(false);
+											},
+											"aria-label": "Close file preview",
+											className: "p-1 text-slate-300 hover:text-white",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+										})]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+									className: "p-4 text-xs font-mono text-slate-200 leading-relaxed whitespace-pre-wrap break-words",
+									children: visibleContent
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
-								className: "p-4 text-xs font-mono text-slate-200 overflow-x-auto max-h-80 leading-relaxed whitespace-pre-wrap",
-								children: previewFile.content
-							})]
-						}),
+							});
+						})(),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "p-4 rounded-xl retro-panel space-y-1.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
@@ -27557,57 +28066,59 @@ function formatPubDate(raw) {
 		year: "numeric"
 	}).format(new Date(ts));
 }
-function EmuDeckSwimlane({ title, stripeColor, items, expandedId, busyId, importedIds, onSelectExpand, onImportItem }) {
-	const railRef = (0, import_react.useRef)(null);
-	const scrollRail = (direction) => {
-		if (!railRef.current) return;
-		railRef.current.scrollBy({
-			left: direction * Math.max(360, railRef.current.clientWidth * .72),
-			behavior: "smooth"
-		});
-	};
+function EmuDeckSwimlane({ title, stripeColor, items, expandedId, busyId, importedIds, findInstalledGame, onSelectExpand, onImportItem, onPlayItem }) {
+	const [sectionOpen, setSectionOpen] = (0, import_react.useState)(true);
+	const [showAll, setShowAll] = (0, import_react.useState)(false);
 	if (items.length === 0) return null;
+	const hasMore = items.length > 4;
+	const visibleItems = showAll ? items : items.slice(0, 4);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "space-y-2 bg-transparent",
+		className: "space-y-3 bg-transparent",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex items-center justify-between gap-3",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-baseline gap-2.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-base sm:text-lg font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]",
-					children: title
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-					className: "text-xs font-mono text-amber-300/90 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
-					children: [items.length, " titles"]
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-1",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => scrollRail(-1),
-					"aria-label": `Scroll ${title} left`,
-					className: "retro-btn-cobalt p-1.5 rounded-md text-slate-100 hover:text-amber-200 transition-colors",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-4 h-4" })
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => scrollRail(1),
-					"aria-label": `Scroll ${title} right`,
-					className: "retro-btn-cobalt p-1.5 rounded-md text-slate-100 hover:text-amber-200 transition-colors",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
-				})]
+			className: "flex flex-wrap items-center justify-between gap-2.5",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: () => setSectionOpen((v) => !v),
+				"aria-expanded": sectionOpen,
+				className: "group inline-flex items-center gap-2 text-left min-h-[40px]",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "retro-btn-cobalt w-7 h-7 rounded-md inline-flex items-center justify-center text-amber-300 shrink-0",
+						children: sectionOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "text-base sm:text-lg font-bold text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]",
+						children: title
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "text-xs font-mono text-amber-300/90 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
+						children: [items.length, " titles"]
+					})
+				]
+			}), sectionOpen && hasMore && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				onClick: () => setShowAll((v) => !v),
+				className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums",
+				children: showAll ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["Show Less", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					"Expand All (",
+					items.length,
+					")",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })
+				] })
 			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			ref: railRef,
-			className: "flex items-stretch gap-3 overflow-x-auto retro-scrollbar pb-2 bg-transparent snap-x snap-proximity",
-			children: items.map((item, idx) => {
+		}), sectionOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-transparent",
+			children: visibleItems.map((item, idx) => {
 				const isExpanded = expandedId === item.id;
 				const isBusy = busyId === item.id;
-				const isImported = importedIds.has(item.id);
+				const runnable = isCoreRunnable(item.systemId);
+				const installedGame = findInstalledGame(item);
+				const isImported = Boolean(installedGame) || importedIds.has(item.id);
 				const artSrc = item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : ARCADE_MURAL_FALLBACK;
-				const nextItem = items[(idx + 1) % items.length];
+				const nextItem = visibleItems[(idx + 1) % visibleItems.length];
 				if (isExpanded) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 					style: { borderColor: stripeColor },
-					className: "expand-card snap-center relative shrink-0 w-[320px] sm:w-[390px] h-[204px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl",
+					className: "expand-card sm:col-span-2 relative w-full min-h-[210px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							src: artSrc,
@@ -27622,42 +28133,69 @@ function EmuDeckSwimlane({ title, stripeColor, items, expandedId, busyId, import
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-1",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "text-xs font-mono font-bold tabular-nums",
-									style: { color: stripeColor },
-									children: [
-										item.folderLabel,
-										" · ",
-										formatBytes(item.sizeBytes)
-									]
+									className: "flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-xs font-mono font-bold tabular-nums",
+										style: { color: stripeColor },
+										children: [
+											item.folderLabel,
+											" · ",
+											formatBytes(item.sizeBytes),
+											isImported ? " · Offline" : ""
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onSelectExpand(item.id),
+										className: "min-h-[34px] retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-slate-200 rounded-md whitespace-nowrap",
+										children: "Collapse"
+									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 									className: "text-lg font-bold text-white leading-snug truncate",
 									children: item.title
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2 pt-3 border-t border-white/20",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									disabled: isBusy,
-									onClick: () => onImportItem(item),
-									className: `inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${isImported ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400" : "retro-btn-gold disabled:opacity-60"}`,
-									children: isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "On Shelf"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Importing..." : "Add to Shelf"] })
-								}), items.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								className: "flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-wrap items-center gap-2",
+									children: runnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: isBusy,
+										onClick: () => onPlayItem(item),
+										className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "Starting..." : "Play"]
+									}), isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-300",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Offline"]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: isBusy,
+										onClick: () => onImportItem(item),
+										className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), "Save Offline"]
+									})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: isBusy,
+										onClick: () => onImportItem(item),
+										className: `min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${isImported ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400" : "retro-btn-gold disabled:opacity-60"}`,
+										children: isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "On Shelf"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Importing..." : "Add to Shelf"] })
+									})
+								}), visibleItems.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => onSelectExpand(nextItem.id),
-									className: "inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 transition-colors whitespace-nowrap shrink-0",
+									className: "min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 transition-colors whitespace-nowrap shrink-0",
 									children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
 								})]
 							})]
 						})
 					]
 				}, item.id);
-				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => onSelectExpand(item.id),
-					title: `Expand ${item.title} (${item.folderLabel})`,
-					className: "expand-card snap-start group relative shrink-0 w-[206px] sm:w-[230px] h-[204px] rounded-xl overflow-hidden retro-card-glass text-left cursor-pointer flex flex-col justify-between transition-all",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2",
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+					className: "expand-card group relative w-full h-[210px] rounded-xl overflow-hidden retro-card-glass text-left flex flex-col justify-between transition-all",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => onSelectExpand(item.id),
+						"aria-label": `Expand ${item.title} (${item.folderLabel})`,
+						className: "relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2 cursor-pointer",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							src: artSrc,
 							alt: `${item.title} box art`,
@@ -27666,19 +28204,39 @@ function EmuDeckSwimlane({ title, stripeColor, items, expandedId, busyId, import
 							className: "max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "px-3 py-2.5 bg-[#0A102B] border-t border-white/20 space-y-0.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate",
-							children: item.title
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between text-[11px] font-mono font-semibold tabular-nums",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								style: { color: stripeColor },
-								children: item.folderLabel
-							}), isImported && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-emerald-300",
-								children: "On Shelf"
+						className: "px-3 py-2 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onSelectExpand(item.id),
+							className: "min-w-0 flex-1 text-left cursor-pointer space-y-0.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate",
+								children: item.title
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "text-[11px] font-mono font-semibold tabular-nums truncate",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									style: { color: stripeColor },
+									children: item.folderLabel
+								}), isImported && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-emerald-300",
+									children: " · Offline"
+								})]
 							})]
+						}), runnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: isBusy,
+							onClick: () => onPlayItem(item),
+							className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "..." : "Play"]
+						}) : isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 shrink-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Offline"]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: isBusy,
+							onClick: () => onImportItem(item),
+							className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "..." : "Save"]
 						})]
 					})]
 				}, item.id);
@@ -27686,7 +28244,7 @@ function EmuDeckSwimlane({ title, stripeColor, items, expandedId, busyId, import
 		})]
 	});
 }
-function DownloadsHubView({ initialSubTab = "emudeck", githubConfig, onChangeGithubConfig, onImportRemoteFile, onExportManifest, onOpenSettings }) {
+function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onChangeGithubConfig, onImportRemoteFile, onLaunchGame, onExportManifest, onOpenSettings }) {
 	const [subTab, setSubTab] = (0, import_react.useState)(initialSubTab);
 	(0, import_react.useEffect)(() => {
 		setSubTab(initialSubTab);
@@ -27762,6 +28320,11 @@ function DownloadsHubView({ initialSubTab = "emudeck", githubConfig, onChangeGit
 		emuFolder,
 		emuSearch
 	]);
+	const findInstalledGame = (0, import_react.useCallback)((item) => {
+		const targetTitle = item.title.trim().toLowerCase();
+		const targetFile = item.fileName.trim().toLowerCase();
+		return games.find((g) => g.systemId === item.systemId && (g.title.trim().toLowerCase() === targetTitle || g.fileName.trim().toLowerCase() === targetFile)) ?? null;
+	}, [games]);
 	const handleImportEmuItem = async (item) => {
 		setBusyEmuId(item.id);
 		setEmuError(null);
@@ -27771,6 +28334,25 @@ function DownloadsHubView({ initialSubTab = "emudeck", githubConfig, onChangeGit
 			setImportedEmuIds((prev) => new Set(prev).add(item.id));
 		} catch (err) {
 			setEmuError(err instanceof Error ? err.message : "Failed to import homebrew game from EmuDeck pack.");
+		} finally {
+			setBusyEmuId(null);
+		}
+	};
+	const handlePlayEmuItem = async (item) => {
+		const existing = findInstalledGame(item);
+		if (existing) {
+			onLaunchGame(existing);
+			return;
+		}
+		setBusyEmuId(item.id);
+		setEmuError(null);
+		try {
+			const { file, options } = await downloadEmuDeckItemForImport(item);
+			const entry = await onImportRemoteFile(file, options);
+			setImportedEmuIds((prev) => new Set(prev).add(item.id));
+			if (entry && isCoreRunnable(item.systemId)) onLaunchGame(entry);
+		} catch (err) {
+			setEmuError(err instanceof Error ? err.message : "Failed to launch homebrew game.");
 		} finally {
 			setBusyEmuId(null);
 		}
@@ -27957,7 +28539,7 @@ function DownloadsHubView({ initialSubTab = "emudeck", githubConfig, onChangeGit
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-col xl:flex-row xl:items-center justify-between gap-2.5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-1 p-1 retro-panel-deep rounded-lg overflow-x-auto",
+							className: "flex flex-wrap items-center gap-1 p-1 retro-panel-deep rounded-lg",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setEmuFolder("ALL"),
@@ -28008,14 +28590,13 @@ function DownloadsHubView({ initialSubTab = "emudeck", githubConfig, onChangeGit
 						children: [1, 2].map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "space-y-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-5 w-44 rounded bg-[#0C1438]/60 animate-pulse" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex gap-3 overflow-hidden",
+								className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5",
 								children: [
 									1,
 									2,
 									3,
-									4,
-									5
-								].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[210px] w-[230px] shrink-0 rounded-xl retro-panel animate-pulse" }, n))
+									4
+								].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[210px] w-full rounded-xl retro-panel animate-pulse" }, n))
 							})]
 						}, row))
 					}) : filteredEmuItems.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -28032,15 +28613,19 @@ function DownloadsHubView({ initialSubTab = "emudeck", githubConfig, onChangeGit
 								expandedId: expandedEmuId,
 								busyId: busyEmuId,
 								importedIds: importedEmuIds,
+								findInstalledGame,
 								onSelectExpand: (id) => setExpandedEmuId((prev) => prev === id ? null : id),
-								onImportItem: (item) => void handleImportEmuItem(item)
+								onImportItem: (item) => void handleImportEmuItem(item),
+								onPlayItem: (item) => void handlePlayEmuItem(item)
 							}, folder.key);
 						})
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 bg-transparent",
 						children: filteredEmuItems.map((item) => {
 							const isBusy = busyEmuId === item.id;
-							const isImported = importedEmuIds.has(item.id);
+							const runnable = isCoreRunnable(item.systemId);
+							const installedGame = findInstalledGame(item);
+							const isImported = Boolean(installedGame) || importedEmuIds.has(item.id);
 							const folderMeta = EMUDECK_FOLDER_ORDER.find((f) => f.key === item.folder);
 							const artSrc = item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : ARCADE_MURAL_FALLBACK;
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
@@ -28061,16 +28646,27 @@ function DownloadsHubView({ initialSubTab = "emudeck", githubConfig, onChangeGit
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 											className: "text-sm font-bold text-white truncate",
 											children: item.title
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] font-mono font-semibold",
-											style: { color: folderMeta?.stripe ?? "#FACC15" },
-											children: item.folderLabel
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] font-mono font-semibold flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												style: { color: folderMeta?.stripe ?? "#FACC15" },
+												children: item.folderLabel
+											}), isImported && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-emerald-300",
+												children: "Offline"
+											})]
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									}), runnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: isBusy,
+										onClick: () => void handlePlayEmuItem(item),
+										className: "min-h-[38px] w-full retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors disabled:opacity-60",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "Starting..." : "Play"]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
 										disabled: isBusy,
 										onClick: () => void handleImportEmuItem(item),
-										className: `w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors ${isImported ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400" : "retro-btn-gold disabled:opacity-60"}`,
+										className: `min-h-[38px] w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors ${isImported ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400" : "retro-btn-gold disabled:opacity-60"}`,
 										children: isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "On Shelf"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Importing..." : "Add to Shelf"] })
 									})]
 								})]
@@ -28118,7 +28714,7 @@ function DownloadsHubView({ initialSubTab = "emudeck", githubConfig, onChangeGit
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-col lg:flex-row lg:items-center justify-between gap-2.5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex items-center gap-1 p-1 retro-panel-deep rounded-lg overflow-x-auto",
+							className: "flex flex-wrap items-center gap-1 p-1 retro-panel-deep rounded-lg",
 							children: PDROMS_TABS.map((tab) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => setFeedKey(tab.key),
@@ -28338,7 +28934,9 @@ function DownloadsHubView({ initialSubTab = "emudeck", githubConfig, onChangeGit
 			subTab === "github" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitHubRepoView, {
 				config: githubConfig,
 				onChangeConfig: onChangeGithubConfig,
-				onImportRemoteFile,
+				onImportRemoteFile: async (file) => {
+					await onImportRemoteFile(file);
+				},
 				onExportManifest
 			})
 		]
@@ -29039,61 +29637,60 @@ function getSystemRetroTheme(systemId) {
 		};
 	}
 }
-function SwimlaneRow({ title, countLabel, actionLabel, onAction, children }) {
-	const railRef = (0, import_react.useRef)(null);
-	const scrollRail = (direction) => {
-		if (!railRef.current) return;
-		railRef.current.scrollBy({
-			left: direction * Math.max(380, railRef.current.clientWidth * .72),
-			behavior: "smooth"
-		});
-	};
+function ExpandableShelfSection({ title, countLabel, items, previewCount = 4, defaultOpen = true, actionLabel, onAction, renderItem }) {
+	const [sectionOpen, setSectionOpen] = (0, import_react.useState)(defaultOpen);
+	const [expandedAll, setExpandedAll] = (0, import_react.useState)(false);
+	const hasMore = items.length > previewCount;
+	const visibleItems = expandedAll ? items : items.slice(0, previewCount);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "space-y-2.5 bg-transparent",
+		className: "space-y-3 bg-transparent",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex items-center justify-between gap-3",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-baseline gap-2.5",
+			className: "flex flex-wrap items-center justify-between gap-2.5",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: () => setSectionOpen((prev) => !prev),
+				"aria-expanded": sectionOpen,
+				className: "group inline-flex items-center gap-2 text-left min-h-[40px] pr-2",
 				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "retro-btn-cobalt w-7 h-7 rounded-md inline-flex items-center justify-center text-amber-300 shrink-0",
+						children: sectionOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "text-base sm:text-lg font-bold tracking-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
+						className: "text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
 						children: title
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "text-xs font-mono text-amber-300/90 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]",
 						children: countLabel
-					}),
-					actionLabel && onAction && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: onAction,
-						className: "text-xs font-semibold text-sky-300 hover:text-amber-200 transition-colors inline-flex items-center gap-1 whitespace-nowrap",
-						children: [actionLabel, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" })]
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-1 shrink-0",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				className: "flex items-center gap-2 shrink-0",
+				children: [sectionOpen && hasMore && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
-					onClick: () => scrollRail(-1),
-					"aria-label": `Scroll ${title} left`,
-					className: "retro-btn-cobalt p-1.5 rounded-md text-slate-100 hover:text-amber-200 transition-colors",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-4 h-4" })
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					onClick: () => setExpandedAll((prev) => !prev),
+					className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums",
+					children: expandedAll ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["Show Less", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						"Expand All (",
+						items.length,
+						")",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })
+					] })
+				}), actionLabel && onAction && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
-					onClick: () => scrollRail(1),
-					"aria-label": `Scroll ${title} right`,
-					className: "retro-btn-cobalt p-1.5 rounded-md text-slate-100 hover:text-amber-200 transition-colors",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
+					onClick: onAction,
+					className: "min-h-[38px] text-xs font-semibold text-sky-300 hover:text-amber-200 transition-colors inline-flex items-center gap-1 px-2 whitespace-nowrap shrink-0",
+					children: [actionLabel, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" })]
 				})]
 			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			ref: railRef,
-			className: "flex items-stretch gap-3 overflow-x-auto retro-scrollbar pb-2 bg-transparent snap-x snap-proximity",
-			children
+		}), sectionOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-transparent",
+			children: visibleItems.map((item, idx) => renderItem(item, visibleItems, idx))
 		})]
 	});
 }
-function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, onChangeSystemFilter, favoritesOnly, onToggleFavoritesOnly, searchQuery, onChangeSearchQuery, totalStorageBytes, githubRepoLabel, onOpenGithubTab, onOpenEmuDeckTab, onImportFilesClick, onImportRemoteFile, onStockSampleShelf, onLaunchDiagnosticStandalone, onLaunchGame, onInspectGame, onToggleFavorite, modalActive }) {
+function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, onChangeSystemFilter, favoritesOnly, onToggleFavoritesOnly, searchQuery, onChangeSearchQuery, totalStorageBytes, githubRepoLabel, onOpenGithubTab, onOpenEmuDeckTab, onOpenSystemPage, onImportFilesClick, onImportRemoteFile, onStockSampleShelf, onLaunchDiagnosticStandalone, onLaunchGame, onInspectGame, onToggleFavorite, modalActive }) {
 	const [emuItems, setEmuItems] = (0, import_react.useState)([]);
 	const [emuLoading, setEmuLoading] = (0, import_react.useState)(true);
 	const [busyEmuId, setBusyEmuId] = (0, import_react.useState)(null);
@@ -29139,8 +29736,8 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 		searchQuery
 	]);
 	const continueGames = (0, import_react.useMemo)(() => {
-		return games.filter((g) => g.lastPlayedAt !== null).sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0)).slice(0, 8);
-	}, [games]);
+		return games.filter((g) => g.lastPlayedAt !== null && (selectedSystemFilter === "ALL" || g.systemId === selectedSystemFilter)).sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0)).slice(0, 8);
+	}, [games, selectedSystemFilter]);
 	const recentIds = (0, import_react.useMemo)(() => new Set(continueGames.slice(0, 3).map((g) => g.id)), [continueGames]);
 	const [selectedShelfId, setSelectedShelfId] = (0, import_react.useState)(null);
 	const [selectedEmuId, setSelectedEmuId] = (0, import_react.useState)(null);
@@ -29206,6 +29803,11 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 			onLaunchGame(game);
 		}, 480);
 	}, [clickingIn, onLaunchGame]);
+	const findInstalledGameForEmu = (0, import_react.useCallback)((item) => {
+		const targetTitle = item.title.trim().toLowerCase();
+		const targetFile = item.fileName.trim().toLowerCase();
+		return games.find((g) => g.systemId === item.systemId && (g.title.trim().toLowerCase() === targetTitle || g.fileName.trim().toLowerCase() === targetFile)) ?? null;
+	}, [games]);
 	const handleImportEmuItem = (0, import_react.useCallback)(async (item) => {
 		setBusyEmuId(item.id);
 		try {
@@ -29216,6 +29818,26 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 			setBusyEmuId(null);
 		}
 	}, [onImportRemoteFile]);
+	const handlePlayEmuItem = (0, import_react.useCallback)(async (item) => {
+		const existing = findInstalledGameForEmu(item);
+		if (existing) {
+			triggerClickInLaunch(existing);
+			return;
+		}
+		setBusyEmuId(item.id);
+		try {
+			const { file, options } = await downloadEmuDeckItemForImport(item);
+			const entry = await onImportRemoteFile(file, options);
+			setImportedEmuIds((prev) => new Set(prev).add(item.id));
+			if (entry && isCoreRunnable(item.systemId)) triggerClickInLaunch(entry);
+		} finally {
+			setBusyEmuId(null);
+		}
+	}, [
+		findInstalledGameForEmu,
+		onImportRemoteFile,
+		triggerClickInLaunch
+	]);
 	const { pressedControls } = useLiveControllerInput(bindings, !modalActive);
 	const prevPadRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
 	(0, import_react.useEffect)(() => {
@@ -29286,6 +29908,7 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 	const renderShelfCard = (game, rowGames, idx) => {
 		const sys = SYSTEM_BY_ID[game.systemId];
 		const theme = getSystemRetroTheme(game.systemId);
+		const runnable = isCoreRunnable(game.systemId);
 		const isExpanded = heroSource === "shelf" && selectedShelfGame?.id === game.id;
 		const isRecent = recentIds.has(game.id);
 		const cardArtwork = game.lastSaveThumbnail || game.customCoverDataUrl || ARCADE_MURAL_PATH;
@@ -29296,7 +29919,7 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 				borderColor: theme.stripeColor,
 				boxShadow: `0 0 0 1px rgba(5,8,22,0.95), 0 14px 32px ${theme.glowRgba}`
 			},
-			className: "expand-card snap-center relative shrink-0 w-[320px] sm:w-[390px] h-[204px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between",
+			className: "expand-card sm:col-span-2 relative w-full min-h-[212px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 					src: cardArtwork,
@@ -29310,37 +29933,52 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 					className: "relative z-10 flex-1 p-4 flex flex-col justify-between gap-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "space-y-1",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-xs font-mono font-bold tabular-nums",
-								style: { color: theme.stripeColor },
-								children: [sys.shortName, isRecent ? " · Continue" : ""]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => void onToggleFavorite(game),
-								"aria-label": game.favorite ? "Remove from favorites" : "Add to favorites",
-								className: `p-1.5 rounded-md border transition-colors ${game.favorite ? "bg-amber-400/25 border-amber-400 text-amber-200" : "bg-[#090D22]/85 border-white/30 text-slate-200 hover:border-amber-300"}`,
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-3.5 h-3.5 ${game.favorite ? "fill-current" : ""}` })
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "text-lg font-bold text-white leading-snug truncate",
-							children: game.title
-						})]
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-xs font-mono font-bold tabular-nums",
+									style: { color: theme.stripeColor },
+									children: [
+										sys.shortName,
+										isRecent ? " · Continue" : "",
+										" · ",
+										formatBytes(game.sizeBytes)
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex items-center gap-1.5",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => void onToggleFavorite(game),
+										"aria-label": game.favorite ? "Remove from favorites" : "Add to favorites",
+										className: `p-1.5 rounded-md border transition-colors ${game.favorite ? "bg-amber-400/25 border-amber-400 text-amber-200" : "bg-[#090D22]/85 border-white/30 text-slate-200 hover:border-amber-300"}`,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-3.5 h-3.5 ${game.favorite ? "fill-current" : ""}` })
+									})
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-lg font-bold text-white leading-snug truncate",
+								children: game.title
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-slate-200 line-clamp-1",
+								children: game.notes || game.headerInfo.details
+							})
+						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between gap-2 pt-3 border-t border-white/20",
+						className: "flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								disabled: clickingIn,
 								onClick: () => triggerClickInLaunch(game),
-								className: "retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), clickingIn ? "Loading..." : isRecent ? "Continue" : "Play"]
+								className: `min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0 ${runnable ? "retro-btn-gold" : "retro-btn-cobalt text-white"}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), clickingIn ? "Loading..." : runnable ? isRecent ? "Continue" : "Play" : "Core Info"]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => onInspectGame(game.id),
-								className: "retro-btn-cobalt inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap shrink-0",
+								className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap shrink-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "w-3.5 h-3.5" }), "Details"]
 							})]
 						}), rowGames.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -29350,24 +29988,24 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 								setHeroSource("shelf");
 								setBoxMode("front");
 							},
-							className: "inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0",
+							className: "min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0",
 							children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
 						})]
 					})]
 				})
 			]
 		}, game.id);
-		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-			type: "button",
-			onClick: () => {
-				setSelectedShelfId(game.id);
-				setHeroSource("shelf");
-				setBoxMode("front");
-			},
-			title: `Select ${game.title} (${sys.shortName})`,
-			className: "expand-card snap-start group relative shrink-0 w-[215px] sm:w-[238px] h-[204px] rounded-xl overflow-hidden retro-card-glass text-left cursor-pointer flex flex-col justify-between transition-all",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "relative flex-1 w-full bg-[#070B1E] overflow-hidden",
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+			className: "expand-card group relative w-full h-[212px] rounded-xl overflow-hidden retro-card-glass text-left flex flex-col justify-between transition-all",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: () => {
+					setSelectedShelfId(game.id);
+					setHeroSource("shelf");
+					setBoxMode("front");
+				},
+				"aria-label": `Expand ${game.title} (${sys.shortName})`,
+				className: "relative flex-1 w-full bg-[#070B1E] overflow-hidden block cursor-pointer",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 					src: cardArtwork,
 					alt: `${game.title} box artwork`,
@@ -29376,23 +30014,40 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 					className: `w-full h-full ${game.customCoverDataUrl ? "object-contain p-2" : "object-cover"} group-hover:scale-[1.03] transition-transform duration-200 ${isPixelFallback ? "pixel-art" : ""}`
 				}), game.favorite && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "w-4 h-4 text-amber-300 fill-current absolute top-2 right-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]" })]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "px-3 py-2.5 bg-[#0A102B] border-t border-white/20 space-y-0.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate",
-					children: game.title
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "text-[11px] font-mono font-semibold truncate",
-					style: { color: theme.stripeColor },
-					children: sys.shortName
+				className: "px-3 py-2 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						setSelectedShelfId(game.id);
+						setHeroSource("shelf");
+						setBoxMode("front");
+					},
+					className: "min-w-0 flex-1 text-left cursor-pointer space-y-0.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate",
+						children: game.title
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-[11px] font-mono font-semibold truncate",
+						style: { color: theme.stripeColor },
+						children: sys.shortName
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					disabled: clickingIn,
+					onClick: () => triggerClickInLaunch(game),
+					className: `min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60 ${runnable ? "retro-btn-gold" : "retro-btn-cobalt text-slate-100"}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), runnable ? isRecent ? "Continue" : "Play" : "Info"]
 				})]
 			})]
 		}, game.id);
 	};
 	const renderEmuCard = (item, rowItems, idx) => {
 		const theme = getSystemRetroTheme(item.systemId);
+		const runnable = isCoreRunnable(item.systemId);
+		const installedGame = findInstalledGameForEmu(item);
 		const isExpanded = heroSource === "emudeck" && selectedEmuItem?.id === item.id;
 		const isBusy = busyEmuId === item.id;
-		const isImported = importedEmuIds.has(item.id);
+		const isImported = Boolean(installedGame) || importedEmuIds.has(item.id);
 		const artSrc = item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : ARCADE_MURAL_PATH;
 		const nextItem = rowItems[(idx + 1) % rowItems.length];
 		if (isExpanded) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
@@ -29400,7 +30055,7 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 				borderColor: theme.stripeColor,
 				boxShadow: `0 0 0 1px rgba(5,8,22,0.95), 0 14px 32px ${theme.glowRgba}`
 			},
-			className: "expand-card snap-center relative shrink-0 w-[320px] sm:w-[390px] h-[204px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between",
+			className: "expand-card sm:col-span-2 relative w-full min-h-[212px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 					src: artSrc,
@@ -29420,43 +30075,62 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 							children: [
 								item.folderLabel,
 								" · ",
-								formatBytes(item.sizeBytes)
+								formatBytes(item.sizeBytes),
+								isImported ? " · Offline" : ""
 							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 							className: "text-lg font-bold text-white leading-snug truncate",
 							children: item.title
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between gap-2 pt-3 border-t border-white/20",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							disabled: isBusy,
-							onClick: () => void handleImportEmuItem(item),
-							className: `inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${isImported ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400" : "retro-btn-gold disabled:opacity-60"}`,
-							children: isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "On Shelf"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Adding..." : "Add to Shelf"] })
+						className: "flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex flex-wrap items-center gap-2",
+							children: runnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: isBusy || clickingIn,
+								onClick: () => void handlePlayEmuItem(item),
+								className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "Starting..." : "Play"]
+							}), isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-300",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Offline"]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: isBusy,
+								onClick: () => void handleImportEmuItem(item),
+								className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), "Save Offline"]
+							})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: isBusy,
+								onClick: () => void handleImportEmuItem(item),
+								className: `min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${isImported ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400" : "retro-btn-gold disabled:opacity-60"}`,
+								children: isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "On Shelf"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Adding..." : "Add to Shelf"] })
+							})
 						}), rowItems.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => {
 								setSelectedEmuId(nextItem.id);
 								setHeroSource("emudeck");
 							},
-							className: "inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0",
+							className: "min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0",
 							children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
 						})]
 					})]
 				})
 			]
 		}, item.id);
-		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-			type: "button",
-			onClick: () => {
-				setSelectedEmuId(item.id);
-				setHeroSource("emudeck");
-			},
-			title: `Preview ${item.title} (${item.folderLabel})`,
-			className: "expand-card snap-start group relative shrink-0 w-[210px] sm:w-[234px] h-[204px] rounded-xl overflow-hidden retro-card-glass text-left cursor-pointer flex flex-col justify-between transition-all",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2",
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+			className: "expand-card group relative w-full h-[212px] rounded-xl overflow-hidden retro-card-glass text-left flex flex-col justify-between transition-all",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				onClick: () => {
+					setSelectedEmuId(item.id);
+					setHeroSource("emudeck");
+				},
+				"aria-label": `Expand ${item.title} (${item.folderLabel})`,
+				className: "relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2 cursor-pointer",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 					src: artSrc,
 					alt: `${item.title} cover art`,
@@ -29465,19 +30139,42 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 					className: "max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
 				})
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "px-3 py-2.5 bg-[#0A102B] border-t border-white/20 space-y-0.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate",
-					children: item.title
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between text-[11px] font-mono font-semibold tabular-nums",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						style: { color: theme.stripeColor },
-						children: item.folderLabel
-					}), isImported && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "text-emerald-300",
-						children: "On Shelf"
+				className: "px-3 py-2 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						setSelectedEmuId(item.id);
+						setHeroSource("emudeck");
+					},
+					className: "min-w-0 flex-1 text-left cursor-pointer space-y-0.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate",
+						children: item.title
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "text-[11px] font-mono font-semibold tabular-nums truncate",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							style: { color: theme.stripeColor },
+							children: item.folderLabel
+						}), isImported && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-emerald-300",
+							children: " · Offline"
+						})]
 					})]
+				}), runnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					disabled: isBusy || clickingIn,
+					onClick: () => void handlePlayEmuItem(item),
+					className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "..." : "Play"]
+				}) : isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Offline"]
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					disabled: isBusy,
+					onClick: () => void handleImportEmuItem(item),
+					className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "..." : "Save"]
 				})]
 			})]
 		}, item.id);
@@ -29545,8 +30242,8 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 											type: "button",
 											disabled: clickingIn,
 											onClick: () => triggerClickInLaunch(spotlightShelfGame),
-											className: "retro-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-4 h-4 fill-current" }), clickingIn ? "Clicking In..." : isInstantContinue ? "Continue" : "Play"]
+											className: `inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 ${isCoreRunnable(spotlightShelfGame.systemId) ? "retro-btn-gold" : "retro-btn-cobalt text-white"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-4 h-4 fill-current" }), clickingIn ? "Clicking In..." : isCoreRunnable(spotlightShelfGame.systemId) ? isInstantContinue ? "Continue" : "Play" : "Core Info"]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
@@ -29566,7 +30263,7 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex flex-wrap items-center gap-2 text-xs font-mono font-semibold text-amber-300 tabular-nums",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "EmuDeck Homebrew Spotlight" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Pulled Homebrew Spotlight" }),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											"aria-hidden": "true",
 											children: "·"
@@ -29585,17 +30282,23 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "text-sm text-slate-200 max-w-xl leading-relaxed drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]",
-									children: "Featured freeware homebrew from EmuDeck with original cover art included. Add it to your private offline shelf in one click, or browse all 96 titles across 8 retro consoles."
+									children: "Pulled legal homebrew ROM ready offline with original cover art. Launch runnable NES titles directly or save any console pack to your private offline shelf."
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex flex-wrap items-center gap-2.5 pt-1",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										isCoreRunnable(spotlightEmuItem.systemId) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: busyEmuId === spotlightEmuItem.id || clickingIn,
+											onClick: () => void handlePlayEmuItem(spotlightEmuItem),
+											className: "retro-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-4 h-4 fill-current" }), busyEmuId === spotlightEmuItem.id ? "Starting..." : "Play Now"]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											disabled: busyEmuId === spotlightEmuItem.id,
 											onClick: () => void handleImportEmuItem(spotlightEmuItem),
 											className: "retro-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), busyEmuId === spotlightEmuItem.id ? "Adding to Shelf..." : importedEmuIds.has(spotlightEmuItem.id) ? "On Shelf" : "Add to Shelf"]
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), busyEmuId === spotlightEmuItem.id ? "Adding to Shelf..." : Boolean(findInstalledGameForEmu(spotlightEmuItem)) || importedEmuIds.has(spotlightEmuItem.id) ? "On Shelf" : "Add to Shelf"]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
@@ -29728,6 +30431,18 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 							className: `inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 ${favoritesOnly ? "bg-amber-400/25 border-amber-400/70 text-amber-200 backdrop-blur-md" : "retro-panel-deep text-slate-200 hover:text-amber-200"}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-3.5 h-3.5 ${favoritesOnly ? "fill-current" : ""}` }), "My List"]
 						}),
+						selectedSystemFilter !== "ALL" && onOpenSystemPage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onOpenSystemPage(selectedSystemFilter),
+							className: "retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-lg whitespace-nowrap shrink-0",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5 text-amber-300" }),
+								"Open ",
+								SYSTEM_BY_ID[selectedSystemFilter].shortName,
+								" Page",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })
+							]
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "hidden 2xl:flex items-center gap-2 text-xs font-mono text-slate-200 retro-panel-deep px-2.5 py-1.5 rounded-lg tabular-nums",
@@ -29754,50 +30469,59 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-6 bg-transparent",
+				className: "space-y-7 bg-transparent",
 				children: [
-					continueGames.length > 0 && !favoritesOnly && searchQuery.trim() === "" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SwimlaneRow, {
+					continueGames.length > 0 && !favoritesOnly && searchQuery.trim() === "" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandableShelfSection, {
 						title: "Continue Playing",
 						countLabel: `${continueGames.length} recent`,
-						children: continueGames.map((game, idx) => renderShelfCard(game, continueGames, idx))
+						items: continueGames,
+						previewCount: 4,
+						renderItem: (game, visible, idx) => renderShelfCard(game, visible, idx)
 					}),
-					filteredGames.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SwimlaneRow, {
+					filteredGames.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandableShelfSection, {
 						title: favoritesOnly ? "My Favorites List" : "My Offline Shelf",
 						countLabel: `${filteredGames.length} ${filteredGames.length === 1 ? "title" : "titles"}`,
+						items: filteredGames,
+						previewCount: 4,
 						actionLabel: "Import ROMs",
 						onAction: onImportFilesClick,
-						children: filteredGames.map((game, idx) => renderShelfCard(game, filteredGames, idx))
+						renderItem: (game, visible, idx) => renderShelfCard(game, visible, idx)
 					}),
-					!favoritesOnly && emuNintendoRow.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SwimlaneRow, {
-						title: "SNES & NES Homebrew Spotlight",
+					!favoritesOnly && emuNintendoRow.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandableShelfSection, {
+						title: selectedSystemFilter !== "ALL" ? `${SYSTEM_BY_ID[selectedSystemFilter].shortName} Free Homebrew` : "SNES & NES Homebrew Spotlight",
 						countLabel: `${emuNintendoRow.length} free titles`,
+						items: emuNintendoRow,
+						previewCount: 4,
 						actionLabel: "Explore All",
 						onAction: onOpenEmuDeckTab,
-						children: emuNintendoRow.map((item, idx) => renderEmuCard(item, emuNintendoRow, idx))
+						renderItem: (item, visible, idx) => renderEmuCard(item, visible, idx)
 					}),
-					!favoritesOnly && emuSegaRow.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SwimlaneRow, {
-						title: "Sega Genesis, Master System & Game Gear Pack",
+					!favoritesOnly && emuSegaRow.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandableShelfSection, {
+						title: selectedSystemFilter !== "ALL" ? `${SYSTEM_BY_ID[selectedSystemFilter].shortName} Free Homebrew` : "Sega Genesis, Master System & Game Gear Pack",
 						countLabel: `${emuSegaRow.length} free titles`,
+						items: emuSegaRow,
+						previewCount: 4,
 						actionLabel: "Explore All",
 						onAction: onOpenEmuDeckTab,
-						children: emuSegaRow.map((item, idx) => renderEmuCard(item, emuSegaRow, idx))
+						renderItem: (item, visible, idx) => renderEmuCard(item, visible, idx)
 					}),
-					!favoritesOnly && emuHandheldRow.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SwimlaneRow, {
-						title: "Game Boy, GBC & GBA Handheld Collection",
+					!favoritesOnly && emuHandheldRow.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandableShelfSection, {
+						title: selectedSystemFilter !== "ALL" ? `${SYSTEM_BY_ID[selectedSystemFilter].shortName} Free Homebrew` : "Game Boy, GBC & GBA Handheld Collection",
 						countLabel: `${emuHandheldRow.length} free titles`,
+						items: emuHandheldRow,
+						previewCount: 4,
 						actionLabel: "Explore All",
 						onAction: onOpenEmuDeckTab,
-						children: emuHandheldRow.map((item, idx) => renderEmuCard(item, emuHandheldRow, idx))
+						renderItem: (item, visible, idx) => renderEmuCard(item, visible, idx)
 					}),
 					emuLoading && filteredGames.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex gap-3 overflow-hidden",
+						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5",
 						children: [
 							1,
 							2,
 							3,
-							4,
-							5
-						].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[200px] w-[240px] shrink-0 rounded-xl retro-panel animate-pulse" }, n))
+							4
+						].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[212px] w-full rounded-xl retro-panel animate-pulse" }, n))
 					}),
 					!emuLoading && filteredGames.length === 0 && filteredEmuItems.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "retro-panel rounded-xl p-8 text-center space-y-2.5",
@@ -29821,17 +30545,24 @@ function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, on
 	});
 }
 // src/components/RomInstallerModal.tsx
-function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsumeInitialDroppedItems, onClose, onImportComplete, onOpenLibrary, onOpenDownloads, onImportBiosFile, onLaunchGame }) {
+function RomInstallerModal({ open, existingGames, existingBios = [], initialDroppedItems, onConsumeInitialDroppedItems, onClose, onImportComplete, onOpenLibrary, onOpenDownloads, onOpenCoresAndBios, onImportBiosFile, onLaunchGame }) {
 	const [step, setStep] = (0, import_react.useState)("pick");
 	const [candidates, setCandidates] = (0, import_react.useState)([]);
+	const [skippedEntries, setSkippedEntries] = (0, import_react.useState)([]);
 	const [warnings, setWarnings] = (0, import_react.useState)([]);
 	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
 	const [scanLabel, setScanLabel] = (0, import_react.useState)("Scanning selected files...");
 	const [scanProgress, setScanProgress] = (0, import_react.useState)({
 		done: 0,
-		total: 0
+		total: 0,
+		unpackedZips: 0,
+		romCount: 0,
+		biosCount: 0
 	});
 	const [queueFilter, setQueueFilter] = (0, import_react.useState)("all");
+	const [previewLayout, setPreviewLayout] = (0, import_react.useState)("folders");
+	const [collapsedFolders, setCollapsedFolders] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
+	const [showSkippedDrawer, setShowSkippedDrawer] = (0, import_react.useState)(false);
 	const [isDragOver, setIsDragOver] = (0, import_react.useState)(false);
 	const [importProgress, setImportProgress] = (0, import_react.useState)({
 		done: 0,
@@ -29839,6 +30570,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 		currentName: ""
 	});
 	const [installedGames, setInstalledGames] = (0, import_react.useState)([]);
+	const [installedBios, setInstalledBios] = (0, import_react.useState)([]);
 	const [importSkipped, setImportSkipped] = (0, import_react.useState)([]);
 	const [biosBusy, setBiosBusy] = (0, import_react.useState)(false);
 	const fileInputRef = (0, import_react.useRef)(null);
@@ -29853,14 +30585,22 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 	const resetModal = (0, import_react.useCallback)(() => {
 		setStep("pick");
 		setCandidates([]);
+		setSkippedEntries([]);
 		setWarnings([]);
 		setErrorMsg(null);
 		setQueueFilter("all");
+		setPreviewLayout("folders");
+		setCollapsedFolders(/* @__PURE__ */ new Set());
+		setShowSkippedDrawer(false);
 		setInstalledGames([]);
+		setInstalledBios([]);
 		setImportSkipped([]);
 		setScanProgress({
 			done: 0,
-			total: 0
+			total: 0,
+			unpackedZips: 0,
+			romCount: 0,
+			biosCount: 0
 		});
 		setImportProgress({
 			done: 0,
@@ -29897,33 +30637,48 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 		setScanLabel(label);
 		setScanProgress({
 			done: 0,
-			total: items.length
+			total: items.length,
+			unpackedZips: 0,
+			romCount: 0,
+			biosCount: 0
 		});
 		setStep("scanning");
 		try {
-			const res = await scanFilesForInstall(items, existingGames, new Set(candidates.map((c) => c.sha256)), (done, total) => setScanProgress({
-				done,
-				total
-			}));
+			const res = await scanFilesForInstall(items, existingGames, new Set(candidates.map((c) => c.sha256)), (update) => {
+				setScanProgress(update);
+				if (update.label) setScanLabel(update.label);
+			}, existingBios);
+			if (res.skippedEntries.length > 0) setSkippedEntries((prev) => [...prev, ...res.skippedEntries]);
 			if (res.candidates.length === 0) {
-				setErrorMsg("No ROM files were found. Make sure the files or folder contain supported console ROMs or .zip archives.");
+				const skipNote = res.skippedEntries.length > 0 ? ` Found ${res.skippedEntries.length} non-game file(s) inside the archive (such as ${res.skippedEntries.slice(0, 3).map((s) => s.fileName).join(", ")}), but no supported console ROMs or BIOS images.` : " Make sure the folder or .zip archive contains supported console ROMs or 512 KB PlayStation BIOS images.";
+				setErrorMsg(`No installable ROM or BIOS files were found.${skipNote}`);
+				if (res.warnings.length > 0) setWarnings((prev) => [...prev, ...res.warnings]);
 				setStep(candidates.length > 0 ? "review" : "pick");
 				return;
 			}
 			setCandidates((prev) => [...prev, ...res.candidates]);
 			if (res.warnings.length > 0) setWarnings((prev) => [...prev, ...res.warnings]);
-			if (res.unpackedZipCount > 0) setWarnings((prev) => [...prev, `Unpacked ${res.unpackedZipCount} multi-ROM ZIP pack${res.unpackedZipCount === 1 ? "" : "s"} into individual selectable titles.`]);
+			if (res.unpackedZipCount > 0) {
+				const parts = [];
+				if (res.romCount > 0) parts.push(`${res.romCount} ROM${res.romCount === 1 ? "" : "s"}`);
+				if (res.biosCount > 0) parts.push(`${res.biosCount} BIOS`);
+				setWarnings((prev) => [...prev, `Unzipped ${res.unpackedZipCount} archive${res.unpackedZipCount === 1 ? "" : "s"}${parts.length > 0 ? ` (${parts.join(" & ")} ready to preview)` : ""}.`]);
+			}
 			setStep("review");
 		} catch (err) {
-			setErrorMsg(err instanceof Error ? err.message : "Unable to scan the selected files.");
+			setErrorMsg(err instanceof Error ? err.message : "Unable to unpack or scan the selected files.");
 			setStep(candidates.length > 0 ? "review" : "pick");
 		}
-	}, [candidates, existingGames]);
+	}, [
+		candidates,
+		existingBios,
+		existingGames
+	]);
 	(0, import_react.useEffect)(() => {
 		if (!open || !initialDroppedItems || initialDroppedItems.length === 0) return;
 		const items = initialDroppedItems;
 		onConsumeInitialDroppedItems();
-		runFileScan(items, `Scanning ${items.length} dropped item(s)...`);
+		runFileScan(items, `Unpacking & scanning ${items.length} dropped item(s)...`);
 	}, [
 		open,
 		initialDroppedItems,
@@ -29945,13 +30700,14 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 					setStep(candidates.length > 0 ? "review" : "pick");
 					return;
 				}
-				setScanLabel("Inspecting ROM headers & checking duplicates...");
-				const res = await stageAndroidSafResult(saf, existingGames, new Set(candidates.map((c) => c.sha256)), (done, total) => setScanProgress({
-					done,
-					total
-				}));
+				setScanLabel("Unpacking archives & checking ROM/BIOS headers...");
+				const res = await stageAndroidSafResult(saf, existingGames, new Set(candidates.map((c) => c.sha256)), (update) => {
+					setScanProgress(update);
+					if (update.label) setScanLabel(update.label);
+				}, existingBios);
+				if (res.skippedEntries.length > 0) setSkippedEntries((prev) => [...prev, ...res.skippedEntries]);
 				if (res.candidates.length === 0) {
-					setErrorMsg("No supported ROM files were found in your selection.");
+					setErrorMsg("No supported ROM or BIOS files were found in your selection.");
 					setStep(candidates.length > 0 ? "review" : "pick");
 					return;
 				}
@@ -29978,12 +30734,13 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 					return;
 				}
 				setScanLabel(`Scanning "${safFolder.folderName}" (${safFolder.scannedCount} files checked)...`);
-				const res = await stageAndroidSafResult(safFolder, existingGames, new Set(candidates.map((c) => c.sha256)), (done, total) => setScanProgress({
-					done,
-					total
-				}));
+				const res = await stageAndroidSafResult(safFolder, existingGames, new Set(candidates.map((c) => c.sha256)), (update) => {
+					setScanProgress(update);
+					if (update.label) setScanLabel(update.label);
+				}, existingBios);
+				if (res.skippedEntries.length > 0) setSkippedEntries((prev) => [...prev, ...res.skippedEntries]);
 				if (res.candidates.length === 0) {
-					setErrorMsg(`Scanned "${safFolder.folderName}" (${safFolder.scannedCount} files) and found no supported ROM files.`);
+					setErrorMsg(`Scanned "${safFolder.folderName}" (${safFolder.scannedCount} files) and found no supported ROM or BIOS files.`);
 					setStep(candidates.length > 0 ? "review" : "pick");
 					return;
 				}
@@ -29992,15 +30749,20 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 				if (res.warnings.length > 0) setWarnings((prev) => [...prev, ...res.warnings]);
 				setStep("review");
 			} catch {
-				setErrorMsg("Unable to open the Android folder picker. You can still select files or a ZIP pack.");
+				setErrorMsg("Unable to open the Android folder picker. You can still select files or a zipped folder.");
 				setStep(candidates.length > 0 ? "review" : "pick");
 			}
 			return;
 		}
 		folderInputRef.current?.click();
 	};
-	const handleSelectZipAction = () => {
+	const handleSelectZipAction = async () => {
 		setErrorMsg(null);
+		const settings = loadBackendSettings();
+		if (nativeAndroid && settings.preferSafImportOnAndroid) {
+			await handleSelectFilesAction();
+			return;
+		}
 		zipInputRef.current?.click();
 	};
 	const handleWebInputPicked = (files, label, inputRef) => {
@@ -30030,18 +30792,41 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 		e.stopPropagation();
 		setIsDragOver(false);
 		const extracted = await extractFilesFromDataTransfer(e.dataTransfer);
-		if (extracted.length > 0) runFileScan(extracted, `Scanning ${extracted.length} dropped item(s)...`);
+		if (extracted.length > 0) runFileScan(extracted, `Unpacking & scanning ${extracted.length} dropped item(s)...`);
 	};
 	const toggleSelect = (id) => {
 		setCandidates((prev) => prev.map((c) => {
 			if (c.id !== id) return c;
 			if (c.status === "duplicate") return c;
-			if (!getEffectiveSystemId(c)) return c;
+			if (c.targetKind === "bios" && c.biosStatus === "invalid_size") return c;
+			if (c.targetKind === "rom" && !getEffectiveSystemId(c)) return c;
 			return {
 				...c,
 				selected: !c.selected
 			};
 		}));
+	};
+	const toggleFolderSelection = (folderName) => {
+		setCandidates((prev) => {
+			const folderReady = prev.filter((c) => c.folderGroup === folderName && c.status === "ready" && (c.targetKind === "bios" || getEffectiveSystemId(c) !== null));
+			if (folderReady.length === 0) return prev;
+			const nextVal = !folderReady.every((c) => c.selected);
+			return prev.map((c) => {
+				if (c.folderGroup === folderName && c.status === "ready" && (c.targetKind === "bios" || getEffectiveSystemId(c) !== null)) return {
+					...c,
+					selected: nextVal
+				};
+				return c;
+			});
+		});
+	};
+	const toggleFolderCollapsed = (folderName) => {
+		setCollapsedFolders((prev) => {
+			const next = new Set(prev);
+			if (next.has(folderName)) next.delete(folderName);
+			else next.add(folderName);
+			return next;
+		});
 	};
 	const handleSystemOverride = (id, systemId) => {
 		setCandidates((prev) => prev.map((c) => {
@@ -30049,16 +30834,43 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 			const wasUnsupported = c.status === "unsupported";
 			return {
 				...c,
+				targetKind: "rom",
 				overrideSystemId: systemId,
 				status: wasUnsupported ? "ready" : c.status,
 				selected: c.status === "duplicate" ? false : true
 			};
 		}));
 	};
+	const handleToggleBinTarget = (id) => {
+		setCandidates((prev) => prev.map((c) => {
+			if (c.id !== id || c.status === "duplicate") return c;
+			if (c.targetKind === "bios") return {
+				...c,
+				targetKind: "rom",
+				overrideSystemId: SystemId.PLAYSTATION,
+				status: "ready",
+				selected: true,
+				headerSummary: "PlayStation Disc / Raw Binary Track"
+			};
+			const validSize = c.sizeBytes === 524288;
+			return {
+				...c,
+				targetKind: "bios",
+				overrideSystemId: SystemId.PLAYSTATION,
+				biosStatus: validSize ? "verified" : "invalid_size",
+				biosModel: validSize ? "PlayStation 512 KB BIOS" : `Unexpected size (${c.sizeBytes.toLocaleString()} bytes, expected 524,288 bytes)`,
+				biosRegion: validSize ? "Size-Verified Local Image" : "Invalid image length",
+				status: validSize ? "ready" : "unsupported",
+				reason: validSize ? void 0 : "PlayStation BIOS images must be exactly 524,288 bytes (512 KB).",
+				selected: validSize,
+				headerSummary: validSize ? "PlayStation 512 KB BIOS · Size-Verified" : "Invalid BIOS size (expected 512 KB)"
+			};
+		}));
+	};
 	const selectAllReady = () => {
 		setCandidates((prev) => prev.map((c) => ({
 			...c,
-			selected: c.status === "ready" && getEffectiveSystemId(c) !== null
+			selected: c.status === "ready" && (c.targetKind === "bios" || getEffectiveSystemId(c) !== null)
 		})));
 	};
 	const clearSelection = () => {
@@ -30067,15 +30879,34 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 			selected: false
 		})));
 	};
-	const selectedCandidates = (0, import_react.useMemo)(() => candidates.filter((c) => c.selected && c.file && c.status !== "duplicate" && getEffectiveSystemId(c) !== null), [candidates]);
-	const readyCount = (0, import_react.useMemo)(() => candidates.filter((c) => c.status === "ready").length, [candidates]);
+	const selectedCandidates = (0, import_react.useMemo)(() => candidates.filter((c) => c.selected && c.file && c.status !== "duplicate" && (c.targetKind === "bios" ? c.biosStatus !== "invalid_size" : getEffectiveSystemId(c) !== null)), [candidates]);
+	const selectedRomCount = (0, import_react.useMemo)(() => selectedCandidates.filter((c) => c.targetKind === "rom").length, [selectedCandidates]);
+	const selectedBiosCount = (0, import_react.useMemo)(() => selectedCandidates.filter((c) => c.targetKind === "bios").length, [selectedCandidates]);
+	const totalRomCount = (0, import_react.useMemo)(() => candidates.filter((c) => c.targetKind === "rom" && c.status === "ready").length, [candidates]);
+	const totalBiosCount = (0, import_react.useMemo)(() => candidates.filter((c) => c.targetKind === "bios" && c.status === "ready").length, [candidates]);
 	const issueCount = (0, import_react.useMemo)(() => candidates.filter((c) => c.status !== "ready").length, [candidates]);
 	const selectedTotalBytes = (0, import_react.useMemo)(() => selectedCandidates.reduce((sum, c) => sum + c.sizeBytes, 0), [selectedCandidates]);
 	const visibleCandidates = (0, import_react.useMemo)(() => {
-		if (queueFilter === "ready") return candidates.filter((c) => c.status === "ready");
+		if (queueFilter === "roms") return candidates.filter((c) => c.targetKind === "rom");
+		if (queueFilter === "bios") return candidates.filter((c) => c.targetKind === "bios");
 		if (queueFilter === "issues") return candidates.filter((c) => c.status !== "ready");
 		return candidates;
 	}, [candidates, queueFilter]);
+	const groupedFolders = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const item of visibleCandidates) {
+			const key = item.folderGroup || "Selected Files";
+			const arr = map.get(key) ?? [];
+			arr.push(item);
+			map.set(key, arr);
+		}
+		return Array.from(map.entries());
+	}, [visibleCandidates]);
+	const commitButtonLabel = (0, import_react.useMemo)(() => {
+		if (selectedRomCount > 0 && selectedBiosCount > 0) return `Import ${selectedRomCount} ROM${selectedRomCount === 1 ? "" : "s"} & ${selectedBiosCount} BIOS`;
+		if (selectedBiosCount > 0) return `Import ${selectedBiosCount} BIOS Image${selectedBiosCount === 1 ? "" : "s"}`;
+		return `Import ${selectedRomCount} ROM${selectedRomCount === 1 ? "" : "s"}`;
+	}, [selectedBiosCount, selectedRomCount]);
 	const handleCommitInstall = async () => {
 		if (selectedCandidates.length === 0) return;
 		setStep("importing");
@@ -30085,7 +30916,8 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 			total: selectedCandidates.length,
 			currentName: selectedCandidates[0].title
 		});
-		const added = [];
+		const addedGames = [];
+		const addedBios = [];
 		const skipped = [];
 		const committedNativePaths = /* @__PURE__ */ new Set();
 		for (let i = 0; i < selectedCandidates.length; i++) {
@@ -30095,8 +30927,28 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 				total: selectedCandidates.length,
 				currentName: item.title
 			});
+			if (!item.file) {
+				skipped.push({
+					fileName: item.fileName,
+					reason: "File payload missing from staged queue."
+				});
+				continue;
+			}
+			if (item.targetKind === "bios") {
+				try {
+					const biosEntry = await gameRepository.importBiosFile(item.file, getEffectiveSystemId(item) ?? SystemId.PLAYSTATION);
+					addedBios.push(biosEntry);
+					if (item.nativeStoragePath) committedNativePaths.add(item.nativeStoragePath);
+				} catch {
+					skipped.push({
+						fileName: item.fileName,
+						reason: "Failed to store BIOS image in offline BIOS Vault."
+					});
+				}
+				continue;
+			}
 			const sysId = getEffectiveSystemId(item);
-			if (!item.file || !sysId) {
+			if (!sysId) {
 				skipped.push({
 					fileName: item.fileName,
 					reason: "No target console selected."
@@ -30114,7 +30966,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 					nativeStoragePath: item.nativeStoragePath
 				});
 				if (report.imported.length > 0) {
-					added.push(...report.imported);
+					addedGames.push(...report.imported);
 					if (item.nativeStoragePath) committedNativePaths.add(item.nativeStoragePath);
 				}
 				if (report.skipped.length > 0) skipped.push(...report.skipped);
@@ -30128,22 +30980,102 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 		setImportProgress({
 			done: selectedCandidates.length,
 			total: selectedCandidates.length,
-			currentName: "Finalizing library..."
+			currentName: "Finalizing offline storage..."
 		});
 		await cleanupUncommittedAndroidFiles(candidates, committedNativePaths);
 		await onImportComplete();
-		setInstalledGames(added);
+		setInstalledGames(addedGames);
+		setInstalledBios(addedBios);
 		setImportSkipped(skipped);
 		setCandidates([]);
+		setSkippedEntries([]);
 		setStep("complete");
 	};
 	const firstPlayableInstalled = (0, import_react.useMemo)(() => installedGames.find((g) => g.systemId === SystemId.NES) ?? null, [installedGames]);
+	const renderCandidateRow = (item) => {
+		const effectiveSys = getEffectiveSystemId(item);
+		const playable = isCandidatePlayable(item);
+		const isDup = item.status === "duplicate";
+		const isBios = item.targetKind === "bios";
+		const disabledCheckbox = isDup || (isBios ? item.biosStatus === "invalid_size" : !effectiveSys);
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: `px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${item.selected ? "bg-[#0E1638]" : "bg-[#0A102B]/90 opacity-85"}`,
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-start gap-2.5 min-w-0 flex-1",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+					className: "min-h-[44px] min-w-[44px] -m-2 flex items-center justify-center cursor-pointer shrink-0",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "checkbox",
+						checked: item.selected,
+						disabled: disabledCheckbox,
+						onChange: () => toggleSelect(item.id),
+						"aria-label": `Select ${item.title}`,
+						className: "w-4 h-4 accent-amber-400 rounded cursor-pointer disabled:opacity-40"
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "min-w-0 space-y-0.5 flex-1",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-sm font-semibold text-white truncate",
+							children: item.title
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-[11px] font-mono text-slate-300 truncate tabular-nums",
+							children: [
+								item.sourcePath,
+								" · ",
+								formatBytes(item.sizeBytes)
+							]
+						}),
+						item.status === "duplicate" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-[11px] text-amber-300 flex items-center gap-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.reason })]
+						}) : item.status === "unsupported" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-[11px] text-rose-300 flex items-center gap-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.reason })]
+						}) : isBios ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-[11px] text-sky-300 flex items-center gap-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["BIOS Vault · ", item.headerSummary] })]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: `text-[11px] flex items-center gap-1.5 ${playable ? "text-emerald-300" : "text-slate-200"}`,
+							children: playable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Ready to Play · ", item.headerSummary] })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5 shrink-0 text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Catalog Only · ", item.headerSummary] })] })
+						})
+					]
+				})]
+			}), !isDup && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-center gap-2 shrink-0 pl-9 sm:pl-0",
+				children: [item.canToggleBiosMode && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: () => handleToggleBinTarget(item.id),
+					className: "min-h-[40px] px-2.5 py-1.5 text-xs font-semibold text-sky-200 bg-[#080D24] border-2 border-sky-400/40 hover:border-amber-400 rounded-lg whitespace-nowrap shrink-0 transition-colors",
+					children: isBios ? "Use as PS1 Disc" : "Use as BIOS"
+				}), isBios ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "text-xs font-mono font-semibold text-sky-300 whitespace-nowrap",
+					children: "PlayStation BIOS"
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					"aria-label": `Console for ${item.title}`,
+					value: effectiveSys ?? "",
+					onChange: (e) => {
+						if (e.target.value) handleSystemOverride(item.id, e.target.value);
+					},
+					className: "min-h-[40px] px-2.5 py-1.5 text-xs font-medium text-white bg-[#080D24] border-2 border-slate-300/35 rounded-lg focus:border-amber-400",
+					children: [!effectiveSys && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: "",
+						children: "Choose console..."
+					}), SYSTEM_CATALOG.map((sys) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: sys.id,
+						children: sys.shortName
+					}, sys.id))]
+				})]
+			})]
+		}, item.id);
+	};
 	if (!open) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-labelledby": "rom-installer-title",
-		className: "fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#06091A]/80 backdrop-blur-sm md:p-6",
+		className: "fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#06091A]/85 backdrop-blur-sm md:p-6",
 		onClick: (e) => {
 			if (e.target === e.currentTarget) handleClose();
 		},
@@ -30152,8 +31084,8 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 				ref: fileInputRef,
 				type: "file",
 				multiple: true,
-				accept: ALL_SUPPORTED_EXTENSIONS.join(","),
-				onChange: (e) => handleWebInputPicked(e.target.files, "Scanning selected ROM files...", fileInputRef),
+				accept: [...ALL_SUPPORTED_EXTENSIONS, ".rom"].join(","),
+				onChange: (e) => handleWebInputPicked(e.target.files, "Scanning selected ROM & BIOS files...", fileInputRef),
 				className: "hidden"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -30161,7 +31093,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 				type: "file",
 				multiple: true,
 				webkitdirectory: "",
-				onChange: (e) => handleWebInputPicked(e.target.files, "Scanning folder for ROM files...", folderInputRef),
+				onChange: (e) => handleWebInputPicked(e.target.files, "Scanning folder and nested ZIPs...", folderInputRef),
 				className: "hidden"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -30169,7 +31101,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 				type: "file",
 				multiple: true,
 				accept: ".zip,application/zip",
-				onChange: (e) => handleWebInputPicked(e.target.files, "Inspecting & unpacking ZIP archive...", zipInputRef),
+				onChange: (e) => handleWebInputPicked(e.target.files, "Unzipping folder & nested archives...", zipInputRef),
 				className: "hidden"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -30188,20 +31120,20 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 					if (e.currentTarget === e.target) setIsDragOver(false);
 				},
 				onDrop: (e) => void handleDropInsideModal(e),
-				className: `relative w-full md:max-w-3xl max-h-[92vh] md:max-h-[88vh] flex flex-col rounded-t-2xl md:rounded-xl retro-panel border shadow-2xl overflow-hidden transition-colors ${isDragOver ? "border-amber-400" : "border-sky-400/35"}`,
+				className: `relative w-full md:max-w-4xl max-h-[92vh] md:max-h-[88vh] flex flex-col rounded-t-2xl md:rounded-xl bg-[#090D22] border-2 shadow-2xl overflow-hidden transition-colors ${isDragOver ? "border-amber-400" : "border-slate-300/45"}`,
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "md:hidden pt-2.5 pb-1 flex justify-center",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-10 h-1.5 rounded-full bg-white/25" })
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-10 h-1.5 rounded-full bg-white/30" })
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "px-5 py-3.5 border-b border-white/[0.12] bg-[#080C1F]/70 flex items-center justify-between gap-4",
+						className: "px-5 py-3.5 border-b border-white/20 bg-[#070B1E] flex items-center justify-between gap-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "min-w-0",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 								id: "rom-installer-title",
 								className: "text-lg font-bold text-white tracking-tight truncate",
-								children: "Guided ROM Installer"
+								children: "Unzip & Install ROMs / BIOS"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "mt-0.5 text-xs text-slate-300 flex flex-wrap items-center gap-1.5",
 								children: [
@@ -30215,7 +31147,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: step === "scanning" || step === "review" ? "text-amber-300 font-semibold" : "",
-										children: "2. Review ROMs"
+										children: "2. Preview Contents"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										"aria-hidden": "true",
@@ -30223,7 +31155,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: step === "importing" || step === "complete" ? "text-amber-300 font-semibold" : "",
-										children: "3. Install Offline"
+										children: "3. Import Offline"
 									})
 								]
 							})]
@@ -30231,8 +31163,8 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 							type: "button",
 							disabled: step === "importing",
 							onClick: handleClose,
-							"aria-label": "Close ROM Installer",
-							className: "min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08] disabled:opacity-40 transition-colors shrink-0",
+							"aria-label": "Close ROM & Archive Installer",
+							className: "min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-200 hover:text-white hover:bg-white/[0.1] disabled:opacity-40 transition-colors shrink-0",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-5 h-5" })
 						})]
 					}),
@@ -30240,78 +31172,78 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 						className: "flex-1 overflow-y-auto p-5 space-y-5",
 						children: [
 							errorMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "p-3 rounded-lg bg-amber-950/75 border border-amber-400/45 text-xs text-amber-100 flex items-start gap-2.5",
+								className: "p-3.5 rounded-lg bg-amber-950/85 border-2 border-amber-400/55 text-xs text-amber-100 flex items-start gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4 text-amber-300 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: errorMsg })]
 							}),
 							step === "pick" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-5",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "grid grid-cols-1 md:grid-cols-3 gap-3",
+										className: "grid grid-cols-1 md:grid-cols-3 gap-3.5",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
-												onClick: () => void handleSelectFilesAction(),
-												className: "min-h-[112px] p-4 rounded-xl retro-panel-deep border border-white/[0.12] hover:border-amber-400/75 text-left flex flex-col justify-between gap-3 transition-colors group",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilePlus2, { className: "w-6 h-6 text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												onClick: () => void handleSelectZipAction(),
+												className: "min-h-[124px] p-4 rounded-xl bg-[#0A102B] border-2 border-amber-400/65 hover:border-amber-300 text-left flex flex-col justify-between gap-3 transition-colors group",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "w-6 h-6 text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "text-sm font-bold text-white group-hover:text-amber-200",
-													children: "Select ROM Files"
+													children: "Unzip Folder (.zip)"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "mt-1 text-xs text-slate-300 leading-snug",
-													children: nativeAndroid ? "Pick one or more ROMs using Android Storage Access." : "Pick individual .nes, .sfc, .md, .gb, .gba, or .zip files."
+													className: "mt-1 text-xs text-slate-200 leading-snug",
+													children: "Unpacks subfolders, nested ZIPs, ROMs, and PlayStation BIOS images for preview."
 												})] })]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												onClick: () => void handleSelectFolderAction(),
-												className: "min-h-[112px] p-4 rounded-xl retro-panel-deep border border-white/[0.12] hover:border-amber-400/75 text-left flex flex-col justify-between gap-3 transition-colors group",
+												className: "min-h-[124px] p-4 rounded-xl bg-[#0A102B] border-2 border-slate-300/35 hover:border-amber-400 text-left flex flex-col justify-between gap-3 transition-colors group",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderOpen, { className: "w-6 h-6 text-sky-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "text-sm font-bold text-white group-hover:text-amber-200",
 													children: "Import a Folder"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 													className: "mt-1 text-xs text-slate-300 leading-snug",
-													children: nativeAndroid ? "Scan a ROMs folder on internal storage or SD card." : "Scan an entire folder and subfolders automatically."
+													children: nativeAndroid ? "Scan a ROMs folder on internal storage or SD card." : "Scan an unzipped folder, subfolders, and any ZIPs inside."
 												})] })]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
-												onClick: handleSelectZipAction,
-												className: "min-h-[112px] p-4 rounded-xl retro-panel-deep border border-white/[0.12] hover:border-amber-400/75 text-left flex flex-col justify-between gap-3 transition-colors group",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Archive, { className: "w-6 h-6 text-emerald-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												onClick: () => void handleSelectFilesAction(),
+												className: "min-h-[124px] p-4 rounded-xl bg-[#0A102B] border-2 border-slate-300/35 hover:border-amber-400 text-left flex flex-col justify-between gap-3 transition-colors group",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilePlus2, { className: "w-6 h-6 text-emerald-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "text-sm font-bold text-white group-hover:text-amber-200",
-													children: "Unpack a ZIP Pack"
+													children: "Select Individual Files"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 													className: "mt-1 text-xs text-slate-300 leading-snug",
-													children: "Extract multi-game console .zip packs into individual titles."
+													children: nativeAndroid ? "Pick ROMs, BIOS .bin, or .zip packs via Android Storage Access." : "Pick individual .nes, .sfc, .md, .gb, .gba, .bin, or .zip files."
 												})] })]
 											})
 										]
 									}),
 									!nativeAndroid && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: `p-4 rounded-xl border border-dashed text-center transition-colors ${isDragOver ? "border-amber-400 bg-amber-400/10" : "border-white/20 bg-[#080C1F]/40"}`,
+										className: `p-4 rounded-xl border-2 border-dashed text-center transition-colors ${isDragOver ? "border-amber-400 bg-amber-400/15" : "border-slate-300/35 bg-[#070B1E]"}`,
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-center gap-2 text-xs font-semibold text-slate-200",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-4 h-4 text-amber-300" }), "Drag & drop ROM files, folders, or .zip packs directly here"]
+											className: "flex items-center justify-center gap-2 text-xs font-semibold text-white",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-4 h-4 text-amber-300" }), "Drag & drop any zipped folder (.zip), ROM folder, or BIOS file here"]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "mt-1 text-[11px] text-slate-400",
-											children: "Files stay 100% private on your device. Duplicates are skipped automatically via SHA-256."
+											className: "mt-1 text-[11px] text-slate-300",
+											children: "Unpacks nested ZIPs up to 3 levels offline · Arcade romsets stay intact · Duplicates blocked via SHA-256"
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "pt-3 border-t border-white/[0.1] space-y-3",
+										className: "pt-3 border-t border-white/15 space-y-3",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "flex flex-wrap items-baseline justify-between gap-2",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 													className: "text-xs font-bold text-amber-200",
-													children: "Supported Systems & Playability"
+													children: "Supported Systems & BIOS Vault"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "text-[11px] text-slate-300",
-													children: "NES + Vector Pulse ready to play · Other systems cataloged offline"
+													children: "NES playable now · PlayStation 512 KB BIOS validated offline"
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "divide-y divide-white/[0.06] rounded-lg retro-panel-deep text-xs",
+												className: "divide-y divide-white/10 rounded-lg bg-[#0A102B] border-2 border-slate-300/30 text-xs",
 												children: SYSTEM_CATALOG.map((sys) => {
 													const playable = sys.id === SystemId.NES;
 													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -30322,7 +31254,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 																className: "font-semibold text-white",
 																children: sys.shortName
 															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "font-mono text-[11px] text-slate-400 truncate",
+																className: "font-mono text-[11px] text-slate-300 truncate",
 																children: sys.extensions.join(", ")
 															})]
 														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -30347,7 +31279,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 													disabled: biosBusy,
 													onClick: () => biosInputRef.current?.click(),
 													className: "min-h-[44px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-3.5 h-3.5 text-sky-300" }), biosBusy ? "Validating BIOS..." : "Import PlayStation BIOS"]
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-3.5 h-3.5 text-sky-300" }), biosBusy ? "Validating BIOS..." : "Import Single PS1 BIOS"]
 												})]
 											})
 										]
@@ -30362,14 +31294,34 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 										className: "text-sm font-bold text-white",
 										children: scanLabel
 									}),
-									scanProgress.total > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-xs font-mono text-slate-300 tabular-nums",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-xs font-mono text-slate-300 tabular-nums flex flex-wrap items-center justify-center gap-2",
 										children: [
-											"Inspecting ",
-											scanProgress.done,
-											" of ",
-											scanProgress.total,
-											" files"
+											scanProgress.total > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+												"Source ",
+												Math.min(scanProgress.done + 1, scanProgress.total),
+												" of",
+												" ",
+												scanProgress.total
+											] }),
+											scanProgress.unpackedZips > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [scanProgress.unpackedZips, " ZIP unpacked"] })] }),
+											scanProgress.romCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-emerald-300",
+												children: [scanProgress.romCount, " ROMs"]
+											})] }),
+											scanProgress.biosCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-sky-300",
+												children: [scanProgress.biosCount, " BIOS"]
+											})] })
 										]
 									})
 								]
@@ -30378,21 +31330,74 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 								className: "space-y-4",
 								children: [
 									warnings.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "p-3 rounded-lg bg-sky-950/60 border border-sky-400/35 text-xs text-sky-100 space-y-1",
+										className: "p-3 rounded-lg bg-[#0C1838] border-2 border-sky-400/45 text-xs text-sky-100 space-y-1",
 										children: warnings.map((w, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: w }, idx))
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-2 font-mono tabular-nums",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "text-emerald-300 font-semibold",
+													children: [
+														totalRomCount,
+														" ROM",
+														totalRomCount === 1 ? "" : "s",
+														" ready"
+													]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													children: "·"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "text-sky-300 font-semibold",
+													children: [totalBiosCount, " BIOS ready"]
+												}),
+												issueCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													children: "·"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "text-amber-300",
+													children: [issueCount, " duplicate/issue"]
+												})] }),
+												skippedEntries.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													children: "·"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "text-slate-300",
+													children: [skippedEntries.length, " non-game skipped"]
+												})] })
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "inline-flex items-center gap-1 p-1 rounded-lg bg-[#070B1E] border border-slate-300/30",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => setPreviewLayout("folders"),
+												className: `min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 ${previewLayout === "folders" ? "bg-amber-400 text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Folder, { className: "w-3.5 h-3.5" }), "By Folder"]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => setPreviewLayout("flat"),
+												className: `min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded transition-colors whitespace-nowrap shrink-0 ${previewLayout === "flat" ? "bg-amber-400 text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(List, { className: "w-3.5 h-3.5" }), "Flat List"]
+											})]
+										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "inline-flex items-center gap-1 p-1 retro-panel-deep rounded-lg self-start",
+											className: "inline-flex flex-wrap items-center gap-1 p-1 bg-[#070B1E] border border-slate-300/30 rounded-lg self-start",
 											children: [
 												["all", `All (${candidates.length})`],
-												["ready", `Ready (${readyCount})`],
-												["issues", `Duplicates & Skipped (${issueCount})`]
+												["roms", `ROMs (${candidates.filter((c) => c.targetKind === "rom").length})`],
+												["bios", `BIOS (${candidates.filter((c) => c.targetKind === "bios").length})`],
+												["issues", `Issues (${issueCount})`]
 											].map(([key, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												type: "button",
 												onClick: () => setQueueFilter(key),
-												className: `min-h-[36px] px-2.5 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap tabular-nums ${queueFilter === key ? "bg-amber-400 text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
+												className: `min-h-[36px] px-2.5 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums ${queueFilter === key ? "bg-amber-400 text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
 												children: label
 											}, key))
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -30401,94 +31406,119 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
 													onClick: selectAllReady,
-													className: "px-2.5 py-1.5 text-amber-200 hover:text-amber-100 font-semibold whitespace-nowrap",
+													className: "min-h-[36px] px-2.5 py-1 text-amber-200 hover:text-amber-100 font-semibold whitespace-nowrap shrink-0",
 													children: "Select Ready"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
 													onClick: clearSelection,
-													className: "px-2.5 py-1.5 text-slate-300 hover:text-white font-medium whitespace-nowrap",
+													className: "min-h-[36px] px-2.5 py-1 text-slate-300 hover:text-white font-medium whitespace-nowrap shrink-0",
 													children: "Deselect All"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 													type: "button",
 													onClick: () => setStep("pick"),
-													className: "retro-btn-cobalt px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap",
+													className: "min-h-[36px] retro-btn-cobalt px-3 py-1 text-xs font-semibold text-white rounded-md whitespace-nowrap shrink-0",
 													children: "+ Add More"
 												})
 											]
 										})]
 									}),
 									visibleCandidates.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "p-6 rounded-xl retro-panel-deep text-center text-xs text-slate-300",
-										children: "No files match this filter."
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "divide-y divide-white/[0.08] rounded-xl retro-panel-deep overflow-hidden",
-										children: visibleCandidates.map((item) => {
-											const effectiveSys = getEffectiveSystemId(item);
-											const playable = isCandidatePlayable(item);
-											const isDup = item.status === "duplicate";
+										className: "p-6 rounded-xl bg-[#0A102B] border-2 border-slate-300/30 text-center text-xs text-slate-300",
+										children: "No unpacked items match this filter."
+									}) : previewLayout === "folders" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "space-y-3",
+										children: groupedFolders.map(([folderName, folderItems]) => {
+											const isCollapsed = collapsedFolders.has(folderName);
+											const folderReady = folderItems.filter((c) => c.status === "ready" && (c.targetKind === "bios" || getEffectiveSystemId(c) !== null));
+											const selectedInFolder = folderReady.filter((c) => c.selected).length;
+											const allFolderSelected = folderReady.length > 0 && selectedInFolder === folderReady.length;
 											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: `p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${item.selected ? "bg-white/[0.03]" : "opacity-80"}`,
+												className: "rounded-xl bg-[#0A102B] border-2 border-slate-300/35 overflow-hidden",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-start gap-2.5 min-w-0 flex-1",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														className: "min-h-[44px] min-w-[44px] -m-2 flex items-center justify-center cursor-pointer shrink-0",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-															type: "checkbox",
-															checked: item.selected,
-															disabled: isDup || !effectiveSys,
-															onChange: () => toggleSelect(item.id),
-															"aria-label": `Select ${item.title}`,
-															className: "w-4 h-4 accent-amber-400 rounded cursor-pointer disabled:opacity-40"
-														})
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "min-w-0 space-y-0.5 flex-1",
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																className: "text-sm font-semibold text-white truncate",
-																children: item.title
-															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																className: "text-[11px] font-mono text-slate-400 truncate tabular-nums",
-																children: [
-																	item.sourcePath,
-																	" · ",
-																	formatBytes(item.sizeBytes)
-																]
-															}),
-															item.status === "duplicate" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																className: "text-[11px] text-amber-300 flex items-center gap-1",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.reason })]
-															}) : item.status === "unsupported" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-																className: "text-[11px] text-rose-300 flex items-center gap-1",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.reason })]
-															}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-																className: `text-[11px] flex items-center gap-1.5 ${playable ? "text-emerald-300" : "text-slate-300"}`,
-																children: playable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Ready to Play · ", item.headerSummary] })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5 shrink-0 text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Catalog Only · ", item.headerSummary] })] })
+													className: "px-3.5 py-2.5 bg-[#070B1E] border-b border-white/15 flex items-center justify-between gap-3",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-center gap-2 min-w-0 flex-1",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+															className: "min-h-[40px] min-w-[40px] -m-1.5 flex items-center justify-center cursor-pointer shrink-0",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+																type: "checkbox",
+																checked: allFolderSelected,
+																disabled: folderReady.length === 0,
+																onChange: () => toggleFolderSelection(folderName),
+																"aria-label": `Select all in ${folderName}`,
+																className: "w-4 h-4 accent-amber-400 rounded cursor-pointer disabled:opacity-35"
 															})
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => toggleFolderCollapsed(folderName),
+															className: "min-h-[36px] flex items-center gap-2 min-w-0 text-left flex-1 group",
+															children: [
+																isCollapsed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4 text-slate-300 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4 text-amber-300 shrink-0" }),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Folder, { className: "w-4 h-4 text-sky-300 shrink-0" }),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "text-xs font-mono font-bold text-white group-hover:text-amber-200 truncate",
+																	children: folderName
+																})
+															]
+														})]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-[11px] font-mono text-slate-300 tabular-nums whitespace-nowrap shrink-0",
+														children: [
+															selectedInFolder,
+															"/",
+															folderItems.length,
+															" selected"
 														]
 													})]
-												}), !isDup && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "shrink-0 pl-9 sm:pl-0",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-														"aria-label": `Console for ${item.title}`,
-														value: effectiveSys ?? "",
-														onChange: (e) => {
-															if (e.target.value) handleSystemOverride(item.id, e.target.value);
-														},
-														className: "min-h-[40px] px-2.5 py-1.5 text-xs font-medium text-white bg-[#0A0F28] border border-sky-400/30 rounded-lg focus:border-amber-400",
-														children: [!effectiveSys && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "",
-															children: "Choose console..."
-														}), SYSTEM_CATALOG.map((sys) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: sys.id,
-															children: sys.shortName
-														}, sys.id))]
-													})
+												}), !isCollapsed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "divide-y divide-white/10",
+													children: folderItems.map(renderCandidateRow)
 												})]
-											}, item.id);
+											}, folderName);
 										})
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "divide-y divide-white/10 rounded-xl bg-[#0A102B] border-2 border-slate-300/35 overflow-hidden",
+										children: visibleCandidates.map(renderCandidateRow)
+									}),
+									skippedEntries.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "rounded-xl bg-[#070B1E] border-2 border-slate-300/25 overflow-hidden",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => setShowSkippedDrawer((v) => !v),
+											className: "w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-slate-200 hover:text-white transition-colors",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-2 font-semibold",
+												children: [
+													showSkippedDrawer ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4 text-amber-300" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4 text-slate-400" }),
+													"Skipped archive files (",
+													skippedEntries.length,
+													")"
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[11px] text-slate-400",
+												children: "Non-ROM / non-BIOS files excluded from import"
+											})]
+										}), showSkippedDrawer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "divide-y divide-white/10 border-t border-white/10",
+											children: skippedEntries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "px-4 py-2 flex items-center justify-between gap-3 text-[11px]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "min-w-0",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "font-mono text-slate-200 truncate",
+														children: entry.sourcePath
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "text-slate-400",
+														children: entry.reason
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "font-mono text-slate-400 tabular-nums whitespace-nowrap shrink-0",
+													children: formatBytes(entry.sizeBytes)
+												})]
+											}, entry.id))
+										})]
 									})
 								]
 							}),
@@ -30498,13 +31528,13 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-8 h-8 text-amber-300 mx-auto" }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 										className: "text-base font-bold text-white",
-										children: "Installing to Offline Storage"
+										children: "Importing to Offline Storage"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 										className: "mt-1 text-xs text-slate-300 truncate",
 										children: importProgress.currentName
 									})] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "w-full h-2.5 rounded-full bg-white/10 overflow-hidden",
+										className: "w-full h-2.5 rounded-full bg-white/15 overflow-hidden",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "h-full bg-amber-400 transition-all duration-150",
 											style: { width: `${importProgress.total > 0 ? Math.round(importProgress.done / importProgress.total * 100) : 0}%` }
@@ -30516,7 +31546,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 											importProgress.done,
 											" / ",
 											importProgress.total,
-											" ROMs saved"
+											" items saved"
 										]
 									})
 								]
@@ -30525,26 +31555,49 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 								className: "space-y-4 py-2",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-4 rounded-xl bg-emerald-950/50 border border-emerald-400/40 flex items-start gap-3",
+										className: "p-4 rounded-xl bg-emerald-950/60 border-2 border-emerald-400/50 flex items-start gap-3",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-6 h-6 text-emerald-400 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "space-y-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-base font-bold text-white",
-												children: [
-													"Installed ",
-													installedGames.length,
-													" ",
-													installedGames.length === 1 ? "game" : "games",
-													" to offline storage"
-												]
+												children: installedGames.length > 0 && installedBios.length > 0 ? `Imported ${installedGames.length} ROM${installedGames.length === 1 ? "" : "s"} & ${installedBios.length} BIOS image${installedBios.length === 1 ? "" : "s"}` : installedBios.length > 0 ? `Imported ${installedBios.length} BIOS image${installedBios.length === 1 ? "" : "s"} to BIOS Vault` : `Imported ${installedGames.length} ${installedGames.length === 1 ? "game" : "games"} to offline storage`
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 												className: "text-xs text-slate-200",
-												children: installedGames.length > 0 ? "Your ROMs are verified with SHA-256 checksums and ready on your CLASSIC ARCADE shelf — even without internet access." : "No new ROMs were added."
+												children: "All imported files are SHA-256 verified and stored locally on this device for offline use."
 											})]
 										})]
 									}),
+									installedBios.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "divide-y divide-white/10 rounded-xl bg-[#0A102B] border-2 border-sky-400/40",
+										children: installedBios.map((bios) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "min-w-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "font-semibold text-white truncate flex items-center gap-1.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-3.5 h-3.5 text-sky-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "truncate",
+														children: bios.fileName
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "text-[11px] font-mono text-sky-200 tabular-nums",
+													children: [
+														bios.detectedModel,
+														" · ",
+														bios.region,
+														" ·",
+														" ",
+														formatBytes(bios.sizeBytes)
+													]
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[11px] font-semibold text-emerald-300 whitespace-nowrap",
+												children: "BIOS Vault"
+											})]
+										}, bios.id))
+									}),
 									installedGames.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "divide-y divide-white/[0.08] rounded-xl retro-panel-deep",
+										className: "divide-y divide-white/10 rounded-xl bg-[#0A102B] border-2 border-slate-300/35",
 										children: [installedGames.slice(0, 8).map((game) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -30553,7 +31606,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 													className: "font-semibold text-white truncate",
 													children: game.title
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "text-[11px] font-mono text-slate-400 tabular-nums",
+													className: "text-[11px] font-mono text-slate-300 tabular-nums",
 													children: [
 														SYSTEM_BY_ID[game.systemId].shortName,
 														" ·",
@@ -30567,14 +31620,14 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 													handleClose();
 													onLaunchGame(game);
 												},
-												className: "min-h-[36px] retro-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0",
+												className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3 h-3 fill-current" }), "Play Now"]
 											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "text-[11px] text-slate-300 whitespace-nowrap",
 												children: "Shelved"
 											})]
 										}, game.id)), installedGames.length > 8 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "px-3.5 py-2 text-[11px] text-slate-400 tabular-nums",
+											className: "px-3.5 py-2 text-[11px] text-slate-300 tabular-nums",
 											children: [
 												"+ ",
 												installedGames.length - 8,
@@ -30583,7 +31636,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 										})]
 									}),
 									importSkipped.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "p-3 rounded-lg bg-amber-950/60 border border-amber-400/35 text-xs text-amber-100 space-y-1",
+										className: "p-3 rounded-lg bg-amber-950/75 border-2 border-amber-400/45 text-xs text-amber-100 space-y-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "font-semibold",
 											children: [
@@ -30594,7 +31647,7 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 												":"
 											]
 										}), importSkipped.slice(0, 4).map((s, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[11px] text-amber-200/90",
+											className: "text-[11px] text-amber-200",
 											children: [
 												s.fileName,
 												" — ",
@@ -30607,16 +31660,16 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 						]
 					}),
 					step === "review" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "px-5 py-3.5 border-t border-white/[0.12] bg-[#080C1F]/85 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+						className: "px-5 py-3.5 border-t border-white/20 bg-[#070B1E] flex flex-col sm:flex-row sm:items-center justify-between gap-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center justify-between sm:justify-start gap-3 text-xs",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setStep("pick"),
-								className: "min-h-[44px] inline-flex items-center gap-1 text-slate-300 hover:text-white font-medium whitespace-nowrap",
+								className: "min-h-[44px] inline-flex items-center gap-1 text-slate-200 hover:text-white font-medium whitespace-nowrap",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-3.5 h-3.5" }), "Back"]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-slate-300 font-mono tabular-nums",
+								className: "text-slate-200 font-mono tabular-nums",
 								children: [
 									selectedCandidates.length,
 									" selected ·",
@@ -30629,51 +31682,57 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 							disabled: selectedCandidates.length === 0,
 							onClick: () => void handleCommitInstall(),
 							className: "min-h-[48px] sm:min-h-[44px] w-full sm:w-auto retro-btn-gold inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold rounded-lg disabled:opacity-50 whitespace-nowrap",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }),
-								"Install ",
-								selectedCandidates.length,
-								" ",
-								selectedCandidates.length === 1 ? "ROM" : "ROMs"
-							]
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), commitButtonLabel]
 						})]
 					}),
 					step === "complete" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "px-5 py-3.5 border-t border-white/[0.12] bg-[#080C1F]/85 flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => resetModal(),
-							className: "min-h-[44px] retro-btn-cobalt px-4 py-2 text-xs font-semibold text-white rounded-lg whitespace-nowrap",
-							children: "Install More ROMs"
-						}), firstPlayableInstalled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => {
-								handleClose();
-								onOpenLibrary();
-							},
-							className: "min-h-[44px] retro-btn-cobalt px-4 py-2 text-xs font-semibold text-amber-200 rounded-lg whitespace-nowrap",
-							children: "Open Library"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => {
-								handleClose();
-								onLaunchGame(firstPlayableInstalled);
-							},
-							className: "min-h-[48px] sm:min-h-[44px] retro-btn-gold inline-flex items-center justify-center gap-1.5 px-5 py-2 text-xs font-bold rounded-lg whitespace-nowrap",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }),
-								"Play ",
-								firstPlayableInstalled.title
-							]
-						})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => {
-								handleClose();
-								onOpenLibrary();
-							},
-							className: "min-h-[48px] sm:min-h-[44px] retro-btn-gold px-5 py-2 text-xs font-bold rounded-lg whitespace-nowrap",
-							children: "Go to Library"
-						})]
+						className: "px-5 py-3.5 border-t border-white/20 bg-[#070B1E] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => resetModal(),
+								className: "min-h-[44px] retro-btn-cobalt px-4 py-2 text-xs font-semibold text-white rounded-lg whitespace-nowrap",
+								children: "Unzip Another Pack"
+							}),
+							installedBios.length > 0 && onOpenCoresAndBios && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => {
+									handleClose();
+									onOpenCoresAndBios();
+								},
+								className: "min-h-[44px] retro-btn-cobalt px-4 py-2 text-xs font-semibold text-sky-200 rounded-lg whitespace-nowrap",
+								children: "Open Cores & BIOS"
+							}),
+							firstPlayableInstalled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => {
+									handleClose();
+									onOpenLibrary();
+								},
+								className: "min-h-[44px] retro-btn-cobalt px-4 py-2 text-xs font-semibold text-amber-200 rounded-lg whitespace-nowrap",
+								children: "Open Library"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									handleClose();
+									onLaunchGame(firstPlayableInstalled);
+								},
+								className: "min-h-[48px] sm:min-h-[44px] retro-btn-gold inline-flex items-center justify-center gap-1.5 px-5 py-2 text-xs font-bold rounded-lg whitespace-nowrap",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }),
+									"Play ",
+									firstPlayableInstalled.title
+								]
+							})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => {
+									handleClose();
+									onOpenLibrary();
+								},
+								className: "min-h-[48px] sm:min-h-[44px] retro-btn-gold px-5 py-2 text-xs font-bold rounded-lg whitespace-nowrap",
+								children: "Go to Library"
+							})
+						]
 					})
 				]
 			})
@@ -30681,189 +31740,923 @@ function RomInstallerModal({ open, existingGames, initialDroppedItems, onConsume
 	});
 }
 // src/components/SystemCatalogView.tsx
-function SystemCatalogView({ games, biosList, onSelectSystemLibrary, onImportForSystem, onCreateHomebrewSample }) {
-	const [expandedIndex, setExpandedIndex] = (0, import_react.useState)(0);
+function SystemCatalogView({ selectedSystemId, onSelectSystem, games, biosList, onLaunchGame, onInspectGame, onToggleFavorite, onImportForSystem, onImportBios, onDeleteBios, onImportRemoteFile, onCreateHomebrewSample, onLaunchDiagnosticCore }) {
+	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
 	const [failedImages, setFailedImages] = (0, import_react.useState)(/* @__PURE__ */ new Set());
-	const cardRefs = (0, import_react.useRef)({});
-	const hasPsxBios = biosList.some((b) => b.systemId === SystemId.PLAYSTATION && b.status === "verified");
-	const stepSystem = (delta) => {
-		setExpandedIndex((idx) => (idx + delta + SYSTEM_CATALOG.length) % SYSTEM_CATALOG.length);
-	};
+	const [emuItems, setEmuItems] = (0, import_react.useState)([]);
+	const [busyEmuId, setBusyEmuId] = (0, import_react.useState)(null);
+	const [bulkInstalling, setBulkInstalling] = (0, import_react.useState)(null);
+	const [importedEmuIds, setImportedEmuIds] = (0, import_react.useState)(/* @__PURE__ */ new Set());
+	const [sampleBusy, setSampleBusy] = (0, import_react.useState)(false);
+	const [biosBusy, setBiosBusy] = (0, import_react.useState)(false);
+	const [emulatorDetailsOpen, setEmulatorDetailsOpen] = (0, import_react.useState)(false);
+	const [expandedGameId, setExpandedGameId] = (0, import_react.useState)(null);
+	const [showAllGames, setShowAllGames] = (0, import_react.useState)(false);
+	const [homebrewOpen, setHomebrewOpen] = (0, import_react.useState)(true);
+	const [showAllHomebrew, setShowAllHomebrew] = (0, import_react.useState)(false);
+	const [expandedHomebrewId, setExpandedHomebrewId] = (0, import_react.useState)(null);
+	const biosInputRef = (0, import_react.useRef)(null);
+	const selectedIndex = (0, import_react.useMemo)(() => Math.max(0, SYSTEM_CATALOG.findIndex((s) => s.id === selectedSystemId)), [selectedSystemId]);
+	const system = SYSTEM_BY_ID[selectedSystemId] ?? SYSTEM_CATALOG[0];
+	const connectedCore = (0, import_react.useMemo)(() => getCoreForSystem(system.id), [system.id]);
+	const coreRunnable = isCoreRunnable(system.id);
 	(0, import_react.useEffect)(() => {
-		const activeSys = SYSTEM_CATALOG[expandedIndex];
-		if (!activeSys) return;
-		const node = cardRefs.current[activeSys.id];
-		if (node) node.scrollIntoView({
-			behavior: "smooth",
-			inline: "center",
-			block: "nearest"
+		setSearchQuery("");
+		setExpandedGameId(null);
+		setShowAllGames(false);
+		setShowAllHomebrew(false);
+		setExpandedHomebrewId(null);
+		setEmulatorDetailsOpen(false);
+	}, [selectedSystemId]);
+	(0, import_react.useEffect)(() => {
+		let active = true;
+		fetchEmuDeckCatalog(false).then((res) => {
+			if (active) setEmuItems(res.items);
+		}).catch(() => {});
+		return () => {
+			active = false;
+		};
+	}, []);
+	const systemGames = (0, import_react.useMemo)(() => games.filter((g) => g.systemId === system.id), [games, system.id]);
+	const visibleGames = (0, import_react.useMemo)(() => {
+		const q = searchQuery.trim().toLowerCase();
+		if (!q) return systemGames;
+		return systemGames.filter((g) => g.title.toLowerCase().includes(q) || g.fileName.toLowerCase().includes(q));
+	}, [searchQuery, systemGames]);
+	const systemBios = (0, import_react.useMemo)(() => biosList.filter((b) => b.systemId === system.id), [biosList, system.id]);
+	const hasVerifiedBios = systemBios.some((b) => b.status === "verified");
+	const systemHomebrew = (0, import_react.useMemo)(() => {
+		const ownedByTitle = /* @__PURE__ */ new Map();
+		const ownedByFileName = /* @__PURE__ */ new Map();
+		for (const g of systemGames) {
+			ownedByTitle.set(g.title.trim().toLowerCase(), g);
+			ownedByFileName.set(g.fileName.trim().toLowerCase(), g);
+		}
+		return emuItems.filter((item) => item.systemId === system.id).map((item) => {
+			const installedGame = ownedByTitle.get(item.title.trim().toLowerCase()) ?? ownedByFileName.get(item.fileName.trim().toLowerCase()) ?? null;
+			return {
+				...item,
+				installedGame,
+				alreadyInstalled: Boolean(installedGame) || importedEmuIds.has(item.id)
+			};
 		});
-	}, [expandedIndex]);
+	}, [
+		emuItems,
+		importedEmuIds,
+		system.id,
+		systemGames
+	]);
+	const stepSystem = (delta) => {
+		onSelectSystem(SYSTEM_CATALOG[(selectedIndex + delta + SYSTEM_CATALOG.length) % SYSTEM_CATALOG.length].id);
+	};
+	const handleAddSample = async () => {
+		setSampleBusy(true);
+		try {
+			await onCreateHomebrewSample(system.id);
+		} finally {
+			setSampleBusy(false);
+		}
+	};
+	const handleInstallHomebrew = async (item) => {
+		setBusyEmuId(item.id);
+		try {
+			const { file, options } = await downloadEmuDeckItemForImport(item);
+			await onImportRemoteFile(file, options);
+			setImportedEmuIds((prev) => new Set(prev).add(item.id));
+		} finally {
+			setBusyEmuId(null);
+		}
+	};
+	const handlePlayHomebrew = async (item) => {
+		if (item.installedGame) {
+			onLaunchGame(item.installedGame);
+			return;
+		}
+		setBusyEmuId(item.id);
+		try {
+			const { file, options } = await downloadEmuDeckItemForImport(item);
+			const entry = await onImportRemoteFile(file, options);
+			setImportedEmuIds((prev) => new Set(prev).add(item.id));
+			if (entry) onLaunchGame(entry);
+		} finally {
+			setBusyEmuId(null);
+		}
+	};
+	const handleInstallAllHomebrew = async () => {
+		const pending = systemHomebrew.filter((i) => !i.alreadyInstalled);
+		if (pending.length === 0) return;
+		setBulkInstalling({
+			done: 0,
+			total: pending.length
+		});
+		try {
+			for (let i = 0; i < pending.length; i++) {
+				const item = pending[i];
+				setBulkInstalling({
+					done: i + 1,
+					total: pending.length
+				});
+				try {
+					const { file, options } = await downloadEmuDeckItemForImport(item);
+					await onImportRemoteFile(file, options);
+					setImportedEmuIds((prev) => new Set(prev).add(item.id));
+				} catch {}
+			}
+		} finally {
+			setBulkInstalling(null);
+		}
+	};
+	const handleBiosPick = async (files) => {
+		if (!files || files.length === 0) return;
+		setBiosBusy(true);
+		try {
+			await onImportBios(files[0]);
+		} finally {
+			setBiosBusy(false);
+			if (biosInputRef.current) biosInputRef.current.value = "";
+		}
+	};
+	const heroImageFailed = failedImages.has(`sys_${system.id}`);
+	const displayedGames = showAllGames ? visibleGames : visibleGames.slice(0, 8);
+	const displayedHomebrew = showAllHomebrew ? systemHomebrew : systemHomebrew.slice(0, 4);
+	const uninstalledHomebrewCount = systemHomebrew.filter((i) => !i.alreadyInstalled).length;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "retro-panel rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-				className: "text-2xl font-bold tracking-tight text-white",
-				children: "Console Systems Deck"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-0.5 text-xs text-slate-200 max-w-2xl",
-				children: "Scroll or click any console card to expand its full artwork, supported ROM formats, and local BIOS status."
-			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center gap-2 self-start sm:self-auto",
+		className: "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "retro-panel rounded-xl px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					role: "tablist",
+					"aria-label": "Select gaming system",
+					className: "flex flex-wrap items-center gap-1.5",
+					children: SYSTEM_CATALOG.map((entry) => {
+						const active = entry.id === system.id;
+						const entryCount = games.filter((g) => g.systemId === entry.id).length;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							role: "tab",
+							type: "button",
+							"aria-selected": active,
+							onClick: () => onSelectSystem(entry.id),
+							className: `min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 tabular-nums border-2 ${active ? "bg-amber-400 text-[#090D22] border-amber-300" : "bg-[#0A102B] text-slate-200 border-slate-300/25 hover:border-amber-400/70 hover:text-amber-200"}`,
+							children: [entry.shortName, entryCount > 0 ? ` (${entryCount})` : ""]
+						}, entry.id);
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between lg:justify-end gap-2 shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "text-xs font-mono text-slate-300 tabular-nums",
+						children: [
+							"System ",
+							selectedIndex + 1,
+							" / ",
+							SYSTEM_CATALOG.length
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-1.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => stepSystem(-1),
+							"aria-label": "Previous system",
+							className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-3.5 h-3.5" }), "Prev"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => stepSystem(1),
+							"aria-label": "Next system",
+							className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0",
+							children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" })]
+						})]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				style: { borderColor: system.accentHex },
+				className: "relative rounded-xl overflow-hidden border-2 bg-[#090D22] shadow-2xl",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => stepSystem(-1),
-						"aria-label": "Expand previous system",
-						className: "retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-3.5 h-3.5" }), "Prev"]
+					!heroImageFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: system.imagePath,
+						alt: `${system.fullName} console`,
+						referrerPolicy: "no-referrer",
+						onError: () => setFailedImages((prev) => new Set(prev).add(`sys_${system.id}`)),
+						className: "pointer-events-none absolute inset-0 w-full h-full object-cover opacity-35"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => stepSystem(1),
-						"aria-label": "Expand next system",
-						className: "retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0",
-						children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: onImportForSystem,
-						className: "retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderPlus, { className: "w-3.5 h-3.5" }), "Import ROMs"]
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070B1E]/96 via-[#090D22]/90 to-[#090D22]/82" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "relative z-10 p-5 sm:p-6 space-y-5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-col lg:flex-row lg:items-start justify-between gap-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-1.5 max-w-2xl",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-xs font-mono font-bold tabular-nums",
+										style: { color: system.accentHex },
+										children: [
+											system.manufacturer,
+											" · ",
+											system.releaseYear,
+											" ·",
+											" ",
+											system.architecture
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+										className: "text-2xl sm:text-3xl font-bold tracking-tight text-white",
+										children: system.fullName
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs sm:text-sm text-slate-200 leading-relaxed",
+										children: system.summary
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-2 shrink-0",
+								children: [
+									coreRunnable && systemGames.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => onLaunchGame(systemGames[0]),
+										className: "min-h-[44px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }),
+											"Play ",
+											systemGames[0].title
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: onImportForSystem,
+										className: `min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 ${coreRunnable && systemGames.length > 0 ? "retro-btn-cobalt text-white" : "retro-btn-gold"}`,
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderPlus, { className: "w-3.5 h-3.5" }),
+											"Import ",
+											system.shortName,
+											" ROMs"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: sampleBusy,
+										onClick: () => void handleAddSample(),
+										className: "min-h-[44px] retro-btn-cobalt px-3.5 py-2 text-xs font-semibold text-white rounded-lg whitespace-nowrap shrink-0 disabled:opacity-50",
+										children: sampleBusy ? "Adding..." : `Add ${system.shortName} Sample`
+									})
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pt-4 border-t border-white/15 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "lg:col-span-8 space-y-2.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-x-3 gap-y-1",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs font-bold text-amber-300",
+													children: "Connected Emulator"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													className: "text-slate-500",
+													children: "·"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-sm font-bold text-white",
+													children: connectedCore.displayName
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													className: "text-slate-500",
+													children: "·"
+												}),
+												coreRunnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-300",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Active & Ready to Play"]
+												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "inline-flex items-center gap-1 text-xs font-semibold text-amber-300",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5" }), "Core Not Installed (Catalog Only)"]
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => setEmulatorDetailsOpen((v) => !v),
+											"aria-expanded": emulatorDetailsOpen,
+											className: "min-h-[36px] retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-200 rounded-md whitespace-nowrap shrink-0",
+											children: [emulatorDetailsOpen ? "Hide Core Specs" : "Core Specs", emulatorDetailsOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400",
+												children: "Formats: "
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono text-amber-200",
+												children: connectedCore.supportedExtensions.join(", ")
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												className: "text-slate-500",
+												children: "·"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-400",
+												children: "Save States: "
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-slate-100",
+												children: connectedCore.saveStateSupport ? "8-Slot Local" : "Available once core is installed"
+											})] })
+										]
+									}),
+									emulatorDetailsOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pt-2.5 border-t border-white/10 space-y-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-xs text-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-slate-400",
+													children: "Engine: "
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "font-mono text-white",
+													children: connectedCore.engineName
+												})] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													className: "text-slate-500",
+													children: "·"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-slate-400",
+													children: "Target: "
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-slate-100",
+													children: connectedCore.targetLibretroCore
+												})] }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													"aria-hidden": "true",
+													className: "text-slate-500",
+													children: "·"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-slate-400",
+													children: "License: "
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-slate-100",
+													children: connectedCore.license
+												})] })
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs text-slate-300 leading-relaxed max-w-2xl",
+											children: connectedCore.notes
+										})]
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "lg:col-span-4 space-y-2.5 lg:border-l lg:border-white/15 lg:pl-4",
+								children: [
+									system.id === SystemId.NES && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-2",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-xs font-bold text-emerald-300",
+												children: "NES Runtime Ready"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-slate-300 leading-relaxed",
+												children: "Runs `.nes` and zipped NES homebrew offline with keyboard, USB/Bluetooth controllers, and touch controls."
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: onLaunchDiagnosticCore,
+												className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-md whitespace-nowrap",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), "Test Controls (Vector Pulse)"]
+											})
+										]
+									}),
+									system.id === SystemId.PLAYSTATION && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-2.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-xs font-bold text-sky-300",
+													children: "PlayStation BIOS"
+												}), hasVerifiedBios ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-300",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-3.5 h-3.5" }), "Verified"]
+												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "inline-flex items-center gap-1 text-xs font-semibold text-amber-300",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "w-3.5 h-3.5" }), "512 KB Required"]
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												ref: biosInputRef,
+												type: "file",
+												accept: ".bin,.rom",
+												onChange: (e) => void handleBiosPick(e.target.files),
+												className: "hidden"
+											}),
+											systemBios.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "divide-y divide-white/10 rounded-lg bg-[#070B1E] border border-slate-300/30",
+												children: systemBios.map((bios) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "px-3 py-2 flex items-center justify-between gap-2 text-xs",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "min-w-0",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "font-mono font-semibold text-white truncate",
+															children: bios.fileName
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "text-[11px] text-slate-300 truncate",
+															children: bios.detectedModel
+														})]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => void onDeleteBios(bios.id),
+														"aria-label": `Remove ${bios.fileName}`,
+														className: "p-1.5 text-slate-300 hover:text-rose-300 shrink-0",
+														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
+													})]
+												}, bios.id))
+											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-slate-300 leading-snug",
+												children: "Add your own 512 KB PlayStation BIOS dump (e.g. SCPH-1001.bin) for local validation."
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												disabled: biosBusy,
+												onClick: () => biosInputRef.current?.click(),
+												className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5 text-sky-300" }), biosBusy ? "Validating..." : "Import PlayStation BIOS"]
+											})
+										]
+									}),
+									system.id === SystemId.ARCADE && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs font-bold text-amber-300",
+											children: "Romset & Board BIOS"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs text-slate-300 leading-relaxed",
+											children: "Keep Arcade `.zip` archives zipped—do not extract chip files. Certain coin-op boards require matching parent or board BIOS archives."
+										})]
+									}),
+									system.id !== SystemId.NES && system.id !== SystemId.PLAYSTATION && system.id !== SystemId.ARCADE && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs font-bold text-slate-200",
+											children: "Offline Library Ready"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-xs text-slate-300 leading-relaxed",
+											children: [
+												"No BIOS file is required for ",
+												system.shortName,
+												". Imported",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "font-mono text-amber-200",
+													children: system.extensions.join(", ")
+												}),
+												" ",
+												"titles are verified and stored offline for when the",
+												" ",
+												connectedCore.phase,
+												" core is installed."
+											]
+										})]
+									})
+								]
+							})]
+						})]
 					})
 				]
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "flex items-stretch gap-3 overflow-x-auto retro-scrollbar pb-2 bg-transparent snap-x snap-proximity",
-			children: SYSTEM_CATALOG.map((system, idx) => {
-				const count = games.filter((g) => g.systemId === system.id).length;
-				const isExpanded = idx === expandedIndex;
-				const imgFailed = failedImages.has(system.id);
-				if (isExpanded) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-					ref: (node) => {
-						cardRefs.current[system.id] = node;
-					},
-					style: { borderColor: system.accentHex },
-					className: "expand-card snap-center relative shrink-0 w-[340px] sm:w-[520px] lg:flex-[3.2] lg:w-auto min-w-[330px] h-[360px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl",
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "space-y-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-baseline gap-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+							className: "text-lg font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
+							children: [
+								"Installed ",
+								system.shortName,
+								" Games"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "text-xs font-mono text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]",
+							children: [
+								systemGames.length,
+								" ",
+								systemGames.length === 1 ? "game" : "games"
+							]
+						})]
+					}), systemGames.length > 4 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "relative w-full sm:w-64",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-3.5 h-3.5 text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "search",
+							value: searchQuery,
+							onChange: (e) => setSearchQuery(e.target.value),
+							placeholder: `Filter ${system.shortName} games...`,
+							className: "w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs text-white bg-[#090D22] border-2 border-slate-300/35 rounded-lg focus:border-amber-400 focus:outline-none"
+						})]
+					})]
+				}), systemGames.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "retro-panel rounded-xl p-6 text-center space-y-3",
 					children: [
-						!imgFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							src: system.imagePath,
-							alt: `${system.fullName} hardware`,
-							referrerPolicy: "no-referrer",
-							onError: () => setFailedImages((prev) => new Set(prev).add(system.id)),
-							className: "pointer-events-none absolute inset-0 w-full h-full object-cover opacity-50"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/82 to-[#090D22]/45" }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative z-10 flex-1 p-5 flex flex-col justify-between gap-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-start justify-between gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "text-xs font-mono font-bold tabular-nums",
-									style: { color: system.accentHex },
-									children: [
-										system.manufacturer,
-										" · ",
-										system.releaseYear,
-										" · ",
-										count,
-										" ",
-										count === 1 ? "title" : "titles"
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "mt-1 text-2xl sm:text-3xl font-bold text-white",
-									children: system.fullName
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-xs font-mono font-semibold text-amber-200 tabular-nums whitespace-nowrap",
-									children: [
-										idx + 1,
-										" / ",
-										SYSTEM_CATALOG.length
-									]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-3.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 border-t border-white/20 text-xs",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-slate-300",
-										children: "Formats: "
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-mono text-amber-200",
-										children: system.extensions.join(" ")
-									})] }), system.biosRequired && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: hasPsxBios ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "inline-flex items-center gap-1 text-emerald-300 font-semibold",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Verified BIOS"]
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "inline-flex items-center gap-1 text-amber-300 font-semibold",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "w-3.5 h-3.5" }), "BIOS Required"]
-									}) })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-2.5 pt-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => onSelectSystemLibrary(system.id),
-											className: "retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0",
-											children: [
-												"Open ",
-												system.shortName,
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => void onCreateHomebrewSample(system.id),
-											className: "retro-btn-cobalt px-3 py-2 text-xs font-semibold text-white rounded-md transition-colors whitespace-nowrap shrink-0",
-											children: "Add Sample"
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => stepSystem(1),
-										className: "inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0",
-										children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })]
-									})]
-								})]
+							className: "text-base font-bold text-white",
+							children: [
+								"No ",
+								system.shortName,
+								" games installed yet"
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs text-slate-300 max-w-lg mx-auto",
+							children: [
+								"Import your own",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-mono text-amber-200",
+									children: system.extensions.join(", ")
+								}),
+								" ",
+								"files or a zipped folder, or add a free public-domain",
+								" ",
+								system.shortName,
+								" sample below."
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-center gap-2.5 pt-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: onImportForSystem,
+								className: "min-h-[44px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderPlus, { className: "w-3.5 h-3.5" }),
+									"Import ",
+									system.shortName,
+									" ROMs"
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: sampleBusy,
+								onClick: () => void handleAddSample(),
+								className: "min-h-[44px] retro-btn-cobalt px-4 py-2 text-xs font-semibold text-white rounded-lg whitespace-nowrap disabled:opacity-50",
+								children: [
+									"Add ",
+									system.shortName,
+									" Sample"
+								]
 							})]
 						})
 					]
-				}, system.id);
-				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					ref: (node) => {
-						cardRefs.current[system.id] = node;
-					},
-					type: "button",
-					onClick: () => setExpandedIndex(idx),
-					className: "expand-card snap-start group relative shrink-0 w-[130px] lg:flex-[0.65] lg:w-auto min-w-[116px] h-[360px] rounded-xl overflow-hidden retro-card-glass cursor-pointer flex flex-col items-center justify-between p-3 transition-colors",
+				}) : visibleGames.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "retro-panel rounded-xl p-5 text-center text-xs text-slate-300",
 					children: [
-						!imgFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							src: system.imagePath,
-							alt: "",
-							referrerPolicy: "no-referrer",
-							className: "pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-80 transition-opacity duration-200"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A]/95 via-[#090D22]/65 to-[#090D22]/75" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "relative z-10 text-xs font-mono font-bold tabular-nums",
-							style: { color: system.accentHex },
-							children: system.releaseYear
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "relative z-10 flex-1 flex items-center justify-center my-2 overflow-hidden",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-sm font-bold text-white group-hover:text-amber-300 truncate [writing-mode:vertical-rl] rotate-180 tracking-wider",
-								children: system.shortName
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "relative z-10 text-xs font-mono font-bold text-white tabular-nums whitespace-nowrap",
-							children: count
-						})
+						"No ",
+						system.shortName,
+						" games match “",
+						searchQuery,
+						"”."
 					]
-				}, system.id);
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5",
+						children: displayedGames.map((game) => {
+							const coverSrc = game.customCoverDataUrl || system.imagePath;
+							const imgFailed = failedImages.has(game.id);
+							if (expandedGameId === game.id) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+								style: { borderColor: system.accentHex },
+								className: "expand-card sm:col-span-2 relative rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl",
+								children: [
+									!imgFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: coverSrc,
+										alt: game.title,
+										referrerPolicy: "no-referrer",
+										onError: () => setFailedImages((prev) => new Set(prev).add(game.id)),
+										className: "pointer-events-none absolute inset-0 w-full h-full object-cover opacity-40"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/85 to-[#090D22]/55" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "relative z-10 p-4 flex-1 flex flex-col justify-between gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-1.5",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center justify-between gap-2",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-xs font-mono font-bold tabular-nums",
+														style: { color: system.accentHex },
+														children: [
+															system.shortName,
+															" ·",
+															" ",
+															game.extension.replace(".", "").toUpperCase(),
+															" ·",
+															" ",
+															formatBytes(game.sizeBytes)
+														]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-center gap-1.5",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => void onToggleFavorite(game),
+															"aria-label": game.favorite ? `Remove ${game.title} from favorites` : `Favorite ${game.title}`,
+															className: "min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-[#090D22]/85 border border-white/25 text-slate-200 hover:text-amber-300 transition-colors",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-4 h-4 ${game.favorite ? "fill-amber-400 text-amber-400" : ""}` })
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => setExpandedGameId(null),
+															className: "min-h-[36px] retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-slate-200 rounded-md whitespace-nowrap",
+															children: "Collapse"
+														})]
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+													className: "text-lg font-bold text-white leading-snug",
+													children: game.title
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "text-xs text-slate-200 leading-relaxed line-clamp-2",
+													children: game.notes || game.headerInfo.details
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-2 pt-3 border-t border-white/20",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => onLaunchGame(game),
+												className: `min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap ${coreRunnable ? "retro-btn-gold" : "retro-btn-cobalt text-white"}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), coreRunnable ? "Play Now" : "Core Info"]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => onInspectGame(game.id),
+												className: "min-h-[40px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-100 rounded-lg whitespace-nowrap",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "w-3.5 h-3.5" }), "Full Details"]
+											})]
+										})]
+									})
+								]
+							}, game.id);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+								className: "expand-card group retro-card-glass rounded-xl overflow-hidden text-left flex flex-col justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setExpandedGameId(game.id),
+									"aria-label": `Expand ${game.title}`,
+									className: "relative h-36 w-full bg-[#070B1E] overflow-hidden block text-left cursor-pointer",
+									children: [
+										!imgFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: coverSrc,
+											alt: game.title,
+											referrerPolicy: "no-referrer",
+											onError: () => setFailedImages((prev) => new Set(prev).add(game.id)),
+											className: "w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A102B] via-transparent to-[#070B1E]/35" }),
+										game.favorite && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "w-4 h-4 fill-amber-400 text-amber-400 absolute top-2.5 right-2.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]" })
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "w-full p-3 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setExpandedGameId(game.id),
+										className: "min-w-0 flex-1 text-left cursor-pointer space-y-0.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-sm font-bold text-white group-hover:text-amber-200 truncate",
+											children: game.title
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] font-mono text-slate-300 truncate tabular-nums",
+											children: [
+												game.extension.replace(".", "").toUpperCase(),
+												" ·",
+												" ",
+												formatBytes(game.sizeBytes)
+											]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => onLaunchGame(game),
+										className: `min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 ${coreRunnable ? "retro-btn-gold" : "retro-btn-cobalt text-slate-100"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), coreRunnable ? "Play" : "Core Info"]
+									})]
+								})]
+							}, game.id);
+						})
+					}), visibleGames.length > 8 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex justify-center pt-1",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setShowAllGames((v) => !v),
+							className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-amber-200 rounded-lg whitespace-nowrap tabular-nums",
+							children: showAllGames ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["Show Less", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								"Expand All ",
+								visibleGames.length,
+								" ",
+								system.shortName,
+								" Games",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })
+							] })
+						})
+					})]
+				})]
+			}),
+			systemHomebrew.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "space-y-3 pt-1",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center justify-between gap-2.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setHomebrewOpen((v) => !v),
+						"aria-expanded": homebrewOpen,
+						className: "group inline-flex items-center gap-2 text-left min-h-[40px]",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "retro-btn-cobalt w-7 h-7 rounded-md inline-flex items-center justify-center text-amber-300 shrink-0",
+								children: homebrewOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+								className: "text-base font-bold text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
+								children: [
+									"Pulled ",
+									system.shortName,
+									" Homebrew Pack"
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "text-xs font-mono text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]",
+								children: [systemHomebrew.length, " ready"]
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-2 shrink-0",
+						children: [uninstalledHomebrewCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: Boolean(bulkInstalling),
+							onClick: () => void handleInstallAllHomebrew(),
+							className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60 tabular-nums",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3.5 h-3.5" }), bulkInstalling ? `Installing ${bulkInstalling.done}/${bulkInstalling.total}...` : `Install All ${system.shortName} (${uninstalledHomebrewCount})`]
+						}), homebrewOpen && systemHomebrew.length > 4 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setShowAllHomebrew((v) => !v),
+							className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 tabular-nums",
+							children: showAllHomebrew ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["Show Less", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								"Expand All (",
+								systemHomebrew.length,
+								")",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })
+							] })
+						})]
+					})]
+				}), homebrewOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5",
+					children: displayedHomebrew.map((item) => {
+						const artSrc = item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : system.imagePath;
+						const isBusy = busyEmuId === item.id;
+						if (expandedHomebrewId === item.id) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+							style: { borderColor: system.accentHex },
+							className: "expand-card sm:col-span-2 relative rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl min-h-[196px]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									src: artSrc,
+									alt: item.title,
+									referrerPolicy: "no-referrer",
+									className: "pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E] p-3 opacity-45"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/84 to-[#090D22]/55" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "relative z-10 p-4 flex-1 flex flex-col justify-between gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "text-xs font-mono font-bold tabular-nums",
+													style: { color: system.accentHex },
+													children: [
+														item.folderLabel,
+														" · ",
+														formatBytes(item.sizeBytes)
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => setExpandedHomebrewId(null),
+													className: "min-h-[34px] retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-slate-200 rounded-md whitespace-nowrap",
+													children: "Collapse"
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "text-base font-bold text-white leading-snug",
+												children: item.title
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-xs text-slate-300 font-mono truncate",
+												children: item.fileName
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20",
+										children: coreRunnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												disabled: isBusy,
+												onClick: () => void handlePlayHomebrew(item),
+												className: "min-h-[40px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-md whitespace-nowrap disabled:opacity-50",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "Starting..." : "Play Now"]
+											}), item.alreadyInstalled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-300",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Saved Offline"]
+											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												disabled: isBusy,
+												onClick: () => void handleInstallHomebrew(item),
+												className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap disabled:opacity-50",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), "Save Offline"]
+											})]
+										}) : item.alreadyInstalled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex flex-wrap items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), "Installed Offline"]
+											}), item.installedGame && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => onLaunchGame(item.installedGame),
+												className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "w-3.5 h-3.5" }), "Core Info"]
+											})]
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: isBusy,
+											onClick: () => void handleInstallHomebrew(item),
+											className: "min-h-[40px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-md whitespace-nowrap disabled:opacity-50",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Saving Offline..." : `Save to ${system.shortName}`]
+										})
+									})]
+								})
+							]
+						}, item.id);
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+							className: "expand-card group retro-card-glass rounded-xl overflow-hidden text-left flex flex-col justify-between",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setExpandedHomebrewId(item.id),
+								"aria-label": `Expand ${item.title}`,
+								className: "relative h-32 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2 cursor-pointer",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									src: artSrc,
+									alt: item.title,
+									loading: "lazy",
+									referrerPolicy: "no-referrer",
+									className: "max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
+								})
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "w-full p-3 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setExpandedHomebrewId(item.id),
+									className: "min-w-0 flex-1 text-left cursor-pointer",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-xs font-bold text-white group-hover:text-amber-200 truncate",
+										children: item.title
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-[11px] font-mono text-slate-300 tabular-nums truncate",
+										children: [
+											item.folderLabel,
+											" · ",
+											formatBytes(item.sizeBytes),
+											item.alreadyInstalled ? " · Offline" : ""
+										]
+									})]
+								}), coreRunnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: isBusy,
+									onClick: () => void handlePlayHomebrew(item),
+									className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-50",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "..." : "Play"]
+								}) : item.alreadyInstalled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Offline"]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: isBusy,
+									onClick: () => void handleInstallHomebrew(item),
+									className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 disabled:opacity-50",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "..." : "Save"]
+								})]
+							})]
+						}, item.id);
+					})
+				})]
 			})
-		})]
+		]
 	});
 }
 // src/App.tsx
@@ -30874,6 +32667,7 @@ function App() {
 	const [biosList, setBiosList] = (0, import_react.useState)([]);
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [storageError, setStorageError] = (0, import_react.useState)(null);
+	const [activeSystemId, setActiveSystemId] = (0, import_react.useState)(SystemId.NES);
 	const [selectedSystemFilter, setSelectedSystemFilter] = (0, import_react.useState)("ALL");
 	const [favoritesOnly, setFavoritesOnly] = (0, import_react.useState)(false);
 	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
@@ -30974,7 +32768,7 @@ function App() {
 		notify(`Connected to github.com/${next.owner}/${next.repo} (${next.branch}).`, "success");
 	}, [notify]);
 	const handleImportFiles = (0, import_react.useCallback)(async (files, options) => {
-		if (!files || files.length === 0) return;
+		if (!files || files.length === 0) return [];
 		try {
 			const report = await gameRepository.importFiles(files, options);
 			await refreshLibrary();
@@ -30985,23 +32779,40 @@ function App() {
 				notify(`Imported ${report.imported.length} title(s); skipped ${report.skipped.length} (${report.skipped[0].reason})`, "warning");
 				if (!options?.systemOverride) setActiveTab("library");
 			} else if (report.skipped.length > 0) notify(`No files imported: ${report.skipped[0].fileName} — ${report.skipped[0].reason}`, "warning");
+			return report.imported;
 		} catch {
 			notify("Failed to import files into offline storage.", "warning");
+			return [];
 		} finally {
 			if (fileInputRef.current) fileInputRef.current.value = "";
 		}
 	}, [notify, refreshLibrary]);
+	const handleImportRemoteFile = (0, import_react.useCallback)(async (file, options) => {
+		const imported = await handleImportFiles([file], options);
+		if (imported.length > 0) return imported[0];
+		const latest = await gameRepository.listGames();
+		const targetTitle = options?.customTitle?.trim().toLowerCase();
+		const targetName = file.name.trim().toLowerCase();
+		return latest.find((g) => (options?.systemOverride ? g.systemId === options.systemOverride : true) && (g.fileName.trim().toLowerCase() === targetName || targetTitle && g.title.trim().toLowerCase() === targetTitle)) ?? null;
+	}, [handleImportFiles]);
 	const handleCreateHomebrewSample = (0, import_react.useCallback)(async (systemId) => {
 		try {
 			const created = await gameRepository.createSampleHomebrewRom(systemId);
 			await refreshLibrary();
-			setSelectedSystemFilter("ALL");
-			setActiveTab("library");
+			setActiveSystemId(systemId);
+			if (activeTab !== "systems") {
+				setSelectedSystemFilter(systemId);
+				setActiveTab("library");
+			}
 			notify(`Placed "${created.title}" (${SYSTEM_BY_ID[systemId].shortName}) on the shelf.`, "success");
 		} catch {
 			notify("Could not write sample homebrew file to local storage.", "warning");
 		}
-	}, [notify, refreshLibrary]);
+	}, [
+		activeTab,
+		notify,
+		refreshLibrary
+	]);
 	const handleStockSampleShelf = (0, import_react.useCallback)(async () => {
 		try {
 			await gameRepository.stockSampleHomebrewShelf();
@@ -31233,13 +33044,13 @@ function App() {
 					]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 					"aria-label": "Mobile navigation",
-					className: "md:hidden border-t border-white/[0.12] px-3 py-1.5 flex items-center justify-between gap-1.5 overflow-x-auto",
+					className: "md:hidden border-t border-white/[0.12] px-2 py-1.5 grid grid-cols-5 gap-1",
 					children: [
 						["library", "Library"],
 						["systems", "Systems"],
 						["downloads", "Downloads"],
-						["controllers", "Controllers"],
-						["cores", "Cores & BIOS"]
+						["controllers", "Controls"],
+						["cores", "Cores"]
 					].map(([key, label]) => {
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
@@ -31247,7 +33058,7 @@ function App() {
 								if (key === "downloads") setDownloadsSubTab("emudeck");
 								setActiveTab(key);
 							},
-							className: `px-2.5 py-1 text-xs font-semibold rounded whitespace-nowrap shrink-0 ${activeTab === key ? "text-amber-300 bg-amber-400/20" : "text-slate-200"}`,
+							className: `min-h-[38px] px-1.5 py-1 text-[11px] font-semibold rounded text-center truncate transition-colors ${activeTab === key ? "text-[#090D22] bg-amber-400 font-bold" : "text-slate-200 hover:text-amber-200"}`,
 							children: label
 						}, key);
 					})
@@ -31281,9 +33092,7 @@ function App() {
 							setActiveTab("downloads");
 						},
 						onImportFilesClick: triggerFilePicker,
-						onImportRemoteFile: async (file, options) => {
-							await handleImportFiles([file], options);
-						},
+						onImportRemoteFile: handleImportRemoteFile,
 						onStockSampleShelf: handleStockSampleShelf,
 						onLaunchDiagnosticStandalone: () => setActiveLaunch({
 							open: true,
@@ -31292,17 +33101,29 @@ function App() {
 						onLaunchGame: handleLaunchGame,
 						onInspectGame: (id) => setInspectedGameId(id),
 						onToggleFavorite: (game) => handleUpdateGame(game.id, { favorite: !game.favorite }),
+						onOpenSystemPage: (systemId) => {
+							setActiveSystemId(systemId);
+							setActiveTab("systems");
+						},
 						modalActive: Boolean(inspectedGame) || activeLaunch.open || installerOpen
 					}),
 					activeTab === "systems" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SystemCatalogView, {
+						selectedSystemId: activeSystemId,
+						onSelectSystem: setActiveSystemId,
 						games,
 						biosList,
-						onSelectSystemLibrary: (systemId) => {
-							setSelectedSystemFilter(systemId);
-							setActiveTab("library");
-						},
+						onLaunchGame: handleLaunchGame,
+						onInspectGame: (id) => setInspectedGameId(id),
+						onToggleFavorite: (game) => handleUpdateGame(game.id, { favorite: !game.favorite }),
 						onImportForSystem: triggerFilePicker,
-						onCreateHomebrewSample: handleCreateHomebrewSample
+						onImportBios: handleImportBios,
+						onDeleteBios: handleDeleteBios,
+						onImportRemoteFile: handleImportRemoteFile,
+						onCreateHomebrewSample: handleCreateHomebrewSample,
+						onLaunchDiagnosticCore: () => setActiveLaunch({
+							open: true,
+							game: null
+						})
 					}),
 					activeTab === "controllers" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ControllerMapper, {
 						bindings,
@@ -31325,17 +33146,21 @@ function App() {
 							game: null
 						}),
 						onOpenControllers: () => setActiveTab("controllers"),
+						onOpenSystemPage: (systemId) => {
+							setActiveSystemId(systemId);
+							setActiveTab("systems");
+						},
 						onExportManifest: handleExportManifest,
 						onRestoreBackup: handleRestoreBackup,
 						onClearAllStorage: handleClearAllStorage
 					}),
 					activeTab === "downloads" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DownloadsHubView, {
 						initialSubTab: downloadsSubTab,
+						games,
 						githubConfig,
 						onChangeGithubConfig: handleChangeGithubConfig,
-						onImportRemoteFile: async (file, options) => {
-							await handleImportFiles([file], options);
-						},
+						onImportRemoteFile: handleImportRemoteFile,
+						onLaunchGame: handleLaunchGame,
 						onExportManifest: handleExportManifest,
 						onOpenSettings: () => setActiveTab("cores")
 					})
@@ -31391,6 +33216,7 @@ function App() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RomInstallerModal, {
 				open: installerOpen,
 				existingGames: games,
+				existingBios: biosList,
 				initialDroppedItems: droppedInstallerItems,
 				onConsumeInitialDroppedItems: () => setDroppedInstallerItems(null),
 				onClose: () => setInstallerOpen(false),
@@ -31400,6 +33226,7 @@ function App() {
 					setDownloadsSubTab("emudeck");
 					setActiveTab("downloads");
 				},
+				onOpenCoresAndBios: () => setActiveTab("cores"),
 				onImportBiosFile: handleImportBios,
 				onLaunchGame: handleLaunchGame
 			}),

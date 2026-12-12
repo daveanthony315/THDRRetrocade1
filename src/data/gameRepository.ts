@@ -25,10 +25,13 @@ const STORE_BIOS = 'biosFiles';
 const STORE_BIOS_BLOBS = 'biosBlobs';
 const STORE_SAVES = 'saveStates';
 
-const PS1_BIOS_EXPECTED_SIZE = 524288; // 512 KB
+export const PS1_BIOS_EXPECTED_SIZE = 524288; // 512 KB
 
 // Known public SHA-256 fingerprints for PlayStation 1 BIOS validation (no BIOS data bundled)
-const KNOWN_PS1_BIOS_HASHES: Record<string, { model: string; region: string }> = {
+export const KNOWN_PS1_BIOS_HASHES: Record<
+  string,
+  { model: string; region: string }
+> = {
   '62f5a9923d60b67e6d687b56b7d4e66f09f8d9c8e9c9a6a9b68b4397e8e2c7c1': {
     model: 'SCPH-1001',
     region: 'North America (NTSC-U)',
@@ -50,6 +53,88 @@ const KNOWN_PS1_BIOS_HASHES: Record<string, { model: string; region: string }> =
     region: 'North America (NTSC-U)',
   },
 };
+
+export interface BiosClassificationResult {
+  isBios: boolean;
+  systemId: SystemId;
+  status: BiosEntry['status'];
+  detectedModel: string;
+  region: string;
+}
+
+export function classifyBiosCandidate(
+  fileName: string,
+  sizeBytes: number,
+  sha256: string,
+  sourcePath = '',
+): BiosClassificationResult | null {
+  const ext = getFileExtension(fileName);
+  const lowerName = fileName.toLowerCase();
+  const lowerPath = sourcePath.toLowerCase().replace(/\\/g, '/');
+
+  // Direct known PlayStation BIOS SHA-256 fingerprint match
+  if (KNOWN_PS1_BIOS_HASHES[sha256]) {
+    return {
+      isBios: true,
+      systemId: SystemId.PLAYSTATION,
+      status: 'verified',
+      detectedModel: KNOWN_PS1_BIOS_HASHES[sha256].model,
+      region: KNOWN_PS1_BIOS_HASHES[sha256].region,
+    };
+  }
+
+  const isBinOrRom = ext === '.bin' || ext === '.rom';
+  if (!isBinOrRom) return null;
+
+  const hasBiosFolderHint = /(^|\/)(bios|firmware|system)(\/|$)/i.test(
+    lowerPath,
+  );
+  const hasPs1NameHint =
+    /scph[-_]?\d{4}/i.test(lowerName) ||
+    /(^|[^a-z])(psx|ps1|psone|playstation).*bios/i.test(lowerName) ||
+    /^bios.*\.(bin|rom)$/i.test(lowerName);
+
+  // Exact 512 KB PlayStation BIOS size with BIOS name or folder hint
+  if (sizeBytes === PS1_BIOS_EXPECTED_SIZE && (hasPs1NameHint || hasBiosFolderHint)) {
+    const match = fileName.toUpperCase().match(/SCPH[-_]?(\d{4})/);
+    return {
+      isBios: true,
+      systemId: SystemId.PLAYSTATION,
+      status: 'verified',
+      detectedModel: match
+        ? `SCPH-${match[1]} (512 KB Validated)`
+        : 'PlayStation 512 KB BIOS',
+      region: 'Size-Verified Local Image',
+    };
+  }
+
+  // Exact 512 KB standalone .bin (too small to be a PS1 CD-ROM track, standard PS1 BIOS size)
+  if (sizeBytes === PS1_BIOS_EXPECTED_SIZE && ext === '.bin') {
+    const match = fileName.toUpperCase().match(/SCPH[-_]?(\d{4})/);
+    return {
+      isBios: true,
+      systemId: SystemId.PLAYSTATION,
+      status: 'verified',
+      detectedModel: match
+        ? `SCPH-${match[1]} (512 KB Validated)`
+        : 'PlayStation 512 KB BIOS',
+      region: 'Size-Verified Local Image',
+    };
+  }
+
+  // Explicitly named PlayStation BIOS with wrong byte length -> flag honestly
+  if (hasPs1NameHint || (hasBiosFolderHint && /scph|psx|ps1/i.test(lowerName))) {
+    return {
+      isBios: true,
+      systemId: SystemId.PLAYSTATION,
+      status: 'invalid_size',
+      detectedModel: `Unexpected size (${sizeBytes.toLocaleString()} bytes, expected 524,288 bytes)`,
+      region: 'Invalid image length',
+    };
+  }
+
+  return null;
+}
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -114,6 +199,16 @@ export function detectWithZipInspection(
     try {
       const files = unzipSync(bytes);
       for (const [innerName, innerData] of Object.entries(files)) {
+        const normalized = innerName.replace(/\\/g, '/');
+        const baseName = normalized.split('/').pop() || '';
+        if (
+          normalized.endsWith('/') ||
+          normalized.startsWith('__MACOSX/') ||
+          normalized.includes('/__MACOSX/') ||
+          baseName.startsWith('._')
+        ) {
+          continue;
+        }
         const innerExt = getFileExtension(innerName);
         if (
           innerExt === '.nes' ||
@@ -121,9 +216,13 @@ export function detectWithZipInspection(
           innerExt === '.smc' ||
           innerExt === '.md' ||
           innerExt === '.gen' ||
+          innerExt === '.smd' ||
+          innerExt === '.sms' ||
+          innerExt === '.gg' ||
           innerExt === '.gb' ||
           innerExt === '.gbc' ||
-          innerExt === '.gba'
+          innerExt === '.gba' ||
+          innerExt === '.bin'
         ) {
           const innerDetect = detectSystemAndHeader(innerName, innerData);
           if (innerDetect) {
@@ -132,7 +231,7 @@ export function detectWithZipInspection(
               headerInfo: {
                 ...innerDetect.headerInfo,
                 formatLabel: `ZIP → ${innerDetect.headerInfo.formatLabel}`,
-                details: `${innerName}: ${innerDetect.headerInfo.details}`,
+                details: `${baseName}: ${innerDetect.headerInfo.details}`,
               },
             };
           }

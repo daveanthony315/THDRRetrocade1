@@ -538,111 +538,115 @@ export function ControllerMapper({
         </div>
       </div>
 
-      {/* Mapping Table */}
-      <div className="retro-panel rounded-xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-white/[0.1] text-xs font-semibold text-amber-200 bg-[#080C1F]/65">
-                <th className="py-2.5 px-4">Control</th>
-                <th className="py-2.5 px-4">Group</th>
-                <th className="py-2.5 px-4">Keyboard Key</th>
-                <th className="py-2.5 px-4">Gamepad Index</th>
-                <th className="py-2.5 px-4">Android KeyEvent</th>
-                <th className="py-2.5 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.06] text-sm">
-              {bindings.map((b) => {
-                const active = isPressed(b.control);
-                const waitingKey =
-                  remappingTarget?.control === b.control &&
-                  remappingTarget.mode === 'keyboard';
-                const waitingPad =
-                  remappingTarget?.control === b.control &&
-                  remappingTarget.mode === 'gamepad';
+      {/* Responsive Clickable Control Mapping List — Zero Horizontal Scrollbars */}
+      <div className="retro-panel rounded-xl overflow-hidden divide-y divide-white/[0.08]">
+        {bindings.map((b) => {
+          const active = isPressed(b.control);
+          const waitingKey =
+            remappingTarget?.control === b.control &&
+            remappingTarget.mode === 'keyboard';
+          const waitingPad =
+            remappingTarget?.control === b.control &&
+            remappingTarget.mode === 'gamepad';
 
-                return (
-                  <tr
-                    key={b.control}
-                    className={`transition-colors ${
-                      active ? 'bg-cyan-500/[0.09]' : 'hover:bg-white/[0.02]'
-                    }`}
-                  >
-                    <td className="py-3 px-5 font-medium text-white whitespace-nowrap">
-                      {b.label}
-                      {active && (
-                        <span className="ml-2 text-xs font-mono text-cyan-300">
-                          Pressed
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-5 text-slate-400 whitespace-nowrap">
-                      {b.group}
-                    </td>
-                    <td className="py-3 px-5 font-mono text-slate-200 whitespace-nowrap">
-                      {waitingKey ? (
-                        <span className="text-cyan-300">Press any key...</span>
-                      ) : (
-                        formatKeyboardCode(b.keyboardCode)
-                      )}
-                    </td>
-                    <td className="py-3 px-5 font-mono text-slate-300 tabular-nums whitespace-nowrap">
-                      {waitingPad ? (
-                        <span className="text-amber-300">Press pad button...</span>
-                      ) : (
-                        `Button ${b.gamepadButtonIndex}`
-                      )}
-                    </td>
-                    <td className="py-3 px-5 font-mono text-xs text-slate-400 tabular-nums whitespace-nowrap">
-                      {b.androidKeyCodeName} ({b.androidKeyCode})
-                    </td>
-                    <td className="py-3 px-5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setRemappingTarget(
-                              waitingKey
-                                ? null
-                                : { control: b.control, mode: 'keyboard' },
-                            )
-                          }
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
-                            waitingKey
-                              ? 'bg-cyan-400 text-[#090C12] border-cyan-300'
-                              : 'bg-[#171E2C] text-slate-200 border-white/[0.08] hover:bg-[#1E2738]'
-                          }`}
-                        >
-                          <Keyboard className="w-3.5 h-3.5" />
-                          {waitingKey ? 'Listening' : 'Map Key'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setRemappingTarget(
-                              waitingPad
-                                ? null
-                                : { control: b.control, mode: 'gamepad' },
-                            )
-                          }
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
-                            waitingPad
-                              ? 'bg-amber-400 text-[#090C12] border-amber-300'
-                              : 'bg-[#171E2C] text-slate-200 border-white/[0.08] hover:bg-[#1E2738]'
-                          }`}
-                        >
-                          <Gamepad2 className="w-3.5 h-3.5" />
-                          {waitingPad ? 'Listening' : 'Map Pad'}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+          return (
+            <div
+              key={b.control}
+              className={`px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5 transition-colors ${
+                active ? 'bg-cyan-500/[0.12]' : 'hover:bg-white/[0.02]'
+              }`}
+            >
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="font-bold text-white">{b.label}</span>
+                  <span aria-hidden="true" className="text-slate-500">
+                    ·
+                  </span>
+                  <span className="text-xs text-slate-300">{b.group}</span>
+                  {active && (
+                    <span className="text-xs font-mono font-bold text-cyan-300">
+                      Pressed
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-slate-300 tabular-nums">
+                  <span>
+                    Key:{' '}
+                    {waitingKey ? (
+                      <span className="text-cyan-300 font-bold">
+                        Press any key...
+                      </span>
+                    ) : (
+                      <span className="text-white">
+                        {formatKeyboardCode(b.keyboardCode)}
+                      </span>
+                    )}
+                  </span>
+                  <span aria-hidden="true" className="text-slate-500">
+                    ·
+                  </span>
+                  <span>
+                    Pad:{' '}
+                    {waitingPad ? (
+                      <span className="text-amber-300 font-bold">
+                        Press pad button...
+                      </span>
+                    ) : (
+                      <span className="text-slate-100">
+                        Button {b.gamepadButtonIndex}
+                      </span>
+                    )}
+                  </span>
+                  <span aria-hidden="true" className="text-slate-500">
+                    ·
+                  </span>
+                  <span className="text-slate-400">
+                    {b.androidKeyCodeName} ({b.androidKeyCode})
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRemappingTarget(
+                      waitingKey
+                        ? null
+                        : { control: b.control, mode: 'keyboard' },
+                    )
+                  }
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 ${
+                    waitingKey
+                      ? 'bg-cyan-400 text-[#090C12] border-cyan-300'
+                      : 'retro-btn-cobalt text-slate-100'
+                  }`}
+                >
+                  <Keyboard className="w-3.5 h-3.5" />
+                  {waitingKey ? 'Listening' : 'Map Key'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRemappingTarget(
+                      waitingPad
+                        ? null
+                        : { control: b.control, mode: 'gamepad' },
+                    )
+                  }
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 ${
+                    waitingPad
+                      ? 'bg-amber-400 text-[#090C12] border-amber-300'
+                      : 'retro-btn-cobalt text-slate-100'
+                  }`}
+                >
+                  <Gamepad2 className="w-3.5 h-3.5" />
+                  {waitingPad ? 'Listening' : 'Map Pad'}
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

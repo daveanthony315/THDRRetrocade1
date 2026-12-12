@@ -115,13 +115,13 @@ export const SYSTEM_CATALOG: ConsoleSystem[] = [
     manufacturer: 'Sega',
     releaseYear: 1988,
     architecture: '16-bit Motorola 68000 + Z80',
-    extensions: ['.md', '.gen', '.smd'],
+    extensions: ['.md', '.gen', '.smd', '.sms', '.gg'],
     biosRequired: false,
     recommendedCore: 'Genesis Plus GX',
     coreLicense: 'Custom Open Source (Non-Commercial)',
     imagePath: '/src/assets/images/system_genesis_hardware_1797017683984.jpg',
     accentHex: '#F59E0B',
-    summary: 'High-speed 16-bit home console featuring FM synthesis audio and 6-button pad support.',
+    summary: 'Sega Genesis / Mega Drive, Master System, and Game Gear cartridges with FM synthesis audio.',
   },
   {
     id: SystemId.GAMEBOY,
@@ -270,9 +270,26 @@ export function detectSystemAndHeader(
     };
   }
 
-  // 3. Sega Genesis / Mega Drive (also checks .bin if SEGA header present at 0x100)
+  // 3. Sega Genesis / Mega Drive, Master System & Game Gear (also checks .bin if SEGA header present at 0x100)
   const segaTag = readAscii(bytes, 0x100, 4);
   const isSegaSignature = segaTag === 'SEGA';
+  if (ext === '.sms' || ext === '.gg') {
+    const tmrSega =
+      readAscii(bytes, 0x7ff0, 8) === 'TMR SEGA' ||
+      readAscii(bytes, 0x3ff0, 8) === 'TMR SEGA' ||
+      readAscii(bytes, 0x1ff0, 8) === 'TMR SEGA';
+    return {
+      systemId: SystemId.GENESIS,
+      headerInfo: {
+        formatLabel:
+          ext === '.gg' ? 'Sega Game Gear ROM' : 'Sega Master System ROM',
+        details: tmrSega
+          ? 'TMR SEGA cartridge header verified (Genesis Plus GX compatible).'
+          : 'Detected Sega 8-bit cartridge by extension (Genesis Plus GX compatible).',
+        validSignature: tmrSega,
+      },
+    };
+  }
   if (ext === '.md' || ext === '.gen' || ext === '.smd' || (ext === '.bin' && isSegaSignature)) {
     const internalTitle = isSegaSignature ? readAscii(bytes, 0x120, 48) : undefined;
     return {

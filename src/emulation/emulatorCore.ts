@@ -136,7 +136,7 @@ export const CORE_REGISTRY: EmulatorCoreDescriptor[] = [
     targetLibretroCore: 'Genesis Plus GX (Libretro)',
     license: 'Custom Open Source (Non-Commercial)',
     status: 'not_installed',
-    supportedExtensions: ['.md', '.gen', '.smd'],
+    supportedExtensions: ['.md', '.gen', '.smd', '.sms', '.gg'],
     biosRequirement: 'None',
     runtimeTarget: 'Libretro Native (.so) / WASM Adapter (Planned)',
     saveStateSupport: false,

@@ -76,6 +76,7 @@ export function GitHubRepoView({
     path: string;
     content: string;
   } | null>(null);
+  const [expandPreview, setExpandPreview] = useState(false);
 
   const loadSnapshot = useCallback(
     async (targetConfig: GitHubRepoConfig, path: string) => {
@@ -489,27 +490,51 @@ export function GitHubRepoView({
             )}
           </div>
 
-          {/* File Preview Box */}
-          {previewFile && (
-            <div className="retro-panel rounded-xl overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-white/[0.1] bg-[#080C1F]/65 flex items-center justify-between gap-4">
-                <span className="text-xs font-mono text-amber-200 truncate">
-                  {previewFile.path}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPreviewFile(null)}
-                  aria-label="Close file preview"
-                  className="p-1 text-slate-300 hover:text-white"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+          {/* File Preview Box — Clickable Expandable Without Scrollbars */}
+          {previewFile && (() => {
+            const lines = previewFile.content.split('\n');
+            const isLong = lines.length > 24;
+            const visibleContent =
+              expandPreview || !isLong
+                ? previewFile.content
+                : lines.slice(0, 24).join('\n');
+            return (
+              <div className="retro-panel rounded-xl overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-white/[0.1] bg-[#080C1F]/65 flex items-center justify-between gap-3">
+                  <span className="text-xs font-mono text-amber-200 truncate">
+                    {previewFile.path}
+                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {isLong && (
+                      <button
+                        type="button"
+                        onClick={() => setExpandPreview((v) => !v)}
+                        className="retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-amber-200 rounded whitespace-nowrap"
+                      >
+                        {expandPreview
+                          ? 'Collapse'
+                          : `Expand Full (${lines.length} lines)`}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPreviewFile(null);
+                        setExpandPreview(false);
+                      }}
+                      aria-label="Close file preview"
+                      className="p-1 text-slate-300 hover:text-white"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+                <pre className="p-4 text-xs font-mono text-slate-200 leading-relaxed whitespace-pre-wrap break-words">
+                  {visibleContent}
+                </pre>
               </div>
-              <pre className="p-4 text-xs font-mono text-slate-200 overflow-x-auto max-h-80 leading-relaxed whitespace-pre-wrap">
-                {previewFile.content}
-              </pre>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Sync Guidance */}
           <div className="p-4 rounded-xl retro-panel space-y-1.5">

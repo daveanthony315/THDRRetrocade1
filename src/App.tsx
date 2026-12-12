@@ -66,6 +66,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [storageError, setStorageError] = useState<string | null>(null);
 
+  const [activeSystemId, setActiveSystemId] = useState<SystemId>(SystemId.NES);
   const [selectedSystemFilter, setSelectedSystemFilter] = useState<
     SystemId | 'ALL'
   >('ALL');
@@ -211,8 +212,11 @@ export default function App() {
   );
 
   const handleImportFiles = useCallback(
-    async (files: FileList | File[] | null, options?: ImportOptions) => {
-      if (!files || files.length === 0) return;
+    async (
+      files: FileList | File[] | null,
+      options?: ImportOptions,
+    ): Promise<GameEntry[]> => {
+      if (!files || files.length === 0) return [];
       try {
         const report = await gameRepository.importFiles(files, options);
         await refreshLibrary();
@@ -241,8 +245,10 @@ export default function App() {
             'warning',
           );
         }
+        return report.imported;
       } catch {
         notify('Failed to import files into offline storage.', 'warning');
+        return [];
       } finally {
         if (fileInputRef.current) {
           fileInputRef.current.value = '';
@@ -252,13 +258,41 @@ export default function App() {
     [notify, refreshLibrary],
   );
 
+  const handleImportRemoteFile = useCallback(
+    async (
+      file: File,
+      options?: ImportOptions,
+    ): Promise<GameEntry | null> => {
+      const imported = await handleImportFiles([file], options);
+      if (imported.length > 0) {
+        return imported[0];
+      }
+      // If already installed offline (duplicate), resolve and return the existing GameEntry
+      const latest = await gameRepository.listGames();
+      const targetTitle = options?.customTitle?.trim().toLowerCase();
+      const targetName = file.name.trim().toLowerCase();
+      return (
+        latest.find(
+          (g) =>
+            (options?.systemOverride ? g.systemId === options.systemOverride : true) &&
+            (g.fileName.trim().toLowerCase() === targetName ||
+              (targetTitle && g.title.trim().toLowerCase() === targetTitle)),
+        ) ?? null
+      );
+    },
+    [handleImportFiles],
+  );
+
   const handleCreateHomebrewSample = useCallback(
     async (systemId: SystemId) => {
       try {
         const created = await gameRepository.createSampleHomebrewRom(systemId);
         await refreshLibrary();
-        setSelectedSystemFilter('ALL');
-        setActiveTab('library');
+        setActiveSystemId(systemId);
+        if (activeTab !== 'systems') {
+          setSelectedSystemFilter(systemId);
+          setActiveTab('library');
+        }
         notify(
           `Placed "${created.title}" (${SYSTEM_BY_ID[systemId].shortName}) on the shelf.`,
           'success',
@@ -270,7 +304,7 @@ export default function App() {
         );
       }
     },
-    [notify, refreshLibrary],
+    [activeTab, notify, refreshLibrary],
   );
 
   const handleStockSampleShelf = useCallback(async () => {
@@ -646,18 +680,18 @@ export default function App() {
           </div>
         </div>
 
-        {/* Mobile navigation row */}
+        {/* Mobile navigation row — 5-column zero-scroll tap grid */}
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-white/[0.12] px-3 py-1.5 flex items-center justify-between gap-1.5 overflow-x-auto"
+          className="md:hidden border-t border-white/[0.12] px-2 py-1.5 grid grid-cols-5 gap-1"
         >
           {(
             [
               ['library', 'Library'],
               ['systems', 'Systems'],
               ['downloads', 'Downloads'],
-              ['controllers', 'Controllers'],
-              ['cores', 'Cores & BIOS'],
+              ['controllers', 'Controls'],
+              ['cores', 'Cores'],
             ] as const
           ).map(([key, label]) => {
             const active = activeTab === key;
@@ -669,8 +703,10 @@ export default function App() {
                   if (key === 'downloads') setDownloadsSubTab('emudeck');
                   setActiveTab(key);
                 }}
-                className={`px-2.5 py-1 text-xs font-semibold rounded whitespace-nowrap shrink-0 ${
-                  active ? 'text-amber-300 bg-amber-400/20' : 'text-slate-200'
+                className={`min-h-[38px] px-1.5 py-1 text-[11px] font-semibold rounded text-center truncate transition-colors ${
+                  active
+                    ? 'text-[#090D22] bg-amber-400 font-bold'
+                    : 'text-slate-200 hover:text-amber-200'
                 }`}
               >
                 {label}
@@ -710,9 +746,7 @@ export default function App() {
               setActiveTab('downloads');
             }}
             onImportFilesClick={triggerFilePicker}
-            onImportRemoteFile={async (file, options) => {
-              await handleImportFiles([file], options);
-            }}
+            onImportRemoteFile={handleImportRemoteFile}
             onStockSampleShelf={handleStockSampleShelf}
             onLaunchDiagnosticStandalone={() =>
               setActiveLaunch({ open: true, game: null })
@@ -722,6 +756,10 @@ export default function App() {
             onToggleFavorite={(game) =>
               handleUpdateGame(game.id, { favorite: !game.favorite })
             }
+            onOpenSystemPage={(systemId) => {
+              setActiveSystemId(systemId);
+              setActiveTab('systems');
+            }}
             modalActive={
               Boolean(inspectedGame) || activeLaunch.open || installerOpen
             }
@@ -730,14 +768,23 @@ export default function App() {
 
         {activeTab === 'systems' && (
           <SystemCatalogView
+            selectedSystemId={activeSystemId}
+            onSelectSystem={setActiveSystemId}
             games={games}
             biosList={biosList}
-            onSelectSystemLibrary={(systemId) => {
-              setSelectedSystemFilter(systemId);
-              setActiveTab('library');
-            }}
+            onLaunchGame={handleLaunchGame}
+            onInspectGame={(id) => setInspectedGameId(id)}
+            onToggleFavorite={(game) =>
+              handleUpdateGame(game.id, { favorite: !game.favorite })
+            }
             onImportForSystem={triggerFilePicker}
+            onImportBios={handleImportBios}
+            onDeleteBios={handleDeleteBios}
+            onImportRemoteFile={handleImportRemoteFile}
             onCreateHomebrewSample={handleCreateHomebrewSample}
+            onLaunchDiagnosticCore={() =>
+              setActiveLaunch({ open: true, game: null })
+            }
           />
         )}
 
@@ -767,6 +814,10 @@ export default function App() {
               setActiveLaunch({ open: true, game: null })
             }
             onOpenControllers={() => setActiveTab('controllers')}
+            onOpenSystemPage={(systemId) => {
+              setActiveSystemId(systemId);
+              setActiveTab('systems');
+            }}
             onExportManifest={handleExportManifest}
             onRestoreBackup={handleRestoreBackup}
             onClearAllStorage={handleClearAllStorage}
@@ -776,11 +827,11 @@ export default function App() {
         {activeTab === 'downloads' && (
           <DownloadsHubView
             initialSubTab={downloadsSubTab}
+            games={games}
             githubConfig={githubConfig}
             onChangeGithubConfig={handleChangeGithubConfig}
-            onImportRemoteFile={async (file, options) => {
-              await handleImportFiles([file], options);
-            }}
+            onImportRemoteFile={handleImportRemoteFile}
+            onLaunchGame={handleLaunchGame}
             onExportManifest={handleExportManifest}
             onOpenSettings={() => setActiveTab('cores')}
           />
@@ -846,10 +897,11 @@ export default function App() {
         onLaunchGame={handleLaunchGame}
       />
 
-      {/* Guided In-App ROM Installer, Folder Scanner & ZIP Pack Unpacker */}
+      {/* Guided In-App ROM Installer, Folder Scanner & Recursive ZIP Unpacker */}
       <RomInstallerModal
         open={installerOpen}
         existingGames={games}
+        existingBios={biosList}
         initialDroppedItems={droppedInstallerItems}
         onConsumeInitialDroppedItems={() => setDroppedInstallerItems(null)}
         onClose={() => setInstallerOpen(false)}
@@ -859,6 +911,7 @@ export default function App() {
           setDownloadsSubTab('emudeck');
           setActiveTab('downloads');
         }}
+        onOpenCoresAndBios={() => setActiveTab('cores')}
         onImportBiosFile={handleImportBios}
         onLaunchGame={handleLaunchGame}
       />

@@ -1,4 +1,5 @@
 import express from 'express';
+import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -6,6 +7,7 @@ import { createServer as createViteServer } from 'vite';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const HOMEBREW_VAULT_ROOT = path.resolve(__dirname, 'homebrew-vault');
 
 const PORT = Number(process.env.PORT || 3000);
 const BROWSER_UA =
@@ -478,17 +480,90 @@ async function startServer() {
     screenshotPath: string | null;
   }
 
+  interface LocalVaultManifest {
+    sourceRepo: string;
+    sourceBranch: string;
+    count: number;
+    items: EmuDeckItem[];
+  }
+
+  function readLocalHomebrewVault(): {
+    items: EmuDeckItem[];
+    localPaths: Set<string>;
+    sourceRepo: string;
+    sourceBranch: string;
+  } {
+    const manifestPath = path.join(HOMEBREW_VAULT_ROOT, 'manifest.json');
+    const localPaths = new Set<string>();
+    if (!fs.existsSync(manifestPath)) {
+      return {
+        items: [],
+        localPaths,
+        sourceRepo: 'daveanthony315/THDRRetrocade1',
+        sourceBranch: 'daveanthony315-patch-1',
+      };
+    }
+
+    try {
+      const parsed = JSON.parse(
+        fs.readFileSync(manifestPath, 'utf8'),
+      ) as LocalVaultManifest;
+      const verifiedItems: EmuDeckItem[] = [];
+      for (const item of parsed.items || []) {
+        const romAbs = path.resolve(HOMEBREW_VAULT_ROOT, item.romPath);
+        if (
+          !romAbs.startsWith(HOMEBREW_VAULT_ROOT + path.sep) ||
+          !fs.existsSync(romAbs)
+        ) {
+          continue;
+        }
+        localPaths.add(item.romPath);
+        let artPath: string | null = null;
+        if (item.artworkPath) {
+          const artAbs = path.resolve(HOMEBREW_VAULT_ROOT, item.artworkPath);
+          if (
+            artAbs.startsWith(HOMEBREW_VAULT_ROOT + path.sep) &&
+            fs.existsSync(artAbs)
+          ) {
+            artPath = item.artworkPath;
+            localPaths.add(item.artworkPath);
+          }
+        }
+        verifiedItems.push({
+          ...item,
+          artworkPath: artPath,
+          screenshotPath: artPath,
+        });
+      }
+      return {
+        items: verifiedItems,
+        localPaths,
+        sourceRepo: parsed.sourceRepo || 'daveanthony315/THDRRetrocade1',
+        sourceBranch: parsed.sourceBranch || 'daveanthony315-patch-1',
+      };
+    } catch {
+      return {
+        items: [],
+        localPaths,
+        sourceRepo: 'daveanthony315/THDRRetrocade1',
+        sourceBranch: 'daveanthony315-patch-1',
+      };
+    }
+  }
+
   const EMUDECK_CACHE_TTL_MS = 10 * 60 * 1000;
   let emuDeckCache: {
     fetchedAt: number;
     items: EmuDeckItem[];
     allowedPaths: Set<string>;
+    localPaths: Set<string>;
+    sourceRepo: string;
   } | null = null;
 
   const normalizeMediaKey = (raw: string): string =>
     raw
-      .replace(/\.(zip|png|jpg|jpeg|nes|sfc|smc|sms|md|gb|gbc|gba)$/i, '')
-      .replace(/\.(nes|sfc|smc|sms|md|gb|gbc|gba)$/i, '')
+      .replace(/\.(zip|png|jpg|jpeg|nes|sfc|smc|sms|gg|md|gb|gbc|gba)$/i, '')
+      .replace(/\.(nes|sfc|smc|sms|gg|md|gb|gbc|gba)$/i, '')
       .replace(/\([^)]*\)/g, ' ')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '');
@@ -496,7 +571,7 @@ async function startServer() {
   const cleanEmuDeckTitle = (fileName: string): string =>
     fileName
       .replace(/\.zip$/i, '')
-      .replace(/\.(nes|sms|sfc|smc|md|gb|gbc|gba)$/i, '')
+      .replace(/\.(nes|sms|gg|sfc|smc|md|gb|gbc|gba)$/i, '')
       .replace(/[_]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
@@ -510,122 +585,183 @@ async function startServer() {
       return emuDeckCache;
     }
 
-    const upstream = await fetch(
-      'https://api.github.com/repos/EmuDeck/emudeck-homebrew/git/trees/main?recursive=1',
-      {
-        headers: {
-          'User-Agent': BROWSER_UA,
-          Accept: 'application/vnd.github+json',
-        },
-        redirect: 'manual',
-        signal: AbortSignal.timeout(12000),
-      },
-    );
-
-    if (!upstream.ok) {
-      throw new Error(`GitHub tree API returned status ${upstream.status}.`);
+    // 1. Always load pulled local repository homebrew ROMs first (offline-safe & instant)
+    const localVault = readLocalHomebrewVault();
+    const allowedPaths = new Set<string>(localVault.localPaths);
+    const localItems = localVault.items.map((item) => ({ ...item }));
+    const itemsByKey = new Map<string, EmuDeckItem>();
+    for (const item of localItems) {
+      itemsByKey.set(`${item.folder}:${normalizeMediaKey(item.fileName)}`, item);
     }
 
-    const json = (await upstream.json()) as {
-      tree?: Array<{ path: string; type: string; size?: number }>;
-    };
-    const blobs = (json.tree || []).filter((t) => t.type === 'blob');
+    // 2. Best-effort enrich with upstream EmuDeck cover artwork (graceful offline fallback)
+    try {
+      const upstream = await fetch(
+        'https://api.github.com/repos/EmuDeck/emudeck-homebrew/git/trees/main?recursive=1',
+        {
+          headers: {
+            'User-Agent': BROWSER_UA,
+            Accept: 'application/vnd.github+json',
+          },
+          redirect: 'manual',
+          signal: AbortSignal.timeout(8000),
+        },
+      );
 
-    const allowedPaths = new Set<string>();
-    const mediaByFolder = new Map<
-      string,
-      {
-        miximages: Array<{ path: string; key: string }>;
-        titlescreens: Array<{ path: string; key: string }>;
-        screenshots: Array<{ path: string; key: string }>;
-        folderFallback: string | null;
-      }
-    >();
-
-    const ensureBucket = (folder: string) => {
-      let b = mediaByFolder.get(folder);
-      if (!b) {
-        b = {
-          miximages: [],
-          titlescreens: [],
-          screenshots: [],
-          folderFallback: null,
+      if (upstream.ok) {
+        const json = (await upstream.json()) as {
+          tree?: Array<{ path: string; type: string; size?: number }>;
         };
-        mediaByFolder.set(folder, b);
-      }
-      return b;
-    };
+        const blobs = (json.tree || []).filter((t) => t.type === 'blob');
 
-    for (const blob of blobs) {
-      if (blob.path.startsWith('downloaded_media/') && /\.(png|jpg|jpeg)$/i.test(blob.path)) {
-        const parts = blob.path.split('/');
-        // downloaded_media/<folder>/<kind>/homebrew/<file>.png or downloaded_media/<folder>/miximages/homebrew.png
-        const folder = parts[1];
-        const kind = parts[2];
-        if (!EMUDECK_FOLDERS[folder]) continue;
-        allowedPaths.add(blob.path);
-        const bucket = ensureBucket(folder);
-        const base = parts[parts.length - 1];
-        if (parts.length === 4 && kind === 'miximages' && /^homebrew\.png$/i.test(base)) {
-          bucket.folderFallback = blob.path;
-        } else if (parts.length >= 5) {
-          const entry = { path: blob.path, key: normalizeMediaKey(base) };
-          if (kind === 'miximages') bucket.miximages.push(entry);
-          else if (kind === 'titlescreens') bucket.titlescreens.push(entry);
-          else if (kind === 'screenshots') bucket.screenshots.push(entry);
+        const mediaByFolder = new Map<
+          string,
+          {
+            miximages: Array<{ path: string; key: string }>;
+            titlescreens: Array<{ path: string; key: string }>;
+            screenshots: Array<{ path: string; key: string }>;
+            folderFallback: string | null;
+          }
+        >();
+
+        const ensureBucket = (folder: string) => {
+          let b = mediaByFolder.get(folder);
+          if (!b) {
+            b = {
+              miximages: [],
+              titlescreens: [],
+              screenshots: [],
+              folderFallback: null,
+            };
+            mediaByFolder.set(folder, b);
+          }
+          return b;
+        };
+
+        for (const blob of blobs) {
+          if (
+            blob.path.startsWith('downloaded_media/') &&
+            /\.(png|jpg|jpeg)$/i.test(blob.path)
+          ) {
+            const parts = blob.path.split('/');
+            const folder = parts[1];
+            const kind = parts[2];
+            if (!EMUDECK_FOLDERS[folder]) continue;
+            allowedPaths.add(blob.path);
+            const bucket = ensureBucket(folder);
+            const base = parts[parts.length - 1];
+            if (
+              parts.length === 4 &&
+              kind === 'miximages' &&
+              /^homebrew\.png$/i.test(base)
+            ) {
+              bucket.folderFallback = blob.path;
+            } else if (parts.length >= 5) {
+              const entry = { path: blob.path, key: normalizeMediaKey(base) };
+              if (kind === 'miximages') bucket.miximages.push(entry);
+              else if (kind === 'titlescreens') bucket.titlescreens.push(entry);
+              else if (kind === 'screenshots') bucket.screenshots.push(entry);
+            }
+          }
+        }
+
+        const matchMedia = (
+          list: Array<{ path: string; key: string }>,
+          romKey: string,
+        ): string | null => {
+          if (!romKey || list.length === 0) return null;
+          const exact = list.find((m) => m.key === romKey);
+          if (exact) return exact.path;
+          const prefix = list.find(
+            (m) =>
+              (m.key.length >= 4 && romKey.startsWith(m.key)) ||
+              (romKey.length >= 4 && m.key.startsWith(romKey)),
+          );
+          return prefix ? prefix.path : null;
+        };
+
+        // Enrich pulled local items with matching miximage/boxart when no local PNG exists
+        for (const item of localItems) {
+          const romKey = normalizeMediaKey(item.fileName);
+          const bucket = mediaByFolder.get(item.folder);
+          if (!bucket) continue;
+          const mix = matchMedia(bucket.miximages, romKey);
+          const titleImg = matchMedia(bucket.titlescreens, romKey);
+          const screenImg = matchMedia(bucket.screenshots, romKey);
+          if (!item.artworkPath) {
+            item.artworkPath =
+              mix || titleImg || screenImg || bucket.folderFallback || null;
+          }
+          if (!item.screenshotPath) {
+            item.screenshotPath = screenImg || titleImg || item.artworkPath;
+          }
+        }
+
+        // If local vault is empty, fall back to upstream ROM entries
+        if (localItems.length === 0) {
+          for (const blob of blobs) {
+            const slashIdx = blob.path.indexOf('/');
+            if (slashIdx <= 0) continue;
+            const folder = blob.path.slice(0, slashIdx);
+            const rest = blob.path.slice(slashIdx + 1);
+            const folderDef = EMUDECK_FOLDERS[folder];
+            if (
+              !folderDef ||
+              rest.includes('/') ||
+              !rest.toLowerCase().endsWith('.zip')
+            ) {
+              continue;
+            }
+            const key = `${folder}:${normalizeMediaKey(rest)}`;
+            if (itemsByKey.has(key)) continue;
+            allowedPaths.add(blob.path);
+            const romKey = normalizeMediaKey(rest);
+            const bucket = mediaByFolder.get(folder);
+            const mix = bucket ? matchMedia(bucket.miximages, romKey) : null;
+            const titleImg = bucket
+              ? matchMedia(bucket.titlescreens, romKey)
+              : null;
+            const screenImg = bucket
+              ? matchMedia(bucket.screenshots, romKey)
+              : null;
+
+            const item: EmuDeckItem = {
+              id: blob.path,
+              title: cleanEmuDeckTitle(rest),
+              fileName: rest,
+              folder,
+              folderLabel: folderDef.label,
+              systemId: folderDef.systemId,
+              sizeBytes: blob.size ?? 0,
+              romPath: blob.path,
+              artworkPath:
+                mix || titleImg || screenImg || bucket?.folderFallback || null,
+              screenshotPath: screenImg || titleImg || null,
+            };
+            localItems.push(item);
+            itemsByKey.set(key, item);
+          }
         }
       }
+    } catch {
+      // Offline or GitHub rate-limited — serve local pulled repository ROMs seamlessly
     }
 
-    const matchMedia = (
-      list: Array<{ path: string; key: string }>,
-      romKey: string,
-    ): string | null => {
-      if (!romKey || list.length === 0) return null;
-      const exact = list.find((m) => m.key === romKey);
-      if (exact) return exact.path;
-      const prefix = list.find(
-        (m) =>
-          (m.key.length >= 4 && romKey.startsWith(m.key)) ||
-          (romKey.length >= 4 && m.key.startsWith(romKey)),
-      );
-      return prefix ? prefix.path : null;
+    if (localItems.length === 0) {
+      throw new Error('No homebrew ROMs available locally or upstream.');
+    }
+
+    localItems.sort((a, b) => a.title.localeCompare(b.title));
+    emuDeckCache = {
+      fetchedAt: Date.now(),
+      items: localItems,
+      allowedPaths,
+      localPaths: localVault.localPaths,
+      sourceRepo:
+        localVault.items.length > 0
+          ? `${localVault.sourceRepo} (${localVault.sourceBranch})`
+          : 'EmuDeck/emudeck-homebrew',
     };
-
-    const items: EmuDeckItem[] = [];
-    for (const blob of blobs) {
-      const slashIdx = blob.path.indexOf('/');
-      if (slashIdx <= 0) continue;
-      const folder = blob.path.slice(0, slashIdx);
-      const rest = blob.path.slice(slashIdx + 1);
-      const folderDef = EMUDECK_FOLDERS[folder];
-      if (!folderDef || rest.includes('/') || !rest.toLowerCase().endsWith('.zip')) {
-        continue;
-      }
-
-      allowedPaths.add(blob.path);
-      const romKey = normalizeMediaKey(rest);
-      const bucket = mediaByFolder.get(folder);
-      const mix = bucket ? matchMedia(bucket.miximages, romKey) : null;
-      const titleImg = bucket ? matchMedia(bucket.titlescreens, romKey) : null;
-      const screenImg = bucket ? matchMedia(bucket.screenshots, romKey) : null;
-
-      items.push({
-        id: blob.path,
-        title: cleanEmuDeckTitle(rest),
-        fileName: rest,
-        folder,
-        folderLabel: folderDef.label,
-        systemId: folderDef.systemId,
-        sizeBytes: blob.size ?? 0,
-        romPath: blob.path,
-        artworkPath: mix || titleImg || screenImg || bucket?.folderFallback || null,
-        screenshotPath: screenImg || titleImg || null,
-      });
-    }
-
-    items.sort((a, b) => a.title.localeCompare(b.title));
-    emuDeckCache = { fetchedAt: Date.now(), items, allowedPaths };
     return emuDeckCache;
   }
 
@@ -634,15 +770,15 @@ async function startServer() {
       const refresh = req.query.refresh === '1';
       const data = await loadEmuDeckCatalog(refresh);
       res.json({
-        repo: 'EmuDeck/emudeck-homebrew',
+        repo: data.sourceRepo,
         archiveUrl:
-          'https://github.com/EmuDeck/emudeck-homebrew/archive/refs/heads/main.zip',
+          'https://github.com/daveanthony315/THDRRetrocade1/tree/daveanthony315-patch-1',
         count: data.items.length,
         items: data.items,
       });
     } catch {
       res.status(502).json({
-        error: 'Unable to load the EmuDeck Homebrew catalog right now.',
+        error: 'Unable to load the Homebrew ROM catalog right now.',
       });
     }
   });
@@ -656,14 +792,46 @@ async function startServer() {
       rawPath.includes('..') ||
       rawPath.includes('\\')
     ) {
-      res.status(400).json({ error: 'Invalid EmuDeck file path.' });
+      res.status(400).json({ error: 'Invalid Homebrew file path.' });
       return;
     }
 
     try {
       const catalog = await loadEmuDeckCatalog(false);
+
+      // 1. Serve directly from pulled local homebrew-vault if allowlisted
+      if (catalog.localPaths.has(rawPath)) {
+        const absPath = path.resolve(HOMEBREW_VAULT_ROOT, rawPath);
+        if (
+          !absPath.startsWith(HOMEBREW_VAULT_ROOT + path.sep) ||
+          !fs.existsSync(absPath)
+        ) {
+          res.status(404).json({ error: 'Local homebrew file not found.' });
+          return;
+        }
+        const buf = fs.readFileSync(absPath);
+        const lower = rawPath.toLowerCase();
+        const baseName = rawPath.split('/').pop() || 'homebrew.zip';
+        const safeName = sanitizeFilename(baseName, 'homebrew.zip');
+
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (lower.endsWith('.png')) {
+          res.setHeader('Content-Type', 'image/png');
+          res.setHeader('Cache-Control', 'public, max-age=3600');
+        } else if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) {
+          res.setHeader('Content-Type', 'image/jpeg');
+          res.setHeader('Cache-Control', 'public, max-age=3600');
+        } else {
+          res.setHeader('Content-Type', 'application/octet-stream');
+          res.setHeader('X-Homebrew-Filename', safeName);
+          res.setHeader('Cache-Control', 'no-store');
+        }
+        res.send(buf);
+        return;
+      }
+
       if (!catalog.allowedPaths.has(rawPath)) {
-        res.status(404).json({ error: 'File is not in the EmuDeck Homebrew pack.' });
+        res.status(404).json({ error: 'File is not in the Homebrew pack.' });
         return;
       }
 
@@ -722,7 +890,7 @@ async function startServer() {
       res.send(Buffer.from(arrayBuffer));
     } catch {
       res.status(502).json({
-        error: 'Unable to retrieve file from EmuDeck Homebrew repository.',
+        error: 'Unable to retrieve file from Homebrew repository.',
       });
     }
   });

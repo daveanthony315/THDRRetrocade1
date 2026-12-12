@@ -4,8 +4,9 @@ import {
   BookOpen,
   Box,
   CheckCircle2,
-  ChevronLeft,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Cpu,
   Download,
   FolderPlus,
@@ -37,6 +38,7 @@ import {
 } from '../input/controllerInput';
 import { BoxInspectMode, PhysicalGameBox } from './PhysicalGameBox';
 import { PWAInstallButton } from './PWAInstallButton';
+import { isCoreRunnable } from '../emulation/emulatorCore';
 
 interface PocketCabinetShelfProps {
   games: GameEntry[];
@@ -52,8 +54,9 @@ interface PocketCabinetShelfProps {
   githubRepoLabel: string;
   onOpenGithubTab: () => void;
   onOpenEmuDeckTab: () => void;
+  onOpenSystemPage?: (systemId: SystemId) => void;
   onImportFilesClick: () => void;
-  onImportRemoteFile: (file: File, options?: ImportOptions) => Promise<void>;
+  onImportRemoteFile: (file: File, options?: ImportOptions) => Promise<GameEntry | null>;
   onStockSampleShelf: () => Promise<void>;
   onLaunchDiagnosticStandalone: () => void;
   onLaunchGame: (game: GameEntry) => void;
@@ -113,79 +116,95 @@ function getSystemRetroTheme(systemId: SystemId): SystemRetroTheme {
   }
 }
 
-interface SwimlaneShellProps {
+interface ExpandableShelfProps<T> {
   title: string;
   countLabel: string;
+  items: T[];
+  previewCount?: number;
+  defaultOpen?: boolean;
   actionLabel?: string;
   onAction?: () => void;
-  children: React.ReactNode;
+  renderItem: (item: T, visibleItems: T[], idx: number) => React.ReactNode;
 }
 
-function SwimlaneRow({
+function ExpandableShelfSection<T>({
   title,
   countLabel,
+  items,
+  previewCount = 4,
+  defaultOpen = true,
   actionLabel,
   onAction,
-  children,
-}: SwimlaneShellProps) {
-  const railRef = useRef<HTMLDivElement>(null);
+  renderItem,
+}: ExpandableShelfProps<T>) {
+  const [sectionOpen, setSectionOpen] = useState(defaultOpen);
+  const [expandedAll, setExpandedAll] = useState(false);
 
-  const scrollRail = (direction: -1 | 1) => {
-    if (!railRef.current) return;
-    railRef.current.scrollBy({
-      left: direction * Math.max(380, railRef.current.clientWidth * 0.72),
-      behavior: 'smooth',
-    });
-  };
+  const hasMore = items.length > previewCount;
+  const visibleItems = expandedAll ? items : items.slice(0, previewCount);
 
   return (
-    <section className="space-y-2.5 bg-transparent">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-wrap items-baseline gap-2.5">
-          <h2 className="text-base sm:text-lg font-bold tracking-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]">
+    <section className="space-y-3 bg-transparent">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <button
+          type="button"
+          onClick={() => setSectionOpen((prev) => !prev)}
+          aria-expanded={sectionOpen}
+          className="group inline-flex items-center gap-2 text-left min-h-[40px] pr-2"
+        >
+          <span className="retro-btn-cobalt w-7 h-7 rounded-md inline-flex items-center justify-center text-amber-300 shrink-0">
+            {sectionOpen ? (
+              <ChevronDown className="w-4 h-4" />
+            ) : (
+              <ChevronRight className="w-4 h-4" />
+            )}
+          </span>
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]">
             {title}
           </h2>
           <span className="text-xs font-mono text-amber-300/90 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]">
             {countLabel}
           </span>
+        </button>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {sectionOpen && hasMore && (
+            <button
+              type="button"
+              onClick={() => setExpandedAll((prev) => !prev)}
+              className="min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums"
+            >
+              {expandedAll ? (
+                <>
+                  Show Less
+                  <ChevronUp className="w-3.5 h-3.5" />
+                </>
+              ) : (
+                <>
+                  Expand All ({items.length})
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </>
+              )}
+            </button>
+          )}
           {actionLabel && onAction && (
             <button
               type="button"
               onClick={onAction}
-              className="text-xs font-semibold text-sky-300 hover:text-amber-200 transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+              className="min-h-[38px] text-xs font-semibold text-sky-300 hover:text-amber-200 transition-colors inline-flex items-center gap-1 px-2 whitespace-nowrap shrink-0"
             >
               {actionLabel}
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
+      </div>
 
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={() => scrollRail(-1)}
-            aria-label={`Scroll ${title} left`}
-            className="retro-btn-cobalt p-1.5 rounded-md text-slate-100 hover:text-amber-200 transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollRail(1)}
-            aria-label={`Scroll ${title} right`}
-            className="retro-btn-cobalt p-1.5 rounded-md text-slate-100 hover:text-amber-200 transition-colors"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+      {sectionOpen && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-transparent">
+          {visibleItems.map((item, idx) => renderItem(item, visibleItems, idx))}
         </div>
-      </div>
-
-      <div
-        ref={railRef}
-        className="flex items-stretch gap-3 overflow-x-auto retro-scrollbar pb-2 bg-transparent snap-x snap-proximity"
-      >
-        {children}
-      </div>
+      )}
     </section>
   );
 }
@@ -204,6 +223,7 @@ export function PocketCabinetShelf({
   githubRepoLabel,
   onOpenGithubTab,
   onOpenEmuDeckTab,
+  onOpenSystemPage,
   onImportFilesClick,
   onImportRemoteFile,
   onStockSampleShelf,
@@ -276,10 +296,15 @@ export function PocketCabinetShelf({
 
   const continueGames = useMemo(() => {
     return games
-      .filter((g) => g.lastPlayedAt !== null)
+      .filter(
+        (g) =>
+          g.lastPlayedAt !== null &&
+          (selectedSystemFilter === 'ALL' ||
+            g.systemId === selectedSystemFilter),
+      )
       .sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0))
       .slice(0, 8);
-  }, [games]);
+  }, [games, selectedSystemFilter]);
 
   const recentIds = useMemo(
     () => new Set(continueGames.slice(0, 3).map((g) => g.id)),
@@ -378,6 +403,22 @@ export function PocketCabinetShelf({
     [clickingIn, onLaunchGame],
   );
 
+  const findInstalledGameForEmu = useCallback(
+    (item: EmuDeckHomebrewItem): GameEntry | null => {
+      const targetTitle = item.title.trim().toLowerCase();
+      const targetFile = item.fileName.trim().toLowerCase();
+      return (
+        games.find(
+          (g) =>
+            g.systemId === item.systemId &&
+            (g.title.trim().toLowerCase() === targetTitle ||
+              g.fileName.trim().toLowerCase() === targetFile),
+        ) ?? null
+      );
+    },
+    [games],
+  );
+
   const handleImportEmuItem = useCallback(
     async (item: EmuDeckHomebrewItem) => {
       setBusyEmuId(item.id);
@@ -390,6 +431,28 @@ export function PocketCabinetShelf({
       }
     },
     [onImportRemoteFile],
+  );
+
+  const handlePlayEmuItem = useCallback(
+    async (item: EmuDeckHomebrewItem) => {
+      const existing = findInstalledGameForEmu(item);
+      if (existing) {
+        triggerClickInLaunch(existing);
+        return;
+      }
+      setBusyEmuId(item.id);
+      try {
+        const { file, options } = await downloadEmuDeckItemForImport(item);
+        const entry = await onImportRemoteFile(file, options);
+        setImportedEmuIds((prev) => new Set(prev).add(item.id));
+        if (entry && isCoreRunnable(item.systemId)) {
+          triggerClickInLaunch(entry);
+        }
+      } finally {
+        setBusyEmuId(null);
+      }
+    },
+    [findInstalledGameForEmu, onImportRemoteFile, triggerClickInLaunch],
   );
 
   // Live Keyboard & Gamepad Shelf Shortcuts
@@ -523,6 +586,7 @@ export function PocketCabinetShelf({
   const renderShelfCard = (game: GameEntry, rowGames: GameEntry[], idx: number) => {
     const sys = SYSTEM_BY_ID[game.systemId];
     const theme = getSystemRetroTheme(game.systemId);
+    const runnable = isCoreRunnable(game.systemId);
     const isExpanded =
       heroSource === 'shelf' && selectedShelfGame?.id === game.id;
     const isRecent = recentIds.has(game.id);
@@ -539,7 +603,7 @@ export function PocketCabinetShelf({
             borderColor: theme.stripeColor,
             boxShadow: `0 0 0 1px rgba(5,8,22,0.95), 0 14px 32px ${theme.glowRgba}`,
           }}
-          className="expand-card snap-center relative shrink-0 w-[320px] sm:w-[390px] h-[204px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between"
+          className="expand-card sm:col-span-2 relative w-full min-h-[212px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between"
         >
           <img
             src={cardArtwork}
@@ -564,45 +628,58 @@ export function PocketCabinetShelf({
                   style={{ color: theme.stripeColor }}
                 >
                   {sys.shortName}
-                  {isRecent ? ' · Continue' : ''}
+                  {isRecent ? ' · Continue' : ''} · {formatBytes(game.sizeBytes)}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => void onToggleFavorite(game)}
-                  aria-label={
-                    game.favorite ? 'Remove from favorites' : 'Add to favorites'
-                  }
-                  className={`p-1.5 rounded-md border transition-colors ${
-                    game.favorite
-                      ? 'bg-amber-400/25 border-amber-400 text-amber-200'
-                      : 'bg-[#090D22]/85 border-white/30 text-slate-200 hover:border-amber-300'
-                  }`}
-                >
-                  <Star
-                    className={`w-3.5 h-3.5 ${game.favorite ? 'fill-current' : ''}`}
-                  />
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void onToggleFavorite(game)}
+                    aria-label={
+                      game.favorite ? 'Remove from favorites' : 'Add to favorites'
+                    }
+                    className={`p-1.5 rounded-md border transition-colors ${
+                      game.favorite
+                        ? 'bg-amber-400/25 border-amber-400 text-amber-200'
+                        : 'bg-[#090D22]/85 border-white/30 text-slate-200 hover:border-amber-300'
+                    }`}
+                  >
+                    <Star
+                      className={`w-3.5 h-3.5 ${game.favorite ? 'fill-current' : ''}`}
+                    />
+                  </button>
+                </div>
               </div>
               <h3 className="text-lg font-bold text-white leading-snug truncate">
                 {game.title}
               </h3>
+              <p className="text-xs text-slate-200 line-clamp-1">
+                {game.notes || game.headerInfo.details}
+              </p>
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/20">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={clickingIn}
                   onClick={() => triggerClickInLaunch(game)}
-                  className="retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0"
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0 ${
+                    runnable ? 'retro-btn-gold' : 'retro-btn-cobalt text-white'
+                  }`}
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  {clickingIn ? 'Loading...' : isRecent ? 'Continue' : 'Play'}
+                  {clickingIn
+                    ? 'Loading...'
+                    : runnable
+                      ? isRecent
+                        ? 'Continue'
+                        : 'Play'
+                      : 'Core Info'}
                 </button>
                 <button
                   type="button"
                   onClick={() => onInspectGame(game.id)}
-                  className="retro-btn-cobalt inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap shrink-0"
+                  className="min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap shrink-0"
                 >
                   <Info className="w-3.5 h-3.5" />
                   Details
@@ -617,7 +694,7 @@ export function PocketCabinetShelf({
                     setHeroSource('shelf');
                     setBoxMode('front');
                   }}
-                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0"
+                  className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0"
                 >
                   Next
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -629,20 +706,22 @@ export function PocketCabinetShelf({
       );
     }
 
-    // Simple, High-Contrast Outlined Game Card
+    // Simple, High-Contrast Outlined Game Card with Direct 1-Click Play
     return (
-      <button
+      <article
         key={game.id}
-        type="button"
-        onClick={() => {
-          setSelectedShelfId(game.id);
-          setHeroSource('shelf');
-          setBoxMode('front');
-        }}
-        title={`Select ${game.title} (${sys.shortName})`}
-        className="expand-card snap-start group relative shrink-0 w-[215px] sm:w-[238px] h-[204px] rounded-xl overflow-hidden retro-card-glass text-left cursor-pointer flex flex-col justify-between transition-all"
+        className="expand-card group relative w-full h-[212px] rounded-xl overflow-hidden retro-card-glass text-left flex flex-col justify-between transition-all"
       >
-        <div className="relative flex-1 w-full bg-[#070B1E] overflow-hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedShelfId(game.id);
+            setHeroSource('shelf');
+            setBoxMode('front');
+          }}
+          aria-label={`Expand ${game.title} (${sys.shortName})`}
+          className="relative flex-1 w-full bg-[#070B1E] overflow-hidden block cursor-pointer"
+        >
           <img
             src={cardArtwork}
             alt={`${game.title} box artwork`}
@@ -661,20 +740,42 @@ export function PocketCabinetShelf({
           {game.favorite && (
             <Star className="w-4 h-4 text-amber-300 fill-current absolute top-2 right-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]" />
           )}
-        </div>
+        </button>
 
-        <div className="px-3 py-2.5 bg-[#0A102B] border-t border-white/20 space-y-0.5">
-          <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate">
-            {game.title}
-          </div>
-          <div
-            className="text-[11px] font-mono font-semibold truncate"
-            style={{ color: theme.stripeColor }}
+        <div className="px-3 py-2 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedShelfId(game.id);
+              setHeroSource('shelf');
+              setBoxMode('front');
+            }}
+            className="min-w-0 flex-1 text-left cursor-pointer space-y-0.5"
           >
-            {sys.shortName}
-          </div>
+            <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate">
+              {game.title}
+            </div>
+            <div
+              className="text-[11px] font-mono font-semibold truncate"
+              style={{ color: theme.stripeColor }}
+            >
+              {sys.shortName}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            disabled={clickingIn}
+            onClick={() => triggerClickInLaunch(game)}
+            className={`min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60 ${
+              runnable ? 'retro-btn-gold' : 'retro-btn-cobalt text-slate-100'
+            }`}
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            {runnable ? (isRecent ? 'Continue' : 'Play') : 'Info'}
+          </button>
         </div>
-      </button>
+      </article>
     );
   };
 
@@ -684,10 +785,12 @@ export function PocketCabinetShelf({
     idx: number,
   ) => {
     const theme = getSystemRetroTheme(item.systemId);
+    const runnable = isCoreRunnable(item.systemId);
+    const installedGame = findInstalledGameForEmu(item);
     const isExpanded =
       heroSource === 'emudeck' && selectedEmuItem?.id === item.id;
     const isBusy = busyEmuId === item.id;
-    const isImported = importedEmuIds.has(item.id);
+    const isImported = Boolean(installedGame) || importedEmuIds.has(item.id);
     const artSrc = item.artworkPath
       ? getEmuDeckFileUrl(item.artworkPath)
       : ARCADE_MURAL_PATH;
@@ -701,7 +804,7 @@ export function PocketCabinetShelf({
             borderColor: theme.stripeColor,
             boxShadow: `0 0 0 1px rgba(5,8,22,0.95), 0 14px 32px ${theme.glowRgba}`,
           }}
-          className="expand-card snap-center relative shrink-0 w-[320px] sm:w-[390px] h-[204px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between"
+          className="expand-card sm:col-span-2 relative w-full min-h-[212px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between"
         >
           <img
             src={artSrc}
@@ -719,35 +822,68 @@ export function PocketCabinetShelf({
                 style={{ color: theme.stripeColor }}
               >
                 {item.folderLabel} · {formatBytes(item.sizeBytes)}
+                {isImported ? ' · Offline' : ''}
               </div>
               <h3 className="text-lg font-bold text-white leading-snug truncate">
                 {item.title}
               </h3>
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/20">
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={() => void handleImportEmuItem(item)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  isImported
-                    ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400'
-                    : 'retro-btn-gold disabled:opacity-60'
-                }`}
-              >
-                {isImported ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20">
+              <div className="flex flex-wrap items-center gap-2">
+                {runnable ? (
                   <>
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    On Shelf
+                    <button
+                      type="button"
+                      disabled={isBusy || clickingIn}
+                      onClick={() => void handlePlayEmuItem(item)}
+                      className="min-h-[38px] retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      {isBusy ? 'Starting...' : 'Play'}
+                    </button>
+                    {isImported ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Offline
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handleImportEmuItem(item)}
+                        className="min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Save Offline
+                      </button>
+                    )}
                   </>
                 ) : (
-                  <>
-                    <Download className="w-3.5 h-3.5" />
-                    {isBusy ? 'Adding...' : 'Add to Shelf'}
-                  </>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => void handleImportEmuItem(item)}
+                    className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                      isImported
+                        ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400'
+                        : 'retro-btn-gold disabled:opacity-60'
+                    }`}
+                  >
+                    {isImported ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        On Shelf
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-3.5 h-3.5" />
+                        {isBusy ? 'Adding...' : 'Add to Shelf'}
+                      </>
+                    )}
+                  </button>
                 )}
-              </button>
+              </div>
 
               {rowItems.length > 1 && (
                 <button
@@ -756,7 +892,7 @@ export function PocketCabinetShelf({
                     setSelectedEmuId(nextItem.id);
                     setHeroSource('emudeck');
                   }}
-                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0"
+                  className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0"
                 >
                   Next
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -769,17 +905,19 @@ export function PocketCabinetShelf({
     }
 
     return (
-      <button
+      <article
         key={item.id}
-        type="button"
-        onClick={() => {
-          setSelectedEmuId(item.id);
-          setHeroSource('emudeck');
-        }}
-        title={`Preview ${item.title} (${item.folderLabel})`}
-        className="expand-card snap-start group relative shrink-0 w-[210px] sm:w-[234px] h-[204px] rounded-xl overflow-hidden retro-card-glass text-left cursor-pointer flex flex-col justify-between transition-all"
+        className="expand-card group relative w-full h-[212px] rounded-xl overflow-hidden retro-card-glass text-left flex flex-col justify-between transition-all"
       >
-        <div className="relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2">
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedEmuId(item.id);
+            setHeroSource('emudeck');
+          }}
+          aria-label={`Expand ${item.title} (${item.folderLabel})`}
+          className="relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2 cursor-pointer"
+        >
           <img
             src={artSrc}
             alt={`${item.title} cover art`}
@@ -787,18 +925,58 @@ export function PocketCabinetShelf({
             referrerPolicy="no-referrer"
             className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
           />
-        </div>
+        </button>
 
-        <div className="px-3 py-2.5 bg-[#0A102B] border-t border-white/20 space-y-0.5">
-          <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate">
-            {item.title}
-          </div>
-          <div className="flex items-center justify-between text-[11px] font-mono font-semibold tabular-nums">
-            <span style={{ color: theme.stripeColor }}>{item.folderLabel}</span>
-            {isImported && <span className="text-emerald-300">On Shelf</span>}
-          </div>
+        <div className="px-3 py-2 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedEmuId(item.id);
+              setHeroSource('emudeck');
+            }}
+            className="min-w-0 flex-1 text-left cursor-pointer space-y-0.5"
+          >
+            <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate">
+              {item.title}
+            </div>
+            <div className="text-[11px] font-mono font-semibold tabular-nums truncate">
+              <span style={{ color: theme.stripeColor }}>
+                {item.folderLabel}
+              </span>
+              {isImported && (
+                <span className="text-emerald-300"> · Offline</span>
+              )}
+            </div>
+          </button>
+
+          {runnable ? (
+            <button
+              type="button"
+              disabled={isBusy || clickingIn}
+              onClick={() => void handlePlayEmuItem(item)}
+              className="min-h-[38px] retro-btn-gold inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              {isBusy ? '...' : 'Play'}
+            </button>
+          ) : isImported ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Offline
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => void handleImportEmuItem(item)}
+              className="min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {isBusy ? '...' : 'Save'}
+            </button>
+          )}
         </div>
-      </button>
+      </article>
     );
   };
 
@@ -887,14 +1065,20 @@ export function PocketCabinetShelf({
                     type="button"
                     disabled={clickingIn}
                     onClick={() => triggerClickInLaunch(spotlightShelfGame)}
-                    className="retro-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+                    className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 ${
+                      isCoreRunnable(spotlightShelfGame.systemId)
+                        ? 'retro-btn-gold'
+                        : 'retro-btn-cobalt text-white'
+                    }`}
                   >
                     <Play className="w-4 h-4 fill-current" />
                     {clickingIn
                       ? 'Clicking In...'
-                      : isInstantContinue
-                        ? 'Continue'
-                        : 'Play'}
+                      : isCoreRunnable(spotlightShelfGame.systemId)
+                        ? isInstantContinue
+                          ? 'Continue'
+                          : 'Play'
+                        : 'Core Info'}
                   </button>
 
                   <button
@@ -923,7 +1107,7 @@ export function PocketCabinetShelf({
             ) : spotlightEmuItem ? (
               <>
                 <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-semibold text-amber-300 tabular-nums">
-                  <span>EmuDeck Homebrew Spotlight</span>
+                  <span>Pulled Homebrew Spotlight</span>
                   <span aria-hidden="true">·</span>
                   <span>{spotlightEmuItem.folderLabel}</span>
                   <span aria-hidden="true">·</span>
@@ -935,23 +1119,38 @@ export function PocketCabinetShelf({
                 </h1>
 
                 <p className="text-sm text-slate-200 max-w-xl leading-relaxed drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-                  Featured freeware homebrew from EmuDeck with original cover art included. Add it to your private offline shelf in one click, or browse all 96 titles across 8 retro consoles.
+                  Pulled legal homebrew ROM ready offline with original cover art. Launch runnable NES titles directly or save any console pack to your private offline shelf.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    disabled={busyEmuId === spotlightEmuItem.id}
-                    onClick={() => void handleImportEmuItem(spotlightEmuItem)}
-                    className="retro-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <Download className="w-4 h-4" />
-                    {busyEmuId === spotlightEmuItem.id
-                      ? 'Adding to Shelf...'
-                      : importedEmuIds.has(spotlightEmuItem.id)
-                        ? 'On Shelf'
-                        : 'Add to Shelf'}
-                  </button>
+                  {isCoreRunnable(spotlightEmuItem.systemId) ? (
+                    <button
+                      type="button"
+                      disabled={busyEmuId === spotlightEmuItem.id || clickingIn}
+                      onClick={() => void handlePlayEmuItem(spotlightEmuItem)}
+                      className="retro-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <Play className="w-4 h-4 fill-current" />
+                      {busyEmuId === spotlightEmuItem.id
+                        ? 'Starting...'
+                        : 'Play Now'}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busyEmuId === spotlightEmuItem.id}
+                      onClick={() => void handleImportEmuItem(spotlightEmuItem)}
+                      className="retro-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <Download className="w-4 h-4" />
+                      {busyEmuId === spotlightEmuItem.id
+                        ? 'Adding to Shelf...'
+                        : Boolean(findInstalledGameForEmu(spotlightEmuItem)) ||
+                            importedEmuIds.has(spotlightEmuItem.id)
+                          ? 'On Shelf'
+                          : 'Add to Shelf'}
+                    </button>
+                  )}
 
                   <button
                     type="button"
@@ -1136,6 +1335,18 @@ export function PocketCabinetShelf({
             My List
           </button>
 
+          {selectedSystemFilter !== 'ALL' && onOpenSystemPage && (
+            <button
+              type="button"
+              onClick={() => onOpenSystemPage(selectedSystemFilter)}
+              className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-lg whitespace-nowrap shrink-0"
+            >
+              <Cpu className="w-3.5 h-3.5 text-amber-300" />
+              Open {SYSTEM_BY_ID[selectedSystemFilter].shortName} Page
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+
           <PWAInstallButton compact />
 
           <div className="hidden 2xl:flex items-center gap-2 text-xs font-mono text-slate-200 retro-panel-deep px-2.5 py-1.5 rounded-lg tabular-nums">
@@ -1154,85 +1365,102 @@ export function PocketCabinetShelf({
         </div>
       </div>
 
-      {/* === 3. FREE-FORMAT NETFLIX SWIMLANE ROWS (TRANSPARENT GAPS OVER MURAL) === */}
-      <div className="space-y-6 bg-transparent">
+      {/* === 3. CLICKABLE EXPANDABLE SHELVES (ZERO HORIZONTAL SCROLLBARS) === */}
+      <div className="space-y-7 bg-transparent">
         {/* ROW A: Continue Playing */}
         {continueGames.length > 0 && !favoritesOnly && searchQuery.trim() === '' && (
-          <SwimlaneRow
+          <ExpandableShelfSection
             title="Continue Playing"
             countLabel={`${continueGames.length} recent`}
-          >
-            {continueGames.map((game, idx) =>
-              renderShelfCard(game, continueGames, idx),
-            )}
-          </SwimlaneRow>
+            items={continueGames}
+            previewCount={4}
+            renderItem={(game, visible, idx) =>
+              renderShelfCard(game, visible, idx)
+            }
+          />
         )}
 
         {/* ROW B: My Offline Shelf */}
         {filteredGames.length > 0 && (
-          <SwimlaneRow
+          <ExpandableShelfSection
             title={favoritesOnly ? 'My Favorites List' : 'My Offline Shelf'}
             countLabel={`${filteredGames.length} ${
               filteredGames.length === 1 ? 'title' : 'titles'
             }`}
+            items={filteredGames}
+            previewCount={4}
             actionLabel="Import ROMs"
             onAction={onImportFilesClick}
-          >
-            {filteredGames.map((game, idx) =>
-              renderShelfCard(game, filteredGames, idx),
-            )}
-          </SwimlaneRow>
+            renderItem={(game, visible, idx) =>
+              renderShelfCard(game, visible, idx)
+            }
+          />
         )}
 
         {/* ROW C: EmuDeck SNES & NES Homebrew Spotlight */}
         {!favoritesOnly && emuNintendoRow.length > 0 && (
-          <SwimlaneRow
-            title="SNES & NES Homebrew Spotlight"
+          <ExpandableShelfSection
+            title={
+              selectedSystemFilter !== 'ALL'
+                ? `${SYSTEM_BY_ID[selectedSystemFilter].shortName} Free Homebrew`
+                : 'SNES & NES Homebrew Spotlight'
+            }
             countLabel={`${emuNintendoRow.length} free titles`}
+            items={emuNintendoRow}
+            previewCount={4}
             actionLabel="Explore All"
             onAction={onOpenEmuDeckTab}
-          >
-            {emuNintendoRow.map((item, idx) =>
-              renderEmuCard(item, emuNintendoRow, idx),
-            )}
-          </SwimlaneRow>
+            renderItem={(item, visible, idx) =>
+              renderEmuCard(item, visible, idx)
+            }
+          />
         )}
 
         {/* ROW D: EmuDeck Sega Genesis, Master System & Game Gear */}
         {!favoritesOnly && emuSegaRow.length > 0 && (
-          <SwimlaneRow
-            title="Sega Genesis, Master System & Game Gear Pack"
+          <ExpandableShelfSection
+            title={
+              selectedSystemFilter !== 'ALL'
+                ? `${SYSTEM_BY_ID[selectedSystemFilter].shortName} Free Homebrew`
+                : 'Sega Genesis, Master System & Game Gear Pack'
+            }
             countLabel={`${emuSegaRow.length} free titles`}
+            items={emuSegaRow}
+            previewCount={4}
             actionLabel="Explore All"
             onAction={onOpenEmuDeckTab}
-          >
-            {emuSegaRow.map((item, idx) =>
-              renderEmuCard(item, emuSegaRow, idx),
-            )}
-          </SwimlaneRow>
+            renderItem={(item, visible, idx) =>
+              renderEmuCard(item, visible, idx)
+            }
+          />
         )}
 
         {/* ROW E: EmuDeck Game Boy, GBC & GBA Handhelds */}
         {!favoritesOnly && emuHandheldRow.length > 0 && (
-          <SwimlaneRow
-            title="Game Boy, GBC & GBA Handheld Collection"
+          <ExpandableShelfSection
+            title={
+              selectedSystemFilter !== 'ALL'
+                ? `${SYSTEM_BY_ID[selectedSystemFilter].shortName} Free Homebrew`
+                : 'Game Boy, GBC & GBA Handheld Collection'
+            }
             countLabel={`${emuHandheldRow.length} free titles`}
+            items={emuHandheldRow}
+            previewCount={4}
             actionLabel="Explore All"
             onAction={onOpenEmuDeckTab}
-          >
-            {emuHandheldRow.map((item, idx) =>
-              renderEmuCard(item, emuHandheldRow, idx),
-            )}
-          </SwimlaneRow>
+            renderItem={(item, visible, idx) =>
+              renderEmuCard(item, visible, idx)
+            }
+          />
         )}
 
         {/* Loading skeleton for EmuDeck rows on cold start */}
         {emuLoading && filteredGames.length === 0 && (
-          <div className="flex gap-3 overflow-hidden">
-            {[1, 2, 3, 4, 5].map((n) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="h-[200px] w-[240px] shrink-0 rounded-xl retro-panel animate-pulse"
+                className="h-[212px] w-full rounded-xl retro-panel animate-pulse"
               />
             ))}
           </div>

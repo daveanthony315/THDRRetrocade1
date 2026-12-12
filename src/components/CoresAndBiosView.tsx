@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Cpu,
   Download,
   Gamepad2,
@@ -20,6 +23,7 @@ import {
   formatBytes,
   formatDateShort,
   GameEntry,
+  SystemId,
 } from '../domain/game';
 import {
   CORE_REGISTRY,
@@ -53,6 +57,7 @@ interface CoresAndBiosViewProps {
   onDeleteBios: (id: string) => Promise<void>;
   onLaunchDiagnosticCore: () => void;
   onOpenControllers: () => void;
+  onOpenSystemPage?: (systemId: SystemId) => void;
   onExportManifest: () => void;
   onRestoreBackup: (file: File) => Promise<void>;
   onClearAllStorage: () => Promise<void>;
@@ -68,6 +73,7 @@ export function CoresAndBiosView({
   onDeleteBios,
   onLaunchDiagnosticCore,
   onOpenControllers,
+  onOpenSystemPage,
   onExportManifest,
   onRestoreBackup,
   onClearAllStorage,
@@ -77,6 +83,9 @@ export function CoresAndBiosView({
   const [confirmClear, setConfirmClear] = useState(false);
   const [biosBusy, setBiosBusy] = useState(false);
   const [restoreBusy, setRestoreBusy] = useState(false);
+  const [expandedCoreId, setExpandedCoreId] = useState<string | null>(
+    'core_nes_jsnes',
+  );
 
   // Android & Online/Offline settings state
   const [backendSettings, setBackendSettings] = useState<BackendSettings>(() =>
@@ -497,80 +506,123 @@ export function CoresAndBiosView({
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-white/[0.1] bg-[#080C1F]/45 text-xs font-semibold text-slate-300">
-                <th className="py-2.5 px-4">Phase &amp; System</th>
-                <th className="py-2.5 px-4">Engine / Target</th>
-                <th className="py-2.5 px-4">Verified License</th>
-                <th className="py-2.5 px-4">BIOS Requirement</th>
-                <th className="py-2.5 px-4">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.06] text-sm">
-              {CORE_REGISTRY.map((core) => {
-                const isBuiltIn = core.status === 'built_in_diagnostic';
-                const isActiveEmulator = core.status === 'installed_active';
-                return (
-                  <tr
-                    key={core.id}
-                    className="hover:bg-white/[0.02] transition-colors"
+        <div className="divide-y divide-white/[0.1]">
+          {CORE_REGISTRY.map((core) => {
+            const isBuiltIn = core.status === 'built_in_diagnostic';
+            const isActiveEmulator = core.status === 'installed_active';
+            const isExpanded = expandedCoreId === core.id;
+
+            return (
+              <div
+                key={core.id}
+                className="transition-colors hover:bg-white/[0.02]"
+              >
+                <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedCoreId((prev) =>
+                        prev === core.id ? null : core.id,
+                      )
+                    }
+                    aria-expanded={isExpanded}
+                    className="flex items-start sm:items-center gap-2.5 text-left min-w-0 flex-1 min-h-[40px]"
                   >
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/[0.08] text-amber-200">
+                    <span className="mt-0.5 sm:mt-0 text-amber-300 shrink-0">
+                      {isExpanded ? (
+                        <ChevronDown className="w-4 h-4" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4" />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                        <span className="text-xs font-mono text-amber-200">
                           {core.phase}
                         </span>
-                        <span className="font-medium text-white">
+                        <span aria-hidden="true" className="text-slate-500">
+                          ·
+                        </span>
+                        <span className="text-sm font-bold text-white">
                           {core.displayName}
                         </span>
                       </div>
-                      <div className="mt-0.5 text-xs font-mono text-slate-400">
+                      <div className="text-xs font-mono text-slate-400 truncate">
                         {core.supportedExtensions.join(', ')}
                       </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-200">
-                      <div className="text-xs font-semibold">
-                        {core.engineName}
+                    </div>
+                  </button>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pl-6 sm:pl-0 shrink-0">
+                    {isBuiltIn ? (
+                      <button
+                        type="button"
+                        onClick={onLaunchDiagnosticCore}
+                        className="min-h-[36px] retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-md whitespace-nowrap"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        Launch Test
+                      </button>
+                    ) : isActiveEmulator ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 whitespace-nowrap">
+                        <CheckCircle2 className="w-4 h-4" />
+                        Active Core
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 whitespace-nowrap">
+                        <Cpu className="w-3.5 h-3.5" />
+                        Not Installed
+                      </span>
+                    )}
+
+                    {onOpenSystemPage && core.systemId !== 'DIAGNOSTIC' && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenSystemPage(core.systemId as SystemId)
+                        }
+                        className="min-h-[36px] retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-200 rounded-md whitespace-nowrap shrink-0"
+                      >
+                        Open Page
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {isExpanded && (
+                  <div className="px-4 pb-4 pt-2.5 pl-10 border-t border-white/[0.08] bg-[#070B1E]/65 space-y-2 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div>
+                        <div className="text-slate-400">Engine / Target</div>
+                        <div className="font-semibold text-white mt-0.5">
+                          {core.engineName}
+                        </div>
+                        <div className="text-[11px] text-slate-300">
+                          {core.targetLibretroCore}
+                        </div>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-400">
-                        {core.targetLibretroCore}
+                      <div>
+                        <div className="text-slate-400">Verified License</div>
+                        <div className="font-medium text-slate-100 mt-0.5">
+                          {core.license}
+                        </div>
                       </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-300 whitespace-nowrap">
-                      {core.license}
-                    </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-300 whitespace-nowrap">
-                      {core.biosRequirement}
-                    </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      {isBuiltIn ? (
-                        <button
-                          type="button"
-                          onClick={onLaunchDiagnosticCore}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300"
-                        >
-                          <CheckCircle2 className="w-4 h-4" />
-                          Active — Launch Test
-                        </button>
-                      ) : isActiveEmulator ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
-                          <CheckCircle2 className="w-4 h-4" />
-                          Active — Phase 1 NES Core
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400">
-                          <Cpu className="w-3.5 h-3.5" />
-                          Not Installed
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      <div>
+                        <div className="text-slate-400">BIOS Requirement</div>
+                        <div className="font-medium text-slate-100 mt-0.5">
+                          {core.biosRequirement}
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-slate-300 leading-relaxed">
+                      {core.notes}
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
