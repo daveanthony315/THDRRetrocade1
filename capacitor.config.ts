@@ -1,0 +1,36 @@
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  appId: 'com.classicarcade.retrocade',
+  appName: 'CLASSIC ARCADE',
+  webDir: 'dist',
+  server: {
+    // Serve bundled web assets over https://localhost inside Android WebView
+    // so Web Crypto (SHA-256), IndexedDB, and Web Audio work offline natively.
+    androidScheme: 'https',
+    cleartext: false,
+  },
+  android: {
+    backgroundColor: '#090D22',
+    allowMixedContent: false,
+    captureInput: true,
+    webContentsDebuggingEnabled: false,
+  },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 900,
+      launchAutoHide: true,
+      backgroundColor: '#090D22',
+      androidScaleType: 'CENTER_CROP',
+      showSpinner: false,
+      splashFullScreen: false,
+      splashImmersive: false,
+    },
+    StatusBar: {
+      style: 'DARK',
+      backgroundColor: '#090D22',
+    },
+  },
+};
+
+export default config;

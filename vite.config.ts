@@ -101,7 +101,10 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          // Disabled in dev because vite-plugin-pwa's registerDevSW calls import.meta.hot.send()
+          // before WebSocket connect (and HMR is disabled in AI Studio), causing SendBeforeConnectError.
+          // Full Workbox SW + manifest remain enabled for all production builds.
+          enabled: false,
           type: 'module',
         },
       }),

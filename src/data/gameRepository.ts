@@ -1,3 +1,4 @@
+import { unzipSync } from 'fflate';
 import {
   BiosEntry,
   computeSha256Hex,
@@ -8,6 +9,12 @@ import {
   SaveStateSlot,
   SystemId,
 } from '../domain/game';
+import {
+  arrayBufferToBase64,
+  base64ToArrayBuffer,
+  ClassicArcadeStorage,
+  isNativeAndroid,
+} from '../platform/androidBridge';
 
 const DB_NAME = 'classic_arcade_private_storage_v1';
 const DB_VERSION = 1;
@@ -66,7 +73,8 @@ function openDb(): Promise<IDBDatabase> {
       }
     };
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('Unable to open private offline storage.'));
+    req.onerror = () =>
+      reject(req.error ?? new Error('Unable to open private offline storage.'));
   });
 }
 
@@ -85,6 +93,58 @@ function idbTransactionDone(tx: IDBTransaction): Promise<void> {
   });
 }
 
+/**
+ * Enhances `.zip` ROM detection by peeking inside small ZIP archives (e.g., EmuDeck/PDRoms)
+ * to identify inner `.nes`, `.sfc`, `.gb`, `.gbc`, `.gba`, or `.md` ROMs automatically.
+ */
+export function detectWithZipInspection(
+  fileName: string,
+  bytes: Uint8Array,
+): ReturnType<typeof detectSystemAndHeader> {
+  const ext = getFileExtension(fileName);
+  if (
+    ext === '.zip' &&
+    bytes.length >= 4 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    bytes[2] === 0x03 &&
+    bytes[3] === 0x04 &&
+    bytes.byteLength <= 16 * 1024 * 1024
+  ) {
+    try {
+      const files = unzipSync(bytes);
+      for (const [innerName, innerData] of Object.entries(files)) {
+        const innerExt = getFileExtension(innerName);
+        if (
+          innerExt === '.nes' ||
+          innerExt === '.sfc' ||
+          innerExt === '.smc' ||
+          innerExt === '.md' ||
+          innerExt === '.gen' ||
+          innerExt === '.gb' ||
+          innerExt === '.gbc' ||
+          innerExt === '.gba'
+        ) {
+          const innerDetect = detectSystemAndHeader(innerName, innerData);
+          if (innerDetect) {
+            return {
+              systemId: innerDetect.systemId,
+              headerInfo: {
+                ...innerDetect.headerInfo,
+                formatLabel: `ZIP → ${innerDetect.headerInfo.formatLabel}`,
+                details: `${innerName}: ${innerDetect.headerInfo.details}`,
+              },
+            };
+          }
+        }
+      }
+    } catch {
+      // Fall through to standard ZIP container detection
+    }
+  }
+  return detectSystemAndHeader(fileName, bytes);
+}
+
 export interface ImportReport {
   imported: GameEntry[];
   skipped: { fileName: string; reason: string }[];
@@ -95,6 +155,7 @@ export interface ImportOptions {
   customTitle?: string;
   customNotes?: string;
   customCoverDataUrl?: string;
+  nativeStoragePath?: string;
 }
 
 export const gameRepository = {
@@ -104,6 +165,34 @@ export const gameRepository = {
     const all = (await idbRequest(tx.objectStore(STORE_GAMES).getAll())) as GameEntry[];
     db.close();
     return all.sort((a, b) => b.importedAt - a.importedAt);
+  },
+
+  /**
+   * Loads the raw ROM binary buffer for emulator execution.
+   * On native Android, prefers the app-private file vault (`filesDir/classic_arcade/roms`)
+   * with fallback to IndexedDB cache.
+   */
+  async getRomBuffer(game: GameEntry): Promise<ArrayBuffer | null> {
+    if (isNativeAndroid() && game.nativeStoragePath) {
+      try {
+        const res = await ClassicArcadeStorage.readPrivateFile({
+          relativePath: game.nativeStoragePath,
+        });
+        if (res.base64Data) {
+          return base64ToArrayBuffer(res.base64Data);
+        }
+      } catch {
+        // Fall back to IndexedDB copy if present
+      }
+    }
+
+    const db = await openDb();
+    const tx = db.transaction(STORE_BLOBS, 'readonly');
+    const record = (await idbRequest(tx.objectStore(STORE_BLOBS).get(game.id))) as
+      | { id: string; buffer: ArrayBuffer }
+      | undefined;
+    db.close();
+    return record?.buffer ?? null;
   },
 
   async importFiles(
@@ -122,7 +211,7 @@ export const gameRepository = {
     for (const file of list) {
       const arrayBuffer = await file.arrayBuffer();
       const bytes = new Uint8Array(arrayBuffer);
-      const detection = detectSystemAndHeader(file.name, bytes);
+      const detection = detectWithZipInspection(file.name, bytes);
 
       if (!detection && !options?.systemOverride) {
         skipped.push({
@@ -148,6 +237,21 @@ export const gameRepository = {
         validSignature: true,
       };
 
+      // On Android native, persist ROM binary directly into Android app-private storage
+      let nativeStoragePath: string | undefined = options?.nativeStoragePath;
+      if (!nativeStoragePath && isNativeAndroid()) {
+        try {
+          const saved = await ClassicArcadeStorage.writePrivateFile({
+            category: 'roms',
+            fileName: file.name,
+            base64Data: arrayBufferToBase64(arrayBuffer),
+          });
+          nativeStoragePath = saved.relativePath;
+        } catch {
+          // Continue with IndexedDB storage if native write is unavailable
+        }
+      }
+
       const id = `game_${crypto.randomUUID()}`;
       const entry: GameEntry = {
         id,
@@ -163,6 +267,7 @@ export const gameRepository = {
         favorite: false,
         notes: options?.customNotes ?? '',
         customCoverDataUrl: options?.customCoverDataUrl,
+        nativeStoragePath,
       };
 
       const tx = db.transaction([STORE_GAMES, STORE_BLOBS], 'readwrite');
@@ -172,6 +277,101 @@ export const gameRepository = {
 
       existingHashes.add(sha256);
       imported.push(entry);
+    }
+
+    db.close();
+    return { imported, skipped };
+  },
+
+  /**
+   * Native Android Storage Access Framework (SAF) ROM importer.
+   * Launches Android's system document picker, copies files into app-private storage
+   * with native SHA-256 verification, and indexes them into Classic Arcade.
+   */
+  async importRomsFromAndroidSaf(): Promise<ImportReport> {
+    if (!isNativeAndroid()) {
+      return { imported: [], skipped: [] };
+    }
+
+    const safResult = await ClassicArcadeStorage.pickAndImportFiles({
+      category: 'roms',
+      allowMultiple: true,
+    });
+
+    if (safResult.cancelled) {
+      return { imported: [], skipped: [] };
+    }
+
+    const imported: GameEntry[] = [];
+    const skipped: { fileName: string; reason: string }[] = safResult.duplicates.map(
+      (d) => ({
+        fileName: d.fileName,
+        reason: 'Duplicate SHA-256 checksum already stored in Android app-private vault.',
+      }),
+    );
+
+    const existing = await this.listGames();
+    const existingHashes = new Set(existing.map((g) => g.sha256));
+    const db = await openDb();
+
+    for (const item of safResult.imported) {
+      if (existingHashes.has(item.sha256)) {
+        skipped.push({
+          fileName: item.fileName,
+          reason: 'Identical checksum already exists in library.',
+        });
+        continue;
+      }
+
+      try {
+        const readRes = await ClassicArcadeStorage.readPrivateFile({
+          relativePath: item.relativePath,
+        });
+        const arrayBuffer = base64ToArrayBuffer(readRes.base64Data);
+        const bytes = new Uint8Array(arrayBuffer);
+        const detection = detectWithZipInspection(item.fileName, bytes);
+
+        if (!detection) {
+          await ClassicArcadeStorage.deletePrivateFile({
+            relativePath: item.relativePath,
+          });
+          skipped.push({
+            fileName: item.fileName,
+            reason: `Unsupported file type (${getFileExtension(item.fileName) || 'no extension'}).`,
+          });
+          continue;
+        }
+
+        const id = `game_${crypto.randomUUID()}`;
+        const entry: GameEntry = {
+          id,
+          title: deriveGameTitle(item.fileName),
+          fileName: item.fileName,
+          systemId: detection.systemId,
+          extension: getFileExtension(item.fileName),
+          sizeBytes: item.sizeBytes,
+          sha256: item.sha256,
+          headerInfo: detection.headerInfo,
+          importedAt: Date.now(),
+          lastPlayedAt: null,
+          favorite: false,
+          notes: 'Imported via Android Storage Access Framework into app-private storage.',
+          nativeStoragePath: item.relativePath,
+        };
+
+        const tx = db.transaction([STORE_GAMES, STORE_BLOBS], 'readwrite');
+        tx.objectStore(STORE_GAMES).put(entry);
+        tx.objectStore(STORE_BLOBS).put({ id, buffer: arrayBuffer });
+        await idbTransactionDone(tx);
+
+        existingHashes.add(item.sha256);
+        imported.push(entry);
+      } catch {
+        skipped.push({
+          fileName: item.fileName,
+          reason: 'Unable to read imported file from Android app-private storage.',
+        });
+      }
     }
 
     db.close();
@@ -190,14 +390,13 @@ export const gameRepository = {
     if (systemId === SystemId.NES) {
       fileName = 'Vector_Pulse_Test_Homebrew.nes';
       const bytes = new Uint8Array(16 + 16384);
-      // Authentic iNES signature: "NES\x1A"
       bytes[0] = 0x4e;
       bytes[1] = 0x45;
       bytes[2] = 0x53;
       bytes[3] = 0x1a;
-      bytes[4] = 1; // 1x 16KB PRG
-      bytes[5] = 0; // CHR-RAM
-      bytes[6] = 0x01; // Horizontal/Vertical mirroring, Mapper 0
+      bytes[4] = 1;
+      bytes[5] = 0;
+      bytes[6] = 0x01;
       buffer = bytes.buffer;
     } else if (systemId === SystemId.GAMEBOY) {
       fileName = 'DotMatrix_Bench_Homebrew.gb';
@@ -230,7 +429,6 @@ export const gameRepository = {
       buffer = new TextEncoder().encode(cueText).buffer;
     } else {
       fileName = 'Vector_Pulse_Arcade_Homebrew.zip';
-      // Minimal valid ZIP local file header signature
       const bytes = new Uint8Array(128);
       bytes[0] = 0x50;
       bytes[1] = 0x4b;
@@ -260,7 +458,8 @@ export const gameRepository = {
       importedAt: Date.now(),
       lastPlayedAt: null,
       favorite: false,
-      notes: 'Synthetic public-domain homebrew test image generated locally to verify offline storage and diagnostic core playback.',
+      notes:
+        'Synthetic public-domain homebrew test image generated locally to verify offline storage and diagnostic core playback.',
       isDiagnosticHomebrew: true,
     };
 
@@ -323,6 +522,17 @@ export const gameRepository = {
 
   async deleteGame(id: string): Promise<void> {
     const db = await openDb();
+    const readTx = db.transaction(STORE_GAMES, 'readonly');
+    const existing = (await idbRequest(
+      readTx.objectStore(STORE_GAMES).get(id),
+    )) as GameEntry | undefined;
+
+    if (isNativeAndroid() && existing?.nativeStoragePath) {
+      await ClassicArcadeStorage.deletePrivateFile({
+        relativePath: existing.nativeStoragePath,
+      }).catch(() => {});
+    }
+
     const tx = db.transaction([STORE_GAMES, STORE_BLOBS], 'readwrite');
     tx.objectStore(STORE_GAMES).delete(id);
     tx.objectStore(STORE_BLOBS).delete(id);
@@ -338,7 +548,10 @@ export const gameRepository = {
     return all.sort((a, b) => b.importedAt - a.importedAt);
   },
 
-  async importBiosFile(file: File, systemId: SystemId = SystemId.PLAYSTATION): Promise<BiosEntry> {
+  async importBiosFile(
+    file: File,
+    systemId: SystemId = SystemId.PLAYSTATION,
+  ): Promise<BiosEntry> {
     const buffer = await file.arrayBuffer();
     const sha256 = await computeSha256Hex(buffer);
 
@@ -356,11 +569,26 @@ export const gameRepository = {
         detectedModel = KNOWN_PS1_BIOS_HASHES[sha256].model;
         region = KNOWN_PS1_BIOS_HASHES[sha256].region;
       } else {
-        // Exact 512 KB size — valid length, custom or regional dump
         status = 'verified';
         const match = file.name.toUpperCase().match(/SCPH[-_]?(\d{4})/);
-        detectedModel = match ? `SCPH-${match[1]} (512 KB Validated)` : 'PlayStation 512 KB BIOS';
+        detectedModel = match
+          ? `SCPH-${match[1]} (512 KB Validated)`
+          : 'PlayStation 512 KB BIOS';
         region = 'Size-Verified Local Image';
+      }
+    }
+
+    let nativeStoragePath: string | undefined;
+    if (isNativeAndroid()) {
+      try {
+        const saved = await ClassicArcadeStorage.writePrivateFile({
+          category: 'bios',
+          fileName: file.name,
+          base64Data: arrayBufferToBase64(buffer),
+        });
+        nativeStoragePath = saved.relativePath;
+      } catch {
+        // Fall back to IndexedDB
       }
     }
 
@@ -375,6 +603,7 @@ export const gameRepository = {
       region,
       status,
       importedAt: Date.now(),
+      nativeStoragePath,
     };
 
     const db = await openDb();
@@ -388,6 +617,17 @@ export const gameRepository = {
 
   async deleteBios(id: string): Promise<void> {
     const db = await openDb();
+    const readTx = db.transaction(STORE_BIOS, 'readonly');
+    const existing = (await idbRequest(
+      readTx.objectStore(STORE_BIOS).get(id),
+    )) as BiosEntry | undefined;
+
+    if (isNativeAndroid() && existing?.nativeStoragePath) {
+      await ClassicArcadeStorage.deletePrivateFile({
+        relativePath: existing.nativeStoragePath,
+      }).catch(() => {});
+    }
+
     const tx = db.transaction([STORE_BIOS, STORE_BIOS_BLOBS], 'readwrite');
     tx.objectStore(STORE_BIOS).delete(id);
     tx.objectStore(STORE_BIOS_BLOBS).delete(id);
@@ -421,7 +661,51 @@ export const gameRepository = {
     db.close();
   },
 
+  async restoreMetadataBackup(
+    entries: Array<{
+      sha256: string;
+      title?: string;
+      favorite?: boolean;
+      notes?: string;
+    }>,
+  ): Promise<number> {
+    const existing = await this.listGames();
+    const byHash = new Map(existing.map((g) => [g.sha256, g]));
+    let restored = 0;
+
+    for (const item of entries) {
+      const match = byHash.get(item.sha256);
+      if (!match) continue;
+      await this.updateGame(match.id, {
+        title: typeof item.title === 'string' && item.title.trim() ? item.title : match.title,
+        favorite: typeof item.favorite === 'boolean' ? item.favorite : match.favorite,
+        notes: typeof item.notes === 'string' ? item.notes : match.notes,
+      });
+      restored++;
+    }
+    return restored;
+  },
+
   async clearAllStorage(): Promise<void> {
+    if (isNativeAndroid()) {
+      const games = await this.listGames();
+      const bios = await this.listBios();
+      for (const g of games) {
+        if (g.nativeStoragePath) {
+          await ClassicArcadeStorage.deletePrivateFile({
+            relativePath: g.nativeStoragePath,
+          }).catch(() => {});
+        }
+      }
+      for (const b of bios) {
+        if (b.nativeStoragePath) {
+          await ClassicArcadeStorage.deletePrivateFile({
+            relativePath: b.nativeStoragePath,
+          }).catch(() => {});
+        }
+      }
+    }
+
     const db = await openDb();
     const tx = db.transaction(
       [STORE_GAMES, STORE_BLOBS, STORE_BIOS, STORE_BIOS_BLOBS, STORE_SAVES],

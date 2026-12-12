@@ -10,14 +10,26 @@ import {
 import { gameRepository, ImportOptions } from './data/gameRepository';
 import {
   ControlBinding,
-  loadControlBindings,
-  saveControlBindings,
+  ControllerProfile,
+  DEFAULT_CONTROL_BINDINGS,
+  loadControllerProfiles,
+  saveControllerProfiles,
 } from './input/controllerInput';
 import {
   DisplayPreferences,
   loadDisplayPreferences,
   saveDisplayPreferences,
 } from './emulation/emulatorCore';
+import {
+  APP_VERSION,
+  ClassicArcadeStorage,
+  initAndroidChrome,
+  isNativeAndroid,
+} from './platform/androidBridge';
+import {
+  extractFilesFromDataTransfer,
+  ScanSourceItem,
+} from './data/romInstaller';
 import { ControllerMapper } from './components/ControllerMapper';
 import { CoresAndBiosView } from './components/CoresAndBiosView';
 import { DiagnosticCoreSurface } from './components/DiagnosticCoreSurface';
@@ -28,6 +40,7 @@ import {
   OfflineIndicator,
   PWAInstallButton,
 } from './components/PWAInstallButton';
+import { RomInstallerModal } from './components/RomInstallerModal';
 import { SystemCatalogView } from './components/SystemCatalogView';
 import {
   GitHubRepoConfig,
@@ -59,9 +72,21 @@ export default function App() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const [bindings, setBindings] = useState<ControlBinding[]>(() =>
-    loadControlBindings(),
+  const [controllerState, setControllerState] = useState<{
+    profiles: ControllerProfile[];
+    activeProfileId: string;
+  }>(() => loadControllerProfiles());
+
+  const activeProfile = useMemo(
+    () =>
+      controllerState.profiles.find(
+        (p) => p.id === controllerState.activeProfileId,
+      ) ?? controllerState.profiles[0],
+    [controllerState],
   );
+
+  const bindings = activeProfile?.bindings ?? DEFAULT_CONTROL_BINDINGS;
+
   const [displayPrefs, setDisplayPrefs] = useState<DisplayPreferences>(() =>
     loadDisplayPreferences(),
   );
@@ -74,6 +99,10 @@ export default function App() {
     open: boolean;
     game: GameEntry | null;
   }>({ open: false, game: null });
+  const [installerOpen, setInstallerOpen] = useState(false);
+  const [droppedInstallerItems, setDroppedInstallerItems] = useState<
+    ScanSourceItem[] | null
+  >(null);
 
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [toast, setToast] = useState<ToastBanner | null>(null);
@@ -110,13 +139,59 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    void initAndroidChrome();
     void refreshLibrary();
   }, [refreshLibrary]);
 
   const handleChangeBindings = useCallback((next: ControlBinding[]) => {
-    setBindings(next);
-    saveControlBindings(next);
+    setControllerState((prev) => {
+      const updatedProfiles = prev.profiles.map((p) =>
+        p.id === prev.activeProfileId ? { ...p, bindings: next } : p,
+      );
+      saveControllerProfiles(updatedProfiles, prev.activeProfileId);
+      return { ...prev, profiles: updatedProfiles };
+    });
   }, []);
+
+  const handleSelectProfile = useCallback(
+    (profileId: string) => {
+      setControllerState((prev) => {
+        if (!prev.profiles.some((p) => p.id === profileId)) return prev;
+        saveControllerProfiles(prev.profiles, profileId);
+        return { ...prev, activeProfileId: profileId };
+      });
+      const chosen = controllerState.profiles.find((p) => p.id === profileId);
+      if (chosen) {
+        notify(`Switched controller profile to "${chosen.name}".`, 'info');
+      }
+    },
+    [controllerState.profiles, notify],
+  );
+
+  const handleCreateProfile = useCallback(
+    (name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      const newId = `profile_${Date.now()}`;
+      setControllerState((prev) => {
+        const current =
+          prev.profiles.find((p) => p.id === prev.activeProfileId) ??
+          prev.profiles[0];
+        const nextProfile: ControllerProfile = {
+          id: newId,
+          name: trimmed,
+          bindings: current
+            ? current.bindings.map((b) => ({ ...b }))
+            : DEFAULT_CONTROL_BINDINGS.map((b) => ({ ...b })),
+        };
+        const updatedProfiles = [...prev.profiles, nextProfile];
+        saveControllerProfiles(updatedProfiles, newId);
+        return { profiles: updatedProfiles, activeProfileId: newId };
+      });
+      notify(`Saved new controller profile "${trimmed}".`, 'success');
+    },
+    [notify],
+  );
 
   const handleChangeDisplayPrefs = useCallback((next: DisplayPreferences) => {
     setDisplayPrefs(next);
@@ -283,8 +358,12 @@ export default function App() {
 
   const handleExportManifest = useCallback(() => {
     const manifest = {
-      app: 'Classic Arcade',
+      app: 'CLASSIC ARCADE',
+      version: APP_VERSION,
       exportedAt: new Date().toISOString(),
+      displayPreferences: displayPrefs,
+      controllerProfiles: controllerState.profiles,
+      activeControllerProfileId: controllerState.activeProfileId,
       games: games.map(
         ({
           id,
@@ -295,6 +374,7 @@ export default function App() {
           sizeBytes,
           sha256,
           favorite,
+          notes,
           playTimeSeconds,
         }) => ({
           id,
@@ -305,6 +385,7 @@ export default function App() {
           sizeBytes,
           sha256,
           favorite,
+          notes,
           playTimeSeconds: playTimeSeconds ?? 0,
         }),
       ),
@@ -326,17 +407,105 @@ export default function App() {
         }),
       ),
     };
-    const blob = new Blob([JSON.stringify(manifest, null, 2)], {
+    const jsonContent = JSON.stringify(manifest, null, 2);
+
+    if (isNativeAndroid()) {
+      void ClassicArcadeStorage.exportBackupJson({
+        jsonContent,
+        fileName: 'classic-arcade-backup.json',
+      })
+        .then((res) => {
+          if (res.exported) {
+            notify('Exported CLASSIC ARCADE backup via Android Storage.', 'success');
+          }
+        })
+        .catch(() => {
+          notify('Could not export backup via Android Storage.', 'warning');
+        });
+      return;
+    }
+
+    const blob = new Blob([jsonContent], {
       type: 'application/json',
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'classic-arcade-library-manifest.json';
+    a.download = 'classic-arcade-backup.json';
     a.click();
     URL.revokeObjectURL(url);
-    notify('Exported library manifest JSON.', 'success');
-  }, [biosList, games, notify]);
+    notify('Exported CLASSIC ARCADE backup JSON.', 'success');
+  }, [biosList, controllerState, displayPrefs, games, notify]);
+
+  const handleRestoreBackup = useCallback(
+    async (file: File) => {
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text) as {
+          games?: Array<{
+            sha256?: string;
+            title?: string;
+            favorite?: boolean;
+            notes?: string;
+          }>;
+          displayPreferences?: Partial<DisplayPreferences>;
+          controllerProfiles?: ControllerProfile[];
+          activeControllerProfileId?: string;
+        };
+
+        let restoredGames = 0;
+        if (Array.isArray(parsed.games)) {
+          const validEntries = parsed.games.filter(
+            (g): g is { sha256: string; title?: string; favorite?: boolean; notes?: string } =>
+              typeof g?.sha256 === 'string' && g.sha256.length >= 16,
+          );
+          restoredGames = await gameRepository.restoreMetadataBackup(validEntries);
+        }
+
+        if (parsed.displayPreferences && typeof parsed.displayPreferences === 'object') {
+          const mergedPrefs: DisplayPreferences = {
+            ...displayPrefs,
+            ...parsed.displayPreferences,
+          };
+          setDisplayPrefs(mergedPrefs);
+          saveDisplayPreferences(mergedPrefs);
+        }
+
+        if (
+          Array.isArray(parsed.controllerProfiles) &&
+          parsed.controllerProfiles.length > 0 &&
+          parsed.controllerProfiles.every(
+            (p) =>
+              typeof p?.id === 'string' &&
+              typeof p?.name === 'string' &&
+              Array.isArray(p?.bindings),
+          )
+        ) {
+          const nextActiveId =
+            typeof parsed.activeControllerProfileId === 'string' &&
+            parsed.controllerProfiles.some(
+              (p) => p.id === parsed.activeControllerProfileId,
+            )
+              ? parsed.activeControllerProfileId
+              : parsed.controllerProfiles[0].id;
+          setControllerState({
+            profiles: parsed.controllerProfiles,
+            activeProfileId: nextActiveId,
+          });
+          saveControllerProfiles(parsed.controllerProfiles, nextActiveId);
+        }
+
+        await refreshLibrary();
+        notify(
+          `Restored settings & metadata for ${restoredGames} matching title${restoredGames === 1 ? '' : 's'}.`,
+          'success',
+        );
+      } catch {
+        notify('Invalid CLASSIC ARCADE backup JSON file.', 'warning');
+      }
+    },
+    [displayPrefs, notify, refreshLibrary],
+  );
 
   const handleClearAllStorage = useCallback(async () => {
     await gameRepository.clearAllStorage();
@@ -361,7 +530,7 @@ export default function App() {
   );
 
   const triggerFilePicker = () => {
-    fileInputRef.current?.click();
+    setInstallerOpen(true);
   };
 
   return (
@@ -369,7 +538,7 @@ export default function App() {
       className="relative min-h-screen flex flex-col bg-[#090D22] text-[#F8FAFC] overflow-x-clip"
       onDragOver={(e) => {
         e.preventDefault();
-        if (!isDraggingOver) setIsDraggingOver(true);
+        if (!installerOpen && !isDraggingOver) setIsDraggingOver(true);
       }}
       onDragLeave={(e) => {
         if (e.currentTarget === e.target) setIsDraggingOver(false);
@@ -377,7 +546,13 @@ export default function App() {
       onDrop={(e) => {
         e.preventDefault();
         setIsDraggingOver(false);
-        void handleImportFiles(e.dataTransfer.files);
+        if (installerOpen) return;
+        void extractFilesFromDataTransfer(e.dataTransfer).then((items) => {
+          if (items.length > 0) {
+            setDroppedInstallerItems(items);
+            setInstallerOpen(true);
+          }
+        });
       }}
     >
       {/* Full-Artwork 16-Bit Pixel-Art Arcade Mural Backdrop — Vivid Through Transparent Card Gaps */}
@@ -547,7 +722,9 @@ export default function App() {
             onToggleFavorite={(game) =>
               handleUpdateGame(game.id, { favorite: !game.favorite })
             }
-            modalActive={Boolean(inspectedGame) || activeLaunch.open}
+            modalActive={
+              Boolean(inspectedGame) || activeLaunch.open || installerOpen
+            }
           />
         )}
 
@@ -567,6 +744,10 @@ export default function App() {
         {activeTab === 'controllers' && (
           <ControllerMapper
             bindings={bindings}
+            profiles={controllerState.profiles}
+            activeProfileId={controllerState.activeProfileId}
+            onSelectProfile={handleSelectProfile}
+            onCreateProfile={handleCreateProfile}
             onChangeBindings={handleChangeBindings}
           />
         )}
@@ -576,13 +757,18 @@ export default function App() {
             biosList={biosList}
             games={games}
             displayPrefs={displayPrefs}
+            activeControllerProfileName={
+              activeProfile?.name ?? 'Standard Gamepad / Arrows'
+            }
             onChangeDisplayPrefs={handleChangeDisplayPrefs}
             onImportBios={handleImportBios}
             onDeleteBios={handleDeleteBios}
             onLaunchDiagnosticCore={() =>
               setActiveLaunch({ open: true, game: null })
             }
+            onOpenControllers={() => setActiveTab('controllers')}
             onExportManifest={handleExportManifest}
+            onRestoreBackup={handleRestoreBackup}
             onClearAllStorage={handleClearAllStorage}
           />
         )}
@@ -596,6 +782,7 @@ export default function App() {
               await handleImportFiles([file], options);
             }}
             onExportManifest={handleExportManifest}
+            onOpenSettings={() => setActiveTab('cores')}
           />
         )}
       </main>
@@ -624,10 +811,10 @@ export default function App() {
           <div className="max-w-md w-full p-7 rounded-xl border-2 border-dashed border-amber-400 retro-panel text-center space-y-2">
             <Upload className="w-8 h-8 text-amber-300 mx-auto" />
             <div className="text-lg font-bold text-white">
-              Drop ROM files onto your shelf
+              Drop ROM files, folders, or ZIP packs
             </div>
             <p className="text-xs text-slate-200">
-              Automatic detection for NES, SNES, Genesis, Game Boy, PlayStation, and Arcade archives.
+              Opens the Guided ROM Installer to review consoles, unpack multi-ROM ZIP packs, and skip duplicates.
             </p>
           </div>
         </div>
@@ -656,6 +843,23 @@ export default function App() {
         onClose={() => setInspectedGameId(null)}
         onUpdateGame={handleUpdateGame}
         onDeleteGame={handleDeleteGame}
+        onLaunchGame={handleLaunchGame}
+      />
+
+      {/* Guided In-App ROM Installer, Folder Scanner & ZIP Pack Unpacker */}
+      <RomInstallerModal
+        open={installerOpen}
+        existingGames={games}
+        initialDroppedItems={droppedInstallerItems}
+        onConsumeInitialDroppedItems={() => setDroppedInstallerItems(null)}
+        onClose={() => setInstallerOpen(false)}
+        onImportComplete={refreshLibrary}
+        onOpenLibrary={() => setActiveTab('library')}
+        onOpenDownloads={() => {
+          setDownloadsSubTab('emudeck');
+          setActiveTab('downloads');
+        }}
+        onImportBiosFile={handleImportBios}
         onLaunchGame={handleLaunchGame}
       />
 

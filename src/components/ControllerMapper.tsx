@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Gamepad2, Keyboard, RotateCcw } from 'lucide-react';
+import { Gamepad2, Keyboard, Plus, RotateCcw } from 'lucide-react';
 import {
   ArcadeControl,
   ControlBinding,
+  ControllerProfile,
   DEFAULT_CONTROL_BINDINGS,
   formatKeyboardCode,
   useLiveControllerInput,
@@ -10,17 +11,26 @@ import {
 
 interface ControllerMapperProps {
   bindings: ControlBinding[];
+  profiles: ControllerProfile[];
+  activeProfileId: string;
+  onSelectProfile: (profileId: string) => void;
+  onCreateProfile: (name: string) => void;
   onChangeBindings: (next: ControlBinding[]) => void;
 }
 
 export function ControllerMapper({
   bindings,
+  profiles,
+  activeProfileId,
+  onSelectProfile,
+  onCreateProfile,
   onChangeBindings,
 }: ControllerMapperProps) {
   const [remappingTarget, setRemappingTarget] = useState<{
     control: ArcadeControl;
     mode: 'keyboard' | 'gamepad';
   } | null>(null);
+  const [newProfileName, setNewProfileName] = useState('');
 
   const { pressedControls, connectedGamepads } = useLiveControllerInput(
     bindings,
@@ -78,26 +88,76 @@ export function ControllerMapper({
     onChangeBindings(DEFAULT_CONTROL_BINDINGS);
   };
 
+  const handleAddProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newProfileName.trim();
+    if (!trimmed) return;
+    onCreateProfile(trimmed);
+    setNewProfileName('');
+  };
+
   return (
     <div className="space-y-4">
       {/* Condensed Header Row */}
-      <div className="retro-panel rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="retro-panel rounded-xl px-4 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
-            Controller Input &amp; Key Mapping
+            Controller Input, Profiles &amp; Key Mapping
           </h1>
           <p className="mt-0.5 text-xs text-slate-200 max-w-2xl">
-            Press buttons on a connected USB/Bluetooth gamepad or keyboard to test live input routing and Android KeyEvent codes.
+            Press buttons on a connected Bluetooth/USB gamepad or keyboard to test live routing across Web and Android KeyEvent codes.
           </p>
         </div>
         <button
           type="button"
           onClick={handleReset}
-          className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+          className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
         >
           <RotateCcw className="w-3.5 h-3.5 text-amber-300" />
-          Reset Defaults
+          Reset Active Profile
         </button>
+      </div>
+
+      {/* Multiple Controller Profiles Switcher */}
+      <div className="retro-panel rounded-xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {profiles.map((profile) => {
+            const active = profile.id === activeProfileId;
+            return (
+              <button
+                key={profile.id}
+                type="button"
+                onClick={() => onSelectProfile(profile.id)}
+                className={`px-3 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'bg-amber-400 text-[#090D22]'
+                    : 'retro-panel-deep text-slate-200 hover:text-amber-200'
+                }`}
+              >
+                {profile.name}
+              </button>
+            );
+          })}
+        </div>
+
+        <form onSubmit={handleAddProfile} className="flex items-center gap-2">
+          <input
+            type="text"
+            value={newProfileName}
+            onChange={(e) => setNewProfileName(e.target.value)}
+            placeholder="New profile (e.g. Backbone One)..."
+            aria-label="New controller profile name"
+            className="w-52 px-3 py-1.5 text-xs text-white placeholder:text-slate-400 retro-panel-deep rounded-md focus:border-amber-400"
+          />
+          <button
+            type="submit"
+            disabled={!newProfileName.trim()}
+            className="retro-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md disabled:opacity-50 whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Save Profile
+          </button>
+        </form>
       </div>
 
       {/* Interactive Live Controller Visualizer */}

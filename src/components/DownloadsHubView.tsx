@@ -22,6 +22,7 @@ import {
   fetchEmuDeckCatalog,
   getEmuDeckFileUrl,
 } from '../data/emudeckHomebrew';
+import { resolveApiUrl } from '../platform/androidBridge';
 import { GitHubRepoView } from './GitHubRepoView';
 
 export type DownloadsSubTab = 'emudeck' | 'pdroms' | 'direct_url' | 'github';
@@ -48,6 +49,7 @@ interface DownloadsHubViewProps {
   onChangeGithubConfig: (next: GitHubRepoConfig) => void;
   onImportRemoteFile: (file: File, options?: ImportOptions) => Promise<void>;
   onExportManifest: () => void;
+  onOpenSettings?: () => void;
 }
 
 const PDROMS_TABS: Array<{
@@ -293,6 +295,7 @@ export function DownloadsHubView({
   onChangeGithubConfig,
   onImportRemoteFile,
   onExportManifest,
+  onOpenSettings,
 }: DownloadsHubViewProps) {
   const [subTab, setSubTab] = useState<DownloadsSubTab>(initialSubTab);
 
@@ -358,7 +361,9 @@ export function DownloadsHubView({
     setFeedLoading(true);
     setFeedError(null);
     try {
-      const res = await fetch(`/api/pdroms/feed?system=${encodeURIComponent(key)}`);
+      const res = await fetch(
+        resolveApiUrl(`/api/pdroms/feed?system=${encodeURIComponent(key)}`),
+      );
       const json = (await res.json()) as PdromsFeedResponse & { error?: string };
       if (!res.ok) {
         throw new Error(json.error || `Feed request failed (${res.status}).`);
@@ -456,7 +461,7 @@ export function DownloadsHubView({
     setFeedError(null);
     try {
       const res = await fetch(
-        `/api/pdroms/download?itemUrl=${encodeURIComponent(item.link)}`,
+        resolveApiUrl(`/api/pdroms/download?itemUrl=${encodeURIComponent(item.link)}`),
       );
       if (!res.ok) {
         const errJson = (await res.json().catch(() => ({}))) as {
@@ -506,7 +511,7 @@ export function DownloadsHubView({
     setDirectError(null);
     try {
       const res = await fetch(
-        `/api/homebrew/fetch-url?url=${encodeURIComponent(trimmed)}`,
+        resolveApiUrl(`/api/homebrew/fetch-url?url=${encodeURIComponent(trimmed)}`),
       );
       if (!res.ok) {
         const errJson = (await res.json().catch(() => ({}))) as {
@@ -721,8 +726,17 @@ export function DownloadsHubView({
           </div>
 
           {emuError && (
-            <div className="p-3 rounded-lg bg-amber-950/75 backdrop-blur-md border border-amber-400/45 text-xs text-amber-100">
-              {emuError}
+            <div className="p-3 rounded-lg bg-amber-950/75 backdrop-blur-md border border-amber-400/45 text-xs text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span>{emuError}</span>
+              {onOpenSettings && (
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  className="retro-btn-cobalt px-3 py-1 text-xs font-semibold text-amber-200 rounded whitespace-nowrap shrink-0"
+                >
+                  Open Online Settings
+                </button>
+              )}
             </div>
           )}
 
@@ -915,8 +929,17 @@ export function DownloadsHubView({
           </div>
 
           {feedError && (
-            <div className="p-3 rounded-lg bg-amber-950/75 backdrop-blur-md border border-amber-400/45 text-xs text-amber-100">
-              {feedError}
+            <div className="p-3 rounded-lg bg-amber-950/75 backdrop-blur-md border border-amber-400/45 text-xs text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span>{feedError}</span>
+              {onOpenSettings && (
+                <button
+                  type="button"
+                  onClick={onOpenSettings}
+                  className="retro-btn-cobalt px-3 py-1 text-xs font-semibold text-amber-200 rounded whitespace-nowrap shrink-0"
+                >
+                  Open Online Settings
+                </button>
+              )}
             </div>
           )}
 
@@ -1098,8 +1121,17 @@ export function DownloadsHubView({
             </div>
 
             {directError && (
-              <div className="p-3 rounded-lg bg-amber-950/75 border border-amber-400/45 text-xs text-amber-100">
-                {directError}
+              <div className="p-3 rounded-lg bg-amber-950/75 border border-amber-400/45 text-xs text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span>{directError}</span>
+                {onOpenSettings && (
+                  <button
+                    type="button"
+                    onClick={onOpenSettings}
+                    className="retro-btn-cobalt px-3 py-1 text-xs font-semibold text-amber-200 rounded whitespace-nowrap shrink-0"
+                  >
+                    Open Online Settings
+                  </button>
+                )}
               </div>
             )}
 

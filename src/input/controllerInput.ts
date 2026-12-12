@@ -1,4 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import {
+  ClassicArcadeGamepad,
+  isNativeAndroid,
+  NativeAndroidController,
+} from '../platform/androidBridge';
 
 export enum ArcadeControl {
   DPAD_UP = 'DPAD_UP',
@@ -25,6 +30,12 @@ export interface ControlBinding {
   gamepadButtonIndex: number;
   androidKeyCodeName: string;
   androidKeyCode: number;
+}
+
+export interface ControllerProfile {
+  id: string;
+  name: string;
+  bindings: ControlBinding[];
 }
 
 export const DEFAULT_CONTROL_BINDINGS: ControlBinding[] = [
@@ -156,14 +167,122 @@ export const DEFAULT_CONTROL_BINDINGS: ControlBinding[] = [
   },
 ];
 
+const WASD_BINDINGS: ControlBinding[] = DEFAULT_CONTROL_BINDINGS.map((b) => {
+  if (b.control === ArcadeControl.DPAD_UP) return { ...b, keyboardCode: 'KeyW' };
+  if (b.control === ArcadeControl.DPAD_DOWN) return { ...b, keyboardCode: 'KeyS' };
+  if (b.control === ArcadeControl.DPAD_LEFT) return { ...b, keyboardCode: 'KeyA' };
+  if (b.control === ArcadeControl.DPAD_RIGHT) return { ...b, keyboardCode: 'KeyD' };
+  if (b.control === ArcadeControl.BUTTON_A) return { ...b, keyboardCode: 'KeyK' };
+  if (b.control === ArcadeControl.BUTTON_B) return { ...b, keyboardCode: 'KeyJ' };
+  if (b.control === ArcadeControl.BUTTON_X) return { ...b, keyboardCode: 'KeyI' };
+  if (b.control === ArcadeControl.BUTTON_Y) return { ...b, keyboardCode: 'KeyU' };
+  if (b.control === ArcadeControl.L1) return { ...b, keyboardCode: 'KeyQ' };
+  if (b.control === ArcadeControl.R1) return { ...b, keyboardCode: 'KeyE' };
+  return b;
+});
+
+const NINTENDO_SWAP_BINDINGS: ControlBinding[] = DEFAULT_CONTROL_BINDINGS.map((b) => {
+  if (b.control === ArcadeControl.BUTTON_A) {
+    return {
+      ...b,
+      gamepadButtonIndex: 1,
+      androidKeyCodeName: 'KEYCODE_BUTTON_B',
+      androidKeyCode: 97,
+    };
+  }
+  if (b.control === ArcadeControl.BUTTON_B) {
+    return {
+      ...b,
+      gamepadButtonIndex: 0,
+      androidKeyCodeName: 'KEYCODE_BUTTON_A',
+      androidKeyCode: 96,
+    };
+  }
+  return b;
+});
+
+export const DEFAULT_CONTROLLER_PROFILES: ControllerProfile[] = [
+  {
+    id: 'profile_standard',
+    name: 'Standard Gamepad / Arrows',
+    bindings: DEFAULT_CONTROL_BINDINGS,
+  },
+  {
+    id: 'profile_nintendo_bt',
+    name: '8BitDo / Nintendo Layout',
+    bindings: NINTENDO_SWAP_BINDINGS,
+  },
+  {
+    id: 'profile_wasd',
+    name: 'Keyboard WASD + J/K',
+    bindings: WASD_BINDINGS,
+  },
+];
+
 const STORAGE_KEY = 'classic_arcade_controller_bindings_v1';
+const PROFILES_KEY = 'classic_arcade_controller_profiles_v1';
+const ACTIVE_PROFILE_KEY = 'classic_arcade_active_controller_profile_v1';
+
+export function loadControllerProfiles(): {
+  profiles: ControllerProfile[];
+  activeProfileId: string;
+} {
+  try {
+    const raw = localStorage.getItem(PROFILES_KEY);
+    const activeId =
+      localStorage.getItem(ACTIVE_PROFILE_KEY) || DEFAULT_CONTROLLER_PROFILES[0].id;
+    if (!raw) {
+      // Preserve any legacy custom binding saved under v1
+      const legacy = loadControlBindings();
+      const seeded = DEFAULT_CONTROLLER_PROFILES.map((p, idx) =>
+        idx === 0 ? { ...p, bindings: legacy } : p,
+      );
+      return { profiles: seeded, activeProfileId: seeded[0].id };
+    }
+    const parsed = JSON.parse(raw) as ControllerProfile[];
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return {
+        profiles: DEFAULT_CONTROLLER_PROFILES,
+        activeProfileId: DEFAULT_CONTROLLER_PROFILES[0].id,
+      };
+    }
+    const validActive = parsed.some((p) => p.id === activeId)
+      ? activeId
+      : parsed[0].id;
+    return { profiles: parsed, activeProfileId: validActive };
+  } catch {
+    return {
+      profiles: DEFAULT_CONTROLLER_PROFILES,
+      activeProfileId: DEFAULT_CONTROLLER_PROFILES[0].id,
+    };
+  }
+}
+
+export function saveControllerProfiles(
+  profiles: ControllerProfile[],
+  activeProfileId: string,
+): void {
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+    localStorage.setItem(ACTIVE_PROFILE_KEY, activeProfileId);
+    const active = profiles.find((p) => p.id === activeProfileId);
+    if (active) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(active.bindings));
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 export function loadControlBindings(): ControlBinding[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_CONTROL_BINDINGS;
     const parsed = JSON.parse(raw) as ControlBinding[];
-    if (!Array.isArray(parsed) || parsed.length !== DEFAULT_CONTROL_BINDINGS.length) {
+    if (
+      !Array.isArray(parsed) ||
+      parsed.length !== DEFAULT_CONTROL_BINDINGS.length
+    ) {
       return DEFAULT_CONTROL_BINDINGS;
     }
     return parsed;
@@ -199,6 +318,7 @@ export interface ConnectedGamepadInfo {
   buttonsCount: number;
   axesCount: number;
   mapping: string;
+  source: 'web' | 'android_native';
 }
 
 export function useLiveControllerInput(
@@ -206,9 +326,15 @@ export function useLiveControllerInput(
   enabled = true,
   onRawGamepadButtonPress?: (buttonIndex: number) => void,
 ) {
-  const [pressedControls, setPressedControls] = useState<Set<ArcadeControl>>(new Set());
-  const [connectedGamepads, setConnectedGamepads] = useState<ConnectedGamepadInfo[]>([]);
+  const [pressedControls, setPressedControls] = useState<Set<ArcadeControl>>(
+    new Set(),
+  );
+  const [connectedGamepads, setConnectedGamepads] = useState<
+    ConnectedGamepadInfo[]
+  >([]);
   const pressedKeysRef = useRef<Set<string>>(new Set());
+  const nativePressedKeyCodesRef = useRef<Set<number>>(new Set());
+  const nativeAxisRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const prevGamepadButtonsRef = useRef<Map<number, boolean>>(new Map());
   const onRawPressRef = useRef(onRawGamepadButtonPress);
   onRawPressRef.current = onRawGamepadButtonPress;
@@ -233,30 +359,89 @@ export function useLiveControllerInput(
 
     const handleBlur = () => {
       pressedKeysRef.current.clear();
+      nativePressedKeyCodesRef.current.clear();
+      nativeAxisRef.current = { x: 0, y: 0 };
     };
 
-    const syncGamepadsMeta = () => {
-      if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
-      const pads = Array.from(navigator.getGamepads()).filter(
-        (p): p is Gamepad => p !== null && p.connected,
-      );
-      setConnectedGamepads(
-        pads.map((p) => ({
-          index: p.index,
-          id: p.id,
-          buttonsCount: p.buttons.length,
-          axesCount: p.axes.length,
-          mapping: p.mapping || 'non-standard',
-        })),
-      );
+    let nativeControllers: NativeAndroidController[] = [];
+
+    const mergeConnectedGamepads = () => {
+      const webPads: ConnectedGamepadInfo[] = [];
+      if (typeof navigator !== 'undefined' && navigator.getGamepads) {
+        const pads = Array.from(navigator.getGamepads()).filter(
+          (p): p is Gamepad => p !== null && p.connected,
+        );
+        for (const p of pads) {
+          webPads.push({
+            index: p.index,
+            id: p.id,
+            buttonsCount: p.buttons.length,
+            axesCount: p.axes.length,
+            mapping: p.mapping || 'non-standard',
+            source: 'web',
+          });
+        }
+      }
+
+      const combined: ConnectedGamepadInfo[] = [...webPads];
+      for (const dev of nativeControllers) {
+        const alreadyListed = combined.some((c) =>
+          c.id.toLowerCase().includes(dev.name.toLowerCase()),
+        );
+        if (!alreadyListed) {
+          combined.push({
+            index: combined.length,
+            id: `${dev.name} (Android HID)`,
+            buttonsCount: 14,
+            axesCount: 4,
+            mapping: dev.isExternal ? 'android-external' : 'android-integrated',
+            source: 'android_native',
+          });
+        }
+      }
+      setConnectedGamepads(combined);
     };
 
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     window.addEventListener('blur', handleBlur);
-    window.addEventListener('gamepadconnected', syncGamepadsMeta);
-    window.addEventListener('gamepaddisconnected', syncGamepadsMeta);
-    syncGamepadsMeta();
+    window.addEventListener('gamepadconnected', mergeConnectedGamepads);
+    window.addEventListener('gamepaddisconnected', mergeConnectedGamepads);
+    mergeConnectedGamepads();
+
+    // Native Android Bluetooth/USB controller listeners via ClassicArcadeGamepadPlugin
+    const nativeRemovers: Array<() => Promise<void>> = [];
+    if (isNativeAndroid()) {
+      void ClassicArcadeGamepad.listConnectedControllers()
+        .then((res) => {
+          nativeControllers = res.controllers || [];
+          mergeConnectedGamepads();
+        })
+        .catch(() => {});
+
+      void ClassicArcadeGamepad.addListener('controllersChanged', (data) => {
+        nativeControllers = data.controllers || [];
+        mergeConnectedGamepads();
+      })
+        .then((h) => nativeRemovers.push(h.remove))
+        .catch(() => {});
+
+      void ClassicArcadeGamepad.addListener('gamepadKeyEvent', (ev) => {
+        if (ev.pressed) {
+          nativePressedKeyCodesRef.current.add(ev.keyCode);
+        } else {
+          nativePressedKeyCodesRef.current.delete(ev.keyCode);
+        }
+      })
+        .then((h) => nativeRemovers.push(h.remove))
+        .catch(() => {});
+
+      void ClassicArcadeGamepad.addListener('gamepadAxisEvent', (ev) => {
+        nativeAxisRef.current = { x: ev.x, y: ev.y };
+      })
+        .then((h) => nativeRemovers.push(h.remove))
+        .catch(() => {});
+    }
 
     let rafId = 0;
     let lastSignature = '';
@@ -271,13 +456,25 @@ export function useLiveControllerInput(
         }
       }
 
-      // 2. Gamepad API polling
+      // 2. Native Android hardware KeyEvent & MotionEvent bindings
+      if (nativePressedKeyCodesRef.current.size > 0) {
+        for (const b of bindings) {
+          if (nativePressedKeyCodesRef.current.has(b.androidKeyCode)) {
+            next.add(b.control);
+          }
+        }
+      }
+      if (nativeAxisRef.current.x < -0.45) next.add(ArcadeControl.DPAD_LEFT);
+      if (nativeAxisRef.current.x > 0.45) next.add(ArcadeControl.DPAD_RIGHT);
+      if (nativeAxisRef.current.y < -0.45) next.add(ArcadeControl.DPAD_UP);
+      if (nativeAxisRef.current.y > 0.45) next.add(ArcadeControl.DPAD_DOWN);
+
+      // 3. HTML5 Gamepad API polling
       if (typeof navigator !== 'undefined' && navigator.getGamepads) {
         const pads = navigator.getGamepads();
         for (const pad of pads) {
           if (!pad || !pad.connected) continue;
 
-          // Detect rising edge for live remapping
           pad.buttons.forEach((btn, idx) => {
             const isDown = btn.pressed || btn.value > 0.5;
             const wasDown = prevGamepadButtonsRef.current.get(idx) ?? false;
@@ -294,7 +491,6 @@ export function useLiveControllerInput(
             }
           }
 
-          // Map primary left analog stick to D-Pad directions for ergonomic play
           if (pad.axes.length >= 2) {
             if (pad.axes[0] < -0.45) next.add(ArcadeControl.DPAD_LEFT);
             if (pad.axes[0] > 0.45) next.add(ArcadeControl.DPAD_RIGHT);
@@ -320,8 +516,11 @@ export function useLiveControllerInput(
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('blur', handleBlur);
-      window.removeEventListener('gamepadconnected', syncGamepadsMeta);
-      window.removeEventListener('gamepaddisconnected', syncGamepadsMeta);
+      window.removeEventListener('gamepadconnected', mergeConnectedGamepads);
+      window.removeEventListener('gamepaddisconnected', mergeConnectedGamepads);
+      for (const remove of nativeRemovers) {
+        void remove().catch(() => {});
+      }
     };
   }, [bindings, enabled]);
 

@@ -142,6 +142,59 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
 
+  // Strict CORS allowlist so the Android Capacitor WebView (https://localhost)
+  // can reach the hosted Classic Arcade backend without opening wildcard CORS.
+  const ALLOWED_ORIGINS = new Set<string>([
+    'https://localhost',
+    'http://localhost',
+    'capacitor://localhost',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+  ]);
+  if (process.env.APP_URL) {
+    try {
+      ALLOWED_ORIGINS.add(new URL(process.env.APP_URL).origin);
+    } catch {
+      // Ignore malformed APP_URL
+    }
+  }
+
+  app.use('/api', (req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && ALLOWED_ORIGINS.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader(
+        'Access-Control-Expose-Headers',
+        'X-PDRoms-Filename, X-Homebrew-Filename',
+      );
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
+  // 0. Health & version check for Web + Android online/offline verification
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      ok: true,
+      app: 'CLASSIC ARCADE',
+      version: '0.1.0-beta.1',
+      endpoints: [
+        '/api/health',
+        '/api/pdroms/feed',
+        '/api/pdroms/download',
+        '/api/homebrew/fetch-url',
+        '/api/emudeck/catalog',
+        '/api/emudeck/file',
+      ],
+    });
+  });
+
   // 1. Live PDRoms public-domain homebrew RSS feed proxy (strictly allowlisted)
   app.get('/api/pdroms/feed', async (req, res) => {
     const key = String(req.query.system || 'SNES').toUpperCase();

@@ -50,6 +50,7 @@ export interface GameEntry {
   favorite: boolean;
   notes: string;
   isDiagnosticHomebrew?: boolean;
+  nativeStoragePath?: string;
 }
 
 export interface BiosEntry {
@@ -62,6 +63,7 @@ export interface BiosEntry {
   region: string;
   status: 'verified' | 'unrecognized' | 'invalid_size';
   importedAt: number;
+  nativeStoragePath?: string;
 }
 
 export interface SaveStateSlot {

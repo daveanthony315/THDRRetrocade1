@@ -1,5 +1,6 @@
 import { ImportOptions } from './gameRepository';
 import { SystemId } from '../domain/game';
+import { resolveApiUrl } from '../platform/androidBridge';
 
 export interface EmuDeckHomebrewItem {
   id: string;
@@ -24,7 +25,11 @@ export interface EmuDeckCatalogResponse {
 let memoryCatalogCache: EmuDeckCatalogResponse | null = null;
 
 export function getEmuDeckFileUrl(repoPath: string): string {
-  return `/api/emudeck/file?path=${encodeURIComponent(repoPath)}`;
+  try {
+    return resolveApiUrl(`/api/emudeck/file?path=${encodeURIComponent(repoPath)}`);
+  } catch {
+    return `/api/emudeck/file?path=${encodeURIComponent(repoPath)}`;
+  }
 }
 
 export async function fetchEmuDeckCatalog(
@@ -34,9 +39,10 @@ export async function fetchEmuDeckCatalog(
     return memoryCatalogCache;
   }
 
-  const res = await fetch(
+  const url = resolveApiUrl(
     `/api/emudeck/catalog${forceRefresh ? '?refresh=1' : ''}`,
   );
+  const res = await fetch(url);
   const json = (await res.json()) as EmuDeckCatalogResponse & { error?: string };
   if (!res.ok) {
     throw new Error(
@@ -59,7 +65,10 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
 export async function downloadEmuDeckItemForImport(
   item: EmuDeckHomebrewItem,
 ): Promise<{ file: File; options: ImportOptions }> {
-  const romRes = await fetch(getEmuDeckFileUrl(item.romPath));
+  const romUrl = resolveApiUrl(
+    `/api/emudeck/file?path=${encodeURIComponent(item.romPath)}`,
+  );
+  const romRes = await fetch(romUrl);
   if (!romRes.ok) {
     const errJson = (await romRes.json().catch(() => ({}))) as {
       error?: string;
@@ -80,7 +89,10 @@ export async function downloadEmuDeckItemForImport(
   const artPath = item.artworkPath || item.screenshotPath;
   if (artPath) {
     try {
-      const artRes = await fetch(getEmuDeckFileUrl(artPath));
+      const artUrl = resolveApiUrl(
+        `/api/emudeck/file?path=${encodeURIComponent(artPath)}`,
+      );
+      const artRes = await fetch(artUrl);
       if (artRes.ok) {
         const artBlob = await artRes.blob();
         if (artBlob.size > 0 && artBlob.size <= 3 * 1024 * 1024) {
