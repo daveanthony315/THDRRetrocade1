@@ -181,43 +181,38 @@ function EmuDeckSwimlane({
               <article
                 key={item.id}
                 style={{ borderColor: stripeColor }}
-                className="expand-card snap-center relative shrink-0 w-[340px] sm:w-[440px] h-[210px] rounded-xl overflow-hidden border-2 bg-[#090D22]/68 backdrop-blur-md flex flex-col justify-between shadow-2xl"
+                className="expand-card snap-center relative shrink-0 w-[320px] sm:w-[390px] h-[204px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl"
               >
                 <img
                   src={artSrc}
                   alt={`${item.title} cover artwork`}
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  className="pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E]/85 p-2 opacity-90"
+                  className="pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E] p-3 opacity-55"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A]/96 via-[#090D22]/68 to-[#090D22]/30" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/82 to-[#090D22]/45" />
 
-                <div
-                  className="relative z-10 h-1.5 w-full"
-                  style={{ backgroundColor: stripeColor }}
-                />
-
-                <div className="relative z-10 flex-1 p-4 flex flex-col justify-between gap-2">
+                <div className="relative z-10 flex-1 p-4 flex flex-col justify-between gap-3">
                   <div className="space-y-1">
-                    <div className="text-[11px] font-mono font-semibold text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                      {item.folderLabel} · {formatBytes(item.sizeBytes)} · Box Art Included
+                    <div
+                      className="text-xs font-mono font-bold tabular-nums"
+                      style={{ color: stripeColor }}
+                    >
+                      {item.folderLabel} · {formatBytes(item.sizeBytes)}
                     </div>
-                    <h3 className="text-lg font-bold text-white leading-tight truncate drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+                    <h3 className="text-lg font-bold text-white leading-snug truncate">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-slate-200 line-clamp-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                      Freeware &amp; public-domain homebrew archive from EmuDeck. Imports ROM and cover artwork directly to offline storage.
-                    </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.18]">
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/20">
                     <button
                       type="button"
                       disabled={isBusy}
                       onClick={() => onImportItem(item)}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                         isImported
-                          ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/55'
+                          ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400'
                           : 'retro-btn-gold disabled:opacity-60'
                       }`}
                     >
@@ -256,29 +251,25 @@ function EmuDeckSwimlane({
               type="button"
               onClick={() => onSelectExpand(item.id)}
               title={`Expand ${item.title} (${item.folderLabel})`}
-              className="expand-card snap-start group relative shrink-0 w-[210px] sm:w-[238px] h-[210px] rounded-xl overflow-hidden retro-card-glass hover:border-amber-400/80 text-left cursor-pointer flex flex-col justify-between transition-all"
+              className="expand-card snap-start group relative shrink-0 w-[206px] sm:w-[230px] h-[204px] rounded-xl overflow-hidden retro-card-glass text-left cursor-pointer flex flex-col justify-between transition-all"
             >
-              <img
-                src={artSrc}
-                alt={`${item.title} box art`}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#080D24]/70 p-2 pb-12 opacity-90 group-hover:scale-[1.04] transition-transform duration-200"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A]/96 via-[#090D22]/25 to-transparent" />
+              <div className="relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2">
+                <img
+                  src={artSrc}
+                  alt={`${item.title} box art`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
+                />
+              </div>
 
-              <div
-                className="relative z-10 h-1.5 w-full"
-                style={{ backgroundColor: stripeColor }}
-              />
-
-              <div className="relative z-10 mt-auto p-3 space-y-0.5">
-                <div className="flex items-center justify-between gap-1 text-[10px] font-mono text-amber-300 tabular-nums">
-                  <span>{item.folderLabel}</span>
-                  <span>{formatBytes(item.sizeBytes)}</span>
-                </div>
-                <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-snug truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
+              <div className="px-3 py-2.5 bg-[#0A102B] border-t border-white/20 space-y-0.5">
+                <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate">
                   {item.title}
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-mono font-semibold tabular-nums">
+                  <span style={{ color: stripeColor }}>{item.folderLabel}</span>
+                  {isImported && <span className="text-emerald-300">On Shelf</span>}
                 </div>
               </div>
             </button>
@@ -800,13 +791,9 @@ export function DownloadsHubView({
                 return (
                   <article
                     key={item.id}
-                    className="retro-card-glass rounded-xl overflow-hidden flex flex-col justify-between hover:border-amber-400/75 transition-colors"
+                    className="retro-card-glass rounded-xl overflow-hidden flex flex-col justify-between transition-colors"
                   >
-                    <div
-                      className="h-1.5 w-full"
-                      style={{ backgroundColor: folderMeta?.stripe ?? '#FACC15' }}
-                    />
-                    <div className="relative h-40 bg-[#070B1E]/75 flex items-center justify-center p-2 overflow-hidden">
+                    <div className="relative h-40 bg-[#070B1E] flex items-center justify-center p-2.5 overflow-hidden">
                       <img
                         src={artSrc}
                         alt={`${item.title} cover art`}
@@ -815,15 +802,17 @@ export function DownloadsHubView({
                         className="max-h-full max-w-full object-contain"
                       />
                     </div>
-                    <div className="p-3.5 space-y-2.5 bg-[#0A102B]/80">
+                    <div className="p-3.5 space-y-2.5 bg-[#0A102B] border-t border-white/20">
                       <div className="space-y-0.5">
-                        <div className="flex items-center justify-between text-[11px] font-mono text-amber-300 tabular-nums">
-                          <span>{item.folderLabel}</span>
-                          <span>{formatBytes(item.sizeBytes)}</span>
-                        </div>
                         <h3 className="text-sm font-bold text-white truncate">
                           {item.title}
                         </h3>
+                        <div
+                          className="text-[11px] font-mono font-semibold"
+                          style={{ color: folderMeta?.stripe ?? '#FACC15' }}
+                        >
+                          {item.folderLabel}
+                        </div>
                       </div>
 
                       <button
@@ -832,7 +821,7 @@ export function DownloadsHubView({
                         onClick={() => void handleImportEmuItem(item)}
                         className={`w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors ${
                           isImported
-                            ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50'
+                            ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400'
                             : 'retro-btn-gold disabled:opacity-60'
                         }`}
                       >
@@ -966,7 +955,7 @@ export function DownloadsHubView({
                 return (
                   <div
                     key={item.link}
-                    className="retro-panel rounded-xl p-3.5 flex flex-col justify-between gap-2.5 hover:border-amber-400/60 transition-colors"
+                    className="retro-card-glass rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">

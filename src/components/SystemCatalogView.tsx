@@ -114,7 +114,7 @@ export function SystemCatalogView({
                   cardRefs.current[system.id] = node;
                 }}
                 style={{ borderColor: system.accentHex }}
-                className="expand-card snap-center relative shrink-0 w-[340px] sm:w-[540px] lg:flex-[3.4] lg:w-auto min-w-[330px] h-[388px] rounded-xl overflow-hidden border-2 bg-[#090D22]/52 backdrop-blur-sm flex flex-col justify-between shadow-2xl"
+                className="expand-card snap-center relative shrink-0 w-[340px] sm:w-[520px] lg:flex-[3.2] lg:w-auto min-w-[330px] h-[360px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl"
               >
                 {!imgFailed && (
                   <img
@@ -124,24 +124,22 @@ export function SystemCatalogView({
                     onError={() =>
                       setFailedImages((prev) => new Set(prev).add(system.id))
                     }
-                    className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-85"
+                    className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-50"
                   />
                 )}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B1E]/96 via-[#090D22]/66 to-[#090D22]/28" />
-
-                <div
-                  className="relative z-10 h-1.5 w-full"
-                  style={{ backgroundColor: system.accentHex }}
-                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/82 to-[#090D22]/45" />
 
                 <div className="relative z-10 flex-1 p-5 flex flex-col justify-between gap-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-xs font-mono font-semibold text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                      <div
+                        className="text-xs font-mono font-bold tabular-nums"
+                        style={{ color: system.accentHex }}
+                      >
                         {system.manufacturer} · {system.releaseYear} · {count}{' '}
-                        {count === 1 ? 'title' : 'titles'} shelved
+                        {count === 1 ? 'title' : 'titles'}
                       </div>
-                      <h2 className="mt-0.5 text-2xl sm:text-3xl font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                      <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
                         {system.fullName}
                       </h2>
                     </div>
@@ -151,45 +149,26 @@ export function SystemCatalogView({
                   </div>
 
                   <div className="space-y-3.5">
-                    <p className="text-xs sm:text-sm text-slate-100 leading-relaxed max-w-xl drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-                      {system.summary}
-                    </p>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-white/[0.16] text-xs">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 border-t border-white/20 text-xs">
                       <div>
-                        <div className="text-slate-300/80">Architecture</div>
-                        <div className="mt-0.5 font-semibold text-white">
-                          {system.architecture}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-slate-300/80">Supported Formats</div>
-                        <div className="mt-0.5 font-mono text-amber-200">
+                        <span className="text-slate-300">Formats: </span>
+                        <span className="font-mono text-amber-200">
                           {system.extensions.join(' ')}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-slate-300/80">Libretro Target</div>
-                        <div className="mt-0.5 text-slate-100">
-                          {system.recommendedCore} ({system.coreLicense})
-                        </div>
+                        </span>
                       </div>
                       {system.biosRequired && (
                         <div>
-                          <div className="text-slate-300/80">Local BIOS Vault</div>
-                          <div className="mt-0.5">
-                            {hasPsxBios ? (
-                              <span className="inline-flex items-center gap-1 text-emerald-300 font-semibold">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                Verified 512 KB BIOS
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
-                                <ShieldAlert className="w-3.5 h-3.5" />
-                                User BIOS Required
-                              </span>
-                            )}
-                          </div>
+                          {hasPsxBios ? (
+                            <span className="inline-flex items-center gap-1 text-emerald-300 font-semibold">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              Verified BIOS
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
+                              <ShieldAlert className="w-3.5 h-3.5" />
+                              BIOS Required
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>
@@ -201,7 +180,7 @@ export function SystemCatalogView({
                           onClick={() => onSelectSystemLibrary(system.id)}
                           className="retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0"
                         >
-                          Open {system.shortName} Deck
+                          Open {system.shortName}
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                         <button
@@ -209,7 +188,7 @@ export function SystemCatalogView({
                           onClick={() => void onCreateHomebrewSample(system.id)}
                           className="retro-btn-cobalt px-3 py-2 text-xs font-semibold text-white rounded-md transition-colors whitespace-nowrap shrink-0"
                         >
-                          Add Sample Homebrew
+                          Add Sample
                         </button>
                       </div>
 
@@ -218,7 +197,7 @@ export function SystemCatalogView({
                         onClick={() => stepSystem(1)}
                         className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0"
                       >
-                        Next System
+                        Next
                         <ChevronRight className="w-4 h-4" />
                       </button>
                     </div>
@@ -228,7 +207,7 @@ export function SystemCatalogView({
             );
           }
 
-          // Collapsed Full-Artwork Console Strip — Click to Expand
+          // Collapsed Crisp-Outlined Console Card
           return (
             <button
               key={system.id}
@@ -237,35 +216,32 @@ export function SystemCatalogView({
               }}
               type="button"
               onClick={() => setExpandedIndex(idx)}
-              className="expand-card snap-start group relative shrink-0 w-[132px] lg:flex-[0.65] lg:w-auto min-w-[116px] h-[388px] rounded-xl overflow-hidden retro-card-glass hover:border-amber-400/80 cursor-pointer flex flex-col items-center justify-between p-3 transition-colors"
+              className="expand-card snap-start group relative shrink-0 w-[130px] lg:flex-[0.65] lg:w-auto min-w-[116px] h-[360px] rounded-xl overflow-hidden retro-card-glass cursor-pointer flex flex-col items-center justify-between p-3 transition-colors"
             >
               {!imgFailed && (
                 <img
                   src={system.imagePath}
                   alt=""
                   referrerPolicy="no-referrer"
-                  className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-75 group-hover:opacity-95 group-hover:scale-[1.03] transition-all duration-200"
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-80 transition-opacity duration-200"
                 />
               )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B1E]/94 via-[#090D22]/40 to-[#090D22]/60" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A]/95 via-[#090D22]/65 to-[#090D22]/75" />
 
-              <div className="relative z-10 flex flex-col items-center gap-1.5 w-full">
-                <div
-                  className="w-full h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: system.accentHex }}
-                />
-                <span className="text-[10px] font-mono font-bold text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-                  {system.releaseYear}
-                </span>
-              </div>
+              <span
+                className="relative z-10 text-xs font-mono font-bold tabular-nums"
+                style={{ color: system.accentHex }}
+              >
+                {system.releaseYear}
+              </span>
 
               <span className="relative z-10 flex-1 flex items-center justify-center my-2 overflow-hidden">
-                <span className="text-sm font-bold text-white group-hover:text-amber-300 truncate [writing-mode:vertical-rl] rotate-180 tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+                <span className="text-sm font-bold text-white group-hover:text-amber-300 truncate [writing-mode:vertical-rl] rotate-180 tracking-wider">
                   {system.shortName}
                 </span>
               </span>
 
-              <span className="relative z-10 text-xs font-mono font-bold text-slate-100 tabular-nums whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+              <span className="relative z-10 text-xs font-mono font-bold text-white tabular-nums whitespace-nowrap">
                 {count}
               </span>
             </button>

@@ -537,9 +537,9 @@ export function PocketCabinetShelf({
           key={game.id}
           style={{
             borderColor: theme.stripeColor,
-            boxShadow: `0 12px 30px ${theme.glowRgba}`,
+            boxShadow: `0 0 0 1px rgba(5,8,22,0.95), 0 14px 32px ${theme.glowRgba}`,
           }}
-          className="expand-card snap-center relative shrink-0 w-[340px] sm:w-[440px] h-[200px] rounded-xl overflow-hidden border-2 bg-[#090D22]/60 backdrop-blur-md flex flex-col justify-between"
+          className="expand-card snap-center relative shrink-0 w-[320px] sm:w-[390px] h-[204px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between"
         >
           <img
             src={cardArtwork}
@@ -551,20 +551,19 @@ export function PocketCabinetShelf({
                 : undefined
             }
             className={`pointer-events-none absolute inset-0 w-full h-full ${
-              game.customCoverDataUrl ? 'object-contain bg-[#070B1E]/85 p-2' : 'object-cover'
-            } opacity-90 ${isPixelFallback ? 'pixel-art' : ''}`}
+              game.customCoverDataUrl ? 'object-contain bg-[#070B1E] p-3' : 'object-cover'
+            } opacity-55 ${isPixelFallback ? 'pixel-art' : ''}`}
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A]/96 via-[#090D22]/62 to-[#090D22]/25" />
-          <div
-            className="relative z-10 h-1.5 w-full"
-            style={{ backgroundColor: theme.stripeColor }}
-          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/82 to-[#090D22]/45" />
 
-          <div className="relative z-10 flex-1 p-4 flex flex-col justify-between gap-2">
+          <div className="relative z-10 flex-1 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono font-semibold text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                  {sys.shortName} · {game.extension} · {formatBytes(game.sizeBytes)}
+                <span
+                  className="text-xs font-mono font-bold tabular-nums"
+                  style={{ color: theme.stripeColor }}
+                >
+                  {sys.shortName}
                   {isRecent ? ' · Continue' : ''}
                 </span>
                 <button
@@ -573,10 +572,10 @@ export function PocketCabinetShelf({
                   aria-label={
                     game.favorite ? 'Remove from favorites' : 'Add to favorites'
                   }
-                  className={`p-1 rounded border transition-colors ${
+                  className={`p-1.5 rounded-md border transition-colors ${
                     game.favorite
-                      ? 'bg-amber-400/25 border-amber-400/60 text-amber-200'
-                      : 'bg-[#090D22]/70 border-white/20 text-slate-200 hover:text-amber-200'
+                      ? 'bg-amber-400/25 border-amber-400 text-amber-200'
+                      : 'bg-[#090D22]/85 border-white/30 text-slate-200 hover:border-amber-300'
                   }`}
                 >
                   <Star
@@ -584,44 +583,29 @@ export function PocketCabinetShelf({
                   />
                 </button>
               </div>
-              <h3 className="text-lg font-bold text-white leading-tight truncate drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+              <h3 className="text-lg font-bold text-white leading-snug truncate">
                 {game.title}
               </h3>
-              <p className="text-xs text-slate-200 line-clamp-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                {game.notes || game.headerInfo.details}
-              </p>
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.18]">
-              <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/20">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={clickingIn}
                   onClick={() => triggerClickInLaunch(game)}
-                  className="retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0"
+                  className="retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   {clickingIn ? 'Loading...' : isRecent ? 'Continue' : 'Play'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setShow3DStage(true);
-                    setBoxMode('front');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap shrink-0"
-                >
-                  <Box className="w-3.5 h-3.5 text-sky-300" />
-                  3D Case
-                </button>
-                <button
-                  type="button"
                   onClick={() => onInspectGame(game.id)}
-                  className="retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0"
+                  className="retro-btn-cobalt inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap shrink-0"
                 >
                   <Info className="w-3.5 h-3.5" />
-                  Info
+                  Details
                 </button>
               </div>
 
@@ -645,7 +629,7 @@ export function PocketCabinetShelf({
       );
     }
 
-    // Netflix Widescreen 16:10 Poster Card
+    // Simple, High-Contrast Outlined Game Card
     return (
       <button
         key={game.id}
@@ -656,45 +640,38 @@ export function PocketCabinetShelf({
           setBoxMode('front');
         }}
         title={`Select ${game.title} (${sys.shortName})`}
-        className="expand-card snap-start group relative shrink-0 w-[235px] sm:w-[270px] h-[200px] rounded-xl overflow-hidden retro-card-glass hover:border-amber-400/80 text-left cursor-pointer flex flex-col justify-between transition-all"
+        className="expand-card snap-start group relative shrink-0 w-[215px] sm:w-[238px] h-[204px] rounded-xl overflow-hidden retro-card-glass text-left cursor-pointer flex flex-col justify-between transition-all"
       >
-        <img
-          src={cardArtwork}
-          alt={`${game.title} box artwork`}
-          referrerPolicy="no-referrer"
-          style={
-            isPixelFallback
-              ? { objectPosition: theme.muralPosition }
-              : undefined
-          }
-          className={`pointer-events-none absolute inset-0 w-full h-full ${
-            game.customCoverDataUrl ? 'object-contain bg-[#070B1E]/75 p-2 pb-12' : 'object-cover'
-          } opacity-88 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-200 ${
-            isPixelFallback ? 'pixel-art' : ''
-          }`}
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A]/96 via-[#090D22]/25 to-transparent" />
-        <div
-          className="relative z-10 h-1.5 w-full"
-          style={{ backgroundColor: theme.stripeColor }}
-        />
-
-        <div className="relative z-10 px-3 pt-2 flex items-center justify-between gap-1">
-          <span className="text-[10px] font-mono font-bold text-amber-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-            {sys.shortName}
-          </span>
+        <div className="relative flex-1 w-full bg-[#070B1E] overflow-hidden">
+          <img
+            src={cardArtwork}
+            alt={`${game.title} box artwork`}
+            referrerPolicy="no-referrer"
+            style={
+              isPixelFallback
+                ? { objectPosition: theme.muralPosition }
+                : undefined
+            }
+            className={`w-full h-full ${
+              game.customCoverDataUrl ? 'object-contain p-2' : 'object-cover'
+            } group-hover:scale-[1.03] transition-transform duration-200 ${
+              isPixelFallback ? 'pixel-art' : ''
+            }`}
+          />
           {game.favorite && (
-            <Star className="w-3.5 h-3.5 text-amber-300 fill-current shrink-0" />
+            <Star className="w-4 h-4 text-amber-300 fill-current absolute top-2 right-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]" />
           )}
         </div>
 
-        <div className="relative z-10 mt-auto p-3 space-y-0.5">
-          <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-snug truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
+        <div className="px-3 py-2.5 bg-[#0A102B] border-t border-white/20 space-y-0.5">
+          <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate">
             {game.title}
           </div>
-          <div className="flex items-center justify-between text-[11px] font-mono text-slate-300 tabular-nums">
-            <span>{isRecent ? 'Continue' : game.extension}</span>
-            <span>{formatBytes(game.sizeBytes)}</span>
+          <div
+            className="text-[11px] font-mono font-semibold truncate"
+            style={{ color: theme.stripeColor }}
+          >
+            {sys.shortName}
           </div>
         </div>
       </button>
@@ -722,44 +699,40 @@ export function PocketCabinetShelf({
           key={item.id}
           style={{
             borderColor: theme.stripeColor,
-            boxShadow: `0 12px 30px ${theme.glowRgba}`,
+            boxShadow: `0 0 0 1px rgba(5,8,22,0.95), 0 14px 32px ${theme.glowRgba}`,
           }}
-          className="expand-card snap-center relative shrink-0 w-[340px] sm:w-[440px] h-[200px] rounded-xl overflow-hidden border-2 bg-[#090D22]/65 backdrop-blur-md flex flex-col justify-between"
+          className="expand-card snap-center relative shrink-0 w-[320px] sm:w-[390px] h-[204px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between"
         >
           <img
             src={artSrc}
             alt={`${item.title} artwork`}
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E]/85 p-2 opacity-90"
+            className="pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E] p-3 opacity-55"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A]/96 via-[#090D22]/66 to-[#090D22]/25" />
-          <div
-            className="relative z-10 h-1.5 w-full"
-            style={{ backgroundColor: theme.stripeColor }}
-          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/82 to-[#090D22]/45" />
 
-          <div className="relative z-10 flex-1 p-4 flex flex-col justify-between gap-2">
+          <div className="relative z-10 flex-1 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <div className="text-[11px] font-mono font-semibold text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                {item.folderLabel} · EmuDeck Homebrew · {formatBytes(item.sizeBytes)}
+              <div
+                className="text-xs font-mono font-bold tabular-nums"
+                style={{ color: theme.stripeColor }}
+              >
+                {item.folderLabel} · {formatBytes(item.sizeBytes)}
               </div>
-              <h3 className="text-lg font-bold text-white leading-tight truncate drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+              <h3 className="text-lg font-bold text-white leading-snug truncate">
                 {item.title}
               </h3>
-              <p className="text-xs text-slate-200 line-clamp-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                Freeware homebrew release with box artwork included. Saves ROM &amp; cover directly to your offline library.
-              </p>
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.18]">
+            <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/20">
               <button
                 type="button"
                 disabled={isBusy}
                 onClick={() => void handleImportEmuItem(item)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   isImported
-                    ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50'
+                    ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400'
                     : 'retro-btn-gold disabled:opacity-60'
                 }`}
               >
@@ -804,28 +777,25 @@ export function PocketCabinetShelf({
           setHeroSource('emudeck');
         }}
         title={`Preview ${item.title} (${item.folderLabel})`}
-        className="expand-card snap-start group relative shrink-0 w-[220px] sm:w-[250px] h-[200px] rounded-xl overflow-hidden retro-card-glass hover:border-amber-400/80 text-left cursor-pointer flex flex-col justify-between transition-all"
+        className="expand-card snap-start group relative shrink-0 w-[210px] sm:w-[234px] h-[204px] rounded-xl overflow-hidden retro-card-glass text-left cursor-pointer flex flex-col justify-between transition-all"
       >
-        <img
-          src={artSrc}
-          alt={`${item.title} cover art`}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          className="pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E]/75 p-2 pb-12 opacity-92 group-hover:scale-[1.04] transition-transform duration-200"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A]/96 via-[#090D22]/25 to-transparent" />
-        <div
-          className="relative z-10 h-1.5 w-full"
-          style={{ backgroundColor: theme.stripeColor }}
-        />
+        <div className="relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2">
+          <img
+            src={artSrc}
+            alt={`${item.title} cover art`}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
+          />
+        </div>
 
-        <div className="relative z-10 mt-auto p-3 space-y-0.5">
-          <div className="flex items-center justify-between text-[10px] font-mono text-amber-300 tabular-nums">
-            <span>{item.folderLabel}</span>
-            <span>{isImported ? 'On Shelf' : formatBytes(item.sizeBytes)}</span>
-          </div>
-          <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-snug truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
+        <div className="px-3 py-2.5 bg-[#0A102B] border-t border-white/20 space-y-0.5">
+          <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate">
             {item.title}
+          </div>
+          <div className="flex items-center justify-between text-[11px] font-mono font-semibold tabular-nums">
+            <span style={{ color: theme.stripeColor }}>{item.folderLabel}</span>
+            {isImported && <span className="text-emerald-300">On Shelf</span>}
           </div>
         </div>
       </button>
@@ -835,7 +805,7 @@ export function PocketCabinetShelf({
   return (
     <div className="space-y-6">
       {/* === 1. NETFLIX-STYLE CINEMATIC BILLBOARD HERO === */}
-      <section className="relative rounded-2xl overflow-hidden border border-amber-400/35 bg-[#090D22]/55 backdrop-blur-md shadow-[0_18px_48px_rgba(4,6,18,0.65)] min-h-[340px] lg:min-h-[395px] flex items-stretch">
+      <section className="relative rounded-2xl overflow-hidden border-2 border-amber-400/55 bg-[#090D22]/85 backdrop-blur-md shadow-[0_18px_48px_rgba(4,6,18,0.8)] min-h-[340px] lg:min-h-[395px] flex items-stretch">
         {/* Full-bleed Billboard Artwork Backdrop */}
         {spotlightShelfGame ? (
           <img
