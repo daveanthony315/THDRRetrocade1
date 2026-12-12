@@ -1,0 +1,329 @@
+import { useEffect, useRef, useState } from 'react';
+
+export enum ArcadeControl {
+  DPAD_UP = 'DPAD_UP',
+  DPAD_DOWN = 'DPAD_DOWN',
+  DPAD_LEFT = 'DPAD_LEFT',
+  DPAD_RIGHT = 'DPAD_RIGHT',
+  BUTTON_A = 'BUTTON_A',
+  BUTTON_B = 'BUTTON_B',
+  BUTTON_X = 'BUTTON_X',
+  BUTTON_Y = 'BUTTON_Y',
+  L1 = 'L1',
+  R1 = 'R1',
+  L2 = 'L2',
+  R2 = 'R2',
+  START = 'START',
+  SELECT = 'SELECT',
+}
+
+export interface ControlBinding {
+  control: ArcadeControl;
+  label: string;
+  group: 'D-Pad' | 'Face Buttons' | 'Shoulders' | 'System';
+  keyboardCode: string;
+  gamepadButtonIndex: number;
+  androidKeyCodeName: string;
+  androidKeyCode: number;
+}
+
+export const DEFAULT_CONTROL_BINDINGS: ControlBinding[] = [
+  {
+    control: ArcadeControl.DPAD_UP,
+    label: 'D-Pad Up',
+    group: 'D-Pad',
+    keyboardCode: 'ArrowUp',
+    gamepadButtonIndex: 12,
+    androidKeyCodeName: 'KEYCODE_DPAD_UP',
+    androidKeyCode: 19,
+  },
+  {
+    control: ArcadeControl.DPAD_DOWN,
+    label: 'D-Pad Down',
+    group: 'D-Pad',
+    keyboardCode: 'ArrowDown',
+    gamepadButtonIndex: 13,
+    androidKeyCodeName: 'KEYCODE_DPAD_DOWN',
+    androidKeyCode: 20,
+  },
+  {
+    control: ArcadeControl.DPAD_LEFT,
+    label: 'D-Pad Left',
+    group: 'D-Pad',
+    keyboardCode: 'ArrowLeft',
+    gamepadButtonIndex: 14,
+    androidKeyCodeName: 'KEYCODE_DPAD_LEFT',
+    androidKeyCode: 21,
+  },
+  {
+    control: ArcadeControl.DPAD_RIGHT,
+    label: 'D-Pad Right',
+    group: 'D-Pad',
+    keyboardCode: 'ArrowRight',
+    gamepadButtonIndex: 15,
+    androidKeyCodeName: 'KEYCODE_DPAD_RIGHT',
+    androidKeyCode: 22,
+  },
+  {
+    control: ArcadeControl.BUTTON_A,
+    label: 'A / Confirm',
+    group: 'Face Buttons',
+    keyboardCode: 'KeyZ',
+    gamepadButtonIndex: 0,
+    androidKeyCodeName: 'KEYCODE_BUTTON_A',
+    androidKeyCode: 96,
+  },
+  {
+    control: ArcadeControl.BUTTON_B,
+    label: 'B / Back',
+    group: 'Face Buttons',
+    keyboardCode: 'KeyX',
+    gamepadButtonIndex: 1,
+    androidKeyCodeName: 'KEYCODE_BUTTON_B',
+    androidKeyCode: 97,
+  },
+  {
+    control: ArcadeControl.BUTTON_X,
+    label: 'X / Action',
+    group: 'Face Buttons',
+    keyboardCode: 'KeyA',
+    gamepadButtonIndex: 2,
+    androidKeyCodeName: 'KEYCODE_BUTTON_X',
+    androidKeyCode: 99,
+  },
+  {
+    control: ArcadeControl.BUTTON_Y,
+    label: 'Y / Secondary',
+    group: 'Face Buttons',
+    keyboardCode: 'KeyS',
+    gamepadButtonIndex: 3,
+    androidKeyCodeName: 'KEYCODE_BUTTON_Y',
+    androidKeyCode: 100,
+  },
+  {
+    control: ArcadeControl.L1,
+    label: 'Left Shoulder (L1)',
+    group: 'Shoulders',
+    keyboardCode: 'KeyQ',
+    gamepadButtonIndex: 4,
+    androidKeyCodeName: 'KEYCODE_BUTTON_L1',
+    androidKeyCode: 102,
+  },
+  {
+    control: ArcadeControl.R1,
+    label: 'Right Shoulder (R1)',
+    group: 'Shoulders',
+    keyboardCode: 'KeyW',
+    gamepadButtonIndex: 5,
+    androidKeyCodeName: 'KEYCODE_BUTTON_R1',
+    androidKeyCode: 103,
+  },
+  {
+    control: ArcadeControl.L2,
+    label: 'Left Trigger (L2)',
+    group: 'Shoulders',
+    keyboardCode: 'Digit1',
+    gamepadButtonIndex: 6,
+    androidKeyCodeName: 'KEYCODE_BUTTON_L2',
+    androidKeyCode: 104,
+  },
+  {
+    control: ArcadeControl.R2,
+    label: 'Right Trigger (R2)',
+    group: 'Shoulders',
+    keyboardCode: 'Digit2',
+    gamepadButtonIndex: 7,
+    androidKeyCodeName: 'KEYCODE_BUTTON_R2',
+    androidKeyCode: 105,
+  },
+  {
+    control: ArcadeControl.SELECT,
+    label: 'Select / Coin',
+    group: 'System',
+    keyboardCode: 'ShiftRight',
+    gamepadButtonIndex: 8,
+    androidKeyCodeName: 'KEYCODE_BUTTON_SELECT',
+    androidKeyCode: 109,
+  },
+  {
+    control: ArcadeControl.START,
+    label: 'Start / Pause',
+    group: 'System',
+    keyboardCode: 'Enter',
+    gamepadButtonIndex: 9,
+    androidKeyCodeName: 'KEYCODE_BUTTON_START',
+    androidKeyCode: 108,
+  },
+];
+
+const STORAGE_KEY = 'classic_arcade_controller_bindings_v1';
+
+export function loadControlBindings(): ControlBinding[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_CONTROL_BINDINGS;
+    const parsed = JSON.parse(raw) as ControlBinding[];
+    if (!Array.isArray(parsed) || parsed.length !== DEFAULT_CONTROL_BINDINGS.length) {
+      return DEFAULT_CONTROL_BINDINGS;
+    }
+    return parsed;
+  } catch {
+    return DEFAULT_CONTROL_BINDINGS;
+  }
+}
+
+export function saveControlBindings(bindings: ControlBinding[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bindings));
+  } catch {
+    // Ignore quota errors on private browsing
+  }
+}
+
+export function formatKeyboardCode(code: string): string {
+  if (code.startsWith('Key')) return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  if (code === 'ArrowUp') return 'Up Arrow';
+  if (code === 'ArrowDown') return 'Down Arrow';
+  if (code === 'ArrowLeft') return 'Left Arrow';
+  if (code === 'ArrowRight') return 'Right Arrow';
+  if (code === 'ShiftRight') return 'Right Shift';
+  if (code === 'ShiftLeft') return 'Left Shift';
+  if (code === 'Space') return 'Spacebar';
+  return code;
+}
+
+export interface ConnectedGamepadInfo {
+  index: number;
+  id: string;
+  buttonsCount: number;
+  axesCount: number;
+  mapping: string;
+}
+
+export function useLiveControllerInput(
+  bindings: ControlBinding[],
+  enabled = true,
+  onRawGamepadButtonPress?: (buttonIndex: number) => void,
+) {
+  const [pressedControls, setPressedControls] = useState<Set<ArcadeControl>>(new Set());
+  const [connectedGamepads, setConnectedGamepads] = useState<ConnectedGamepadInfo[]>([]);
+  const pressedKeysRef = useRef<Set<string>>(new Set());
+  const prevGamepadButtonsRef = useRef<Map<number, boolean>>(new Map());
+  const onRawPressRef = useRef(onRawGamepadButtonPress);
+  onRawPressRef.current = onRawGamepadButtonPress;
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
+      pressedKeysRef.current.add(e.code);
+    };
+
+    const handleKeyUp = (e: KeyboardEvent) => {
+      pressedKeysRef.current.delete(e.code);
+    };
+
+    const handleBlur = () => {
+      pressedKeysRef.current.clear();
+    };
+
+    const syncGamepadsMeta = () => {
+      if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
+      const pads = Array.from(navigator.getGamepads()).filter(
+        (p): p is Gamepad => p !== null && p.connected,
+      );
+      setConnectedGamepads(
+        pads.map((p) => ({
+          index: p.index,
+          id: p.id,
+          buttonsCount: p.buttons.length,
+          axesCount: p.axes.length,
+          mapping: p.mapping || 'non-standard',
+        })),
+      );
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('gamepadconnected', syncGamepadsMeta);
+    window.addEventListener('gamepaddisconnected', syncGamepadsMeta);
+    syncGamepadsMeta();
+
+    let rafId = 0;
+    let lastSignature = '';
+
+    const poll = () => {
+      const next = new Set<ArcadeControl>();
+
+      // 1. Keyboard bindings
+      for (const b of bindings) {
+        if (pressedKeysRef.current.has(b.keyboardCode)) {
+          next.add(b.control);
+        }
+      }
+
+      // 2. Gamepad API polling
+      if (typeof navigator !== 'undefined' && navigator.getGamepads) {
+        const pads = navigator.getGamepads();
+        for (const pad of pads) {
+          if (!pad || !pad.connected) continue;
+
+          // Detect rising edge for live remapping
+          pad.buttons.forEach((btn, idx) => {
+            const isDown = btn.pressed || btn.value > 0.5;
+            const wasDown = prevGamepadButtonsRef.current.get(idx) ?? false;
+            if (isDown && !wasDown && onRawPressRef.current) {
+              onRawPressRef.current(idx);
+            }
+            prevGamepadButtonsRef.current.set(idx, isDown);
+          });
+
+          for (const b of bindings) {
+            const btn = pad.buttons[b.gamepadButtonIndex];
+            if (btn && (btn.pressed || btn.value > 0.5)) {
+              next.add(b.control);
+            }
+          }
+
+          // Map primary left analog stick to D-Pad directions for ergonomic play
+          if (pad.axes.length >= 2) {
+            if (pad.axes[0] < -0.45) next.add(ArcadeControl.DPAD_LEFT);
+            if (pad.axes[0] > 0.45) next.add(ArcadeControl.DPAD_RIGHT);
+            if (pad.axes[1] < -0.45) next.add(ArcadeControl.DPAD_UP);
+            if (pad.axes[1] > 0.45) next.add(ArcadeControl.DPAD_DOWN);
+          }
+        }
+      }
+
+      const sig = Array.from(next).sort().join(',');
+      if (sig !== lastSignature) {
+        lastSignature = sig;
+        setPressedControls(next);
+      }
+
+      rafId = requestAnimationFrame(poll);
+    };
+
+    rafId = requestAnimationFrame(poll);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('gamepadconnected', syncGamepadsMeta);
+      window.removeEventListener('gamepaddisconnected', syncGamepadsMeta);
+    };
+  }, [bindings, enabled]);
+
+  return { pressedControls, connectedGamepads };
+}

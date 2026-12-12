@@ -1,0 +1,719 @@
+import express from 'express';
+import http from 'http';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { createServer as createViteServer } from 'vite';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const PORT = Number(process.env.PORT || 3000);
+const BROWSER_UA =
+  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024; // 25 MB cap
+
+// Explicit allowlist of public-domain homebrew RSS feeds on pdroms.de
+const PDROMS_FEEDS: Record<
+  string,
+  { slug: string; label: string; systemId: string }
+> = {
+  SNES: {
+    slug: 'super-nintendo-snes-super-famicom',
+    label: 'Super Nintendo (SNES)',
+    systemId: 'SNES',
+  },
+  NES: {
+    slug: 'nintendo-nintendo-entertainment-system-nes',
+    label: 'NES / Famicom',
+    systemId: 'NES',
+  },
+  GENESIS: {
+    slug: 'sega-genesis-megadrive',
+    label: 'Sega Genesis / Mega Drive',
+    systemId: 'GENESIS',
+  },
+  GAMEBOY: {
+    slug: 'nintendo-gameboy-gb',
+    label: 'Game Boy / Color',
+    systemId: 'GAMEBOY',
+  },
+  GBA: {
+    slug: 'nintendo-gameboy-advance-gba',
+    label: 'Game Boy Advance',
+    systemId: 'GAMEBOY',
+  },
+  PLAYSTATION: {
+    slug: 'sony-playstation-psx',
+    label: 'Sony PlayStation',
+    systemId: 'PLAYSTATION',
+  },
+};
+
+function decodeXmlEntities(input: string): string {
+  return input
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;|&#039;|&#39;/g, "'")
+    .replace(/&#8217;/g, "'")
+    .replace(/&#8220;|&#8221;/g, '"')
+    .replace(/&#8211;|&#8212;/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractTag(block: string, tagName: string): string {
+  const regex = new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName}>`, 'i');
+  const match = block.match(regex);
+  return match ? decodeXmlEntities(match[1]) : '';
+}
+
+function isAllowedPdromsItemUrl(raw: string): URL | null {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:') return null;
+    if (parsed.hostname !== 'pdroms.de') return null;
+    if (parsed.username || parsed.password || parsed.port) return null;
+    if (!parsed.pathname.startsWith('/files/')) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function isAllowedPdromsDownloadUrl(raw: string): URL | null {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:') return null;
+    if (parsed.hostname !== 'pdroms.de') return null;
+    if (parsed.username || parsed.password || parsed.port) return null;
+    if (!parsed.searchParams.has('__df')) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeFilename(raw: string, fallback: string): string {
+  const cleaned = raw
+    .replace(/^["']|["']$/g, '')
+    .replace(/[/\\?%*:|"<>]/g, '_')
+    .replace(/\.\.+/g, '.')
+    .trim();
+  if (!cleaned || cleaned.length > 180) return fallback;
+  return cleaned;
+}
+
+function parseRssItems(xml: string) {
+  const items: Array<{
+    title: string;
+    link: string;
+    description: string;
+    pubDate: string;
+  }> = [];
+
+  const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = itemRegex.exec(xml)) !== null) {
+    const block = match[1];
+    const title = extractTag(block, 'title');
+    const link = extractTag(block, 'link');
+    const description = extractTag(block, 'description');
+    const pubDate = extractTag(block, 'pubDate');
+
+    const safeLink = isAllowedPdromsItemUrl(link);
+    if (!title || !safeLink) continue;
+
+    items.push({
+      title,
+      link: safeLink.toString(),
+      description,
+      pubDate,
+    });
+  }
+
+  return items;
+}
+
+async function startServer() {
+  const app = express();
+  app.disable('x-powered-by');
+
+  // 1. Live PDRoms public-domain homebrew RSS feed proxy (strictly allowlisted)
+  app.get('/api/pdroms/feed', async (req, res) => {
+    const key = String(req.query.system || 'SNES').toUpperCase();
+    const feedDef = PDROMS_FEEDS[key];
+    if (!feedDef) {
+      res.status(400).json({ error: 'Unsupported system feed key.' });
+      return;
+    }
+
+    const feedUrl = `https://pdroms.de/rss/files/${feedDef.slug}/`;
+    try {
+      const upstream = await fetch(feedUrl, {
+        headers: {
+          'User-Agent': BROWSER_UA,
+          Accept: 'application/rss+xml, application/xml, text/xml;q=0.9',
+        },
+        signal: AbortSignal.timeout(10000),
+      });
+
+      if (!upstream.ok) {
+        res
+          .status(502)
+          .json({ error: `PDRoms feed returned status ${upstream.status}.` });
+        return;
+      }
+
+      const xml = await upstream.text();
+      const items = parseRssItems(xml);
+
+      res.json({
+        feedKey: key,
+        systemId: feedDef.systemId,
+        label: feedDef.label,
+        feedUrl,
+        items,
+      });
+    } catch {
+      res
+        .status(502)
+        .json({ error: 'Unable to reach pdroms.de RSS feed right now.' });
+    }
+  });
+
+  // 2. Secure PDRoms homebrew archive resolver & download proxy
+  app.get('/api/pdroms/download', async (req, res) => {
+    const rawItemUrl = String(req.query.itemUrl || '');
+    const verifiedItemUrl = isAllowedPdromsItemUrl(rawItemUrl);
+    if (!verifiedItemUrl) {
+      res.status(400).json({ error: 'Invalid PDRoms item URL.' });
+      return;
+    }
+
+    try {
+      const pageRes = await fetch(verifiedItemUrl.toString(), {
+        headers: {
+          'User-Agent': BROWSER_UA,
+          Accept: 'text/html,application/xhtml+xml',
+        },
+        redirect: 'manual',
+        signal: AbortSignal.timeout(10000),
+      });
+
+      if (!pageRes.ok) {
+        res
+          .status(502)
+          .json({ error: `Could not load PDRoms item page (${pageRes.status}).` });
+        return;
+      }
+
+      const html = await pageRes.text();
+
+      // Extract download URL from JSON-LD or download-btn anchor strictly on pdroms.de
+      const jsonLdMatch = html.match(
+        /"downloadUrl"\s*:\s*"(https:\/\/pdroms\.de\/\?__df=[A-Za-z0-9_-]+)"/,
+      );
+      const anchorMatch = html.match(
+        /href="(https:\/\/pdroms\.de\/\?__df=[A-Za-z0-9_-]+)"/,
+      );
+      const rawDownloadUrl = jsonLdMatch?.[1] || anchorMatch?.[1] || '';
+      const verifiedDownloadUrl = isAllowedPdromsDownloadUrl(rawDownloadUrl);
+
+      if (!verifiedDownloadUrl) {
+        res.status(404).json({
+          error:
+            'No direct homebrew archive download link was found on this PDRoms page.',
+        });
+        return;
+      }
+
+      const fileRes = await fetch(verifiedDownloadUrl.toString(), {
+        headers: {
+          'User-Agent': BROWSER_UA,
+          Referer: verifiedItemUrl.toString(),
+        },
+        redirect: 'manual',
+        signal: AbortSignal.timeout(20000),
+      });
+
+      if (!fileRes.ok) {
+        res.status(502).json({
+          error: `PDRoms file download returned status ${fileRes.status}.`,
+        });
+        return;
+      }
+
+      const declaredLength = Number(fileRes.headers.get('content-length') || 0);
+      if (declaredLength > MAX_DOWNLOAD_BYTES) {
+        res.status(413).json({
+          error: 'Archive exceeds the 25 MB browser offline import limit.',
+        });
+        return;
+      }
+
+      const arrayBuffer = await fileRes.arrayBuffer();
+      if (arrayBuffer.byteLength > MAX_DOWNLOAD_BYTES) {
+        res.status(413).json({
+          error: 'Archive exceeds the 25 MB browser offline import limit.',
+        });
+        return;
+      }
+
+      const disposition = fileRes.headers.get('content-disposition') || '';
+      const fileMatch = disposition.match(/filename\*?=(?:UTF-8'')?([^;]+)/i);
+      const slugFallback =
+        verifiedItemUrl.pathname.split('/').filter(Boolean).pop() || 'homebrew';
+      const safeName = sanitizeFilename(
+        fileMatch ? decodeURIComponent(fileMatch[1].trim()) : `${slugFallback}.zip`,
+        `${slugFallback}.zip`,
+      );
+
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('X-PDRoms-Filename', safeName);
+      res.setHeader('Cache-Control', 'no-store');
+      res.send(Buffer.from(arrayBuffer));
+    } catch {
+      res
+        .status(502)
+        .json({ error: 'Failed to retrieve homebrew archive from pdroms.de.' });
+    }
+  });
+
+  // 3. Direct-URL public homebrew ROM importer (strict HTTPS host allowlist + redirect check)
+  const ALLOWED_DIRECT_HOSTS = new Set([
+    'pdroms.de',
+    'raw.githubusercontent.com',
+    'github.com',
+    'codeload.github.com',
+    'objects.githubusercontent.com',
+    'release-assets.githubusercontent.com',
+    'hh.gbdev.io',
+    'mamedev.org',
+    'www.mamedev.org',
+  ]);
+
+  const parseAllowedDirectUrl = (raw: string): URL | null => {
+    try {
+      const u = new URL(raw.trim());
+      if (u.protocol !== 'https:') return null;
+      if (u.username || u.password || u.port) return null;
+      const host = u.hostname.toLowerCase();
+      if (!ALLOWED_DIRECT_HOSTS.has(host)) return null;
+      return u;
+    } catch {
+      return null;
+    }
+  };
+
+  app.get('/api/homebrew/fetch-url', async (req, res) => {
+    const rawUrl = String(req.query.url || '');
+    let currentUrl = parseAllowedDirectUrl(rawUrl);
+    if (!currentUrl) {
+      res.status(400).json({
+        error:
+          'Only HTTPS URLs from supported homebrew hosts (pdroms.de, github.com, raw.githubusercontent.com, codeload.github.com, hh.gbdev.io, mamedev.org) are permitted.',
+      });
+      return;
+    }
+
+    try {
+      let fileRes: Response | null = null;
+      for (let hop = 0; hop < 4; hop++) {
+        const candidate = await fetch(currentUrl.toString(), {
+          headers: { 'User-Agent': BROWSER_UA },
+          redirect: 'manual',
+          signal: AbortSignal.timeout(20000),
+        });
+
+        if (
+          candidate.status >= 300 &&
+          candidate.status < 400 &&
+          candidate.headers.get('location')
+        ) {
+          const nextRaw = new URL(
+            candidate.headers.get('location')!,
+            currentUrl,
+          ).toString();
+          const nextAllowed = parseAllowedDirectUrl(nextRaw);
+          if (!nextAllowed) {
+            res.status(400).json({
+              error: 'Redirect pointed to a host outside the homebrew allowlist.',
+            });
+            return;
+          }
+          currentUrl = nextAllowed;
+          continue;
+        }
+
+        fileRes = candidate;
+        break;
+      }
+
+      if (!fileRes || !fileRes.ok) {
+        res.status(502).json({
+          error: `Remote server returned status ${fileRes?.status ?? 'redirect error'}.`,
+        });
+        return;
+      }
+
+      const declaredLength = Number(fileRes.headers.get('content-length') || 0);
+      if (declaredLength > MAX_DOWNLOAD_BYTES) {
+        res.status(413).json({
+          error: 'File exceeds the 25 MB browser offline import limit.',
+        });
+        return;
+      }
+
+      const arrayBuffer = await fileRes.arrayBuffer();
+      if (arrayBuffer.byteLength > MAX_DOWNLOAD_BYTES) {
+        res.status(413).json({
+          error: 'File exceeds the 25 MB browser offline import limit.',
+        });
+        return;
+      }
+
+      const disposition = fileRes.headers.get('content-disposition') || '';
+      const dispMatch = disposition.match(/filename\*?=(?:UTF-8'')?([^;]+)/i);
+      const pathTail =
+        currentUrl.pathname.split('/').filter(Boolean).pop() || 'homebrew.zip';
+      const safeName = sanitizeFilename(
+        dispMatch ? decodeURIComponent(dispMatch[1].trim()) : pathTail,
+        'homebrew.zip',
+      );
+
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('X-PDRoms-Filename', safeName);
+      res.setHeader('Cache-Control', 'no-store');
+      res.send(Buffer.from(arrayBuffer));
+    } catch {
+      res.status(502).json({
+        error: 'Unable to fetch the requested homebrew file.',
+      });
+    }
+  });
+
+  // 4. EmuDeck Public-Domain Homebrew Pack (EmuDeck/emudeck-homebrew)
+  const EMUDECK_FOLDERS: Record<
+    string,
+    { label: string; systemId: string }
+  > = {
+    snes: { label: 'SNES', systemId: 'SNES' },
+    nes: { label: 'NES', systemId: 'NES' },
+    genesis: { label: 'Genesis', systemId: 'GENESIS' },
+    gb: { label: 'Game Boy', systemId: 'GAMEBOY' },
+    gbc: { label: 'GBC', systemId: 'GAMEBOY' },
+    gba: { label: 'GBA', systemId: 'GAMEBOY' },
+    mastersystem: { label: 'Master System', systemId: 'GENESIS' },
+    gamegear: { label: 'Game Gear', systemId: 'GENESIS' },
+  };
+
+  interface EmuDeckItem {
+    id: string;
+    title: string;
+    fileName: string;
+    folder: string;
+    folderLabel: string;
+    systemId: string;
+    sizeBytes: number;
+    romPath: string;
+    artworkPath: string | null;
+    screenshotPath: string | null;
+  }
+
+  const EMUDECK_CACHE_TTL_MS = 10 * 60 * 1000;
+  let emuDeckCache: {
+    fetchedAt: number;
+    items: EmuDeckItem[];
+    allowedPaths: Set<string>;
+  } | null = null;
+
+  const normalizeMediaKey = (raw: string): string =>
+    raw
+      .replace(/\.(zip|png|jpg|jpeg|nes|sfc|smc|sms|md|gb|gbc|gba)$/i, '')
+      .replace(/\.(nes|sfc|smc|sms|md|gb|gbc|gba)$/i, '')
+      .replace(/\([^)]*\)/g, ' ')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '');
+
+  const cleanEmuDeckTitle = (fileName: string): string =>
+    fileName
+      .replace(/\.zip$/i, '')
+      .replace(/\.(nes|sms|sfc|smc|md|gb|gbc|gba)$/i, '')
+      .replace(/[_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  async function loadEmuDeckCatalog(forceRefresh = false) {
+    if (
+      !forceRefresh &&
+      emuDeckCache &&
+      Date.now() - emuDeckCache.fetchedAt < EMUDECK_CACHE_TTL_MS
+    ) {
+      return emuDeckCache;
+    }
+
+    const upstream = await fetch(
+      'https://api.github.com/repos/EmuDeck/emudeck-homebrew/git/trees/main?recursive=1',
+      {
+        headers: {
+          'User-Agent': BROWSER_UA,
+          Accept: 'application/vnd.github+json',
+        },
+        redirect: 'manual',
+        signal: AbortSignal.timeout(12000),
+      },
+    );
+
+    if (!upstream.ok) {
+      throw new Error(`GitHub tree API returned status ${upstream.status}.`);
+    }
+
+    const json = (await upstream.json()) as {
+      tree?: Array<{ path: string; type: string; size?: number }>;
+    };
+    const blobs = (json.tree || []).filter((t) => t.type === 'blob');
+
+    const allowedPaths = new Set<string>();
+    const mediaByFolder = new Map<
+      string,
+      {
+        miximages: Array<{ path: string; key: string }>;
+        titlescreens: Array<{ path: string; key: string }>;
+        screenshots: Array<{ path: string; key: string }>;
+        folderFallback: string | null;
+      }
+    >();
+
+    const ensureBucket = (folder: string) => {
+      let b = mediaByFolder.get(folder);
+      if (!b) {
+        b = {
+          miximages: [],
+          titlescreens: [],
+          screenshots: [],
+          folderFallback: null,
+        };
+        mediaByFolder.set(folder, b);
+      }
+      return b;
+    };
+
+    for (const blob of blobs) {
+      if (blob.path.startsWith('downloaded_media/') && /\.(png|jpg|jpeg)$/i.test(blob.path)) {
+        const parts = blob.path.split('/');
+        // downloaded_media/<folder>/<kind>/homebrew/<file>.png or downloaded_media/<folder>/miximages/homebrew.png
+        const folder = parts[1];
+        const kind = parts[2];
+        if (!EMUDECK_FOLDERS[folder]) continue;
+        allowedPaths.add(blob.path);
+        const bucket = ensureBucket(folder);
+        const base = parts[parts.length - 1];
+        if (parts.length === 4 && kind === 'miximages' && /^homebrew\.png$/i.test(base)) {
+          bucket.folderFallback = blob.path;
+        } else if (parts.length >= 5) {
+          const entry = { path: blob.path, key: normalizeMediaKey(base) };
+          if (kind === 'miximages') bucket.miximages.push(entry);
+          else if (kind === 'titlescreens') bucket.titlescreens.push(entry);
+          else if (kind === 'screenshots') bucket.screenshots.push(entry);
+        }
+      }
+    }
+
+    const matchMedia = (
+      list: Array<{ path: string; key: string }>,
+      romKey: string,
+    ): string | null => {
+      if (!romKey || list.length === 0) return null;
+      const exact = list.find((m) => m.key === romKey);
+      if (exact) return exact.path;
+      const prefix = list.find(
+        (m) =>
+          (m.key.length >= 4 && romKey.startsWith(m.key)) ||
+          (romKey.length >= 4 && m.key.startsWith(romKey)),
+      );
+      return prefix ? prefix.path : null;
+    };
+
+    const items: EmuDeckItem[] = [];
+    for (const blob of blobs) {
+      const slashIdx = blob.path.indexOf('/');
+      if (slashIdx <= 0) continue;
+      const folder = blob.path.slice(0, slashIdx);
+      const rest = blob.path.slice(slashIdx + 1);
+      const folderDef = EMUDECK_FOLDERS[folder];
+      if (!folderDef || rest.includes('/') || !rest.toLowerCase().endsWith('.zip')) {
+        continue;
+      }
+
+      allowedPaths.add(blob.path);
+      const romKey = normalizeMediaKey(rest);
+      const bucket = mediaByFolder.get(folder);
+      const mix = bucket ? matchMedia(bucket.miximages, romKey) : null;
+      const titleImg = bucket ? matchMedia(bucket.titlescreens, romKey) : null;
+      const screenImg = bucket ? matchMedia(bucket.screenshots, romKey) : null;
+
+      items.push({
+        id: blob.path,
+        title: cleanEmuDeckTitle(rest),
+        fileName: rest,
+        folder,
+        folderLabel: folderDef.label,
+        systemId: folderDef.systemId,
+        sizeBytes: blob.size ?? 0,
+        romPath: blob.path,
+        artworkPath: mix || titleImg || screenImg || bucket?.folderFallback || null,
+        screenshotPath: screenImg || titleImg || null,
+      });
+    }
+
+    items.sort((a, b) => a.title.localeCompare(b.title));
+    emuDeckCache = { fetchedAt: Date.now(), items, allowedPaths };
+    return emuDeckCache;
+  }
+
+  app.get('/api/emudeck/catalog', async (req, res) => {
+    try {
+      const refresh = req.query.refresh === '1';
+      const data = await loadEmuDeckCatalog(refresh);
+      res.json({
+        repo: 'EmuDeck/emudeck-homebrew',
+        archiveUrl:
+          'https://github.com/EmuDeck/emudeck-homebrew/archive/refs/heads/main.zip',
+        count: data.items.length,
+        items: data.items,
+      });
+    } catch {
+      res.status(502).json({
+        error: 'Unable to load the EmuDeck Homebrew catalog right now.',
+      });
+    }
+  });
+
+  app.get('/api/emudeck/file', async (req, res) => {
+    const rawPath = String(req.query.path || '').trim();
+    if (
+      !rawPath ||
+      rawPath.length > 260 ||
+      rawPath.startsWith('/') ||
+      rawPath.includes('..') ||
+      rawPath.includes('\\')
+    ) {
+      res.status(400).json({ error: 'Invalid EmuDeck file path.' });
+      return;
+    }
+
+    try {
+      const catalog = await loadEmuDeckCatalog(false);
+      if (!catalog.allowedPaths.has(rawPath)) {
+        res.status(404).json({ error: 'File is not in the EmuDeck Homebrew pack.' });
+        return;
+      }
+
+      const encodedPath = rawPath
+        .split('/')
+        .map((seg) => encodeURIComponent(seg))
+        .join('/');
+      const rawUrl = `https://raw.githubusercontent.com/EmuDeck/emudeck-homebrew/main/${encodedPath}`;
+
+      const fileRes = await fetch(rawUrl, {
+        headers: { 'User-Agent': BROWSER_UA },
+        redirect: 'manual',
+        signal: AbortSignal.timeout(20000),
+      });
+
+      if (!fileRes.ok) {
+        res
+          .status(502)
+          .json({ error: `GitHub raw download returned status ${fileRes.status}.` });
+        return;
+      }
+
+      const declaredLength = Number(fileRes.headers.get('content-length') || 0);
+      if (declaredLength > MAX_DOWNLOAD_BYTES) {
+        res.status(413).json({
+          error: 'File exceeds the 25 MB offline import limit.',
+        });
+        return;
+      }
+
+      const arrayBuffer = await fileRes.arrayBuffer();
+      if (arrayBuffer.byteLength > MAX_DOWNLOAD_BYTES) {
+        res.status(413).json({
+          error: 'File exceeds the 25 MB offline import limit.',
+        });
+        return;
+      }
+
+      const lower = rawPath.toLowerCase();
+      const baseName = rawPath.split('/').pop() || 'homebrew.zip';
+      const safeName = sanitizeFilename(baseName, 'homebrew.zip');
+
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      if (lower.endsWith('.png')) {
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      } else if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) {
+        res.setHeader('Content-Type', 'image/jpeg');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      } else {
+        res.setHeader('Content-Type', 'application/octet-stream');
+        res.setHeader('X-Homebrew-Filename', safeName);
+        res.setHeader('Cache-Control', 'no-store');
+      }
+
+      res.send(Buffer.from(arrayBuffer));
+    } catch {
+      res.status(502).json({
+        error: 'Unable to retrieve file from EmuDeck Homebrew repository.',
+      });
+    }
+  });
+
+  const httpServer = http.createServer(app);
+
+  if (process.env.NODE_ENV === 'production') {
+    const distPath = path.resolve(__dirname, 'dist');
+    app.use(express.static(distPath));
+    app.get('/{*splat}', (_req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  } else {
+    const disableHmr = process.env.DISABLE_HMR === 'true';
+    const vite = await createViteServer({
+      server: {
+        middlewareMode: true,
+        hmr: disableHmr ? false : { server: httpServer },
+      },
+      plugins: disableHmr
+        ? [
+            {
+              name: 'silence-disabled-hmr-client',
+              enforce: 'post',
+              transform(code, id) {
+                if (id.includes('vite/dist/client/client.mjs')) {
+                  return code.replace(
+                    'transport.connect(createHMRHandler(handleMessage));',
+                    '/* HMR disabled via DISABLE_HMR=true */',
+                  );
+                }
+                return null;
+              },
+            },
+          ]
+        : [],
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  }
+
+  httpServer.listen(PORT, '0.0.0.0', () => {
+    console.log(`Classic Arcade server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+void startServer();

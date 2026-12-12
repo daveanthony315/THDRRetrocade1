@@ -1,0 +1,104 @@
+import { ImportOptions } from './gameRepository';
+import { SystemId } from '../domain/game';
+
+export interface EmuDeckHomebrewItem {
+  id: string;
+  title: string;
+  fileName: string;
+  folder: string;
+  folderLabel: string;
+  systemId: SystemId;
+  sizeBytes: number;
+  romPath: string;
+  artworkPath: string | null;
+  screenshotPath: string | null;
+}
+
+export interface EmuDeckCatalogResponse {
+  repo: string;
+  archiveUrl: string;
+  count: number;
+  items: EmuDeckHomebrewItem[];
+}
+
+let memoryCatalogCache: EmuDeckCatalogResponse | null = null;
+
+export function getEmuDeckFileUrl(repoPath: string): string {
+  return `/api/emudeck/file?path=${encodeURIComponent(repoPath)}`;
+}
+
+export async function fetchEmuDeckCatalog(
+  forceRefresh = false,
+): Promise<EmuDeckCatalogResponse> {
+  if (!forceRefresh && memoryCatalogCache) {
+    return memoryCatalogCache;
+  }
+
+  const res = await fetch(
+    `/api/emudeck/catalog${forceRefresh ? '?refresh=1' : ''}`,
+  );
+  const json = (await res.json()) as EmuDeckCatalogResponse & { error?: string };
+  if (!res.ok) {
+    throw new Error(
+      json.error || `EmuDeck catalog request failed (${res.status}).`,
+    );
+  }
+  memoryCatalogCache = json;
+  return json;
+}
+
+async function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Failed to encode artwork image.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function downloadEmuDeckItemForImport(
+  item: EmuDeckHomebrewItem,
+): Promise<{ file: File; options: ImportOptions }> {
+  const romRes = await fetch(getEmuDeckFileUrl(item.romPath));
+  if (!romRes.ok) {
+    const errJson = (await romRes.json().catch(() => ({}))) as {
+      error?: string;
+    };
+    throw new Error(
+      errJson.error || `Homebrew ROM download failed (${romRes.status}).`,
+    );
+  }
+
+  const fileName =
+    romRes.headers.get('x-homebrew-filename') || item.fileName || 'homebrew.zip';
+  const romBlob = await romRes.blob();
+  const file = new File([romBlob], fileName, {
+    type: 'application/octet-stream',
+  });
+
+  let customCoverDataUrl: string | undefined;
+  const artPath = item.artworkPath || item.screenshotPath;
+  if (artPath) {
+    try {
+      const artRes = await fetch(getEmuDeckFileUrl(artPath));
+      if (artRes.ok) {
+        const artBlob = await artRes.blob();
+        if (artBlob.size > 0 && artBlob.size <= 3 * 1024 * 1024) {
+          customCoverDataUrl = await blobToDataUrl(artBlob);
+        }
+      }
+    } catch {
+      // Artwork attachment is best-effort; still import the ROM cleanly
+    }
+  }
+
+  return {
+    file,
+    options: {
+      systemOverride: item.systemId,
+      customTitle: item.title,
+      customNotes: `Public-domain & freeware homebrew from EmuDeck (${item.folderLabel} pack · github.com/EmuDeck/emudeck-homebrew).`,
+      customCoverDataUrl,
+    },
+  };
+}

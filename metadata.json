@@ -1,0 +1,6 @@
+{
+  "name": "Classic Arcade",
+  "description": "Personal retro-game library, offline ROM storage, physical controller remapper, PlayStation BIOS validator, and Libretro core registry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
