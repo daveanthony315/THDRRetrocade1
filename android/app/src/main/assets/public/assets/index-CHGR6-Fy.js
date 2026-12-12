@@ -14011,7 +14011,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/network/dist/esm/index.js
-var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web-4VwxffQL.js").then((m) => new m.NetworkWeb()), []) });
+var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web-Byw1p87p.js").then((m) => new m.NetworkWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -26685,7 +26685,7 @@ async function downloadEmuDeckItemForImport(item) {
 // src/data/githubRepo.ts
 var DEFAULT_GITHUB_REPO = {
 	owner: "daveanthony315",
-	repo: "THDRretrocade",
+	repo: "THDRRetrocade1",
 	branch: "main"
 };
 var STORAGE_KEY = "classic_arcade_github_repo_v1";
@@ -26694,11 +26694,16 @@ function loadGitHubRepoConfig() {
 		const raw = localStorage.getItem(STORAGE_KEY);
 		if (!raw) return DEFAULT_GITHUB_REPO;
 		const parsed = JSON.parse(raw);
-		if (parsed.owner && parsed.repo) return {
-			owner: parsed.owner.trim(),
-			repo: parsed.repo.trim(),
-			branch: (parsed.branch || "main").trim()
-		};
+		if (parsed.owner && parsed.repo) {
+			const owner = parsed.owner.trim();
+			const repo = parsed.repo.trim();
+			if (owner.toLowerCase() === "daveanthony315" && repo.toLowerCase() === "thdrretrocade") return DEFAULT_GITHUB_REPO;
+			return {
+				owner,
+				repo,
+				branch: (parsed.branch || "main").trim()
+			};
+		}
 		return DEFAULT_GITHUB_REPO;
 	} catch {
 		return DEFAULT_GITHUB_REPO;
@@ -26761,10 +26766,12 @@ async function fetchGitHubRepoSnapshot(config, path = "") {
 	const rawMeta = await githubFetchJson(base);
 	const effectiveBranch = config.branch || rawMeta.default_branch || "main";
 	const encodedPath = path ? "/" + path.split("/").filter(Boolean).map(encodeURIComponent).join("/") : "";
-	const [rawContents, rawCommits, rawReleases] = await Promise.all([
+	const [rawContents, rawCommits, rawReleases, rawBranches, rawWorkflowRuns] = await Promise.all([
 		githubFetchJson(`${base}/contents${encodedPath}?ref=${encodeURIComponent(effectiveBranch)}`).catch(() => []),
 		githubFetchJson(`${base}/commits?sha=${encodeURIComponent(effectiveBranch)}&per_page=8`).catch(() => []),
-		githubFetchJson(`${base}/releases?per_page=5`).catch(() => [])
+		githubFetchJson(`${base}/releases?per_page=5`).catch(() => []),
+		githubFetchJson(`${base}/branches?per_page=20`).catch(() => []),
+		githubFetchJson(`${base}/actions/runs?per_page=5`).catch(() => ({ workflow_runs: [] }))
 	]);
 	return {
 		meta: {
@@ -26806,6 +26813,20 @@ async function fetchGitHubRepoSnapshot(config, path = "") {
 			publishedAt: r.published_at,
 			htmlUrl: r.html_url,
 			assetsCount: Array.isArray(r.assets) ? r.assets.length : 0
+		})) : [],
+		branches: Array.isArray(rawBranches) ? rawBranches.map((b) => ({
+			name: b.name,
+			sha: b.commit.sha,
+			protected: Boolean(b.protected)
+		})) : [],
+		workflowRuns: Array.isArray(rawWorkflowRuns?.workflow_runs) ? rawWorkflowRuns.workflow_runs.map((run) => ({
+			id: run.id,
+			name: run.name || "Workflow Run",
+			branch: run.head_branch || effectiveBranch,
+			status: run.status || "unknown",
+			conclusion: run.conclusion,
+			createdAt: run.created_at,
+			htmlUrl: run.html_url
 		})) : []
 	};
 }
@@ -26839,6 +26860,8 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 	const [contents, setContents] = (0, import_react.useState)([]);
 	const [commits, setCommits] = (0, import_react.useState)([]);
 	const [releases, setReleases] = (0, import_react.useState)([]);
+	const [branches, setBranches] = (0, import_react.useState)([]);
+	const [workflowRuns, setWorkflowRuns] = (0, import_react.useState)([]);
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [error, setError] = (0, import_react.useState)(null);
 	const [editingRepo, setEditingRepo] = (0, import_react.useState)(false);
@@ -26856,6 +26879,8 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 			setContents(snapshot.contents);
 			setCommits(snapshot.commits);
 			setReleases(snapshot.releases);
+			setBranches(snapshot.branches);
+			setWorkflowRuns(snapshot.workflowRuns);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Unable to reach GitHub repository.");
 		} finally {
@@ -26971,6 +26996,28 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex flex-wrap items-center gap-2 self-start lg:self-auto",
 					children: [
+						branches.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#090D22] border-2 border-slate-300/35 text-xs text-slate-100",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitBranch, { className: "w-3.5 h-3.5 text-amber-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								"aria-label": "Select GitHub branch",
+								value: config.branch,
+								onChange: (e) => {
+									const nextBranch = e.target.value;
+									setCurrentPath("");
+									setPreviewFile(null);
+									setBranchInput(nextBranch);
+									onChangeConfig({
+										...config,
+										branch: nextBranch
+									});
+								},
+								className: "bg-[#090D22] text-xs font-mono text-amber-200 focus:outline-none cursor-pointer",
+								children: branches.map((b) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: b.name,
+									children: b.name
+								}, b.name))
+							})]
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => void loadSnapshot(config, currentPath),
@@ -26989,7 +27036,7 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitBranch, { className: "w-3.5 h-3.5 text-amber-300" }), "Change Repo"]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-							href: `https://github.com/${config.owner}/${config.repo}`,
+							href: `https://github.com/${config.owner}/${config.repo}/tree/${encodeURIComponent(config.branch)}`,
 							target: "_blank",
 							rel: "noopener noreferrer",
 							className: "retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0",
@@ -27015,7 +27062,7 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 								type: "text",
 								value: repoInput,
 								onChange: (e) => setRepoInput(e.target.value),
-								placeholder: "https://github.com/daveanthony315/THDRretrocade",
+								placeholder: "https://github.com/daveanthony315/THDRRetrocade1",
 								className: "w-full px-3 py-2 text-sm text-white bg-[#0D1119] border border-white/[0.1] rounded-lg focus:border-cyan-400 font-mono"
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -27044,7 +27091,7 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 							type: "button",
 							onClick: handleResetDefault,
 							className: "text-xs font-medium text-slate-400 hover:text-slate-200",
-							children: "Reset to daveanthony315/THDRretrocade"
+							children: "Reset to daveanthony315/THDRRetrocade1"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -27235,55 +27282,120 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 					]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
 					className: "lg:col-span-4 space-y-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "retro-panel rounded-xl overflow-hidden",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "px-4 py-2.5 border-b border-white/[0.1] bg-[#080C1F]/65 flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-xs font-bold text-amber-300",
-								children: "Recent Commits"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs font-mono text-slate-300 tabular-nums",
-								children: commits.length
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "retro-panel rounded-xl overflow-hidden",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-4 py-2.5 border-b border-white/[0.1] bg-[#080C1F]/65 flex items-center justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: "text-xs font-bold text-amber-300",
+									children: "Recent Commits"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-mono text-slate-300 tabular-nums",
+									children: commits.length
+								})]
+							}), loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 space-y-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-9 rounded-lg bg-white/[0.06] animate-pulse" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-9 rounded-lg bg-white/[0.06] animate-pulse" })]
+							}) : commits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 text-xs text-slate-300",
+								children: [
+									"No commits found on branch ",
+									config.branch,
+									"."
+								]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "divide-y divide-white/[0.08]",
+								children: commits.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+									href: c.htmlUrl,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									className: "block px-4 py-3 hover:bg-white/[0.04] transition-colors",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitCommitHorizontal, { className: "w-4 h-4 text-amber-300 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0 flex-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-xs font-medium text-white truncate",
+												children: c.message
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "mt-1 text-[11px] text-slate-300 flex items-center gap-1.5 tabular-nums",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-mono text-amber-200",
+														children: c.shortSha
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														children: "·"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "truncate",
+														children: c.authorName
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														children: "·"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "whitespace-nowrap",
+														children: formatIsoDate(c.date)
+													})
+												]
+											})]
+										})]
+									})
+								}, c.sha))
 							})]
-						}), loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-4 space-y-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-9 rounded-lg bg-white/[0.06] animate-pulse" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-9 rounded-lg bg-white/[0.06] animate-pulse" })]
-						}) : commits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-4 text-xs text-slate-300",
-							children: [
-								"No commits found on branch ",
-								config.branch,
-								"."
-							]
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-white/[0.08]",
-							children: commits.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-								href: c.htmlUrl,
-								target: "_blank",
-								rel: "noopener noreferrer",
-								className: "block px-4 py-3 hover:bg-white/[0.04] transition-colors",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitCommitHorizontal, { className: "w-4 h-4 text-amber-300 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0 flex-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xs font-medium text-white truncate",
-											children: c.message
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "retro-panel rounded-xl overflow-hidden",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-4 py-2.5 border-b border-white/[0.1] bg-[#080C1F]/65 flex items-center justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: "text-xs font-bold text-amber-300",
+									children: "CI & APK Builds"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-mono text-slate-300 tabular-nums",
+									children: workflowRuns.length
+								})]
+							}), loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-4",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-10 rounded-lg bg-white/[0.06] animate-pulse" })
+							}) : workflowRuns.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-4 text-xs text-slate-300 leading-relaxed",
+								children: [
+									"No GitHub Actions runs yet for ",
+									config.owner,
+									"/",
+									config.repo,
+									"."
+								]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "divide-y divide-white/[0.08]",
+								children: workflowRuns.map((run) => {
+									const outcome = run.conclusion || run.status;
+									const statusTone = outcome === "success" ? "text-emerald-300" : outcome === "failure" ? "text-rose-300" : "text-amber-300";
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+										href: run.htmlUrl,
+										target: "_blank",
+										rel: "noopener noreferrer",
+										className: "block px-4 py-3 hover:bg-white/[0.04] transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs font-semibold text-white truncate",
+												children: run.name
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: `text-[11px] font-mono uppercase font-bold ${statusTone}`,
+												children: outcome
+											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "mt-1 text-[11px] text-slate-300 flex items-center gap-1.5 tabular-nums",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-mono text-amber-200",
-													children: c.shortSha
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													children: "·"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "truncate",
-													children: c.authorName
+													className: "font-mono text-amber-200 truncate",
+													children: run.branch
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													"aria-hidden": "true",
@@ -27291,66 +27403,67 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "whitespace-nowrap",
-													children: formatIsoDate(c.date)
+													children: formatIsoDate(run.createdAt)
 												})
 											]
 										})]
-									})]
+									}, run.id);
 								})
-							}, c.sha))
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "retro-panel rounded-xl overflow-hidden",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "px-4 py-2.5 border-b border-white/[0.1] bg-[#080C1F]/65 flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-xs font-bold text-amber-300",
-								children: "Releases"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs font-mono text-slate-300 tabular-nums",
-								children: releases.length
 							})]
-						}), loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "p-5",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-10 rounded-lg bg-white/[0.04] animate-pulse" })
-						}) : releases.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "p-5 text-xs text-slate-400 leading-relaxed",
-							children: [
-								"No GitHub releases published yet for ",
-								config.owner,
-								"/",
-								config.repo,
-								"."
-							]
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "divide-y divide-white/[0.06]",
-							children: releases.map((rel) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-								href: rel.htmlUrl,
-								target: "_blank",
-								rel: "noopener noreferrer",
-								className: "block px-5 py-3.5 hover:bg-white/[0.02] transition-colors",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "inline-flex items-center gap-1.5 text-sm font-medium text-white truncate",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { className: "w-3.5 h-3.5 text-amber-400 shrink-0" }), rel.name]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-xs font-mono text-slate-400 whitespace-nowrap",
-										children: rel.tagName
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mt-1 text-xs text-slate-400 tabular-nums",
-									children: [
-										formatIsoDate(rel.publishedAt),
-										" · ",
-										rel.assetsCount,
-										" asset",
-										rel.assetsCount === 1 ? "" : "s"
-									]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "retro-panel rounded-xl overflow-hidden",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-4 py-2.5 border-b border-white/[0.1] bg-[#080C1F]/65 flex items-center justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: "text-xs font-bold text-amber-300",
+									children: "Releases"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs font-mono text-slate-300 tabular-nums",
+									children: releases.length
 								})]
-							}, rel.id))
-						})]
-					})]
+							}), loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-5",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-10 rounded-lg bg-white/[0.04] animate-pulse" })
+							}) : releases.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "p-5 text-xs text-slate-400 leading-relaxed",
+								children: [
+									"No GitHub releases published yet for ",
+									config.owner,
+									"/",
+									config.repo,
+									"."
+								]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "divide-y divide-white/[0.06]",
+								children: releases.map((rel) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+									href: rel.htmlUrl,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									className: "block px-5 py-3.5 hover:bg-white/[0.02] transition-colors",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "inline-flex items-center gap-1.5 text-sm font-medium text-white truncate",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { className: "w-3.5 h-3.5 text-amber-400 shrink-0" }), rel.name]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-xs font-mono text-slate-400 whitespace-nowrap",
+											children: rel.tagName
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-1 text-xs text-slate-400 tabular-nums",
+										children: [
+											formatIsoDate(rel.publishedAt),
+											" · ",
+											rel.assetsCount,
+											" asset",
+											rel.assetsCount === 1 ? "" : "s"
+										]
+									})]
+								}, rel.id))
+							})]
+						})
+					]
 				})]
 			})
 		]

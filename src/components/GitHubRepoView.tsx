@@ -18,11 +18,13 @@ import {
   downloadGitHubFileAsBrowserFile,
   fetchGitHubFilePreviewText,
   fetchGitHubRepoSnapshot,
+  GitHubBranchItem,
   GitHubCommitItem,
   GitHubContentItem,
   GitHubReleaseItem,
   GitHubRepoConfig,
   GitHubRepoMeta,
+  GitHubWorkflowRunItem,
   isPreviewableTextFile,
   isSupportedRomFileName,
   parseGitHubRepoInput,
@@ -56,6 +58,8 @@ export function GitHubRepoView({
   const [contents, setContents] = useState<GitHubContentItem[]>([]);
   const [commits, setCommits] = useState<GitHubCommitItem[]>([]);
   const [releases, setReleases] = useState<GitHubReleaseItem[]>([]);
+  const [branches, setBranches] = useState<GitHubBranchItem[]>([]);
+  const [workflowRuns, setWorkflowRuns] = useState<GitHubWorkflowRunItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,6 +87,8 @@ export function GitHubRepoView({
         setContents(snapshot.contents);
         setCommits(snapshot.commits);
         setReleases(snapshot.releases);
+        setBranches(snapshot.branches);
+        setWorkflowRuns(snapshot.workflowRuns);
       } catch (err) {
         setError(
           err instanceof Error
@@ -191,6 +197,29 @@ export function GitHubRepoView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+          {branches.length > 0 && (
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#090D22] border-2 border-slate-300/35 text-xs text-slate-100">
+              <GitBranch className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <select
+                aria-label="Select GitHub branch"
+                value={config.branch}
+                onChange={(e) => {
+                  const nextBranch = e.target.value;
+                  setCurrentPath('');
+                  setPreviewFile(null);
+                  setBranchInput(nextBranch);
+                  onChangeConfig({ ...config, branch: nextBranch });
+                }}
+                className="bg-[#090D22] text-xs font-mono text-amber-200 focus:outline-none cursor-pointer"
+              >
+                {branches.map((b) => (
+                  <option key={b.name} value={b.name}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <button
             type="button"
             onClick={() => void loadSnapshot(config, currentPath)}
@@ -213,7 +242,7 @@ export function GitHubRepoView({
             Change Repo
           </button>
           <a
-            href={`https://github.com/${config.owner}/${config.repo}`}
+            href={`https://github.com/${config.owner}/${config.repo}/tree/${encodeURIComponent(config.branch)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0"
@@ -243,7 +272,7 @@ export function GitHubRepoView({
                 type="text"
                 value={repoInput}
                 onChange={(e) => setRepoInput(e.target.value)}
-                placeholder="https://github.com/daveanthony315/THDRretrocade"
+                placeholder="https://github.com/daveanthony315/THDRRetrocade1"
                 className="w-full px-3 py-2 text-sm text-white bg-[#0D1119] border border-white/[0.1] rounded-lg focus:border-cyan-400 font-mono"
               />
             </div>
@@ -273,7 +302,7 @@ export function GitHubRepoView({
               onClick={handleResetDefault}
               className="text-xs font-medium text-slate-400 hover:text-slate-200"
             >
-              Reset to daveanthony315/THDRretrocade
+              Reset to daveanthony315/THDRRetrocade1
             </button>
             <div className="flex items-center gap-2.5">
               <button
@@ -549,6 +578,68 @@ export function GitHubRepoView({
                     </div>
                   </a>
                 ))}
+              </div>
+            )}
+          </div>
+
+          <div className="retro-panel rounded-xl overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-white/[0.1] bg-[#080C1F]/65 flex items-center justify-between">
+              <h2 className="text-xs font-bold text-amber-300">
+                CI &amp; APK Builds
+              </h2>
+              <span className="text-xs font-mono text-slate-300 tabular-nums">
+                {workflowRuns.length}
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="p-4">
+                <div className="h-10 rounded-lg bg-white/[0.06] animate-pulse" />
+              </div>
+            ) : workflowRuns.length === 0 ? (
+              <div className="p-4 text-xs text-slate-300 leading-relaxed">
+                No GitHub Actions runs yet for {config.owner}/{config.repo}.
+              </div>
+            ) : (
+              <div className="divide-y divide-white/[0.08]">
+                {workflowRuns.map((run) => {
+                  const outcome = run.conclusion || run.status;
+                  const statusTone =
+                    outcome === 'success'
+                      ? 'text-emerald-300'
+                      : outcome === 'failure'
+                        ? 'text-rose-300'
+                        : 'text-amber-300';
+                  return (
+                    <a
+                      key={run.id}
+                      href={run.htmlUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block px-4 py-3 hover:bg-white/[0.04] transition-colors"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-white truncate">
+                          {run.name}
+                        </span>
+                        <span
+                          className={`text-[11px] font-mono uppercase font-bold ${statusTone}`}
+                        >
+                          {outcome}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-[11px] text-slate-300 flex items-center gap-1.5 tabular-nums">
+                        <span className="font-mono text-amber-200 truncate">
+                          {run.branch}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="whitespace-nowrap">
+                          {formatIsoDate(run.createdAt)}
+                        </span>
+                      </div>
+                    </a>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -46,9 +46,25 @@ export interface GitHubReleaseItem {
   assetsCount: number;
 }
 
+export interface GitHubBranchItem {
+  name: string;
+  sha: string;
+  protected: boolean;
+}
+
+export interface GitHubWorkflowRunItem {
+  id: number;
+  name: string;
+  branch: string;
+  status: string;
+  conclusion: string | null;
+  createdAt: string;
+  htmlUrl: string;
+}
+
 export const DEFAULT_GITHUB_REPO: GitHubRepoConfig = {
   owner: 'daveanthony315',
-  repo: 'THDRretrocade',
+  repo: 'THDRRetrocade1',
   branch: 'main',
 };
 
@@ -60,9 +76,18 @@ export function loadGitHubRepoConfig(): GitHubRepoConfig {
     if (!raw) return DEFAULT_GITHUB_REPO;
     const parsed = JSON.parse(raw) as Partial<GitHubRepoConfig>;
     if (parsed.owner && parsed.repo) {
+      const owner = parsed.owner.trim();
+      const repo = parsed.repo.trim();
+      // Auto-migrate legacy empty placeholder repo to active THDRRetrocade1
+      if (
+        owner.toLowerCase() === 'daveanthony315' &&
+        repo.toLowerCase() === 'thdrretrocade'
+      ) {
+        return DEFAULT_GITHUB_REPO;
+      }
       return {
-        owner: parsed.owner.trim(),
-        repo: parsed.repo.trim(),
+        owner,
+        repo,
         branch: (parsed.branch || 'main').trim(),
       };
     }
@@ -166,6 +191,8 @@ export async function fetchGitHubRepoSnapshot(
   contents: GitHubContentItem[];
   commits: GitHubCommitItem[];
   releases: GitHubReleaseItem[];
+  branches: GitHubBranchItem[];
+  workflowRuns: GitHubWorkflowRunItem[];
 }> {
   const base = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}`;
 
@@ -192,43 +219,62 @@ export async function fetchGitHubRepoSnapshot(
         .join('/')
     : '';
 
-  const [rawContents, rawCommits, rawReleases] = await Promise.all([
-    githubFetchJson<
-      Array<{
-        name: string;
-        path: string;
-        sha: string;
-        size: number;
-        type: 'file' | 'dir' | 'symlink' | 'submodule';
-        html_url: string;
-        download_url: string | null;
-      }>
-    >(`${base}/contents${encodedPath}?ref=${encodeURIComponent(effectiveBranch)}`).catch(
-      () => [],
-    ),
-    githubFetchJson<
-      Array<{
-        sha: string;
-        html_url: string;
-        commit: {
-          message: string;
-          author: { name: string; date: string };
-        };
-      }>
-    >(`${base}/commits?sha=${encodeURIComponent(effectiveBranch)}&per_page=8`).catch(
-      () => [],
-    ),
-    githubFetchJson<
-      Array<{
-        id: number;
-        tag_name: string;
-        name: string | null;
-        published_at: string;
-        html_url: string;
-        assets: unknown[];
-      }>
-    >(`${base}/releases?per_page=5`).catch(() => []),
-  ]);
+  const [rawContents, rawCommits, rawReleases, rawBranches, rawWorkflowRuns] =
+    await Promise.all([
+      githubFetchJson<
+        Array<{
+          name: string;
+          path: string;
+          sha: string;
+          size: number;
+          type: 'file' | 'dir' | 'symlink' | 'submodule';
+          html_url: string;
+          download_url: string | null;
+        }>
+      >(
+        `${base}/contents${encodedPath}?ref=${encodeURIComponent(effectiveBranch)}`,
+      ).catch(() => []),
+      githubFetchJson<
+        Array<{
+          sha: string;
+          html_url: string;
+          commit: {
+            message: string;
+            author: { name: string; date: string };
+          };
+        }>
+      >(
+        `${base}/commits?sha=${encodeURIComponent(effectiveBranch)}&per_page=8`,
+      ).catch(() => []),
+      githubFetchJson<
+        Array<{
+          id: number;
+          tag_name: string;
+          name: string | null;
+          published_at: string;
+          html_url: string;
+          assets: unknown[];
+        }>
+      >(`${base}/releases?per_page=5`).catch(() => []),
+      githubFetchJson<
+        Array<{
+          name: string;
+          protected: boolean;
+          commit: { sha: string };
+        }>
+      >(`${base}/branches?per_page=20`).catch(() => []),
+      githubFetchJson<{
+        workflow_runs?: Array<{
+          id: number;
+          name: string | null;
+          head_branch: string | null;
+          status: string | null;
+          conclusion: string | null;
+          created_at: string;
+          html_url: string;
+        }>;
+      }>(`${base}/actions/runs?per_page=5`).catch(() => ({ workflow_runs: [] })),
+    ]);
 
   const meta: GitHubRepoMeta = {
     fullName: rawMeta.full_name,
@@ -282,7 +328,29 @@ export async function fetchGitHubRepoSnapshot(
       }))
     : [];
 
-  return { meta, contents, commits, releases };
+  const branches: GitHubBranchItem[] = Array.isArray(rawBranches)
+    ? rawBranches.map((b) => ({
+        name: b.name,
+        sha: b.commit.sha,
+        protected: Boolean(b.protected),
+      }))
+    : [];
+
+  const workflowRuns: GitHubWorkflowRunItem[] = Array.isArray(
+    rawWorkflowRuns?.workflow_runs,
+  )
+    ? rawWorkflowRuns.workflow_runs.map((run) => ({
+        id: run.id,
+        name: run.name || 'Workflow Run',
+        branch: run.head_branch || effectiveBranch,
+        status: run.status || 'unknown',
+        conclusion: run.conclusion,
+        createdAt: run.created_at,
+        htmlUrl: run.html_url,
+      }))
+    : [];
+
+  return { meta, contents, commits, releases, branches, workflowRuns };
 }
 
 export async function downloadGitHubFileAsBrowserFile(

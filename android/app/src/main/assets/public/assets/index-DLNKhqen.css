@@ -1057,10 +1057,6 @@
     max-width: var(--container-2xl);
   }
 
-  .max-w-3xl {
-    max-width: var(--container-3xl);
-  }
-
   .max-w-6xl {
     max-width: var(--container-6xl);
   }
@@ -1800,6 +1796,16 @@
   @supports (color: color-mix(in lab, red, red)) {
     .border-sky-400\/50 {
       border-color: color-mix(in oklab, var(--color-sky-400) 50%, transparent);
+    }
+  }
+
+  .border-slate-300\/35 {
+    border-color: #cad5e259;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .border-slate-300\/35 {
+      border-color: color-mix(in oklab, var(--color-slate-300) 35%, transparent);
     }
   }
 
@@ -3316,12 +3322,6 @@
     backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
   }
 
-  .transition {
-    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
-    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-    transition-duration: var(--tw-duration, var(--default-transition-duration));
-  }
-
   .transition-all {
     transition-property: all;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
@@ -3603,6 +3603,11 @@
 
   .focus\:border-cyan-400:focus {
     border-color: var(--color-cyan-400);
+  }
+
+  .focus\:outline-none:focus {
+    --tw-outline-style: none;
+    outline-style: none;
   }
 
   .active\:bg-amber-200:active {

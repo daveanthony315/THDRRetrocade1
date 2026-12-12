@@ -2,6 +2,7 @@ package com.classicarcade.retrocade
 
 import android.content.Context
 import android.hardware.input.InputManager
+import android.os.Build
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -59,7 +60,10 @@ class ClassicArcadeGamepadPlugin : Plugin(), InputManager.InputDeviceListener {
                 put("name", dev.name ?: "Android Controller")
                 put("vendorId", dev.vendorId)
                 put("productId", dev.productId)
-                put("isExternal", dev.isExternal)
+                put(
+                    "isExternal",
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) dev.isExternal else true
+                )
             })
         }
         return arr
