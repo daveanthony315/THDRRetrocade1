@@ -5,17 +5,16 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
-  Download,
   ExternalLink,
   Globe,
-  Layers,
   Link2,
+  Lock,
   Play,
   RefreshCw,
   Search,
 } from 'lucide-react';
 import { formatBytes, GameEntry, SYSTEM_CATALOG, SystemId } from '../domain/game';
-import { ImportOptions } from '../data/gameRepository';
+import { ImportOptions, normalizeGameTitleKey } from '../data/gameRepository';
 import { GitHubRepoConfig } from '../data/githubRepo';
 import {
   downloadEmuDeckItemForImport,
@@ -24,12 +23,13 @@ import {
   fetchEmuDeckCatalog,
   getEmuDeckFileUrl,
 } from '../data/emudeckHomebrew';
-import { isCoreRunnable } from '../emulation/emulatorCore';
+import { getCoreForSystem, isCoreRunnable } from '../emulation/emulatorCore';
+import { precacheCoreOffline } from '../emulation/libretroWasmRunner';
 import { resolveApiUrl } from '../platform/androidBridge';
 import { GitHubRepoView } from './GitHubRepoView';
 
 export type DownloadsSubTab = 'emudeck' | 'pdroms' | 'direct_url' | 'github';
-type PdromsFeedKey = 'SNES' | 'NES' | 'GENESIS' | 'GAMEBOY' | 'GBA' | 'PLAYSTATION';
+type PdromsFeedKey = 'SNES' | 'NES' | 'GENESIS' | 'GB' | 'GBA' | 'PLAYSTATION';
 
 interface PdromsFeedItem {
   title: string;
@@ -54,6 +54,8 @@ interface DownloadsHubViewProps {
   onImportRemoteFile: (file: File, options?: ImportOptions) => Promise<GameEntry | null>;
   onLaunchGame: (game: GameEntry) => void;
   onExportManifest: () => void;
+  onLockAllOfflineVault?: () => Promise<void>;
+  vaultLockProgress?: { done: number; total: number; label: string } | null;
   onOpenSettings?: () => void;
 }
 
@@ -65,24 +67,21 @@ const PDROMS_TABS: Array<{
   { key: 'SNES', label: 'SNES', systemId: SystemId.SNES },
   { key: 'NES', label: 'NES', systemId: SystemId.NES },
   { key: 'GENESIS', label: 'Genesis', systemId: SystemId.GENESIS },
-  { key: 'GAMEBOY', label: 'Game Boy', systemId: SystemId.GAMEBOY },
-  { key: 'GBA', label: 'GBA', systemId: SystemId.GAMEBOY },
+  { key: 'GB', label: 'Game Boy', systemId: SystemId.GB },
+  { key: 'GBA', label: 'GBA', systemId: SystemId.GBA },
   { key: 'PLAYSTATION', label: 'PlayStation', systemId: SystemId.PLAYSTATION },
 ];
 
 const EMUDECK_FOLDER_ORDER: Array<{ key: string; label: string; stripe: string }> = [
-  { key: 'snes', label: 'SNES', stripe: '#38BDF8' },
-  { key: 'nes', label: 'NES', stripe: '#EF4444' },
+  { key: 'snes', label: 'SNES', stripe: '#FACC15' },
+  { key: 'nes', label: 'NES', stripe: '#FACC15' },
   { key: 'genesis', label: 'Genesis', stripe: '#FACC15' },
-  { key: 'gba', label: 'GBA', stripe: '#22C55E' },
-  { key: 'gbc', label: 'GBC', stripe: '#34D399' },
-  { key: 'gb', label: 'Game Boy', stripe: '#4ADE80' },
-  { key: 'mastersystem', label: 'Master System', stripe: '#F59E0B' },
-  { key: 'gamegear', label: 'Game Gear', stripe: '#FB923C' },
+  { key: 'gba', label: 'GBA', stripe: '#FACC15' },
+  { key: 'gbc', label: 'GBC', stripe: '#FACC15' },
+  { key: 'gb', label: 'Game Boy', stripe: '#FACC15' },
+  { key: 'gamegear', label: 'Game Gear', stripe: '#FACC15' },
+  { key: 'mame', label: 'MAME Arcade', stripe: '#FACC15' },
 ];
-
-const ARCADE_MURAL_FALLBACK =
-  '/assets/aistudio/Gemini_Generated_Image_kbbz5ekbbz5ekbbz_3226272a.jpeg';
 
 function cleanPdromsTitle(raw: string): string {
   return raw
@@ -105,27 +104,21 @@ function formatPubDate(raw: string): string {
 
 interface EmuDeckSwimlaneProps {
   title: string;
-  stripeColor: string;
   items: EmuDeckHomebrewItem[];
   expandedId: string | null;
   busyId: string | null;
-  importedIds: Set<string>;
   findInstalledGame: (item: EmuDeckHomebrewItem) => GameEntry | null;
   onSelectExpand: (id: string) => void;
-  onImportItem: (item: EmuDeckHomebrewItem) => void;
   onPlayItem: (item: EmuDeckHomebrewItem) => void;
 }
 
 function EmuDeckSwimlane({
   title,
-  stripeColor,
   items,
   expandedId,
   busyId,
-  importedIds,
   findInstalledGame,
   onSelectExpand,
-  onImportItem,
   onPlayItem,
 }: EmuDeckSwimlaneProps) {
   const [sectionOpen, setSectionOpen] = useState(true);
@@ -137,13 +130,13 @@ function EmuDeckSwimlane({
   const visibleItems = showAll ? items : items.slice(0, 4);
 
   return (
-    <section className="space-y-3 bg-transparent">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+    <section className="space-y-2.5 bg-transparent">
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setSectionOpen((v) => !v)}
           aria-expanded={sectionOpen}
-          className="group inline-flex items-center gap-2 text-left min-h-[40px]"
+          className="group inline-flex items-center gap-2 text-left min-h-[38px]"
         >
           <span className="retro-btn-cobalt w-7 h-7 rounded-md inline-flex items-center justify-center text-amber-300 shrink-0">
             {sectionOpen ? (
@@ -152,11 +145,11 @@ function EmuDeckSwimlane({
               <ChevronRight className="w-4 h-4" />
             )}
           </span>
-          <h2 className="text-base sm:text-lg font-bold text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+          <h2 className="text-sm font-bold text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
             {title}
           </h2>
-          <span className="text-xs font-mono text-amber-300/90 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-            {items.length} titles
+          <span className="text-[11px] font-mono text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+            ({items.length})
           </span>
         </button>
 
@@ -164,16 +157,16 @@ function EmuDeckSwimlane({
           <button
             type="button"
             onClick={() => setShowAll((v) => !v)}
-            className="min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums"
+            className="min-h-[34px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 tabular-nums"
           >
             {showAll ? (
               <>
-                Show Less
+                Less
                 <ChevronUp className="w-3.5 h-3.5" />
               </>
             ) : (
               <>
-                Expand All ({items.length})
+                All ({items.length})
                 <ChevronDown className="w-3.5 h-3.5" />
               </>
             )}
@@ -182,118 +175,105 @@ function EmuDeckSwimlane({
       </div>
 
       {sectionOpen && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-transparent">
+        <div className="grid grid-cols-2 gap-3 bg-transparent">
           {visibleItems.map((item, idx) => {
             const isExpanded = expandedId === item.id;
             const isBusy = busyId === item.id;
-            const runnable = isCoreRunnable(item.systemId);
             const installedGame = findInstalledGame(item);
-            const isImported = Boolean(installedGame) || importedIds.has(item.id);
+            const isOffline = Boolean(installedGame);
             const artSrc = item.artworkPath
               ? getEmuDeckFileUrl(item.artworkPath)
-              : ARCADE_MURAL_FALLBACK;
+              : null;
             const nextItem = visibleItems[(idx + 1) % visibleItems.length];
 
             if (isExpanded) {
               return (
                 <article
                   key={item.id}
-                  style={{ borderColor: stripeColor }}
-                  className="expand-card sm:col-span-2 relative w-full min-h-[210px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl"
+                  className="expand-card col-span-2 retro-card-glass rounded-xl overflow-hidden text-center flex flex-col"
                 >
-                  <img
-                    src={artSrc}
-                    alt={`${item.title} cover artwork`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E] p-3 opacity-55"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/82 to-[#090D22]/45" />
-
-                  <div className="relative z-10 flex-1 p-4 flex flex-col justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <div
-                          className="text-xs font-mono font-bold tabular-nums"
-                          style={{ color: stripeColor }}
-                        >
-                          {item.folderLabel} · {formatBytes(item.sizeBytes)}
-                          {isImported ? ' · Offline' : ''}
+                  <div className="relative h-[160px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden">
+                    {artSrc ? (
+                      <img
+                        src={artSrc}
+                        alt={`${item.title} cover artwork`}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    ) : (
+                      <div className="px-4 text-center space-y-1">
+                        <div className="text-[11px] font-mono uppercase text-amber-300">
+                          {item.folderLabel}
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => onSelectExpand(item.id)}
-                          className="min-h-[34px] retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-slate-200 rounded-md whitespace-nowrap"
-                        >
-                          Collapse
-                        </button>
+                        <div className="text-sm font-bold text-white">
+                          {item.title}
+                        </div>
                       </div>
-                      <h3 className="text-lg font-bold text-white leading-snug truncate">
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onSelectExpand(item.id)}
+                      className="absolute top-2.5 right-2.5 min-h-[32px] retro-btn-cobalt px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md"
+                    >
+                      Close
+                    </button>
+                  </div>
+
+                  <div className="p-3 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 space-y-2.5">
+                    <div className="space-y-0.5">
+                      <h3 className="text-sm font-bold text-white leading-snug">
                         {item.title}
                       </h3>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {runnable ? (
-                          <>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => onPlayItem(item)}
-                              className="min-h-[38px] retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0"
-                            >
-                              <Play className="w-3.5 h-3.5 fill-current" />
-                              {isBusy ? 'Starting...' : 'Play'}
-                            </button>
-                            {isImported ? (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                Offline
-                              </span>
-                            ) : (
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => onImportItem(item)}
-                                className="min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
-                              >
-                                <Download className="w-3.5 h-3.5" />
-                                Save Offline
-                              </button>
-                            )}
-                          </>
+                      <div className="text-[11px] font-mono tabular-nums flex items-center justify-center gap-1.5">
+                        <span className="text-amber-300">
+                          {item.folderLabel} · {formatBytes(item.sizeBytes)}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-500">
+                          ·
+                        </span>
+                        {isOffline ? (
+                          <span className="text-emerald-300 font-bold">
+                            Offline
+                          </span>
                         ) : (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => onImportItem(item)}
-                            className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                              isImported
-                                ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400'
-                                : 'retro-btn-gold disabled:opacity-60'
-                            }`}
-                          >
-                            {isImported ? (
-                              <>
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                On Shelf
-                              </>
-                            ) : (
-                              <>
-                                <Download className="w-3.5 h-3.5" />
-                                {isBusy ? 'Importing...' : 'Add to Shelf'}
-                              </>
-                            )}
-                          </button>
+                          <span className="text-sky-300 font-bold">Online</span>
                         )}
                       </div>
+                    </div>
+
+                    <div
+                      className={`grid gap-2 ${
+                        visibleItems.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => onPlayItem(item)}
+                        className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${
+                          isOffline
+                            ? 'retro-btn-gold'
+                            : 'retro-btn-cobalt text-sky-200'
+                        }`}
+                      >
+                        {isOffline ? (
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                        ) : (
+                          <Globe className="w-3.5 h-3.5 text-sky-300" />
+                        )}
+                        {isBusy
+                          ? 'Connecting...'
+                          : isOffline
+                            ? 'Play'
+                            : 'Play Online'}
+                      </button>
 
                       {visibleItems.length > 1 && (
                         <button
                           type="button"
                           onClick={() => onSelectExpand(nextItem.id)}
-                          className="min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 transition-colors whitespace-nowrap shrink-0"
+                          className="min-h-[38px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md"
                         >
                           Next
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -308,68 +288,79 @@ function EmuDeckSwimlane({
             return (
               <article
                 key={item.id}
-                className="expand-card group relative w-full h-[210px] rounded-xl overflow-hidden retro-card-glass text-left flex flex-col justify-between transition-all"
+                className="expand-card group retro-card-glass rounded-xl overflow-hidden text-center flex flex-col"
               >
                 <button
                   type="button"
                   onClick={() => onSelectExpand(item.id)}
                   aria-label={`Expand ${item.title} (${item.folderLabel})`}
-                  className="relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2 cursor-pointer"
+                  className="relative h-[112px] w-full bg-[#070B1E]/75 overflow-hidden flex items-center justify-center p-2 cursor-pointer"
                 >
-                  <img
-                    src={artSrc}
-                    alt={`${item.title} box art`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
-                  />
+                  {artSrc ? (
+                    <img
+                      src={artSrc}
+                      alt={`${item.title} box art`}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="max-h-full max-w-full object-contain group-hover:scale-[1.04] transition-transform duration-200"
+                    />
+                  ) : (
+                    <div className="px-2 text-center space-y-1">
+                      <div className="text-[10px] font-mono text-amber-300 uppercase">
+                        {item.folderLabel}
+                      </div>
+                      <div className="text-xs font-bold text-white line-clamp-2">
+                        {item.title}
+                      </div>
+                    </div>
+                  )}
                 </button>
 
-                <div className="px-3 py-2 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2">
+                <div className="flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => onSelectExpand(item.id)}
-                    className="min-w-0 flex-1 text-left cursor-pointer space-y-0.5"
+                    className="w-full text-center cursor-pointer space-y-0.5"
                   >
-                    <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate">
+                    <div className="text-xs font-bold text-white group-hover:text-amber-200 leading-snug line-clamp-2 min-h-[32px] flex items-center justify-center">
                       {item.title}
                     </div>
-                    <div className="text-[11px] font-mono font-semibold tabular-nums truncate">
-                      <span style={{ color: stripeColor }}>
-                        {item.folderLabel}
-                      </span>
-                      {isImported && (
-                        <span className="text-emerald-300"> · Offline</span>
+                    <div className="text-[10px] font-mono font-bold tabular-nums flex items-center justify-center gap-1">
+                      {isOffline ? (
+                        <>
+                          <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
+                          <span className="text-emerald-300">Offline</span>
+                        </>
+                      ) : (
+                        <>
+                          <Globe className="w-3 h-3 text-sky-300 shrink-0" />
+                          <span className="text-sky-300">Online</span>
+                        </>
                       )}
                     </div>
                   </button>
 
-                  {runnable ? (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => onPlayItem(item)}
-                      className="min-h-[38px] retro-btn-gold inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
-                    >
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      {isBusy ? '...' : 'Play'}
-                    </button>
-                  ) : isImported ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 shrink-0">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Offline
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => onImportItem(item)}
-                      className="min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      {isBusy ? '...' : 'Save'}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => onPlayItem(item)}
+                    className={`min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${
+                      isOffline
+                        ? 'retro-btn-gold'
+                        : 'retro-btn-cobalt text-sky-200'
+                    }`}
+                  >
+                    {isOffline ? (
+                      <Play className="w-3 h-3 fill-current" />
+                    ) : (
+                      <Globe className="w-3 h-3 text-sky-300" />
+                    )}
+                    {isBusy
+                      ? 'Connecting...'
+                      : isOffline
+                        ? 'Play'
+                        : 'Play Online'}
+                  </button>
                 </div>
               </article>
             );
@@ -388,6 +379,8 @@ export function DownloadsHubView({
   onImportRemoteFile,
   onLaunchGame,
   onExportManifest,
+  onLockAllOfflineVault,
+  vaultLockProgress,
   onOpenSettings,
 }: DownloadsHubViewProps) {
   const [subTab, setSubTab] = useState<DownloadsSubTab>(initialSubTab);
@@ -404,12 +397,6 @@ export function DownloadsHubView({
   const [emuSearch, setEmuSearch] = useState('');
   const [expandedEmuId, setExpandedEmuId] = useState<string | null>(null);
   const [busyEmuId, setBusyEmuId] = useState<string | null>(null);
-  const [importedEmuIds, setImportedEmuIds] = useState<Set<string>>(new Set());
-  const [bulkProgress, setBulkProgress] = useState<{
-    current: number;
-    total: number;
-    label: string;
-  } | null>(null);
 
   // PDRoms Live RSS Browser state
   const [feedKey, setFeedKey] = useState<PdromsFeedKey>('SNES');
@@ -481,8 +468,13 @@ export function DownloadsHubView({
   const filteredEmuItems = useMemo(() => {
     if (!emuCatalog) return [];
     const q = emuSearch.trim().toLowerCase();
+    const seen = new Set<string>();
     return emuCatalog.items.filter((item) => {
+      if (!isCoreRunnable(item.systemId)) return false;
       if (emuFolder !== 'ALL' && item.folder !== emuFolder) return false;
+      const key = `${item.systemId}::${normalizeGameTitleKey(item.title || item.fileName)}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
       if (q) {
         return (
           item.title.toLowerCase().includes(q) ||
@@ -495,37 +487,20 @@ export function DownloadsHubView({
 
   const findInstalledGame = useCallback(
     (item: EmuDeckHomebrewItem): GameEntry | null => {
-      const targetTitle = item.title.trim().toLowerCase();
+      const targetNorm = normalizeGameTitleKey(item.title || item.fileName);
       const targetFile = item.fileName.trim().toLowerCase();
       return (
         games.find(
           (g) =>
             g.systemId === item.systemId &&
-            (g.title.trim().toLowerCase() === targetTitle ||
-              g.fileName.trim().toLowerCase() === targetFile),
+            (g.fileName.trim().toLowerCase() === targetFile ||
+              (targetNorm !== '' &&
+                normalizeGameTitleKey(g.title || g.fileName) === targetNorm)),
         ) ?? null
       );
     },
     [games],
   );
-
-  const handleImportEmuItem = async (item: EmuDeckHomebrewItem) => {
-    setBusyEmuId(item.id);
-    setEmuError(null);
-    try {
-      const { file, options } = await downloadEmuDeckItemForImport(item);
-      await onImportRemoteFile(file, options);
-      setImportedEmuIds((prev) => new Set(prev).add(item.id));
-    } catch (err) {
-      setEmuError(
-        err instanceof Error
-          ? err.message
-          : 'Failed to import homebrew game from EmuDeck pack.',
-      );
-    } finally {
-      setBusyEmuId(null);
-    }
-  };
 
   const handlePlayEmuItem = async (item: EmuDeckHomebrewItem) => {
     const existing = findInstalledGame(item);
@@ -536,9 +511,12 @@ export function DownloadsHubView({
     setBusyEmuId(item.id);
     setEmuError(null);
     try {
-      const { file, options } = await downloadEmuDeckItemForImport(item);
+      const coreSlug = getCoreForSystem(item.systemId).libretroCoreSlug;
+      const [{ file, options }] = await Promise.all([
+        downloadEmuDeckItemForImport(item),
+        coreSlug ? precacheCoreOffline(coreSlug).catch(() => undefined) : Promise.resolve(),
+      ]);
       const entry = await onImportRemoteFile(file, options);
-      setImportedEmuIds((prev) => new Set(prev).add(item.id));
       if (entry && isCoreRunnable(item.systemId)) {
         onLaunchGame(entry);
       }
@@ -546,37 +524,11 @@ export function DownloadsHubView({
       setEmuError(
         err instanceof Error
           ? err.message
-          : 'Failed to launch homebrew game.',
+          : 'Failed to connect and launch game.',
       );
     } finally {
       setBusyEmuId(null);
     }
-  };
-
-  const handleBulkImportVisible = async () => {
-    if (bulkProgress || filteredEmuItems.length === 0) return;
-    const batch = filteredEmuItems
-      .filter((item) => !importedEmuIds.has(item.id))
-      .slice(0, 8);
-    if (batch.length === 0) return;
-
-    setEmuError(null);
-    for (let i = 0; i < batch.length; i++) {
-      const item = batch[i];
-      setBulkProgress({
-        current: i + 1,
-        total: batch.length,
-        label: item.title,
-      });
-      try {
-        const { file, options } = await downloadEmuDeckItemForImport(item);
-        await onImportRemoteFile(file, options);
-        setImportedEmuIds((prev) => new Set(prev).add(item.id));
-      } catch {
-        // Continue remaining pack items
-      }
-    }
-    setBulkProgress(null);
   };
 
   const filteredPdromsItems = useMemo(() => {
@@ -590,8 +542,21 @@ export function DownloadsHubView({
     );
   }, [feedData, feedSearch]);
 
-  const handleImportPdromsItem = async (item: PdromsFeedItem) => {
+  const handlePlayPdromsItem = async (item: PdromsFeedItem) => {
     if (!feedData) return;
+    const cleanTitle = cleanPdromsTitle(item.title);
+    const activeTabMeta = PDROMS_TABS.find((t) => t.key === feedKey);
+    const targetSystemId = activeTabMeta?.systemId ?? SystemId.SNES;
+    const existing = games.find(
+      (g) =>
+        g.systemId === targetSystemId &&
+        g.title.trim().toLowerCase() === cleanTitle.toLowerCase(),
+    );
+    if (existing) {
+      onLaunchGame(existing);
+      return;
+    }
+
     setBusyItemLink(item.link);
     setFeedError(null);
     try {
@@ -609,25 +574,27 @@ export function DownloadsHubView({
 
       const fileName =
         res.headers.get('x-pdroms-filename') ||
-        `${cleanPdromsTitle(item.title).replace(/\s+/g, '_')}.zip`;
+        `${cleanTitle.replace(/\s+/g, '_')}.zip`;
       const blob = await res.blob();
       const file = new File([blob], fileName, {
         type: 'application/octet-stream',
       });
 
-      const activeTabMeta = PDROMS_TABS.find((t) => t.key === feedKey);
-      await onImportRemoteFile(file, {
-        systemOverride: activeTabMeta?.systemId ?? SystemId.SNES,
-        customTitle: cleanPdromsTitle(item.title),
+      const imported = await onImportRemoteFile(file, {
+        systemOverride: targetSystemId,
+        customTitle: cleanTitle,
         customNotes: `${item.description}\n\nSource: PDRoms Public-Domain Archive (${item.link})`.trim(),
       });
 
       setImportedLinks((prev) => new Set(prev).add(item.link));
+      if (imported) {
+        onLaunchGame(imported);
+      }
     } catch (err) {
       setFeedError(
         err instanceof Error
           ? err.message
-          : 'Failed to download homebrew archive from PDRoms.',
+          : 'Failed to launch online homebrew from PDRoms.',
       );
     } finally {
       setBusyItemLink(null);
@@ -653,7 +620,7 @@ export function DownloadsHubView({
           error?: string;
         };
         throw new Error(
-          errJson.error || `Import failed with status ${res.status}.`,
+          errJson.error || `Connection failed with status ${res.status}.`,
         );
       }
 
@@ -663,17 +630,20 @@ export function DownloadsHubView({
         type: 'application/octet-stream',
       });
 
-      await onImportRemoteFile(file, {
+      const imported = await onImportRemoteFile(file, {
         systemOverride: directSystem === 'AUTO' ? undefined : directSystem,
         customTitle: directTitle.trim() || undefined,
-        customNotes: `Imported directly from ${trimmed}`,
+        customNotes: `Played online from ${trimmed}`,
       });
 
       setDirectUrl('');
       setDirectTitle('');
+      if (imported) {
+        onLaunchGame(imported);
+      }
     } catch (err) {
       setDirectError(
-        err instanceof Error ? err.message : 'Unable to fetch remote file.',
+        err instanceof Error ? err.message : 'Unable to connect to remote file.',
       );
     } finally {
       setDirectBusy(false);
@@ -683,115 +653,76 @@ export function DownloadsHubView({
   const showEmuDeckSwimlanes = emuFolder === 'ALL' && emuSearch.trim() === '';
 
   return (
-    <div className="space-y-5">
-      {/* Condensed Top Sub-Navigation Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div
-          role="tablist"
-          aria-label="Homebrew download sources"
-          className="inline-flex flex-wrap items-center gap-1 p-1 retro-panel-deep rounded-lg self-start"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'emudeck'}
-            onClick={() => setSubTab('emudeck')}
-            className={`px-3 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${
-              subTab === 'emudeck'
-                ? 'bg-amber-400 text-[#090D22]'
-                : 'text-slate-200 hover:text-amber-200'
-            }`}
-          >
-            EmuDeck Pack
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'pdroms'}
-            onClick={() => setSubTab('pdroms')}
-            className={`px-3 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${
-              subTab === 'pdroms'
-                ? 'bg-amber-400 text-[#090D22]'
-                : 'text-slate-200 hover:text-amber-200'
-            }`}
-          >
-            PDRoms RSS
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'direct_url'}
-            onClick={() => setSubTab('direct_url')}
-            className={`px-3 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${
-              subTab === 'direct_url'
-                ? 'bg-amber-400 text-[#090D22]'
-                : 'text-slate-200 hover:text-amber-200'
-            }`}
-          >
-            Direct URL Import
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === 'github'}
-            onClick={() => setSubTab('github')}
-            className={`px-3 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${
-              subTab === 'github'
-                ? 'bg-amber-400 text-[#090D22]'
-                : 'text-slate-200 hover:text-amber-200'
-            }`}
-          >
-            GitHub ({githubConfig.repo})
-          </button>
-        </div>
-
-        <span className="text-xs text-slate-200 retro-panel-deep px-3 py-1.5 rounded-lg">
-          Legal public-domain &amp; freeware homebrew sources only
-        </span>
+    <div className="space-y-3.5">
+      {/* Symmetrical 2x2 Sub-Navigation Tab Grid */}
+      <div
+        role="tablist"
+        aria-label="Homebrew download sources"
+        className="grid grid-cols-2 gap-2"
+      >
+        {(
+          [
+            ['emudeck', 'Offline Vault'],
+            ['pdroms', 'PDRoms RSS'],
+            ['direct_url', 'Direct URL'],
+            ['github', 'GitHub Repo'],
+          ] as const
+        ).map(([key, label]) => {
+          const active = subTab === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSubTab(key)}
+              className={`min-h-[40px] px-2.5 py-1.5 text-xs font-bold rounded-lg text-center transition-colors border-2 border-[#FACC15] ${
+                active
+                  ? 'bg-[#FACC15] text-[#090D22]'
+                  : 'bg-[#0A102B]/90 text-slate-100 hover:text-amber-200'
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* === SUBTAB 1: EMUDECK HOMEBREW PACK (NETFLIX SWIMLANES + BOX ART IMPORT) === */}
+      {/* === SUBTAB 1: EMUDECK HOMEBREW PACK === */}
       {subTab === 'emudeck' && (
-        <div className="space-y-5">
-          <div className="retro-panel rounded-xl px-5 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
-                EmuDeck Public-Domain Homebrew Pack
+        <div className="space-y-3.5">
+          <div className="retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5">
+            <div className="space-y-1">
+              <h1 className="text-lg font-bold tracking-tight text-white">
+                Offline Homebrew Vault
               </h1>
-              <p className="mt-1 text-xs text-slate-200 max-w-2xl leading-relaxed">
-                Live catalog from{' '}
-                <span className="font-mono text-amber-200">
-                  EmuDeck/emudeck-homebrew
-                </span>
-                . Click any full-artwork card to expand and add individual ROMs with automatic box art, or stock a console pack directly to your offline shelf.
+              <p className="text-xs text-slate-200 leading-relaxed">
+                Verified public-domain &amp; MAMEdev freeware ROMs with original artwork and SHA-256 verification.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 self-start xl:self-auto">
-              <button
-                type="button"
-                disabled={emuLoading || Boolean(bulkProgress) || filteredEmuItems.length === 0}
-                onClick={() => void handleBulkImportVisible()}
-                className="retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
-              >
-                <Layers className="w-3.5 h-3.5" />
-                {bulkProgress
-                  ? `Importing ${bulkProgress.current}/${bulkProgress.total}: ${bulkProgress.label}`
-                  : `Import ${
-                      emuFolder === 'ALL'
-                        ? 'Starter Pack (8)'
-                        : `${
-                            EMUDECK_FOLDER_ORDER.find((f) => f.key === emuFolder)
-                              ?.label ?? 'Console'
-                          } Pack`
-                    }`}
-              </button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {onLockAllOfflineVault && (
+                <button
+                  type="button"
+                  disabled={emuLoading || Boolean(vaultLockProgress)}
+                  onClick={() => void onLockAllOfflineVault()}
+                  className="min-h-[38px] w-full retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg disabled:opacity-60 transition-colors"
+                >
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">
+                    {vaultLockProgress
+                      ? `Syncing ${vaultLockProgress.done}/${vaultLockProgress.total}...`
+                      : `Sync All ${emuCatalog?.count ?? 107} Offline + 12 Cores`}
+                  </span>
+                </button>
+              )}
 
               <button
                 type="button"
                 disabled={emuLoading}
                 onClick={() => void loadEmuCatalog(true)}
-                className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[36px] flex-1 retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-lg transition-colors whitespace-nowrap"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${emuLoading ? 'animate-spin' : ''}`}
@@ -803,9 +734,9 @@ export function DownloadsHubView({
                 href="https://github.com/EmuDeck/emudeck-homebrew"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[36px] flex-1 retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-lg transition-colors whitespace-nowrap"
               >
-                GitHub Repo
+                Source Repo
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -905,103 +836,96 @@ export function DownloadsHubView({
                 return (
                   <EmuDeckSwimlane
                     key={folder.key}
-                    title={`${folder.label} Homebrew`}
-                    stripeColor={folder.stripe}
+                    title={`${folder.label} Titles`}
                     items={folderItems}
                     expandedId={expandedEmuId}
                     busyId={busyEmuId}
-                    importedIds={importedEmuIds}
                     findInstalledGame={findInstalledGame}
                     onSelectExpand={(id) =>
                       setExpandedEmuId((prev) => (prev === id ? null : id))
                     }
-                    onImportItem={(item) => void handleImportEmuItem(item)}
                     onPlayItem={(item) => void handlePlayEmuItem(item)}
                   />
                 );
               })}
             </div>
           ) : (
-            /* Filtered Console / Search Full-Artwork Grid */
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 bg-transparent">
+            /* Filtered Console / Search 2-Column Side-by-Side Grid */
+            <div className="grid grid-cols-2 gap-3 bg-transparent">
               {filteredEmuItems.map((item) => {
                 const isBusy = busyEmuId === item.id;
-                const runnable = isCoreRunnable(item.systemId);
                 const installedGame = findInstalledGame(item);
-                const isImported =
-                  Boolean(installedGame) || importedEmuIds.has(item.id);
-                const folderMeta = EMUDECK_FOLDER_ORDER.find(
-                  (f) => f.key === item.folder,
-                );
+                const isOffline = Boolean(installedGame);
                 const artSrc = item.artworkPath
                   ? getEmuDeckFileUrl(item.artworkPath)
-                  : ARCADE_MURAL_FALLBACK;
+                  : null;
 
                 return (
                   <article
                     key={item.id}
-                    className="retro-card-glass rounded-xl overflow-hidden flex flex-col justify-between transition-colors"
+                    className="retro-card-glass rounded-xl overflow-hidden text-center flex flex-col"
                   >
-                    <div className="relative h-40 bg-[#070B1E] flex items-center justify-center p-2.5 overflow-hidden">
-                      <img
-                        src={artSrc}
-                        alt={`${item.title} cover art`}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="max-h-full max-w-full object-contain"
-                      />
+                    <div className="relative h-[112px] bg-[#070B1E]/75 flex items-center justify-center p-2 overflow-hidden">
+                      {artSrc ? (
+                        <img
+                          src={artSrc}
+                          alt={`${item.title} cover art`}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      ) : (
+                        <div className="px-2 text-center space-y-1">
+                          <div className="text-[10px] font-mono text-amber-300 uppercase">
+                            {item.folderLabel}
+                          </div>
+                          <div className="text-xs font-bold text-white line-clamp-2">
+                            {item.title}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <div className="p-3.5 space-y-2.5 bg-[#0A102B] border-t border-white/20">
-                      <div className="space-y-0.5">
-                        <h3 className="text-sm font-bold text-white truncate">
+                    <div className="flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2">
+                      <div className="w-full space-y-0.5">
+                        <h3 className="text-xs font-bold text-white leading-snug line-clamp-2 min-h-[32px] flex items-center justify-center">
                           {item.title}
                         </h3>
-                        <div className="text-[11px] font-mono font-semibold flex items-center justify-between gap-2">
-                          <span
-                            style={{ color: folderMeta?.stripe ?? '#FACC15' }}
-                          >
-                            {item.folderLabel}
-                          </span>
-                          {isImported && (
-                            <span className="text-emerald-300">Offline</span>
+                        <div className="text-[10px] font-mono font-bold tabular-nums flex items-center justify-center gap-1">
+                          {isOffline ? (
+                            <>
+                              <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
+                              <span className="text-emerald-300">Offline</span>
+                            </>
+                          ) : (
+                            <>
+                              <Globe className="w-3 h-3 text-sky-300 shrink-0" />
+                              <span className="text-sky-300">Online</span>
+                            </>
                           )}
                         </div>
                       </div>
 
-                      {runnable ? (
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => void handlePlayEmuItem(item)}
-                          className="min-h-[38px] w-full retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors disabled:opacity-60"
-                        >
-                          <Play className="w-3.5 h-3.5 fill-current" />
-                          {isBusy ? 'Starting...' : 'Play'}
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => void handleImportEmuItem(item)}
-                          className={`min-h-[38px] w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors ${
-                            isImported
-                              ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400'
-                              : 'retro-btn-gold disabled:opacity-60'
-                          }`}
-                        >
-                          {isImported ? (
-                            <>
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              On Shelf
-                            </>
-                          ) : (
-                            <>
-                              <Download className="w-3.5 h-3.5" />
-                              {isBusy ? 'Importing...' : 'Add to Shelf'}
-                            </>
-                          )}
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handlePlayEmuItem(item)}
+                        className={`min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${
+                          isOffline
+                            ? 'retro-btn-gold'
+                            : 'retro-btn-cobalt text-sky-200'
+                        }`}
+                      >
+                        {isOffline ? (
+                          <Play className="w-3 h-3 fill-current" />
+                        ) : (
+                          <Globe className="w-3 h-3 text-sky-300" />
+                        )}
+                        {isBusy
+                          ? 'Connecting...'
+                          : isOffline
+                            ? 'Play'
+                            : 'Play Online'}
+                      </button>
                     </div>
                   </article>
                 );
@@ -1014,39 +938,41 @@ export function DownloadsHubView({
       {/* === SUBTAB 2: LIVE PDROMS HOMEBREW RSS BROWSER === */}
       {subTab === 'pdroms' && (
         <div className="space-y-3.5">
-          <div className="retro-panel rounded-xl px-4 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">
-                PDRoms Public-Domain Homebrew
+          <div className="retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5">
+            <div className="space-y-1">
+              <h1 className="text-lg font-bold tracking-tight text-white">
+                PDRoms Online Archive
               </h1>
-              <p className="mt-0.5 text-xs text-slate-200 max-w-2xl">
+              <p className="text-xs text-slate-200 leading-relaxed">
                 Live RSS catalog from{' '}
                 <span className="font-mono text-amber-200">pdroms.de</span>.
-                Download freeware and public-domain homebrew releases straight to your offline shelf.
+                Tap Play Online to connect and launch directly in the emulator.
               </p>
             </div>
-            <div className="flex items-center gap-2 self-start lg:self-auto">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={feedLoading}
                 onClick={() => void loadPdromsFeed(feedKey)}
-                className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-lg transition-colors whitespace-nowrap"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${feedLoading ? 'animate-spin' : ''}`}
                 />
                 Refresh Feed
               </button>
-              {feedData && (
+              {feedData ? (
                 <a
                   href={feedData.feedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0"
+                  className="min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-lg transition-colors whitespace-nowrap"
                 >
                   RSS XML
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
+              ) : (
+                <div />
               )}
             </div>
           </div>
@@ -1111,66 +1037,68 @@ export function DownloadsHubView({
               No homebrew releases matched your filter in this feed.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 bg-transparent">
+            <div className="grid grid-cols-2 gap-3 bg-transparent">
               {filteredPdromsItems.map((item) => {
                 const displayTitle = cleanPdromsTitle(item.title);
                 const isBusy = busyItemLink === item.link;
-                const alreadyImported = importedLinks.has(item.link);
+                const activeTabMeta = PDROMS_TABS.find((t) => t.key === feedKey);
+                const targetSysId = activeTabMeta?.systemId ?? SystemId.SNES;
+                const isOffline =
+                  importedLinks.has(item.link) ||
+                  games.some(
+                    (g) =>
+                      g.systemId === targetSysId &&
+                      g.title.trim().toLowerCase() === displayTitle.toLowerCase(),
+                  );
 
                 return (
                   <div
                     key={item.link}
-                    className="retro-card-glass rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors"
+                    className="retro-card-glass rounded-xl p-3 text-center flex flex-col justify-between gap-2.5 transition-colors"
                   >
                     <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h2 className="text-sm font-bold text-white truncate">
-                          {displayTitle}
-                        </h2>
-                        <span className="text-[11px] font-mono text-amber-200/80 tabular-nums shrink-0">
-                          {formatPubDate(item.pubDate)}
-                        </span>
+                      <h2 className="text-xs font-bold text-white leading-snug line-clamp-2 min-h-[32px] flex items-center justify-center">
+                        {displayTitle}
+                      </h2>
+                      <div className="text-[10px] font-mono text-amber-300 tabular-nums">
+                        {formatPubDate(item.pubDate)}
                       </div>
-                      {item.description && (
-                        <p className="text-xs text-slate-200/90 leading-snug line-clamp-2">
-                          {item.description}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/[0.1]">
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap"
-                      >
-                        Details
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => void handleImportPdromsItem(item)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap ${
-                          alreadyImported
-                            ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50'
-                            : 'retro-btn-gold disabled:opacity-60'
-                        }`}
-                      >
-                        {alreadyImported ? (
+                      <div className="text-[10px] font-mono font-bold flex items-center justify-center gap-1">
+                        {isOffline ? (
                           <>
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            On Shelf
+                            <CheckCircle2 className="w-3 h-3 text-emerald-300" />
+                            <span className="text-emerald-300">Offline</span>
                           </>
                         ) : (
                           <>
-                            <Download className="w-3.5 h-3.5" />
-                            {isBusy ? 'Downloading...' : 'Add to Shelf'}
+                            <Globe className="w-3 h-3 text-sky-300" />
+                            <span className="text-sky-300">Online</span>
                           </>
                         )}
-                      </button>
+                      </div>
                     </div>
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => void handlePlayPdromsItem(item)}
+                      className={`min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md transition-colors disabled:opacity-60 ${
+                        isOffline
+                          ? 'retro-btn-gold'
+                          : 'retro-btn-cobalt text-sky-200'
+                      }`}
+                    >
+                      {isOffline ? (
+                        <Play className="w-3 h-3 fill-current" />
+                      ) : (
+                        <Globe className="w-3 h-3 text-sky-300" />
+                      )}
+                      {isBusy
+                        ? 'Connecting...'
+                        : isOffline
+                          ? 'Play'
+                          : 'Play Online'}
+                    </button>
                   </div>
                 );
               })}
@@ -1248,7 +1176,7 @@ export function DownloadsHubView({
                   className="w-full px-3 py-2 text-xs text-white bg-[#0A0F28] border border-sky-400/25 rounded-lg focus:border-amber-400"
                 >
                   <option value="AUTO">Auto-detect from file header/extension</option>
-                  {SYSTEM_CATALOG.map((sys) => (
+                  {SYSTEM_CATALOG.filter((sys) => isCoreRunnable(sys.id)).map((sys) => (
                     <option key={sys.id} value={sys.id}>
                       {sys.fullName}
                     </option>
@@ -1296,8 +1224,8 @@ export function DownloadsHubView({
                 disabled={directBusy}
                 className="retro-btn-gold inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold disabled:opacity-60 rounded-md transition-colors whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5" />
-                {directBusy ? 'Downloading...' : 'Import to Shelf'}
+                <Globe className="w-3.5 h-3.5" />
+                {directBusy ? 'Connecting...' : 'Play Online'}
               </button>
             </div>
           </form>
@@ -1308,7 +1236,7 @@ export function DownloadsHubView({
               Supported Public Homebrew Hosts
             </div>
             <p className="text-xs text-slate-200 leading-relaxed">
-              For security, the direct-URL importer fetches over HTTPS only from verified public homebrew and open-source repository hosts:
+              For security, the direct-URL launcher connects over HTTPS only to verified public homebrew and open-source repository hosts:
             </p>
             <ul className="space-y-1.5 text-xs font-mono text-amber-100">
               <li>pdroms.de</li>
@@ -1317,7 +1245,7 @@ export function DownloadsHubView({
               <li>mamedev.org (MAMEdev Free ROMs)</li>
             </ul>
             <div className="pt-3 border-t border-white/[0.12] text-xs text-slate-200 leading-relaxed">
-              Files downloaded from itch.io or other websites can be dropped directly onto Classic Arcade or added via <span className="text-amber-300 font-semibold">Import ROMs</span>.
+              Files downloaded from itch.io or other websites can be dropped directly onto Classic Arcade or added via <span className="text-amber-300 font-semibold">Import</span>.
             </div>
           </aside>
         </div>
@@ -1327,10 +1255,10 @@ export function DownloadsHubView({
       {subTab === 'github' && (
         <GitHubRepoView
           config={githubConfig}
+          games={games}
           onChangeConfig={onChangeGithubConfig}
-          onImportRemoteFile={async (file) => {
-            await onImportRemoteFile(file);
-          }}
+          onImportRemoteFile={onImportRemoteFile}
+          onLaunchGame={onLaunchGame}
           onExportManifest={onExportManifest}
         />
       )}

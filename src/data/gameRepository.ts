@@ -1,11 +1,14 @@
 import { unzipSync } from 'fflate';
 import {
+  ARCADE_SYSTEM_IDS,
   BiosEntry,
   computeSha256Hex,
   deriveGameTitle,
   detectSystemAndHeader,
   GameEntry,
   getFileExtension,
+  normalizeLegacySystemId,
+  resolveSystemFromPath,
   SaveStateSlot,
   SystemId,
 } from '../domain/game';
@@ -185,8 +188,16 @@ function idbTransactionDone(tx: IDBTransaction): Promise<void> {
 export function detectWithZipInspection(
   fileName: string,
   bytes: Uint8Array,
+  sourcePath?: string,
 ): ReturnType<typeof detectSystemAndHeader> {
   const ext = getFileExtension(fileName);
+  const folderHintSystem = sourcePath ? resolveSystemFromPath(sourcePath) : null;
+
+  // Keep Arcade/MAME/FBNeo/CPS1-3 multi-chip ZIPs routed directly to their exact board
+  if (ext === '.zip' && folderHintSystem && ARCADE_SYSTEM_IDS.has(folderHintSystem)) {
+    return detectSystemAndHeader(fileName, bytes, sourcePath);
+  }
+
   if (
     ext === '.zip' &&
     bytes.length >= 4 &&
@@ -212,6 +223,8 @@ export function detectWithZipInspection(
         const innerExt = getFileExtension(innerName);
         if (
           innerExt === '.nes' ||
+          innerExt === '.unf' ||
+          innerExt === '.fds' ||
           innerExt === '.sfc' ||
           innerExt === '.smc' ||
           innerExt === '.md' ||
@@ -222,9 +235,25 @@ export function detectWithZipInspection(
           innerExt === '.gb' ||
           innerExt === '.gbc' ||
           innerExt === '.gba' ||
+          innerExt === '.a26' ||
+          innerExt === '.a52' ||
+          innerExt === '.a78' ||
+          innerExt === '.lnx' ||
+          innerExt === '.lyx' ||
+          innerExt === '.ngp' ||
+          innerExt === '.ngc' ||
+          innerExt === '.pce' ||
+          innerExt === '.sgx' ||
+          innerExt === '.dsk' ||
+          innerExt === '.cdt' ||
+          innerExt === '.sna' ||
           innerExt === '.bin'
         ) {
-          const innerDetect = detectSystemAndHeader(innerName, innerData);
+          const innerDetect = detectSystemAndHeader(
+            innerName,
+            innerData,
+            sourcePath ? `${sourcePath}/${innerName}` : innerName,
+          );
           if (innerDetect) {
             return {
               systemId: innerDetect.systemId,
@@ -241,7 +270,7 @@ export function detectWithZipInspection(
       // Fall through to standard ZIP container detection
     }
   }
-  return detectSystemAndHeader(fileName, bytes);
+  return detectSystemAndHeader(fileName, bytes, sourcePath);
 }
 
 export interface ImportReport {
@@ -255,6 +284,25 @@ export interface ImportOptions {
   customNotes?: string;
   customCoverDataUrl?: string;
   nativeStoragePath?: string;
+  sourcePath?: string;
+  lockedOffline?: boolean;
+  sourceAttribution?: string;
+  licenseLabel?: string;
+  folderOrigin?: string;
+}
+
+export function normalizeGameTitleKey(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(
+      /\.(zip|7z|nes|unf|fds|sfc|smc|md|gen|smd|bin|sms|gg|gb|gbc|gba|a26|a52|a78|lnx|lyx|ngp|ngc|pce|sgx|cue|chd|iso|dsk|cdt|sna)$/i,
+      '',
+    )
+    .replace(/\.(nes|sfc|smc|md|gen|sms|gg|gb|gbc|gba)$/i, '')
+    .replace(/\s*\([^)]*\)/g, ' ')
+    .replace(/\s*\[[^\]]*\]/g, ' ')
+    .replace(/[^a-z0-9]+/g, '')
+    .trim();
 }
 
 export const gameRepository = {
@@ -263,7 +311,67 @@ export const gameRepository = {
     const tx = db.transaction(STORE_GAMES, 'readonly');
     const all = (await idbRequest(tx.objectStore(STORE_GAMES).getAll())) as GameEntry[];
     db.close();
-    return all.sort((a, b) => b.importedAt - a.importedAt);
+    const normalized = all.map((g) => ({
+      ...g,
+      systemId: normalizeLegacySystemId(
+        String(g.systemId),
+        g.fileName,
+        g.extension,
+      ),
+    }));
+    return normalized.sort((a, b) => b.importedAt - a.importedAt);
+  },
+
+  /**
+   * Scans local IndexedDB storage and removes duplicate ROM entries that share
+   * either the same SHA-256 checksum or the same normalized title within the same system,
+   * preserving the highest-quality copy (original cover art, favorites, play time, primary file).
+   */
+  async deduplicateGames(): Promise<number> {
+    const all = await this.listGames();
+    if (all.length <= 1) return 0;
+
+    const scoreGame = (g: GameEntry): number => {
+      let score = 0;
+      if (g.customCoverDataUrl) score += 8;
+      if (g.favorite) score += 4;
+      if ((g.playTimeSeconds ?? 0) > 0) score += 4;
+      if (g.lastSaveThumbnail) score += 3;
+      if (g.lockedOffline) score += 2;
+      if (!/\(alter\)/i.test(g.fileName)) score += 2;
+      return score;
+    };
+
+    const ranked = [...all].sort((a, b) => {
+      const diff = scoreGame(b) - scoreGame(a);
+      if (diff !== 0) return diff;
+      return a.fileName.length - b.fileName.length;
+    });
+
+    const seenSha = new Set<string>();
+    const seenSysTitle = new Set<string>();
+    const duplicateIds: string[] = [];
+
+    for (const game of ranked) {
+      const titleKey = normalizeGameTitleKey(game.title || game.fileName);
+      const sysKey = titleKey ? `${game.systemId}::${titleKey}` : '';
+      const isDup =
+        seenSha.has(game.sha256) || (sysKey !== '' && seenSysTitle.has(sysKey));
+
+      if (isDup) {
+        duplicateIds.push(game.id);
+      } else {
+        seenSha.add(game.sha256);
+        if (sysKey) seenSysTitle.add(sysKey);
+      }
+    }
+
+    if (duplicateIds.length === 0) return 0;
+
+    for (const id of duplicateIds) {
+      await this.deleteGame(id);
+    }
+    return duplicateIds.length;
   },
 
   /**
@@ -304,13 +412,25 @@ export const gameRepository = {
 
     const existing = await this.listGames();
     const existingHashes = new Set(existing.map((g) => g.sha256));
+    const existingTitleKeys = new Set(
+      existing
+        .map((g) => {
+          const k = normalizeGameTitleKey(g.title || g.fileName);
+          return k ? `${g.systemId}::${k}` : '';
+        })
+        .filter(Boolean),
+    );
 
     const db = await openDb();
 
     for (const file of list) {
       const arrayBuffer = await file.arrayBuffer();
       const bytes = new Uint8Array(arrayBuffer);
-      const detection = detectWithZipInspection(file.name, bytes);
+      const detection = detectWithZipInspection(
+        file.name,
+        bytes,
+        options?.sourcePath || file.webkitRelativePath || file.name,
+      );
 
       if (!detection && !options?.systemOverride) {
         skipped.push({
@@ -330,6 +450,17 @@ export const gameRepository = {
       }
 
       const resolvedSystemId = options?.systemOverride ?? detection!.systemId;
+      const resolvedTitle = options?.customTitle?.trim() || deriveGameTitle(file.name);
+      const titleKey = normalizeGameTitleKey(resolvedTitle || file.name);
+      const sysTitleKey = titleKey ? `${resolvedSystemId}::${titleKey}` : '';
+      if (sysTitleKey && existingTitleKeys.has(sysTitleKey)) {
+        skipped.push({
+          fileName: file.name,
+          reason: `"${resolvedTitle}" is already installed for this system.`,
+        });
+        continue;
+      }
+
       const resolvedHeader = detection?.headerInfo ?? {
         formatLabel: `${getFileExtension(file.name).toUpperCase().replace('.', '') || 'ROM'} Archive`,
         details: 'Public-domain homebrew archive imported into offline storage.',
@@ -354,7 +485,7 @@ export const gameRepository = {
       const id = `game_${crypto.randomUUID()}`;
       const entry: GameEntry = {
         id,
-        title: options?.customTitle?.trim() || deriveGameTitle(file.name),
+        title: resolvedTitle,
         fileName: file.name,
         systemId: resolvedSystemId,
         extension: getFileExtension(file.name),
@@ -367,6 +498,10 @@ export const gameRepository = {
         notes: options?.customNotes ?? '',
         customCoverDataUrl: options?.customCoverDataUrl,
         nativeStoragePath,
+        lockedOffline: options?.lockedOffline ?? false,
+        sourceAttribution: options?.sourceAttribution,
+        licenseLabel: options?.licenseLabel,
+        folderOrigin: options?.folderOrigin,
       };
 
       const tx = db.transaction([STORE_GAMES, STORE_BLOBS], 'readwrite');
@@ -375,6 +510,7 @@ export const gameRepository = {
       await idbTransactionDone(tx);
 
       existingHashes.add(sha256);
+      if (sysTitleKey) existingTitleKeys.add(sysTitleKey);
       imported.push(entry);
     }
 
@@ -497,8 +633,11 @@ export const gameRepository = {
       bytes[5] = 0;
       bytes[6] = 0x01;
       buffer = bytes.buffer;
-    } else if (systemId === SystemId.GAMEBOY) {
-      fileName = 'DotMatrix_Bench_Homebrew.gb';
+    } else if (systemId === SystemId.GB || systemId === SystemId.GBC) {
+      fileName =
+        systemId === SystemId.GBC
+          ? 'DotMatrix_Color_Homebrew.gbc'
+          : 'DotMatrix_Bench_Homebrew.gb';
       const bytes = new Uint8Array(32768);
       bytes[0x104] = 0xce;
       bytes[0x105] = 0xed;
@@ -576,7 +715,7 @@ export const gameRepository = {
       SystemId.NES,
       SystemId.SNES,
       SystemId.GENESIS,
-      SystemId.GAMEBOY,
+      SystemId.GB,
       SystemId.PLAYSTATION,
       SystemId.ARCADE,
     ];
@@ -601,6 +740,10 @@ export const gameRepository = {
         | 'customCoverDataUrl'
         | 'lastSaveThumbnail'
         | 'lastSaveMeta'
+        | 'lockedOffline'
+        | 'sourceAttribution'
+        | 'licenseLabel'
+        | 'folderOrigin'
       >
     >,
   ): Promise<GameEntry | null> {
@@ -645,6 +788,29 @@ export const gameRepository = {
     const all = (await idbRequest(tx.objectStore(STORE_BIOS).getAll())) as BiosEntry[];
     db.close();
     return all.sort((a, b) => b.importedAt - a.importedAt);
+  },
+
+  async getBiosBuffer(bios: BiosEntry): Promise<ArrayBuffer | null> {
+    if (isNativeAndroid() && bios.nativeStoragePath) {
+      try {
+        const res = await ClassicArcadeStorage.readPrivateFile({
+          relativePath: bios.nativeStoragePath,
+        });
+        if (res.base64Data) {
+          return base64ToArrayBuffer(res.base64Data);
+        }
+      } catch {
+        // Fall back to IndexedDB copy
+      }
+    }
+
+    const db = await openDb();
+    const tx = db.transaction(STORE_BIOS_BLOBS, 'readonly');
+    const record = (await idbRequest(tx.objectStore(STORE_BIOS_BLOBS).get(bios.id))) as
+      | { id: string; buffer: ArrayBuffer }
+      | undefined;
+    db.close();
+    return record?.buffer ?? null;
   },
 
   async importBiosFile(

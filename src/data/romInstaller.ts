@@ -105,6 +105,25 @@ const CONSOLE_ROM_EXTENSIONS = new Set([
   '.gb',
   '.gbc',
   '.gba',
+  '.a26',
+  '.2600',
+  '.a52',
+  '.5200',
+  '.car',
+  '.a78',
+  '.7800',
+  '.lnx',
+  '.lyx',
+  '.o',
+  '.dsk',
+  '.cdt',
+  '.sna',
+  '.cpr',
+  '.ngc',
+  '.ngp',
+  '.npc',
+  '.pce',
+  '.sgx',
   '.cue',
   '.chd',
   '.iso',
@@ -124,7 +143,6 @@ const NON_GAME_SKIP_EXTENSIONS = new Set([
   '.bmp',
   '.ico',
   '.json',
-  '.md',
   '.txt',
   '.nfo',
   '.xml',
@@ -146,6 +164,20 @@ const NON_GAME_SKIP_EXTENSIONS = new Set([
   '.gitattributes',
   '.license',
 ]);
+
+function isMarkdownDocFile(fileName: string, sizeBytes: number): boolean {
+  const lower = fileName.toLowerCase();
+  if (!lower.endsWith('.md')) return false;
+  if (
+    /^(readme|license|changelog|contributing|security|code_of_conduct|notice|authors|credits)\.md$/i.test(
+      lower,
+    )
+  ) {
+    return true;
+  }
+  // Sega Genesis ROMs are at least 16 KB; tiny .md files are docs
+  return sizeBytes < 16384;
+}
 
 function isZipSignature(bytes: Uint8Array): boolean {
   return (
@@ -311,7 +343,10 @@ export function unpackZipArchiveRecursively(
         if (isJunkPath(file.name)) return false;
         const ext = getFileExtension(file.name);
         let kind: EntryMeta['kind'] = 'other';
-        if (CONSOLE_ROM_EXTENSIONS.has(ext)) {
+        if (
+          CONSOLE_ROM_EXTENSIONS.has(ext) &&
+          !isMarkdownDocFile(file.name, file.originalSize)
+        ) {
           kind = 'console_rom';
         } else if (ext === '.zip') {
           kind = 'nested_zip';
@@ -375,9 +410,8 @@ export function unpackZipArchiveRecursively(
     };
   }
 
-  // If this inner ZIP lives inside an arcade/mame folder and only contains .bin/.rom chip dumps (not 512KB PS1 BIOS)
+  // If this ZIP lives inside an arcade/mame/fbneo/cps1/cps2/cps3 folder and only contains chip dumps (not 512KB PS1 BIOS)
   if (
-    depth > 1 &&
     hasArcadeFolderHint(breadcrumbPrefix) &&
     consoleMetas.length === 0 &&
     nestedZipMetas.length === 0 &&
@@ -716,8 +750,8 @@ export async function scanFilesForInstall(
       return;
     }
 
-    // 2. Otherwise inspect as a Console or Arcade ROM
-    const detection = detectWithZipInspection(file.name, bytes);
+    // 2. Otherwise inspect as a Console or Arcade ROM (passing subfolder path for auto-routing)
+    const detection = detectWithZipInspection(file.name, bytes, sourcePath);
 
     if (existingRomHashes.has(sha256)) {
       candidates.push({
@@ -868,7 +902,11 @@ export async function scanFilesForInstall(
       }
     }
 
-    if (NON_GAME_SKIP_EXTENSIONS.has(ext) || file.name.toLowerCase() === 'license') {
+    if (
+      NON_GAME_SKIP_EXTENSIONS.has(ext) ||
+      isMarkdownDocFile(file.name, file.size) ||
+      file.name.toLowerCase() === 'license'
+    ) {
       if (skippedEntries.length < 300) {
         skippedEntries.push({
           id: `skip_${crypto.randomUUID()}`,

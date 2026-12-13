@@ -1,4 +1,5 @@
 import express from 'express';
+import { unzipSync } from 'fflate';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
@@ -8,6 +9,22 @@ import { createServer as createViteServer } from 'vite';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const HOMEBREW_VAULT_ROOT = path.resolve(__dirname, 'homebrew-vault');
+const CORES_VAULT_ROOT = path.resolve(__dirname, 'cores-vault');
+
+const ALLOWED_WASM_CORES = new Set<string>([
+  'snes9x',
+  'genesis_plus_gx',
+  'gambatte',
+  'mgba',
+  'handy',
+  'mednafen_ngp',
+  'mednafen_pce_fast',
+  'fbalpha2012_cps1',
+  'fbalpha2012_cps2',
+  'fbneo',
+  'mame2003_plus',
+  'pcsx_rearmed',
+]);
 
 const PORT = Number(process.env.PORT || 3000);
 const BROWSER_UA =
@@ -34,15 +51,30 @@ const PDROMS_FEEDS: Record<
     label: 'Sega Genesis / Mega Drive',
     systemId: 'GENESIS',
   },
+  GB: {
+    slug: 'nintendo-gameboy-gb',
+    label: 'Game Boy',
+    systemId: 'GB',
+  },
+  GBC: {
+    slug: 'nintendo-gameboy-gb',
+    label: 'Game Boy Color',
+    systemId: 'GBC',
+  },
   GAMEBOY: {
     slug: 'nintendo-gameboy-gb',
     label: 'Game Boy / Color',
-    systemId: 'GAMEBOY',
+    systemId: 'GB',
   },
   GBA: {
     slug: 'nintendo-gameboy-advance-gba',
     label: 'Game Boy Advance',
-    systemId: 'GAMEBOY',
+    systemId: 'GBA',
+  },
+  GAMEGEAR: {
+    slug: 'sega-game-gear',
+    label: 'Sega Game Gear',
+    systemId: 'GAMEGEAR',
   },
   PLAYSTATION: {
     slug: 'sony-playstation-psx',
@@ -193,8 +225,69 @@ async function startServer() {
         '/api/homebrew/fetch-url',
         '/api/emudeck/catalog',
         '/api/emudeck/file',
+        '/api/cores/:fileName',
       ],
     });
+  });
+
+  // 0b. Local Libretro WebAssembly Core Server (strictly allowlisted, offline-cacheable)
+  app.get('/api/cores/:fileName', async (req, res) => {
+    const fileName = String(req.params.fileName || '').trim();
+    const match = fileName.match(/^([a-z0-9_]+)_libretro\.(js|wasm)$/);
+    if (!match || !ALLOWED_WASM_CORES.has(match[1])) {
+      res.status(404).json({ error: 'Unknown or unsupported WebAssembly core binary.' });
+      return;
+    }
+
+    const slug = match[1];
+    const ext = match[2];
+    const absPath = path.resolve(CORES_VAULT_ROOT, fileName);
+    if (!absPath.startsWith(CORES_VAULT_ROOT + path.sep)) {
+      res.status(400).json({ error: 'Invalid core path.' });
+      return;
+    }
+
+    // If core file is missing on disk, fetch & unpack the verified v1.22.2 Emscripten archive on demand
+    if (!fs.existsSync(absPath)) {
+      try {
+        fs.mkdirSync(CORES_VAULT_ROOT, { recursive: true });
+        const zipUrl = `https://cdn.jsdelivr.net/gh/arianrhodsandlot/retroarch-emscripten-build@v1.22.2/retroarch/${slug}_libretro.zip`;
+        const upstream = await fetch(zipUrl, {
+          headers: { 'User-Agent': BROWSER_UA },
+          signal: AbortSignal.timeout(25000),
+        });
+        if (upstream.ok) {
+          const zipBytes = new Uint8Array(await upstream.arrayBuffer());
+          const unpacked = unzipSync(zipBytes);
+          for (const [entryName, data] of Object.entries(unpacked)) {
+            const base = entryName.split('/').pop() || '';
+            if (base === `${slug}_libretro.js` || base === `${slug}_libretro.wasm`) {
+              const target = path.resolve(CORES_VAULT_ROOT, base);
+              if (target.startsWith(CORES_VAULT_ROOT + path.sep)) {
+                fs.writeFileSync(target, Buffer.from(data));
+              }
+            }
+          }
+        }
+      } catch {
+        // Fall through to 404 check below
+      }
+    }
+
+    if (!fs.existsSync(absPath)) {
+      res.status(404).json({
+        error: `Core binary ${fileName} is not currently available offline.`,
+      });
+      return;
+    }
+
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader(
+      'Content-Type',
+      ext === 'wasm' ? 'application/wasm' : 'application/javascript; charset=utf-8',
+    );
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.sendFile(absPath);
   });
 
   // 1. Live PDRoms public-domain homebrew RSS feed proxy (strictly allowlisted)
@@ -224,7 +317,34 @@ async function startServer() {
       }
 
       const xml = await upstream.text();
-      const items = parseRssItems(xml);
+      const rawItems = parseRssItems(xml);
+
+      // Filter out unrelated-platform fallback items and deduplicate by normalized title
+      const systemPlatformPatterns: Record<string, RegExp> = {
+        SNES: /\b(super nintendo|snes|super famicom)\b/i,
+        NES: /\b(nintendo entertainment system|nes|famicom)\b/i,
+        GENESIS: /\b(mega drive|genesis|megadrive)\b/i,
+        GB: /\b(game ?boy|gb)\b/i,
+        GBC: /\b(game ?boy|gbc)\b/i,
+        GBA: /\b(game ?boy advance|gba)\b/i,
+        GAMEGEAR: /\b(game ?gear|gg)\b/i,
+        PLAYSTATION: /\b(playstation|psx|ps1)\b/i,
+      };
+      const expectedPattern = systemPlatformPatterns[feedDef.systemId];
+      const seenTitles = new Set<string>();
+      const items = rawItems.filter((item) => {
+        const parenMatch = item.title.match(/\(([^()]+)\)\s*$/);
+        if (parenMatch && expectedPattern && !expectedPattern.test(parenMatch[1])) {
+          return false;
+        }
+        const normKey = item.title
+          .replace(/\s*\([^)]*\)\s*$/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '');
+        if (!normKey || seenTitles.has(normKey)) return false;
+        seenTitles.add(normKey);
+        return true;
+      });
 
       res.json({
         feedKey: key,
@@ -460,11 +580,12 @@ async function startServer() {
     snes: { label: 'SNES', systemId: 'SNES' },
     nes: { label: 'NES', systemId: 'NES' },
     genesis: { label: 'Genesis', systemId: 'GENESIS' },
-    gb: { label: 'Game Boy', systemId: 'GAMEBOY' },
-    gbc: { label: 'GBC', systemId: 'GAMEBOY' },
-    gba: { label: 'GBA', systemId: 'GAMEBOY' },
+    gb: { label: 'Game Boy', systemId: 'GB' },
+    gbc: { label: 'GBC', systemId: 'GBC' },
+    gba: { label: 'GBA', systemId: 'GBA' },
     mastersystem: { label: 'Master System', systemId: 'GENESIS' },
-    gamegear: { label: 'Game Gear', systemId: 'GENESIS' },
+    gamegear: { label: 'Game Gear', systemId: 'GAMEGEAR' },
+    mame: { label: 'MAME Arcade', systemId: 'MAME' },
   };
 
   interface EmuDeckItem {
@@ -478,6 +599,9 @@ async function startServer() {
     romPath: string;
     artworkPath: string | null;
     screenshotPath: string | null;
+    sha256?: string;
+    license?: string;
+    sourceAttribution?: string;
   }
 
   interface LocalVaultManifest {
@@ -509,6 +633,8 @@ async function startServer() {
         fs.readFileSync(manifestPath, 'utf8'),
       ) as LocalVaultManifest;
       const verifiedItems: EmuDeckItem[] = [];
+      const seenVaultKeys = new Set<string>();
+      const seenVaultHashes = new Set<string>();
       for (const item of parsed.items || []) {
         const romAbs = path.resolve(HOMEBREW_VAULT_ROOT, item.romPath);
         if (
@@ -517,6 +643,19 @@ async function startServer() {
         ) {
           continue;
         }
+        const dedupTitleKey = `${item.systemId}::${item.title
+          .toLowerCase()
+          .replace(/\s*\([^)]*\)/g, ' ')
+          .replace(/[^a-z0-9]+/g, '')}`;
+        if (
+          (item.sha256 && seenVaultHashes.has(item.sha256)) ||
+          seenVaultKeys.has(dedupTitleKey)
+        ) {
+          continue;
+        }
+        if (item.sha256) seenVaultHashes.add(item.sha256);
+        seenVaultKeys.add(dedupTitleKey);
+
         localPaths.add(item.romPath);
         let artPath: string | null = null;
         if (item.artworkPath) {

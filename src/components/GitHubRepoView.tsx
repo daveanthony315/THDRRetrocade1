@@ -8,11 +8,13 @@ import {
   Folder,
   GitBranch,
   GitCommitHorizontal,
+  Globe,
+  Play,
   RefreshCw,
   Tag,
   X,
 } from 'lucide-react';
-import { formatBytes } from '../domain/game';
+import { formatBytes, GameEntry } from '../domain/game';
 import {
   DEFAULT_GITHUB_REPO,
   downloadGitHubFileAsBrowserFile,
@@ -32,8 +34,10 @@ import {
 
 interface GitHubRepoViewProps {
   config: GitHubRepoConfig;
+  games: GameEntry[];
   onChangeConfig: (next: GitHubRepoConfig) => void;
-  onImportRemoteFile: (file: File) => Promise<void>;
+  onImportRemoteFile: (file: File) => Promise<GameEntry | null>;
+  onLaunchGame: (game: GameEntry) => void;
   onExportManifest: () => void;
 }
 
@@ -49,8 +53,10 @@ function formatIsoDate(iso: string): string {
 
 export function GitHubRepoView({
   config,
+  games,
   onChangeConfig,
   onImportRemoteFile,
+  onLaunchGame,
   onExportManifest,
 }: GitHubRepoViewProps) {
   const [currentPath, setCurrentPath] = useState('');
@@ -133,14 +139,27 @@ export function GitHubRepoView({
     setEditingRepo(false);
   };
 
-  const handleImportItem = async (item: GitHubContentItem) => {
+  const findLocalGame = (fileName: string): GameEntry | null =>
+    games.find(
+      (g) => g.fileName.trim().toLowerCase() === fileName.trim().toLowerCase(),
+    ) ?? null;
+
+  const handlePlayItem = async (item: GitHubContentItem) => {
+    const existing = findLocalGame(item.name);
+    if (existing) {
+      onLaunchGame(existing);
+      return;
+    }
     setBusyPath(item.path);
     try {
       const file = await downloadGitHubFileAsBrowserFile(item);
-      await onImportRemoteFile(file);
+      const imported = await onImportRemoteFile(file);
+      if (imported) {
+        onLaunchGame(imported);
+      }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : `Failed to import ${item.name}.`,
+        err instanceof Error ? err.message : `Failed to launch ${item.name}.`,
       );
     } finally {
       setBusyPath(null);
@@ -449,17 +468,32 @@ export function GitHubRepoView({
                           </span>
                         )}
 
-                        {isRom && (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void handleImportItem(item)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#090C12] bg-cyan-400 hover:bg-cyan-300 rounded-md transition-colors whitespace-nowrap"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            {busy ? 'Importing...' : 'Import Offline'}
-                          </button>
-                        )}
+                        {isRom && (() => {
+                          const isOffline = Boolean(findLocalGame(item.name));
+                          return (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handlePlayItem(item)}
+                              className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap disabled:opacity-60 ${
+                                isOffline
+                                  ? 'retro-btn-gold'
+                                  : 'retro-btn-cobalt text-sky-200'
+                              }`}
+                            >
+                              {isOffline ? (
+                                <Play className="w-3.5 h-3.5 fill-current" />
+                              ) : (
+                                <Globe className="w-3.5 h-3.5 text-sky-300" />
+                              )}
+                              {busy
+                                ? 'Connecting...'
+                                : isOffline
+                                  ? 'Play'
+                                  : 'Play Online'}
+                            </button>
+                          );
+                        })()}
 
                         {canPreview && (
                           <button
@@ -546,7 +580,7 @@ export function GitHubRepoView({
               <span className="font-mono text-amber-200">
                 {config.owner}/{config.repo}
               </span>{' '}
-              appear above with one-click <span className="text-white font-semibold">Import Offline</span>. Use the GitHub sync button in the AI Studio toolbar to push this workspace&apos;s code.
+              appear above with one-tap <span className="text-white font-semibold">Play Online</span>. Use the GitHub sync button in the AI Studio toolbar to push this workspace&apos;s code.
             </p>
           </div>
         </section>

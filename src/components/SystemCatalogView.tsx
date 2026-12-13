@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Cpu,
-  Download,
   FolderPlus,
+  Globe,
+  HardDrive,
   Info,
-  Layers,
+  Lock,
   Play,
   Search,
   ShieldAlert,
@@ -19,6 +20,7 @@ import {
   Upload,
 } from 'lucide-react';
 import {
+  ARCADE_SYSTEM_IDS,
   BiosEntry,
   formatBytes,
   GameEntry,
@@ -26,7 +28,7 @@ import {
   SYSTEM_CATALOG,
   SystemId,
 } from '../domain/game';
-import { ImportOptions } from '../data/gameRepository';
+import { ImportOptions, normalizeGameTitleKey } from '../data/gameRepository';
 import {
   downloadEmuDeckItemForImport,
   EmuDeckHomebrewItem,
@@ -34,10 +36,16 @@ import {
   getEmuDeckFileUrl,
 } from '../data/emudeckHomebrew';
 import { getCoreForSystem, isCoreRunnable } from '../emulation/emulatorCore';
+import {
+  isCoreCachedOffline,
+  precacheCoreOffline,
+} from '../emulation/libretroWasmRunner';
+import { resolveApiUrl } from '../platform/androidBridge';
 
 interface SystemCatalogViewProps {
   selectedSystemId: SystemId;
   onSelectSystem: (systemId: SystemId) => void;
+  onBackToSystems: () => void;
   games: GameEntry[];
   biosList: BiosEntry[];
   onLaunchGame: (game: GameEntry) => void;
@@ -46,14 +54,57 @@ interface SystemCatalogViewProps {
   onImportForSystem: () => void;
   onImportBios: (file: File) => Promise<void>;
   onDeleteBios: (id: string) => Promise<void>;
-  onImportRemoteFile: (file: File, options?: ImportOptions) => Promise<GameEntry | null>;
-  onCreateHomebrewSample: (systemId: SystemId) => Promise<void>;
+  onImportRemoteFile: (
+    file: File,
+    options?: ImportOptions,
+  ) => Promise<GameEntry | null>;
   onLaunchDiagnosticCore: () => void;
+}
+
+type SystemPlayMode = 'offline' | 'online';
+
+interface PdromsFeedItem {
+  title: string;
+  link: string;
+  description: string;
+  pubDate: string;
+}
+
+interface SystemTitleItem {
+  key: string;
+  title: string;
+  extensionLabel: string;
+  sizeBytes: number | null;
+  originalArtUrl: string | null;
+  installedGame: GameEntry | null;
+  vaultItem: EmuDeckHomebrewItem | null;
+  pdromsItem: PdromsFeedItem | null;
+  isOffline: boolean;
+  notes: string;
+}
+
+const PDROMS_SYSTEM_FEED_KEYS: Partial<Record<SystemId, string>> = {
+  [SystemId.NES]: 'NES',
+  [SystemId.SNES]: 'SNES',
+  [SystemId.GENESIS]: 'GENESIS',
+  [SystemId.GB]: 'GB',
+  [SystemId.GBC]: 'GBC',
+  [SystemId.GBA]: 'GBA',
+  [SystemId.GAMEGEAR]: 'GAMEGEAR',
+  [SystemId.PLAYSTATION]: 'PLAYSTATION',
+};
+
+function cleanOnlineFeedTitle(raw: string): string {
+  return raw
+    .replace(/\s*\([^)]+\)\s*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export function SystemCatalogView({
   selectedSystemId,
   onSelectSystem,
+  onBackToSystems,
   games,
   biosList,
   onLaunchGame,
@@ -63,57 +114,23 @@ export function SystemCatalogView({
   onImportBios,
   onDeleteBios,
   onImportRemoteFile,
-  onCreateHomebrewSample,
   onLaunchDiagnosticCore,
 }: SystemCatalogViewProps) {
+  const [selectedMode, setSelectedMode] = useState<SystemPlayMode | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
   const [emuItems, setEmuItems] = useState<EmuDeckHomebrewItem[]>([]);
-  const [busyEmuId, setBusyEmuId] = useState<string | null>(null);
-  const [bulkInstalling, setBulkInstalling] = useState<{
-    done: number;
-    total: number;
-  } | null>(null);
-  const [importedEmuIds, setImportedEmuIds] = useState<Set<string>>(new Set());
-  const [sampleBusy, setSampleBusy] = useState(false);
+  const [pdromsItems, setPdromsItems] = useState<PdromsFeedItem[]>([]);
+  const [onlineLoading, setOnlineLoading] = useState(false);
+  const [onlineError, setOnlineError] = useState<string | null>(null);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
   const [biosBusy, setBiosBusy] = useState(false);
   const [emulatorDetailsOpen, setEmulatorDetailsOpen] = useState(false);
-  const [expandedGameId, setExpandedGameId] = useState<string | null>(null);
-  const [showAllGames, setShowAllGames] = useState(false);
-  const [homebrewOpen, setHomebrewOpen] = useState(true);
-  const [showAllHomebrew, setShowAllHomebrew] = useState(false);
-  const [expandedHomebrewId, setExpandedHomebrewId] = useState<string | null>(
-    null,
-  );
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const [coreCachedOffline, setCoreCachedOffline] = useState(false);
+  const [cachingCoreBusy, setCachingCoreBusy] = useState(false);
   const biosInputRef = useRef<HTMLInputElement>(null);
 
-  const selectedIndex = useMemo(
-    () =>
-      Math.max(
-        0,
-        SYSTEM_CATALOG.findIndex((s) => s.id === selectedSystemId),
-      ),
-    [selectedSystemId],
-  );
-
-  const system = SYSTEM_BY_ID[selectedSystemId] ?? SYSTEM_CATALOG[0];
-  const connectedCore = useMemo(
-    () => getCoreForSystem(system.id),
-    [system.id],
-  );
-  const coreRunnable = isCoreRunnable(system.id);
-
-  // Reset per-system UI expansion & search when switching gaming system pages
-  useEffect(() => {
-    setSearchQuery('');
-    setExpandedGameId(null);
-    setShowAllGames(false);
-    setShowAllHomebrew(false);
-    setExpandedHomebrewId(null);
-    setEmulatorDetailsOpen(false);
-  }, [selectedSystemId]);
-
-  // Fetch cached free legal homebrew catalog silently (gracefully ignored offline)
   useEffect(() => {
     let active = true;
     void fetchEmuDeckCatalog(false)
@@ -121,124 +138,341 @@ export function SystemCatalogView({
         if (active) setEmuItems(res.items);
       })
       .catch(() => {
-        // Offline or backend unavailable — local system games work standalone
+        // Offline — installed titles remain available
       });
     return () => {
       active = false;
     };
   }, []);
 
-  // STRICT ISOLATION: only games belonging to the selected gaming system
+  // Only cycle through active playable systems that actually have titles available
+  const activeSystems = useMemo(() => {
+    const withTitles = SYSTEM_CATALOG.filter((sys) => {
+      if (!isCoreRunnable(sys.id)) return false;
+      const hasOwned = games.some((g) => g.systemId === sys.id);
+      const hasVault = emuItems.some((item) => item.systemId === sys.id);
+      return hasOwned || hasVault;
+    });
+    return withTitles.length > 0
+      ? withTitles
+      : SYSTEM_CATALOG.filter((sys) => isCoreRunnable(sys.id));
+  }, [games, emuItems]);
+
+  const system = useMemo(() => {
+    const found = activeSystems.find((s) => s.id === selectedSystemId);
+    return found ?? activeSystems[0] ?? SYSTEM_BY_ID[selectedSystemId];
+  }, [activeSystems, selectedSystemId]);
+
+  const selectedIndex = useMemo(
+    () =>
+      Math.max(
+        0,
+        activeSystems.findIndex((s) => s.id === system.id),
+      ),
+    [activeSystems, system.id],
+  );
+
+  // Sync parent if current selected system was absent and fell back to an active system
+  useEffect(() => {
+    if (system && system.id !== selectedSystemId) {
+      onSelectSystem(system.id);
+    }
+  }, [system, selectedSystemId, onSelectSystem]);
+
+  const connectedCore = useMemo(
+    () => getCoreForSystem(system.id),
+    [system.id],
+  );
+  const isArcadeBoard = ARCADE_SYSTEM_IDS.has(system.id);
+
+  // Reset to immediate Offline / Online selection whenever the user picks a system
+  useEffect(() => {
+    setSelectedMode(null);
+    setSearchQuery('');
+    setExpandedKey(null);
+    setEmulatorDetailsOpen(false);
+    setOnlineError(null);
+  }, [system.id]);
+
+  // Fetch live online catalog for this specific system so Online mode is always current & separated
+  useEffect(() => {
+    const feedKey = PDROMS_SYSTEM_FEED_KEYS[system.id];
+    if (!feedKey) {
+      setPdromsItems([]);
+      setOnlineLoading(false);
+      return;
+    }
+
+    let active = true;
+    setOnlineLoading(true);
+    setOnlineError(null);
+
+    void fetch(
+      resolveApiUrl(`/api/pdroms/feed?system=${encodeURIComponent(feedKey)}`),
+    )
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Online feed unavailable');
+        const json = (await res.json()) as { items?: PdromsFeedItem[] };
+        if (active) {
+          setPdromsItems(Array.isArray(json.items) ? json.items : []);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setPdromsItems([]);
+        }
+      })
+      .finally(() => {
+        if (active) setOnlineLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [system.id]);
+
+  useEffect(() => {
+    let active = true;
+    const slug = connectedCore.libretroCoreSlug;
+    if (!slug) {
+      setCoreCachedOffline(connectedCore.engineType === 'jsnes');
+      return;
+    }
+    void isCoreCachedOffline(slug).then((hit) => {
+      if (active) setCoreCachedOffline(hit);
+    });
+    return () => {
+      active = false;
+    };
+  }, [connectedCore]);
+
+  // STRICT ISOLATION: only installed games & BIOS for this selected system
   const systemGames = useMemo(
     () => games.filter((g) => g.systemId === system.id),
     [games, system.id],
   );
 
-  const visibleGames = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return systemGames;
-    return systemGames.filter(
-      (g) =>
-        g.title.toLowerCase().includes(q) ||
-        g.fileName.toLowerCase().includes(q),
-    );
-  }, [searchQuery, systemGames]);
-
-  // STRICT ISOLATION: only BIOS files belonging to the selected gaming system
   const systemBios = useMemo(
     () => biosList.filter((b) => b.systemId === system.id),
     [biosList, system.id],
   );
   const hasVerifiedBios = systemBios.some((b) => b.status === 'verified');
 
-  // STRICT ISOLATION: only free EmuDeck homebrew matching the selected gaming system
-  const systemHomebrew = useMemo(() => {
-    const ownedByTitle = new Map<string, GameEntry>();
-    const ownedByFileName = new Map<string, GameEntry>();
-    for (const g of systemGames) {
-      ownedByTitle.set(g.title.trim().toLowerCase(), g);
-      ownedByFileName.set(g.fileName.trim().toLowerCase(), g);
+  // STRICT DEDUPLICATION + SEPARATION: build completely separate Offline and Online lists for this system
+  const { offlineTitles, onlineTitles } = useMemo<{
+    offlineTitles: SystemTitleItem[];
+    onlineTitles: SystemTitleItem[];
+  }>(() => {
+    const vaultItems = emuItems.filter((item) => item.systemId === system.id);
+
+    const vaultBySha = new Map<string, EmuDeckHomebrewItem>();
+    const vaultByNorm = new Map<string, EmuDeckHomebrewItem>();
+    for (const v of vaultItems) {
+      if (v.sha256) vaultBySha.set(v.sha256, v);
+      const nk = normalizeGameTitleKey(v.title || v.fileName);
+      if (nk && !vaultByNorm.has(nk)) vaultByNorm.set(nk, v);
     }
-    return emuItems
-      .filter((item) => item.systemId === system.id)
-      .map((item) => {
-        const installedGame =
-          ownedByTitle.get(item.title.trim().toLowerCase()) ??
-          ownedByFileName.get(item.fileName.trim().toLowerCase()) ??
-          null;
-        return {
-          ...item,
-          installedGame,
-          alreadyInstalled:
-            Boolean(installedGame) || importedEmuIds.has(item.id),
-        };
+
+    const offline: SystemTitleItem[] = [];
+    const seenOfflineSha = new Set<string>();
+    const seenOfflineNorm = new Set<string>();
+
+    for (const game of systemGames) {
+      const normKey = normalizeGameTitleKey(game.title || game.fileName);
+      if (
+        seenOfflineSha.has(game.sha256) ||
+        (normKey !== '' && seenOfflineNorm.has(normKey))
+      ) {
+        continue;
+      }
+      seenOfflineSha.add(game.sha256);
+      if (normKey) seenOfflineNorm.add(normKey);
+
+      const matchedVault =
+        vaultBySha.get(game.sha256) ??
+        (normKey ? vaultByNorm.get(normKey) : undefined) ??
+        null;
+
+      // STRICT ORIGINAL ARTWORK ONLY: genuine game cover or genuine vault original artwork
+      const originalArtUrl =
+        game.customCoverDataUrl ||
+        (matchedVault?.artworkPath
+          ? getEmuDeckFileUrl(matchedVault.artworkPath)
+          : null);
+
+      offline.push({
+        key: `offline_${game.id}`,
+        title: game.title,
+        extensionLabel: game.extension.replace('.', '').toUpperCase(),
+        sizeBytes: game.sizeBytes,
+        originalArtUrl,
+        installedGame: game,
+        vaultItem: matchedVault,
+        pdromsItem: null,
+        isOffline: true,
+        notes: game.notes || game.headerInfo.details,
       });
-  }, [emuItems, importedEmuIds, system.id, systemGames]);
+    }
+
+    const online: SystemTitleItem[] = [];
+    const seenOnlineNorm = new Set<string>(seenOfflineNorm);
+
+    // 1. Online Vault items not yet installed offline
+    for (const item of vaultItems) {
+      const normKey = normalizeGameTitleKey(item.title || item.fileName);
+      if (
+        (item.sha256 && seenOfflineSha.has(item.sha256)) ||
+        (normKey !== '' && seenOnlineNorm.has(normKey))
+      ) {
+        continue;
+      }
+      if (normKey) seenOnlineNorm.add(normKey);
+
+      const extMatch = item.fileName.match(/\.([a-z0-9]+)$/i);
+      online.push({
+        key: `online_vault_${item.id}`,
+        title: item.title,
+        extensionLabel: (extMatch?.[1] ?? 'ROM').toUpperCase(),
+        sizeBytes: item.sizeBytes,
+        originalArtUrl: item.artworkPath
+          ? getEmuDeckFileUrl(item.artworkPath)
+          : null,
+        installedGame: null,
+        vaultItem: item,
+        pdromsItem: null,
+        isOffline: false,
+        notes: item.license
+          ? `${item.license} · ${item.sourceAttribution ?? item.folderLabel}`
+          : item.folderLabel,
+      });
+    }
+
+    // 2. Live PDRoms Online Archive items for this system (deduplicated against offline & vault)
+    for (const pItem of pdromsItems) {
+      const cleanTitle = cleanOnlineFeedTitle(pItem.title);
+      const normKey = normalizeGameTitleKey(cleanTitle);
+      if (!normKey || seenOnlineNorm.has(normKey)) continue;
+      seenOnlineNorm.add(normKey);
+
+      online.push({
+        key: `online_pdroms_${pItem.link}`,
+        title: cleanTitle,
+        extensionLabel: 'ONLINE',
+        sizeBytes: null,
+        originalArtUrl: null,
+        installedGame: null,
+        vaultItem: null,
+        pdromsItem: pItem,
+        isOffline: false,
+        notes: pItem.description || `PDRoms Public-Domain Archive (${system.shortName})`,
+      });
+    }
+
+    offline.sort((a, b) => a.title.localeCompare(b.title));
+    online.sort((a, b) => a.title.localeCompare(b.title));
+
+    return { offlineTitles: offline, onlineTitles: online };
+  }, [emuItems, pdromsItems, system.id, system.shortName, systemGames]);
+
+  const activeList = selectedMode === 'offline' ? offlineTitles : onlineTitles;
+
+  const visibleTitles = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return activeList;
+    return activeList.filter((t) => t.title.toLowerCase().includes(q));
+  }, [activeList, searchQuery]);
 
   const stepSystem = (delta: number) => {
+    if (activeSystems.length === 0) return;
     const nextIdx =
-      (selectedIndex + delta + SYSTEM_CATALOG.length) % SYSTEM_CATALOG.length;
-    onSelectSystem(SYSTEM_CATALOG[nextIdx].id);
+      (selectedIndex + delta + activeSystems.length) % activeSystems.length;
+    onSelectSystem(activeSystems[nextIdx].id);
   };
 
-  const handleAddSample = async () => {
-    setSampleBusy(true);
+  const handlePrecacheSystemCore = async () => {
+    const slug = connectedCore.libretroCoreSlug;
+    if (!slug) return;
+    setCachingCoreBusy(true);
     try {
-      await onCreateHomebrewSample(system.id);
+      await precacheCoreOffline(slug);
+      setCoreCachedOffline(true);
     } finally {
-      setSampleBusy(false);
+      setCachingCoreBusy(false);
     }
   };
 
-  const handleInstallHomebrew = async (item: EmuDeckHomebrewItem) => {
-    setBusyEmuId(item.id);
-    try {
-      const { file, options } = await downloadEmuDeckItemForImport(item);
-      await onImportRemoteFile(file, options);
-      setImportedEmuIds((prev) => new Set(prev).add(item.id));
-    } finally {
-      setBusyEmuId(null);
-    }
-  };
-
-  const handlePlayHomebrew = async (
-    item: EmuDeckHomebrewItem & { installedGame: GameEntry | null },
-  ) => {
-    if (item.installedGame) {
-      onLaunchGame(item.installedGame);
+  // Direct Play (Offline) OR Play Online (runs all backend fetches, core sync & storage silently in background, then opens emulator immediately)
+  const handlePlayTitle = async (entry: SystemTitleItem) => {
+    if (entry.installedGame) {
+      onLaunchGame(entry.installedGame);
       return;
     }
-    setBusyEmuId(item.id);
-    try {
-      const { file, options } = await downloadEmuDeckItemForImport(item);
-      const entry = await onImportRemoteFile(file, options);
-      setImportedEmuIds((prev) => new Set(prev).add(item.id));
-      if (entry) {
-        onLaunchGame(entry);
-      }
-    } finally {
-      setBusyEmuId(null);
-    }
-  };
 
-  const handleInstallAllHomebrew = async () => {
-    const pending = systemHomebrew.filter((i) => !i.alreadyInstalled);
-    if (pending.length === 0) return;
-    setBulkInstalling({ done: 0, total: pending.length });
+    setBusyKey(entry.key);
+    setOnlineError(null);
+    const slug = connectedCore.libretroCoreSlug;
+
     try {
-      for (let i = 0; i < pending.length; i++) {
-        const item = pending[i];
-        setBulkInstalling({ done: i + 1, total: pending.length });
-        try {
-          const { file, options } = await downloadEmuDeckItemForImport(item);
-          await onImportRemoteFile(file, options);
-          setImportedEmuIds((prev) => new Set(prev).add(item.id));
-        } catch {
-          // Continue importing remaining titles if one fails
+      if (entry.vaultItem) {
+        const [downloadResult] = await Promise.all([
+          downloadEmuDeckItemForImport(entry.vaultItem),
+          slug && !coreCachedOffline
+            ? precacheCoreOffline(slug).catch(() => undefined)
+            : Promise.resolve(),
+        ]);
+        const imported = await onImportRemoteFile(
+          downloadResult.file,
+          downloadResult.options,
+        );
+        if (imported) {
+          onLaunchGame(imported);
+        }
+        return;
+      }
+
+      if (entry.pdromsItem) {
+        const [res] = await Promise.all([
+          fetch(
+            resolveApiUrl(
+              `/api/pdroms/download?itemUrl=${encodeURIComponent(entry.pdromsItem.link)}`,
+            ),
+          ),
+          slug && !coreCachedOffline
+            ? precacheCoreOffline(slug).catch(() => undefined)
+            : Promise.resolve(),
+        ]);
+        if (!res.ok) {
+          const errJson = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          throw new Error(
+            errJson.error || `Unable to connect to online ROM (${res.status}).`,
+          );
+        }
+        const fileName =
+          res.headers.get('x-pdroms-filename') ||
+          `${entry.title.replace(/\s+/g, '_')}.zip`;
+        const blob = await res.blob();
+        const file = new File([blob], fileName, {
+          type: 'application/octet-stream',
+        });
+        const imported = await onImportRemoteFile(file, {
+          systemOverride: system.id,
+          customTitle: entry.title,
+          customNotes: entry.notes,
+        });
+        if (imported) {
+          onLaunchGame(imported);
         }
       }
+    } catch (err) {
+      setOnlineError(
+        err instanceof Error
+          ? err.message
+          : 'Could not connect to online title right now.',
+      );
     } finally {
-      setBulkInstalling(null);
+      setBusyKey(null);
     }
   };
 
@@ -253,620 +487,215 @@ export function SystemCatalogView({
     }
   };
 
-  const heroImageFailed = failedImages.has(`sys_${system.id}`);
-  const displayedGames = showAllGames ? visibleGames : visibleGames.slice(0, 8);
-  const displayedHomebrew = showAllHomebrew
-    ? systemHomebrew
-    : systemHomebrew.slice(0, 4);
-  const uninstalledHomebrewCount = systemHomebrew.filter(
-    (i) => !i.alreadyInstalled,
-  ).length;
+  const systemImgFailed = failedImages.has(`sys_${system.id}`);
 
   return (
-    <div className="space-y-5">
-      {/* Wrapping System Switcher — Zero Horizontal Scrollbars */}
-      <div className="retro-panel rounded-xl px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-        <div
-          role="tablist"
-          aria-label="Select gaming system"
-          className="flex flex-wrap items-center gap-1.5"
+    <div className="space-y-3.5">
+      {/* Symmetrical Top System Navigation Row (Tap Cards/Tabs Only) */}
+      <div className="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          onClick={onBackToSystems}
+          className="min-h-[40px] retro-card-glass rounded-lg px-2 py-1.5 inline-flex items-center justify-center gap-1 text-xs font-bold text-amber-200 hover:text-white"
         >
-          {SYSTEM_CATALOG.map((entry) => {
-            const active = entry.id === system.id;
-            const entryCount = games.filter(
-              (g) => g.systemId === entry.id,
-            ).length;
-            return (
-              <button
-                key={entry.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => onSelectSystem(entry.id)}
-                className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 tabular-nums border-2 ${
-                  active
-                    ? 'bg-amber-400 text-[#090D22] border-amber-300'
-                    : 'bg-[#0A102B] text-slate-200 border-slate-300/25 hover:border-amber-400/70 hover:text-amber-200'
-                }`}
-              >
-                {entry.shortName}
-                {entryCount > 0 ? ` (${entryCount})` : ''}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center justify-between lg:justify-end gap-2 shrink-0">
-          <span className="text-xs font-mono text-slate-300 tabular-nums">
-            System {selectedIndex + 1} / {SYSTEM_CATALOG.length}
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => stepSystem(-1)}
-              aria-label="Previous system"
-              className="min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              Prev
-            </button>
-            <button
-              type="button"
-              onClick={() => stepSystem(1)}
-              aria-label="Next system"
-              className="min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0"
-            >
-              Next
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
+          <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+          Systems
+        </button>
+        <button
+          type="button"
+          onClick={() => stepSystem(-1)}
+          aria-label="Previous system"
+          className="min-h-[40px] retro-card-glass rounded-lg px-2 py-1.5 inline-flex items-center justify-center gap-1 text-xs font-bold text-slate-100 hover:text-amber-200"
+        >
+          <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+          Prev
+        </button>
+        <button
+          type="button"
+          onClick={() => stepSystem(1)}
+          aria-label="Next system"
+          className="min-h-[40px] retro-card-glass rounded-lg px-2 py-1.5 inline-flex items-center justify-center gap-1 text-xs font-bold text-slate-100 hover:text-amber-200"
+        >
+          Next
+          <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+        </button>
       </div>
 
-      {/* Focused Single-System Header + Connected Emulator Panel */}
-      <section
-        style={{ borderColor: system.accentHex }}
-        className="relative rounded-xl overflow-hidden border-2 bg-[#090D22] shadow-2xl"
-      >
-        {!heroImageFailed && (
-          <img
-            src={system.imagePath}
-            alt={`${system.fullName} console`}
-            referrerPolicy="no-referrer"
-            onError={() =>
-              setFailedImages((prev) => new Set(prev).add(`sys_${system.id}`))
-            }
-            className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-35"
-          />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070B1E]/96 via-[#090D22]/90 to-[#090D22]/82" />
-
-        <div className="relative z-10 p-5 sm:p-6 space-y-5">
-          {/* Selected System Identity + Primary Actions */}
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-            <div className="space-y-1.5 max-w-2xl">
-              <div
-                className="text-xs font-mono font-bold tabular-nums"
-                style={{ color: system.accentHex }}
-              >
-                {system.manufacturer} · {system.releaseYear} ·{' '}
-                {system.architecture}
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                {system.fullName}
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                {system.summary}
-              </p>
+      {/* Symmetrical Centered System & Connected Emulator Card */}
+      <section className="retro-panel rounded-xl p-4 text-center space-y-3">
+        <div className="flex flex-col items-center gap-2">
+          {!systemImgFailed && (
+            <div className="h-[74px] w-[136px] rounded-lg bg-[#070B1E]/75 border-2 border-[#FACC15]/45 flex items-center justify-center p-2">
+              <img
+                src={system.imagePath}
+                alt={system.fullName}
+                onError={() =>
+                  setFailedImages((prev) =>
+                    new Set(prev).add(`sys_${system.id}`),
+                  )
+                }
+                className="max-h-full max-w-full object-contain"
+              />
             </div>
+          )}
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {coreRunnable && systemGames.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => onLaunchGame(systemGames[0])}
-                  className="min-h-[44px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
-                >
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  Play {systemGames[0].title}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={onImportForSystem}
-                className={`min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 ${
-                  coreRunnable && systemGames.length > 0
-                    ? 'retro-btn-cobalt text-white'
-                    : 'retro-btn-gold'
-                }`}
-              >
-                <FolderPlus className="w-3.5 h-3.5" />
-                Import {system.shortName} ROMs
-              </button>
-              <button
-                type="button"
-                disabled={sampleBusy}
-                onClick={() => void handleAddSample()}
-                className="min-h-[44px] retro-btn-cobalt px-3.5 py-2 text-xs font-semibold text-white rounded-lg whitespace-nowrap shrink-0 disabled:opacity-50"
-              >
-                {sampleBusy ? 'Adding...' : `Add ${system.shortName} Sample`}
-              </button>
+          <div className="space-y-0.5">
+            <div className="text-[11px] font-mono font-bold text-amber-300 tabular-nums">
+              {system.manufacturer} · {system.releaseYear} · System{' '}
+              {selectedIndex + 1}/{activeSystems.length}
+            </div>
+            <h1 className="text-xl font-bold tracking-tight text-white leading-snug">
+              {system.fullName}
+            </h1>
+            <div className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold pt-0.5 text-emerald-300">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>{connectedCore.displayName} · Playable</span>
             </div>
           </div>
+        </div>
 
-          {/* Connected Emulator Info (Strictly for Selected System Only — Expandable Technical Specs) */}
-          <div className="pt-4 border-t border-white/15 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div className="lg:col-span-8 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="text-xs font-bold text-amber-300">
-                    Connected Emulator
-                  </span>
-                  <span aria-hidden="true" className="text-slate-500">
-                    ·
-                  </span>
-                  <span className="text-sm font-bold text-white">
-                    {connectedCore.displayName}
-                  </span>
-                  <span aria-hidden="true" className="text-slate-500">
-                    ·
-                  </span>
-                  {coreRunnable ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Active &amp; Ready to Play
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
-                      <Cpu className="w-3.5 h-3.5" />
-                      Core Not Installed (Catalog Only)
-                    </span>
-                  )}
+        {/* Symmetrical 2-Column Utility Buttons */}
+        <div className="grid grid-cols-2 gap-2 pt-0.5">
+          <button
+            type="button"
+            onClick={onImportForSystem}
+            className="min-h-[40px] retro-btn-gold inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg"
+          >
+            <FolderPlus className="w-3.5 h-3.5 shrink-0" />
+            Import ROMs
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setEmulatorDetailsOpen((v) => !v)}
+            aria-expanded={emulatorDetailsOpen}
+            className="min-h-[40px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-lg"
+          >
+            <span>{emulatorDetailsOpen ? 'Hide Specs' : 'Core Specs'}</span>
+            {emulatorDetailsOpen ? (
+              <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+            )}
+          </button>
+        </div>
+
+        {/* Expandable Emulator & System-Specific Specs */}
+        {emulatorDetailsOpen && (
+          <div className="pt-3 border-t border-white/15 space-y-2.5 text-center">
+            <p className="text-xs text-slate-200 leading-relaxed">
+              {system.summary}
+            </p>
+            <div className="grid grid-cols-2 gap-2 text-[11px]">
+              <div className="retro-panel-deep rounded-lg p-2 space-y-0.5">
+                <div className="text-slate-400">Formats</div>
+                <div className="font-mono font-bold text-amber-200 break-words">
+                  {connectedCore.supportedExtensions.join(', ')}
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setEmulatorDetailsOpen((v) => !v)}
-                  aria-expanded={emulatorDetailsOpen}
-                  className="min-h-[36px] retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-200 rounded-md whitespace-nowrap shrink-0"
-                >
-                  {emulatorDetailsOpen ? 'Hide Core Specs' : 'Core Specs'}
-                  {emulatorDetailsOpen ? (
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  ) : (
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  )}
-                </button>
               </div>
-
-              <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span>
-                  <span className="text-slate-400">Formats: </span>
-                  <span className="font-mono text-amber-200">
-                    {connectedCore.supportedExtensions.join(', ')}
-                  </span>
-                </span>
-                <span aria-hidden="true" className="text-slate-500">
-                  ·
-                </span>
-                <span>
-                  <span className="text-slate-400">Save States: </span>
-                  <span className="text-slate-100">
-                    {connectedCore.saveStateSupport
-                      ? '8-Slot Local'
-                      : 'Available once core is installed'}
-                  </span>
-                </span>
-              </div>
-
-              {emulatorDetailsOpen && (
-                <div className="pt-2.5 border-t border-white/10 space-y-1.5">
-                  <div className="text-xs text-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span>
-                      <span className="text-slate-400">Engine: </span>
-                      <span className="font-mono text-white">
-                        {connectedCore.engineName}
-                      </span>
-                    </span>
-                    <span aria-hidden="true" className="text-slate-500">
-                      ·
-                    </span>
-                    <span>
-                      <span className="text-slate-400">Target: </span>
-                      <span className="text-slate-100">
-                        {connectedCore.targetLibretroCore}
-                      </span>
-                    </span>
-                    <span aria-hidden="true" className="text-slate-500">
-                      ·
-                    </span>
-                    <span>
-                      <span className="text-slate-400">License: </span>
-                      <span className="text-slate-100">
-                        {connectedCore.license}
-                      </span>
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
-                    {connectedCore.notes}
-                  </p>
+              <div className="retro-panel-deep rounded-lg p-2 space-y-0.5">
+                <div className="text-slate-400">Folders</div>
+                <div className="font-mono font-bold text-amber-200 break-words">
+                  /{system.folderAliases.slice(0, 3).join(', /')}
                 </div>
-              )}
+              </div>
             </div>
 
-            {/* Right Column: System-Specific Extras ONLY (BIOS for PS1, Board Note for Arcade, Diagnostic for NES) */}
-            <div className="lg:col-span-4 space-y-2.5 lg:border-l lg:border-white/15 lg:pl-4">
-              {system.id === SystemId.NES && (
-                <div className="space-y-2">
-                  <div className="text-xs font-bold text-emerald-300">
-                    NES Runtime Ready
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Runs `.nes` and zipped NES homebrew offline with keyboard, USB/Bluetooth controllers, and touch controls.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={onLaunchDiagnosticCore}
-                    className="min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-md whitespace-nowrap"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    Test Controls (Vector Pulse)
-                  </button>
-                </div>
-              )}
+            {connectedCore.libretroCoreSlug && !coreCachedOffline && (
+              <button
+                type="button"
+                disabled={cachingCoreBusy}
+                onClick={() => void handlePrecacheSystemCore()}
+                className="min-h-[38px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-lg disabled:opacity-60"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                {cachingCoreBusy
+                  ? 'Caching Core Offline...'
+                  : `Cache ${connectedCore.displayName} Offline`}
+              </button>
+            )}
 
-              {system.id === SystemId.PLAYSTATION && (
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-sky-300">
-                      PlayStation BIOS
-                    </span>
-                    {hasVerifiedBios ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        Verified
+            {system.id === SystemId.NES && (
+              <button
+                type="button"
+                onClick={onLaunchDiagnosticCore}
+                className="min-h-[38px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-lg"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                Test Controls (Vector Pulse)
+              </button>
+            )}
+
+            {isArcadeBoard && (
+              <p className="text-[11px] text-slate-300 leading-relaxed">
+                Keep {system.shortName} `.zip` romsets zipped so board chips remain intact.
+              </p>
+            )}
+
+            {system.id === SystemId.PLAYSTATION && (
+              <div className="pt-2 border-t border-white/10 space-y-2">
+                <div className="inline-flex items-center justify-center gap-1.5 text-xs font-bold">
+                  {hasVerifiedBios ? (
+                    <>
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
+                      <span className="text-emerald-300">
+                        PlayStation BIOS Verified
                       </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
-                        <ShieldAlert className="w-3.5 h-3.5" />
-                        512 KB Required
-                      </span>
-                    )}
-                  </div>
-
-                  <input
-                    ref={biosInputRef}
-                    type="file"
-                    accept=".bin,.rom"
-                    onChange={(e) => void handleBiosPick(e.target.files)}
-                    className="hidden"
-                  />
-
-                  {systemBios.length > 0 ? (
-                    <div className="divide-y divide-white/10 rounded-lg bg-[#070B1E] border border-slate-300/30">
-                      {systemBios.map((bios) => (
-                        <div
-                          key={bios.id}
-                          className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-mono font-semibold text-white truncate">
-                              {bios.fileName}
-                            </div>
-                            <div className="text-[11px] text-slate-300 truncate">
-                              {bios.detectedModel}
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => void onDeleteBios(bios.id)}
-                            aria-label={`Remove ${bios.fileName}`}
-                            className="p-1.5 text-slate-300 hover:text-rose-300 shrink-0"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                    </>
                   ) : (
-                    <p className="text-xs text-slate-300 leading-snug">
-                      Add your own 512 KB PlayStation BIOS dump (e.g. SCPH-1001.bin) for local validation.
-                    </p>
+                    <>
+                      <ShieldAlert className="w-3.5 h-3.5 text-amber-300" />
+                      <span className="text-amber-300">
+                        PlayStation 512 KB BIOS Optional (HLE Ready)
+                      </span>
+                    </>
                   )}
-
-                  <button
-                    type="button"
-                    disabled={biosBusy}
-                    onClick={() => biosInputRef.current?.click()}
-                    className="min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-sky-300" />
-                    {biosBusy ? 'Validating...' : 'Import PlayStation BIOS'}
-                  </button>
                 </div>
-              )}
 
-              {system.id === SystemId.ARCADE && (
-                <div className="space-y-1.5">
-                  <div className="text-xs font-bold text-amber-300">
-                    Romset &amp; Board BIOS
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Keep Arcade `.zip` archives zipped—do not extract chip files. Certain coin-op boards require matching parent or board BIOS archives.
-                  </p>
-                </div>
-              )}
+                <input
+                  ref={biosInputRef}
+                  type="file"
+                  accept=".bin,.rom"
+                  onChange={(e) => void handleBiosPick(e.target.files)}
+                  className="hidden"
+                />
 
-              {system.id !== SystemId.NES &&
-                system.id !== SystemId.PLAYSTATION &&
-                system.id !== SystemId.ARCADE && (
-                  <div className="space-y-1.5">
-                    <div className="text-xs font-bold text-slate-200">
-                      Offline Library Ready
-                    </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">
-                      No BIOS file is required for {system.shortName}. Imported{' '}
-                      <span className="font-mono text-amber-200">
-                        {system.extensions.join(', ')}
-                      </span>{' '}
-                      titles are verified and stored offline for when the{' '}
-                      {connectedCore.phase} core is installed.
-                    </p>
+                {systemBios.length > 0 && (
+                  <div className="divide-y divide-white/10 rounded-lg bg-[#070B1E] border-2 border-[#FACC15]/50">
+                    {systemBios.map((bios) => (
+                      <div
+                        key={bios.id}
+                        className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="min-w-0 text-left">
+                          <div className="font-mono font-semibold text-white truncate">
+                            {bios.fileName}
+                          </div>
+                          <div className="text-[11px] text-slate-300 truncate">
+                            {bios.detectedModel}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void onDeleteBios(bios.id)}
+                          aria-label={`Remove ${bios.fileName}`}
+                          className="p-1.5 text-slate-300 hover:text-rose-300 shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 )}
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Installed Games — Strictly Filtered to Selected Gaming System */}
-      <section className="space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-baseline gap-2.5">
-            <h2 className="text-lg font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]">
-              Installed {system.shortName} Games
-            </h2>
-            <span className="text-xs font-mono text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]">
-              {systemGames.length}{' '}
-              {systemGames.length === 1 ? 'game' : 'games'}
-            </span>
-          </div>
-
-          {systemGames.length > 4 && (
-            <label className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Filter ${system.shortName} games...`}
-                className="w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs text-white bg-[#090D22] border-2 border-slate-300/35 rounded-lg focus:border-amber-400 focus:outline-none"
-              />
-            </label>
-          )}
-        </div>
-
-        {systemGames.length === 0 ? (
-          <div className="retro-panel rounded-xl p-6 text-center space-y-3">
-            <div className="text-base font-bold text-white">
-              No {system.shortName} games installed yet
-            </div>
-            <p className="text-xs text-slate-300 max-w-lg mx-auto">
-              Import your own{' '}
-              <span className="font-mono text-amber-200">
-                {system.extensions.join(', ')}
-              </span>{' '}
-              files or a zipped folder, or add a free public-domain{' '}
-              {system.shortName} sample below.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={onImportForSystem}
-                className="min-h-[44px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap"
-              >
-                <FolderPlus className="w-3.5 h-3.5" />
-                Import {system.shortName} ROMs
-              </button>
-              <button
-                type="button"
-                disabled={sampleBusy}
-                onClick={() => void handleAddSample()}
-                className="min-h-[44px] retro-btn-cobalt px-4 py-2 text-xs font-semibold text-white rounded-lg whitespace-nowrap disabled:opacity-50"
-              >
-                Add {system.shortName} Sample
-              </button>
-            </div>
-          </div>
-        ) : visibleGames.length === 0 ? (
-          <div className="retro-panel rounded-xl p-5 text-center text-xs text-slate-300">
-            No {system.shortName} games match &ldquo;{searchQuery}&rdquo;.
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-              {displayedGames.map((game) => {
-                const coverSrc = game.customCoverDataUrl || system.imagePath;
-                const imgFailed = failedImages.has(game.id);
-                const isExpanded = expandedGameId === game.id;
-
-                if (isExpanded) {
-                  return (
-                    <article
-                      key={game.id}
-                      style={{ borderColor: system.accentHex }}
-                      className="expand-card sm:col-span-2 relative rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl"
-                    >
-                      {!imgFailed && (
-                        <img
-                          src={coverSrc}
-                          alt={game.title}
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedImages((prev) =>
-                              new Set(prev).add(game.id),
-                            )
-                          }
-                          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-40"
-                        />
-                      )}
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/85 to-[#090D22]/55" />
-
-                      <div className="relative z-10 p-4 flex-1 flex flex-col justify-between gap-3">
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className="text-xs font-mono font-bold tabular-nums"
-                              style={{ color: system.accentHex }}
-                            >
-                              {system.shortName} ·{' '}
-                              {game.extension.replace('.', '').toUpperCase()} ·{' '}
-                              {formatBytes(game.sizeBytes)}
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => void onToggleFavorite(game)}
-                                aria-label={
-                                  game.favorite
-                                    ? `Remove ${game.title} from favorites`
-                                    : `Favorite ${game.title}`
-                                }
-                                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-[#090D22]/85 border border-white/25 text-slate-200 hover:text-amber-300 transition-colors"
-                              >
-                                <Star
-                                  className={`w-4 h-4 ${
-                                    game.favorite
-                                      ? 'fill-amber-400 text-amber-400'
-                                      : ''
-                                  }`}
-                                />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setExpandedGameId(null)}
-                                className="min-h-[36px] retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-slate-200 rounded-md whitespace-nowrap"
-                              >
-                                Collapse
-                              </button>
-                            </div>
-                          </div>
-                          <h3 className="text-lg font-bold text-white leading-snug">
-                            {game.title}
-                          </h3>
-                          <p className="text-xs text-slate-200 leading-relaxed line-clamp-2">
-                            {game.notes || game.headerInfo.details}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/20">
-                          <button
-                            type="button"
-                            onClick={() => onLaunchGame(game)}
-                            className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap ${
-                              coreRunnable
-                                ? 'retro-btn-gold'
-                                : 'retro-btn-cobalt text-white'
-                            }`}
-                          >
-                            <Play className="w-3.5 h-3.5 fill-current" />
-                            {coreRunnable ? 'Play Now' : 'Core Info'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onInspectGame(game.id)}
-                            className="min-h-[40px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-100 rounded-lg whitespace-nowrap"
-                          >
-                            <Info className="w-3.5 h-3.5" />
-                            Full Details
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                }
-
-                return (
-                  <article
-                    key={game.id}
-                    className="expand-card group retro-card-glass rounded-xl overflow-hidden text-left flex flex-col justify-between"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setExpandedGameId(game.id)}
-                      aria-label={`Expand ${game.title}`}
-                      className="relative h-36 w-full bg-[#070B1E] overflow-hidden block text-left cursor-pointer"
-                    >
-                      {!imgFailed && (
-                        <img
-                          src={coverSrc}
-                          alt={game.title}
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedImages((prev) =>
-                              new Set(prev).add(game.id),
-                            )
-                          }
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
-                        />
-                      )}
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A102B] via-transparent to-[#070B1E]/35" />
-                      {game.favorite && (
-                        <Star className="w-4 h-4 fill-amber-400 text-amber-400 absolute top-2.5 right-2.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]" />
-                      )}
-                    </button>
-
-                    <div className="w-full p-3 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedGameId(game.id)}
-                        className="min-w-0 flex-1 text-left cursor-pointer space-y-0.5"
-                      >
-                        <div className="text-sm font-bold text-white group-hover:text-amber-200 truncate">
-                          {game.title}
-                        </div>
-                        <div className="text-[11px] font-mono text-slate-300 truncate tabular-nums">
-                          {game.extension.replace('.', '').toUpperCase()} ·{' '}
-                          {formatBytes(game.sizeBytes)}
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onLaunchGame(game)}
-                        className={`min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 ${
-                          coreRunnable
-                            ? 'retro-btn-gold'
-                            : 'retro-btn-cobalt text-slate-100'
-                        }`}
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        {coreRunnable ? 'Play' : 'Core Info'}
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            {visibleGames.length > 8 && (
-              <div className="flex justify-center pt-1">
                 <button
                   type="button"
-                  onClick={() => setShowAllGames((v) => !v)}
-                  className="min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-amber-200 rounded-lg whitespace-nowrap tabular-nums"
+                  disabled={biosBusy}
+                  onClick={() => biosInputRef.current?.click()}
+                  className="min-h-[38px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white rounded-lg"
                 >
-                  {showAllGames ? (
-                    <>
-                      Show Less
-                      <ChevronUp className="w-3.5 h-3.5" />
-                    </>
-                  ) : (
-                    <>
-                      Expand All {visibleGames.length} {system.shortName} Games
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    </>
-                  )}
+                  <Upload className="w-3.5 h-3.5 text-amber-300" />
+                  {biosBusy ? 'Validating...' : 'Import PlayStation BIOS'}
                 </button>
               </div>
             )}
@@ -874,177 +703,343 @@ export function SystemCatalogView({
         )}
       </section>
 
-      {/* Free Legal Homebrew Pulled from Repository for ONLY This Selected System */}
-      {systemHomebrew.length > 0 && (
-        <section className="space-y-3 pt-1">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <button
-              type="button"
-              onClick={() => setHomebrewOpen((v) => !v)}
-              aria-expanded={homebrewOpen}
-              className="group inline-flex items-center gap-2 text-left min-h-[40px]"
-            >
-              <span className="retro-btn-cobalt w-7 h-7 rounded-md inline-flex items-center justify-center text-amber-300 shrink-0">
-                {homebrewOpen ? (
-                  <ChevronDown className="w-4 h-4" />
-                ) : (
-                  <ChevronRight className="w-4 h-4" />
-                )}
-              </span>
-              <h2 className="text-base font-bold text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]">
-                Pulled {system.shortName} Homebrew Pack
-              </h2>
-              <span className="text-xs font-mono text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]">
-                {systemHomebrew.length} ready
-              </span>
-            </button>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {uninstalledHomebrewCount > 0 && (
-                <button
-                  type="button"
-                  disabled={Boolean(bulkInstalling)}
-                  onClick={() => void handleInstallAllHomebrew()}
-                  className="min-h-[38px] retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60 tabular-nums"
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  {bulkInstalling
-                    ? `Installing ${bulkInstalling.done}/${bulkInstalling.total}...`
-                    : `Install All ${system.shortName} (${uninstalledHomebrewCount})`}
-                </button>
-              )}
-              {homebrewOpen && systemHomebrew.length > 4 && (
-                <button
-                  type="button"
-                  onClick={() => setShowAllHomebrew((v) => !v)}
-                  className="min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 tabular-nums"
-                >
-                  {showAllHomebrew ? (
-                    <>
-                      Show Less
-                      <ChevronUp className="w-3.5 h-3.5" />
-                    </>
-                  ) : (
-                    <>
-                      Expand All ({systemHomebrew.length})
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
+      {/* === IMMEDIATE SEPARATED SELECTION: OFFLINE vs ONLINE === */}
+      {selectedMode === null ? (
+        <section aria-label="Choose Offline or Online" className="space-y-3">
+          <div className="text-center space-y-0.5">
+            <h2 className="text-base font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]">
+              Choose Mode
+            </h2>
+            <p className="text-xs text-amber-200 drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]">
+              Select Offline or Online titles for {system.shortName}
+            </p>
           </div>
 
-          {homebrewOpen && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              {displayedHomebrew.map((item) => {
-                const artSrc = item.artworkPath
-                  ? getEmuDeckFileUrl(item.artworkPath)
-                  : system.imagePath;
-                const isBusy = busyEmuId === item.id;
-                const isExpanded = expandedHomebrewId === item.id;
+          <div className="grid grid-cols-2 gap-3">
+            {/* Option 1: OFFLINE */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedMode('offline');
+                setSearchQuery('');
+                setExpandedKey(null);
+              }}
+              className="group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform"
+            >
+              <div className="h-[104px] w-full bg-[#070B1E]/75 flex flex-col items-center justify-center gap-2 p-3">
+                <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border-2 border-[#FACC15] flex items-center justify-center text-emerald-300 group-hover:scale-105 transition-transform">
+                  <HardDrive className="w-6 h-6" />
+                </div>
+                <span className="text-sm font-bold text-white">Offline</span>
+              </div>
+              <div className="flex-1 w-full p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-mono font-bold text-emerald-300 tabular-nums">
+                    {offlineTitles.length}{' '}
+                    {offlineTitles.length === 1 ? 'Title' : 'Titles'}
+                  </div>
+                  <div className="text-[10px] text-slate-300">
+                    Saved on Device
+                  </div>
+                </div>
+                <span className="min-h-[34px] w-full retro-btn-gold inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold rounded-md">
+                  <Play className="w-3 h-3 fill-current" />
+                  Offline
+                </span>
+              </div>
+            </button>
+
+            {/* Option 2: ONLINE */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedMode('online');
+                setSearchQuery('');
+                setExpandedKey(null);
+              }}
+              className="group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform"
+            >
+              <div className="h-[104px] w-full bg-[#070B1E]/75 flex flex-col items-center justify-center gap-2 p-3">
+                <div className="w-12 h-12 rounded-xl bg-sky-500/15 border-2 border-[#FACC15] flex items-center justify-center text-sky-300 group-hover:scale-105 transition-transform">
+                  <Globe className="w-6 h-6" />
+                </div>
+                <span className="text-sm font-bold text-white">Online</span>
+              </div>
+              <div className="flex-1 w-full p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-mono font-bold text-sky-300 tabular-nums">
+                    {onlineLoading
+                      ? 'Loading...'
+                      : `${onlineTitles.length} ${onlineTitles.length === 1 ? 'Title' : 'Titles'}`}
+                  </div>
+                  <div className="text-[10px] text-slate-300">
+                    Connect &amp; Play
+                  </div>
+                </div>
+                <span className="min-h-[34px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold text-sky-200 rounded-md">
+                  <Globe className="w-3 h-3 text-sky-300" />
+                  Online
+                </span>
+              </div>
+            </button>
+          </div>
+        </section>
+      ) : (
+        /* === SEPARATED OFFLINE OR ONLINE TITLES VIEW === */
+        <section className="space-y-3">
+          {/* Symmetrical 2-Option Mode Switcher Bar (Strictly Separated Offline | Online) */}
+          <div
+            role="tablist"
+            aria-label={`${system.shortName} Offline or Online titles`}
+            className="grid grid-cols-2 gap-2"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedMode === 'offline'}
+              onClick={() => {
+                setSelectedMode('offline');
+                setSearchQuery('');
+                setExpandedKey(null);
+                setOnlineError(null);
+              }}
+              className={`min-h-[42px] px-2.5 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 border-2 border-[#FACC15] transition-colors tabular-nums ${
+                selectedMode === 'offline'
+                  ? 'bg-[#FACC15] text-[#090D22]'
+                  : 'bg-[#0A102B]/80 text-emerald-300 hover:text-amber-200'
+              }`}
+            >
+              <HardDrive className="w-3.5 h-3.5 shrink-0" />
+              Offline ({offlineTitles.length})
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedMode === 'online'}
+              onClick={() => {
+                setSelectedMode('online');
+                setSearchQuery('');
+                setExpandedKey(null);
+                setOnlineError(null);
+              }}
+              className={`min-h-[42px] px-2.5 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 border-2 border-[#FACC15] transition-colors tabular-nums ${
+                selectedMode === 'online'
+                  ? 'bg-[#FACC15] text-[#090D22]'
+                  : 'bg-[#0A102B]/80 text-sky-300 hover:text-amber-200'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5 shrink-0" />
+              Online ({onlineLoading ? '...' : onlineTitles.length})
+            </button>
+          </div>
+
+          <div className="text-center space-y-2">
+            <h2 className="text-base font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]">
+              {system.shortName}{' '}
+              {selectedMode === 'offline' ? 'Offline Titles' : 'Online Titles'}
+            </h2>
+
+            {activeList.length > 6 && (
+              <label className="relative block w-full">
+                <Search className="w-3.5 h-3.5 text-amber-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={`Search ${system.shortName} ${selectedMode} titles...`}
+                  className="w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs text-center text-white bg-[#090D22]/85 border-2 border-[#FACC15] rounded-lg focus:outline-none"
+                />
+              </label>
+            )}
+          </div>
+
+          {onlineError && selectedMode === 'online' && (
+            <div className="p-3 rounded-xl bg-amber-950/80 border-2 border-[#FACC15] text-xs text-center text-amber-100">
+              {onlineError}
+            </div>
+          )}
+
+          {/* Titles Grid — Condensed 2-Column Side-by-Side Translucent ROM Cards */}
+          {selectedMode === 'online' && onlineLoading && visibleTitles.length === 0 ? (
+            <div className="grid grid-cols-2 gap-3">
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="h-[196px] rounded-xl retro-card-glass animate-pulse"
+                />
+              ))}
+            </div>
+          ) : visibleTitles.length === 0 ? (
+            <div className="retro-panel rounded-xl p-5 text-center space-y-3">
+              <p className="text-xs text-slate-200 leading-relaxed">
+                {searchQuery
+                  ? `No ${system.shortName} ${selectedMode} titles match "${searchQuery}".`
+                  : selectedMode === 'offline'
+                    ? `No ${system.shortName} titles saved offline yet.`
+                    : `All available ${system.shortName} titles are already saved in Offline mode.`}
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedMode(
+                    selectedMode === 'offline' ? 'online' : 'offline',
+                  )
+                }
+                className="min-h-[38px] retro-btn-gold inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-lg"
+              >
+                {selectedMode === 'offline' ? (
+                  <>
+                    <Globe className="w-3.5 h-3.5" />
+                    Switch to Online
+                  </>
+                ) : (
+                  <>
+                    <HardDrive className="w-3.5 h-3.5" />
+                    Switch to Offline ({offlineTitles.length})
+                  </>
+                )}
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              {visibleTitles.map((entry) => {
+                const isExpanded = expandedKey === entry.key;
+                const isBusy = busyKey === entry.key;
+                const hasOriginalArt =
+                  Boolean(entry.originalArtUrl) && !failedImages.has(entry.key);
 
                 if (isExpanded) {
                   return (
                     <article
-                      key={item.id}
-                      style={{ borderColor: system.accentHex }}
-                      className="expand-card sm:col-span-2 relative rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl min-h-[196px]"
+                      key={entry.key}
+                      className="expand-card col-span-2 retro-card-glass rounded-xl overflow-hidden text-center flex flex-col"
                     >
-                      <img
-                        src={artSrc}
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        className="pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E] p-3 opacity-45"
-                      />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/84 to-[#090D22]/55" />
-
-                      <div className="relative z-10 p-4 flex-1 flex flex-col justify-between gap-3">
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className="text-xs font-mono font-bold tabular-nums"
-                              style={{ color: system.accentHex }}
-                            >
-                              {item.folderLabel} · {formatBytes(item.sizeBytes)}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setExpandedHomebrewId(null)}
-                              className="min-h-[34px] retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-slate-200 rounded-md whitespace-nowrap"
-                            >
-                              Collapse
-                            </button>
+                      {/* Original Artwork Showcase */}
+                      <div className="relative h-[168px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden">
+                        {hasOriginalArt ? (
+                          <img
+                            src={entry.originalArtUrl!}
+                            alt={entry.title}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImages((prev) =>
+                                new Set(prev).add(entry.key),
+                              )
+                            }
+                            className="max-h-full max-w-full object-contain"
+                          />
+                        ) : (
+                          <div className="px-4 text-center space-y-1">
+                            <div className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
+                              {system.shortName} · {entry.extensionLabel}
+                            </div>
+                            <div className="text-base font-bold text-white">
+                              {entry.title}
+                            </div>
                           </div>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => setExpandedKey(null)}
+                          className="absolute top-2.5 right-2.5 min-h-[32px] retro-btn-cobalt px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md"
+                        >
+                          Close
+                        </button>
+
+                        {entry.installedGame && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void onToggleFavorite(entry.installedGame!)
+                            }
+                            aria-label={
+                              entry.installedGame.favorite
+                                ? `Remove ${entry.title} from favorites`
+                                : `Favorite ${entry.title}`
+                            }
+                            className="absolute top-2.5 left-2.5 min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-md bg-[#090D22]/90 border-2 border-[#FACC15] text-amber-300"
+                          >
+                            <Star
+                              className={`w-3.5 h-3.5 ${
+                                entry.installedGame.favorite
+                                  ? 'fill-current'
+                                  : ''
+                              }`}
+                            />
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Symmetrical Centered Expanded Details & Actions */}
+                      <div className="p-3.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 space-y-2.5">
+                        <div className="space-y-1">
                           <h3 className="text-base font-bold text-white leading-snug">
-                            {item.title}
+                            {entry.title}
                           </h3>
-                          <p className="text-xs text-slate-300 font-mono truncate">
-                            {item.fileName}
+                          <div className="text-[11px] font-mono tabular-nums flex items-center justify-center gap-1.5">
+                            <span className="text-amber-300">
+                              {system.shortName}
+                              {entry.sizeBytes !== null
+                                ? ` · ${formatBytes(entry.sizeBytes)}`
+                                : ''}
+                            </span>
+                            <span aria-hidden="true" className="text-slate-500">
+                              ·
+                            </span>
+                            {entry.isOffline ? (
+                              <span className="text-emerald-300 font-bold">
+                                Offline
+                              </span>
+                            ) : (
+                              <span className="text-sky-300 font-bold">
+                                Online
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
+                            {entry.notes}
                           </p>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20">
-                          {coreRunnable ? (
-                            <div className="flex flex-wrap items-center gap-2">
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => void handlePlayHomebrew(item)}
-                                className="min-h-[40px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-md whitespace-nowrap disabled:opacity-50"
-                              >
-                                <Play className="w-3.5 h-3.5 fill-current" />
-                                {isBusy ? 'Starting...' : 'Play Now'}
-                              </button>
-                              {item.alreadyInstalled ? (
-                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                  Saved Offline
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={isBusy}
-                                  onClick={() =>
-                                    void handleInstallHomebrew(item)
-                                  }
-                                  className="min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap disabled:opacity-50"
-                                >
-                                  <Download className="w-3.5 h-3.5" />
-                                  Save Offline
-                                </button>
-                              )}
-                            </div>
-                          ) : item.alreadyInstalled ? (
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
-                                <CheckCircle2 className="w-4 h-4" />
-                                Installed Offline
-                              </span>
-                              {item.installedGame && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    onLaunchGame(item.installedGame!)
-                                  }
-                                  className="min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap"
-                                >
-                                  <Info className="w-3.5 h-3.5" />
-                                  Core Info
-                                </button>
-                              )}
-                            </div>
-                          ) : (
+                        <div
+                          className={`grid gap-2 pt-1 ${
+                            entry.installedGame ? 'grid-cols-2' : 'grid-cols-1'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handlePlayTitle(entry)}
+                            className={`min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg disabled:opacity-60 ${
+                              entry.isOffline
+                                ? 'retro-btn-gold'
+                                : 'retro-btn-cobalt text-sky-200'
+                            }`}
+                          >
+                            {entry.isOffline ? (
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                            ) : (
+                              <Globe className="w-3.5 h-3.5 text-sky-300" />
+                            )}
+                            {isBusy
+                              ? 'Connecting...'
+                              : entry.isOffline
+                                ? 'Play'
+                                : 'Play Online'}
+                          </button>
+
+                          {entry.installedGame && (
                             <button
                               type="button"
-                              disabled={isBusy}
-                              onClick={() => void handleInstallHomebrew(item)}
-                              className="min-h-[40px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-md whitespace-nowrap disabled:opacity-50"
+                              onClick={() =>
+                                onInspectGame(entry.installedGame!.id)
+                              }
+                              className="min-h-[42px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-white rounded-lg"
                             >
-                              <Download className="w-3.5 h-3.5" />
-                              {isBusy
-                                ? 'Saving Offline...'
-                                : `Save to ${system.shortName}`}
+                              <Info className="w-3.5 h-3.5 text-amber-300" />
+                              Details
                             </button>
                           )}
                         </div>
@@ -1053,67 +1048,96 @@ export function SystemCatalogView({
                   );
                 }
 
+                // Condensed Side-by-Side 2-Up ROM Card (Translucent 80% Surface + Golden Yellow Outline)
                 return (
                   <article
-                    key={item.id}
-                    className="expand-card group retro-card-glass rounded-xl overflow-hidden text-left flex flex-col justify-between"
+                    key={entry.key}
+                    className="expand-card group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center"
                   >
+                    {/* Original Title Artwork Frame */}
                     <button
                       type="button"
-                      onClick={() => setExpandedHomebrewId(item.id)}
-                      aria-label={`Expand ${item.title}`}
-                      className="relative h-32 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2 cursor-pointer"
+                      onClick={() => setExpandedKey(entry.key)}
+                      aria-label={`Inspect ${entry.title}`}
+                      className="relative h-[112px] w-full bg-[#070B1E]/75 flex items-center justify-center p-2 overflow-hidden cursor-pointer"
                     >
-                      <img
-                        src={artSrc}
-                        alt={item.title}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
-                      />
+                      {hasOriginalArt ? (
+                        <img
+                          src={entry.originalArtUrl!}
+                          alt={entry.title}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedImages((prev) =>
+                              new Set(prev).add(entry.key),
+                            )
+                          }
+                          className="max-h-full max-w-full object-contain group-hover:scale-[1.04] transition-transform duration-200"
+                        />
+                      ) : (
+                        <div className="px-2 text-center space-y-1">
+                          <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">
+                            {system.shortName} · {entry.extensionLabel}
+                          </div>
+                          <div className="text-xs font-bold text-white line-clamp-2 leading-snug">
+                            {entry.title}
+                          </div>
+                        </div>
+                      )}
+
+                      {entry.installedGame?.favorite && (
+                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 absolute top-2 right-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]" />
+                      )}
                     </button>
 
-                    <div className="w-full p-3 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2">
+                    {/* Symmetrical Centered Card Body */}
+                    <div className="flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2">
                       <button
                         type="button"
-                        onClick={() => setExpandedHomebrewId(item.id)}
-                        className="min-w-0 flex-1 text-left cursor-pointer"
+                        onClick={() => setExpandedKey(entry.key)}
+                        className="w-full text-center space-y-0.5 cursor-pointer"
                       >
-                        <div className="text-xs font-bold text-white group-hover:text-amber-200 truncate">
-                          {item.title}
+                        <div className="text-xs font-bold text-white group-hover:text-amber-200 leading-snug line-clamp-2 min-h-[32px] flex items-center justify-center">
+                          {entry.title}
                         </div>
-                        <div className="text-[11px] font-mono text-slate-300 tabular-nums truncate">
-                          {item.folderLabel} · {formatBytes(item.sizeBytes)}
-                          {item.alreadyInstalled ? ' · Offline' : ''}
+                        <div className="text-[10px] font-mono font-bold tabular-nums flex items-center justify-center gap-1">
+                          {entry.isOffline ? (
+                            <>
+                              <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
+                              <span className="text-emerald-300">Offline</span>
+                            </>
+                          ) : (
+                            <>
+                              <Globe className="w-3 h-3 text-sky-300 shrink-0" />
+                              <span className="text-sky-300">Online</span>
+                            </>
+                          )}
                         </div>
                       </button>
 
-                      {coreRunnable ? (
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => void handlePlayHomebrew(item)}
-                          className="min-h-[38px] retro-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-50"
-                        >
-                          <Play className="w-3.5 h-3.5 fill-current" />
-                          {isBusy ? '...' : 'Play'}
-                        </button>
-                      ) : item.alreadyInstalled ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 shrink-0">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Offline
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handlePlayTitle(entry)}
+                        className={`min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${
+                          entry.isOffline
+                            ? 'retro-btn-gold'
+                            : 'retro-btn-cobalt text-sky-200'
+                        }`}
+                      >
+                        {entry.isOffline ? (
+                          <Play className="w-3 h-3 fill-current shrink-0" />
+                        ) : (
+                          <Globe className="w-3 h-3 text-sky-300 shrink-0" />
+                        )}
+                        <span>
+                          {isBusy
+                            ? 'Connecting...'
+                            : entry.isOffline
+                              ? 'Play'
+                              : 'Play Online'}
                         </span>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => void handleInstallHomebrew(item)}
-                          className="min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 disabled:opacity-50"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          {isBusy ? '...' : 'Save'}
-                        </button>
-                      )}
+                      </button>
                     </div>
                   </article>
                 );

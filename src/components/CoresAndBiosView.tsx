@@ -4,11 +4,11 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
-  Cpu,
   Download,
   Gamepad2,
   Globe,
   HardDrive,
+  Lock,
   Play,
   RefreshCw,
   ShieldAlert,
@@ -23,14 +23,22 @@ import {
   formatBytes,
   formatDateShort,
   GameEntry,
+  SYSTEM_BY_ID,
+  SYSTEM_FAMILIES,
+  SystemFamilyId,
   SystemId,
 } from '../domain/game';
 import {
   CORE_REGISTRY,
   DisplayPreferences,
+  UNIQUE_WASM_CORE_SLUGS,
 } from '../emulation/emulatorCore';
 import {
-  ANDROID_APP_ID,
+  listCachedOfflineCores,
+  precacheAllCoresOffline,
+  precacheCoreOffline,
+} from '../emulation/libretroWasmRunner';
+import {
   ANDROID_MIN_SDK,
   APP_VERSION,
   BackendHealthResult,
@@ -86,6 +94,18 @@ export function CoresAndBiosView({
   const [expandedCoreId, setExpandedCoreId] = useState<string | null>(
     'core_nes_jsnes',
   );
+  const [selectedFamily, setSelectedFamily] = useState<SystemFamilyId | 'ALL'>(
+    'ALL',
+  );
+  const [cachedCoreSlugs, setCachedCoreSlugs] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [busyCoreSlug, setBusyCoreSlug] = useState<string | null>(null);
+  const [precacheAllProgress, setPrecacheAllProgress] = useState<{
+    done: number;
+    total: number;
+    slug: string;
+  } | null>(null);
 
   // Android & Online/Offline settings state
   const [backendSettings, setBackendSettings] = useState<BackendSettings>(() =>
@@ -111,11 +131,57 @@ export function CoresAndBiosView({
 
   const totalRomBytes = games.reduce((sum, g) => sum + g.sizeBytes, 0);
   const totalBiosBytes = biosList.reduce((sum, b) => sum + b.sizeBytes, 0);
-  const activeCoreCount = CORE_REGISTRY.filter(
+  const activeCores = CORE_REGISTRY.filter(
     (c) =>
       c.status === 'installed_active' || c.status === 'built_in_diagnostic',
-  ).length;
-  const plannedCoreCount = CORE_REGISTRY.length - activeCoreCount;
+  );
+  const activeCoreCount = activeCores.length;
+
+  const refreshCachedCores = async () => {
+    try {
+      const slugs = await listCachedOfflineCores();
+      setCachedCoreSlugs(new Set(slugs));
+    } catch {
+      // Cache Storage unavailable
+    }
+  };
+
+  useEffect(() => {
+    void refreshCachedCores();
+  }, []);
+
+  const handleCacheSingleCore = async (slug: string) => {
+    setBusyCoreSlug(slug);
+    try {
+      await precacheCoreOffline(slug);
+      await refreshCachedCores();
+    } finally {
+      setBusyCoreSlug(null);
+    }
+  };
+
+  const handlePrecacheAllCores = async () => {
+    if (precacheAllProgress) return;
+    setPrecacheAllProgress({
+      done: 0,
+      total: UNIQUE_WASM_CORE_SLUGS.length,
+      slug: UNIQUE_WASM_CORE_SLUGS[0] ?? '',
+    });
+    try {
+      await precacheAllCoresOffline((done, total, slug) => {
+        setPrecacheAllProgress({ done, total, slug });
+      });
+      await refreshCachedCores();
+    } finally {
+      setPrecacheAllProgress(null);
+    }
+  };
+
+  const visibleCores = activeCores.filter((core) => {
+    if (selectedFamily === 'ALL') return true;
+    if (core.systemId === 'DIAGNOSTIC') return false;
+    return SYSTEM_BY_ID[core.systemId]?.family === selectedFamily;
+  });
 
   useEffect(() => {
     let active = true;
@@ -225,61 +291,59 @@ export function CoresAndBiosView({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Condensed Page Header */}
-      <div className="retro-panel rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Core Registry, Android Settings &amp; BIOS Vault
+    <div className="space-y-3.5">
+      {/* Condensed Symmetrical Mobile Header */}
+      <div className="retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5">
+        <div className="space-y-1">
+          <h1 className="text-lg font-bold tracking-tight text-white">
+            Cores, Settings &amp; BIOS
           </h1>
-          <p className="mt-0.5 text-xs text-slate-200 max-w-2xl">
-            Modular emulator registry, Android offline/online backend configuration, Storage Access Framework settings, and local BIOS validation. No copyrighted ROMs or proprietary BIOS files are bundled.
+          <p className="text-xs text-slate-200 leading-relaxed">
+            Emulator core registry, offline storage, and local BIOS validation.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <PWAInstallButton />
           <button
             type="button"
             onClick={onLaunchDiagnosticCore}
-            className="retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[38px] retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
-            Launch Vector Pulse
+            Vector Pulse Test
           </button>
         </div>
       </div>
 
       {/* Section 1: Android Beta 0.1 Status, Online/Offline Config & Import Settings */}
-      <section className="retro-panel rounded-xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/[0.12]">
-          <div className="flex items-center gap-2.5">
-            <Smartphone className="w-5 h-5 text-amber-300 shrink-0" />
-            <div>
-              <h2 className="text-base font-bold text-amber-300">
-                Android Beta 0.1 &amp; Online/Offline Configuration
-              </h2>
-              <p className="text-xs text-slate-300">
-                CLASSIC ARCADE opens and plays offline without a server. Set a hosted HTTPS backend URL below when you want online homebrew catalogs on Android.
-              </p>
-            </div>
+      <section className="retro-panel rounded-xl p-4 space-y-3.5">
+        <div className="flex flex-col items-center text-center gap-2 pb-3 border-b border-white/[0.12]">
+          <div className="inline-flex items-center justify-center gap-2">
+            <Smartphone className="w-4 h-4 text-amber-300 shrink-0" />
+            <h2 className="text-sm font-bold text-amber-300">
+              Runtime &amp; Offline Settings
+            </h2>
           </div>
+          <p className="text-xs text-slate-300 leading-snug">
+            Plays offline without a server. Add a hosted HTTPS URL only for remote catalogs.
+          </p>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
             <span className="px-2.5 py-1 rounded-md retro-panel-deep text-amber-200">
               v{APP_VERSION}
             </span>
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-2 border-[#FACC15] ${
                 backendSettings.offlineOnlyMode || !networkState.connected
-                  ? 'bg-amber-950/70 border-amber-400/45 text-amber-200'
-                  : 'bg-emerald-950/60 border-emerald-400/40 text-emerald-200'
+                  ? 'bg-amber-950/70 text-amber-200'
+                  : 'bg-emerald-950/60 text-emerald-200'
               }`}
             >
               {backendSettings.offlineOnlyMode || !networkState.connected ? (
                 <>
                   <WifiOff className="w-3.5 h-3.5" />
                   {backendSettings.offlineOnlyMode
-                    ? 'Offline-Only Mode'
+                    ? 'Offline-Only'
                     : 'Offline'}
                 </>
               ) : (
@@ -292,29 +356,29 @@ export function CoresAndBiosView({
           </div>
         </div>
 
-        {/* Status Summary Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-          <div className="retro-panel-deep rounded-lg p-3 space-y-1">
-            <div className="text-[11px] font-mono text-slate-400">
-              Runtime &amp; Build
+        {/* Symmetrical 2-Column Status Summary Grid */}
+        <div className="grid grid-cols-2 gap-2.5 text-center">
+          <div className="retro-panel-deep rounded-lg p-2.5 space-y-1">
+            <div className="text-[10px] font-mono text-amber-300">
+              Runtime
             </div>
-            <div className="text-sm font-bold text-white">
+            <div className="text-xs font-bold text-white truncate">
               {getPlatformLabel()}
             </div>
-            <div className="text-[11px] font-mono text-slate-300 truncate">
-              {ANDROID_APP_ID} · Min API {ANDROID_MIN_SDK}
+            <div className="text-[10px] font-mono text-slate-300 truncate">
+              API {ANDROID_MIN_SDK}
             </div>
           </div>
 
-          <div className="retro-panel-deep rounded-lg p-3 space-y-1">
-            <div className="text-[11px] font-mono text-slate-400">
+          <div className="retro-panel-deep rounded-lg p-2.5 space-y-1">
+            <div className="text-[10px] font-mono text-amber-300">
               Emulator Cores
             </div>
-            <div className="text-sm font-bold text-emerald-300">
-              {activeCoreCount} Active · {plannedCoreCount} Planned
+            <div className="text-xs font-bold text-emerald-300 tabular-nums">
+              {activeCoreCount} Active Offline
             </div>
-            <div className="text-[11px] text-slate-300">
-              NES (JSNES) + Vector Pulse active
+            <div className="text-[10px] text-slate-300 tabular-nums">
+              {cachedCoreSlugs.size}/{UNIQUE_WASM_CORE_SLUGS.length} WASM Cached
             </div>
           </div>
 
@@ -497,20 +561,75 @@ export function CoresAndBiosView({
 
       {/* Section 2: CoreRegistry Table */}
       <section className="retro-panel rounded-xl overflow-hidden">
-        <div className="px-4 py-2.5 border-b border-white/[0.12] bg-[#080C1F]/65 flex items-baseline justify-between gap-4">
-          <h2 className="text-sm font-bold text-amber-300">
-            Registered Core Adapters (Honest Integration Status)
-          </h2>
-          <span className="text-xs text-slate-300 tabular-nums">
-            {activeCoreCount} Active · {plannedCoreCount} Not Installed
-          </span>
+        <div className="px-4 py-3 border-b border-white/[0.12] bg-[#080C1F]/65 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-amber-300">
+              Active Offline Emulator Cores
+            </h2>
+            <div className="text-xs text-slate-300 tabular-nums mt-0.5">
+              {activeCoreCount} Active ({cachedCoreSlugs.size}/{UNIQUE_WASM_CORE_SLUGS.length} WASM cached offline)
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={Boolean(precacheAllProgress)}
+              onClick={() => void handlePrecacheAllCores()}
+              className="min-h-[36px] retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-70"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              {precacheAllProgress
+                ? `Caching ${precacheAllProgress.done}/${precacheAllProgress.total}: ${precacheAllProgress.slug}`
+                : cachedCoreSlugs.size >= UNIQUE_WASM_CORE_SLUGS.length
+                  ? `All ${UNIQUE_WASM_CORE_SLUGS.length} WASM Cores Locked Offline`
+                  : `Lock All ${UNIQUE_WASM_CORE_SLUGS.length} WASM Cores Offline`}
+            </button>
+          </div>
+        </div>
+
+        {/* Family Filter Bar */}
+        <div className="px-4 py-2 border-b border-white/[0.08] bg-[#070B1E]/60 flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setSelectedFamily('ALL')}
+            className={`min-h-[32px] px-2.5 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${
+              selectedFamily === 'ALL'
+                ? 'bg-amber-400 text-[#090D22]'
+                : 'text-slate-300 hover:text-amber-200'
+            }`}
+          >
+            All ({activeCores.length})
+          </button>
+          {SYSTEM_FAMILIES.filter((family) =>
+            activeCores.some(
+              (c) =>
+                c.systemId !== 'DIAGNOSTIC' &&
+                SYSTEM_BY_ID[c.systemId]?.family === family.id,
+            ),
+          ).map((family) => (
+            <button
+              key={family.id}
+              type="button"
+              onClick={() => setSelectedFamily(family.id)}
+              className={`min-h-[32px] px-2.5 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${
+                selectedFamily === family.id
+                  ? 'bg-amber-400 text-[#090D22]'
+                  : 'text-slate-300 hover:text-amber-200'
+              }`}
+            >
+              {family.label}
+            </button>
+          ))}
         </div>
 
         <div className="divide-y divide-white/[0.1]">
-          {CORE_REGISTRY.map((core) => {
+          {visibleCores.map((core) => {
             const isBuiltIn = core.status === 'built_in_diagnostic';
             const isActiveEmulator = core.status === 'installed_active';
             const isExpanded = expandedCoreId === core.id;
+            const wasmSlug = core.libretroCoreSlug;
+            const isWasmCached = Boolean(wasmSlug && cachedCoreSlugs.has(wasmSlug));
 
             return (
               <div
@@ -564,16 +683,28 @@ export function CoresAndBiosView({
                         Launch Test
                       </button>
                     ) : isActiveEmulator ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 whitespace-nowrap">
-                        <CheckCircle2 className="w-4 h-4" />
-                        Active Core
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 whitespace-nowrap">
-                        <Cpu className="w-3.5 h-3.5" />
-                        Not Installed
-                      </span>
-                    )}
+                      <>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 whitespace-nowrap">
+                          <CheckCircle2 className="w-4 h-4" />
+                          {core.engineType === 'jsnes'
+                            ? 'Active (Built-In)'
+                            : isWasmCached
+                              ? 'Locked Offline'
+                              : 'Active WASM'}
+                        </span>
+                        {wasmSlug && !isWasmCached && (
+                          <button
+                            type="button"
+                            disabled={busyCoreSlug === wasmSlug}
+                            onClick={() => void handleCacheSingleCore(wasmSlug)}
+                            className="min-h-[36px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-emerald-200 rounded-md whitespace-nowrap disabled:opacity-60"
+                          >
+                            <Lock className="w-3.5 h-3.5" />
+                            {busyCoreSlug === wasmSlug ? 'Caching...' : 'Lock Offline'}
+                          </button>
+                        )}
+                      </>
+                    ) : null}
 
                     {onOpenSystemPage && core.systemId !== 'DIAGNOSTIC' && (
                       <button
@@ -726,7 +857,7 @@ export function CoresAndBiosView({
               Surface, Storage &amp; Backup
             </h2>
             <p className="mt-0.5 text-xs text-slate-200">
-              Applied to the Phase 1 NES Core and Vector Pulse, plus safe JSON backup &amp; restore.
+              Applied to JSNES, all 12 Libretro WASM cores, and Vector Pulse, plus safe JSON backup &amp; restore.
             </p>
           </div>
 

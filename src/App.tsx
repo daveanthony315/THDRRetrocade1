@@ -1,13 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FolderPlus, Upload } from 'lucide-react';
+import {
+  ArrowLeft,
+  Cpu,
+  Download,
+  FolderPlus,
+  Gamepad2,
+  LayoutGrid,
+  Library,
+  Upload,
+} from 'lucide-react';
 import {
   ALL_SUPPORTED_EXTENSIONS,
   BiosEntry,
   GameEntry,
-  SYSTEM_BY_ID,
   SystemId,
 } from './domain/game';
-import { gameRepository, ImportOptions } from './data/gameRepository';
+import {
+  gameRepository,
+  ImportOptions,
+  normalizeGameTitleKey,
+} from './data/gameRepository';
 import {
   ControlBinding,
   ControllerProfile,
@@ -19,7 +31,14 @@ import {
   DisplayPreferences,
   loadDisplayPreferences,
   saveDisplayPreferences,
+  UNIQUE_WASM_CORE_SLUGS,
 } from './emulation/emulatorCore';
+import { precacheAllCoresOffline } from './emulation/libretroWasmRunner';
+import {
+  downloadEmuDeckItemForImport,
+  fetchEmuDeckArtworkDataUrl,
+  fetchEmuDeckCatalog,
+} from './data/emudeckHomebrew';
 import {
   APP_VERSION,
   ClassicArcadeStorage,
@@ -67,11 +86,6 @@ export default function App() {
   const [storageError, setStorageError] = useState<string | null>(null);
 
   const [activeSystemId, setActiveSystemId] = useState<SystemId>(SystemId.NES);
-  const [selectedSystemFilter, setSelectedSystemFilter] = useState<
-    SystemId | 'ALL'
-  >('ALL');
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
 
   const [controllerState, setControllerState] = useState<{
     profiles: ControllerProfile[];
@@ -107,8 +121,15 @@ export default function App() {
 
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [toast, setToast] = useState<ToastBanner | null>(null);
+  const [vaultLockProgress, setVaultLockProgress] = useState<{
+    done: number;
+    total: number;
+    label: string;
+  } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const autoHydrateAttemptedRef = useRef(false);
+  const artworkSyncAttemptedRef = useRef(false);
 
   const notify = useCallback(
     (message: string, tone: ToastBanner['tone'] = 'info') => {
@@ -141,7 +162,10 @@ export default function App() {
 
   useEffect(() => {
     void initAndroidChrome();
-    void refreshLibrary();
+    void (async () => {
+      await gameRepository.deduplicateGames().catch(() => 0);
+      await refreshLibrary();
+    })();
   }, [refreshLibrary]);
 
   const handleChangeBindings = useCallback((next: ControlBinding[]) => {
@@ -263,64 +287,34 @@ export default function App() {
       file: File,
       options?: ImportOptions,
     ): Promise<GameEntry | null> => {
-      const imported = await handleImportFiles([file], options);
-      if (imported.length > 0) {
-        return imported[0];
-      }
-      // If already installed offline (duplicate), resolve and return the existing GameEntry
-      const latest = await gameRepository.listGames();
-      const targetTitle = options?.customTitle?.trim().toLowerCase();
-      const targetName = file.name.trim().toLowerCase();
-      return (
-        latest.find(
-          (g) =>
-            (options?.systemOverride ? g.systemId === options.systemOverride : true) &&
-            (g.fileName.trim().toLowerCase() === targetName ||
-              (targetTitle && g.title.trim().toLowerCase() === targetTitle)),
-        ) ?? null
-      );
-    },
-    [handleImportFiles],
-  );
-
-  const handleCreateHomebrewSample = useCallback(
-    async (systemId: SystemId) => {
       try {
-        const created = await gameRepository.createSampleHomebrewRom(systemId);
+        const report = await gameRepository.importFiles([file], options);
         await refreshLibrary();
-        setActiveSystemId(systemId);
-        if (activeTab !== 'systems') {
-          setSelectedSystemFilter(systemId);
-          setActiveTab('library');
+        if (report.imported.length > 0) {
+          return report.imported[0];
         }
-        notify(
-          `Placed "${created.title}" (${SYSTEM_BY_ID[systemId].shortName}) on the shelf.`,
-          'success',
+        // If already installed offline (duplicate), resolve and return the existing GameEntry
+        const latest = await gameRepository.listGames();
+        const targetTitleKey = normalizeGameTitleKey(
+          options?.customTitle?.trim() || file.name,
+        );
+        const targetName = file.name.trim().toLowerCase();
+        return (
+          latest.find(
+            (g) =>
+              (options?.systemOverride ? g.systemId === options.systemOverride : true) &&
+              (g.fileName.trim().toLowerCase() === targetName ||
+                (targetTitleKey !== '' &&
+                  normalizeGameTitleKey(g.title || g.fileName) === targetTitleKey)),
+          ) ?? null
         );
       } catch {
-        notify(
-          'Could not write sample homebrew file to local storage.',
-          'warning',
-        );
+        notify('Unable to connect and prepare game for playback.', 'warning');
+        return null;
       }
     },
-    [activeTab, notify, refreshLibrary],
+    [notify, refreshLibrary],
   );
-
-  const handleStockSampleShelf = useCallback(async () => {
-    try {
-      await gameRepository.stockSampleHomebrewShelf();
-      await refreshLibrary();
-      setSelectedSystemFilter('ALL');
-      setActiveTab('library');
-      notify(
-        'Stocked 6 public-domain homebrew boxes across NES, SNES, Genesis, Game Boy, PlayStation, and Arcade.',
-        'success',
-      );
-    } catch {
-      notify('Could not stock sample shelf in local storage.', 'warning');
-    }
-  }, [notify, refreshLibrary]);
 
   const handleUpdateGame = useCallback(
     async (
@@ -336,6 +330,10 @@ export default function App() {
           | 'customCoverDataUrl'
           | 'lastSaveThumbnail'
           | 'lastSaveMeta'
+          | 'lockedOffline'
+          | 'sourceAttribution'
+          | 'licenseLabel'
+          | 'folderOrigin'
         >
       >,
     ) => {
@@ -344,6 +342,175 @@ export default function App() {
     },
     [refreshLibrary],
   );
+
+  const handleLockAllOfflineVault = useCallback(async () => {
+    if (vaultLockProgress) return;
+    try {
+      const catalog = await fetchEmuDeckCatalog(false);
+      const items = catalog.items;
+      const existing = await gameRepository.listGames();
+      const existingBySha = new Map(existing.map((g) => [g.sha256, g]));
+      const existingByKey = new Map(
+        existing.map((g) => [
+          `${g.systemId}::${g.fileName.trim().toLowerCase()}`,
+          g,
+        ]),
+      );
+
+      const totalSteps = items.length + UNIQUE_WASM_CORE_SLUGS.length;
+      let completed = 0;
+      let newlyInstalled = 0;
+      let lockedCount = 0;
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        setVaultLockProgress({
+          done: completed,
+          total: totalSteps,
+          label: item.title,
+        });
+
+        const match =
+          (item.sha256 ? existingBySha.get(item.sha256) : undefined) ??
+          existingByKey.get(
+            `${item.systemId}::${item.fileName.trim().toLowerCase()}`,
+          );
+
+        if (match) {
+          const needsCover = !match.customCoverDataUrl && Boolean(item.artworkPath || item.screenshotPath);
+          const needsMeta = !match.lockedOffline || !match.licenseLabel || !match.sourceAttribution;
+          if (needsMeta || needsCover) {
+            const coverDataUrl = needsCover
+              ? await fetchEmuDeckArtworkDataUrl(
+                  (item.artworkPath || item.screenshotPath)!,
+                )
+              : null;
+            await gameRepository.updateGame(match.id, {
+              lockedOffline: true,
+              licenseLabel: item.license || match.licenseLabel,
+              sourceAttribution: item.sourceAttribution || match.sourceAttribution,
+              folderOrigin: item.folder || match.folderOrigin,
+              ...(coverDataUrl ? { customCoverDataUrl: coverDataUrl } : {}),
+            });
+          }
+          lockedCount += 1;
+        } else {
+          try {
+            const { file, options } = await downloadEmuDeckItemForImport(item);
+            const report = await gameRepository.importFiles([file], options);
+            if (report.imported.length > 0) {
+              newlyInstalled += 1;
+              lockedCount += 1;
+            }
+          } catch {
+            // Continue remaining offline vault items
+          }
+        }
+
+        completed += 1;
+        if (completed % 18 === 0) {
+          await refreshLibrary();
+        }
+      }
+
+      try {
+        await precacheAllCoresOffline((coreDone, _coreTotal, slug) => {
+          setVaultLockProgress({
+            done: items.length + coreDone,
+            total: totalSteps,
+            label: `Core: ${slug}`,
+          });
+        });
+      } catch {
+        // Cache Storage may be restricted in private browsing; ROMs remain saved in IndexedDB
+      }
+
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem('classic_arcade_vault_autolocked_v1', '1');
+      }
+      await refreshLibrary();
+      notify(
+        newlyInstalled > 0
+          ? `Installed & locked ${newlyInstalled} offline ROMs (${lockedCount} total locked) and pre-cached all ${UNIQUE_WASM_CORE_SLUGS.length} WASM cores.`
+          : `All ${lockedCount} offline vault ROMs and ${UNIQUE_WASM_CORE_SLUGS.length} WASM cores are locked for offline play.`,
+        'success',
+      );
+    } catch {
+      notify(
+        'Could not complete offline vault lock while disconnected from the local server.',
+        'warning',
+      );
+    } finally {
+      setVaultLockProgress(null);
+    }
+  }, [notify, refreshLibrary, vaultLockProgress]);
+
+  // First-visit offline vault hydration: auto-lock all legal offline ROMs & WASM cores when shelf starts empty
+  useEffect(() => {
+    if (loading || autoHydrateAttemptedRef.current || vaultLockProgress) return;
+    autoHydrateAttemptedRef.current = true;
+    const alreadyRan =
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem('classic_arcade_vault_autolocked_v1') === '1';
+    if (!alreadyRan && games.length === 0) {
+      void handleLockAllOfflineVault();
+    }
+  }, [loading, games.length, vaultLockProgress, handleLockAllOfflineVault]);
+
+  // Silently backfill genuine original artwork onto any already-installed offline ROMs missing covers
+  useEffect(() => {
+    if (loading || artworkSyncAttemptedRef.current || games.length === 0) return;
+    const missingCoverGames = games.filter((g) => !g.customCoverDataUrl);
+    if (missingCoverGames.length === 0) {
+      artworkSyncAttemptedRef.current = true;
+      return;
+    }
+    artworkSyncAttemptedRef.current = true;
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const catalog = await fetchEmuDeckCatalog(false);
+        const bySha = new Map(
+          catalog.items
+            .filter((i) => i.sha256)
+            .map((i) => [i.sha256!, i]),
+        );
+        const byKey = new Map(
+          catalog.items.map((i) => [
+            `${i.systemId}::${i.fileName.trim().toLowerCase()}`,
+            i,
+          ]),
+        );
+
+        let updatedAny = false;
+        for (const game of missingCoverGames) {
+          if (cancelled) return;
+          const item =
+            bySha.get(game.sha256) ??
+            byKey.get(`${game.systemId}::${game.fileName.trim().toLowerCase()}`);
+          const artPath = item?.artworkPath || item?.screenshotPath;
+          if (!artPath) continue;
+          const dataUrl = await fetchEmuDeckArtworkDataUrl(artPath);
+          if (dataUrl && !cancelled) {
+            await gameRepository.updateGame(game.id, {
+              customCoverDataUrl: dataUrl,
+            });
+            updatedAny = true;
+          }
+        }
+        if (updatedAny && !cancelled) {
+          await refreshLibrary();
+        }
+      } catch {
+        // Offline — skip silent backfill gracefully
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, games, refreshLibrary]);
 
   const handleDeleteGame = useCallback(
     async (id: string) => {
@@ -543,6 +710,9 @@ export default function App() {
 
   const handleClearAllStorage = useCallback(async () => {
     await gameRepository.clearAllStorage();
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('classic_arcade_vault_autolocked_v1', '1');
+    }
     setInspectedGameId(null);
     await refreshLibrary();
     notify(
@@ -554,13 +724,6 @@ export default function App() {
   const inspectedGame = useMemo(
     () => games.find((g) => g.id === inspectedGameId) ?? null,
     [games, inspectedGameId],
-  );
-
-  const totalStorageBytes = useMemo(
-    () =>
-      games.reduce((acc, g) => acc + g.sizeBytes, 0) +
-      biosList.reduce((acc, b) => acc + b.sizeBytes, 0),
-    [games, biosList],
   );
 
   const triggerFilePicker = () => {
@@ -619,107 +782,50 @@ export default function App() {
         className="hidden"
       />
 
-      {/* Condensed Top Navigation Bar — Strict 3-Zone Contract */}
-      <header className="sticky top-0 z-30 bg-[#0A0F28]/74 backdrop-blur-md border-b border-amber-400/35 shadow-[0_4px_20px_rgba(4,6,18,0.55)]">
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-element brand wordmark */}
+      {/* Compact Mobile-Scaled Sticky Header (3-Column Symmetrical Bar) */}
+      <header className="sticky top-0 z-30 bg-[#0A0F28]/92 backdrop-blur-md border-b-2 border-[#FACC15] shadow-[0_4px_20px_rgba(4,6,18,0.65)]">
+        <div className="max-w-[460px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2">
+          <div className="flex items-center justify-start">
+            {activeTab !== 'library' ? (
+              <button
+                type="button"
+                onClick={() => setActiveTab('library')}
+                className="min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md whitespace-nowrap"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Home
+              </button>
+            ) : (
+              <PWAInstallButton compact />
+            )}
+          </div>
+
           <button
             type="button"
             onClick={() => setActiveTab('library')}
-            className="text-lg sm:text-xl font-bold tracking-wider text-amber-300 whitespace-nowrap shrink-0 hover:text-amber-200 transition-colors drop-shadow-[0_2px_0_rgba(9,13,34,0.95)]"
+            className="text-center text-sm sm:text-base font-bold tracking-wider text-amber-300 whitespace-nowrap hover:text-amber-200 transition-colors drop-shadow-[0_2px_0_rgba(9,13,34,0.95)]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Classic Arcade
           </button>
 
-          {/* Zone 2: 5 concise single-line text nav links */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-semibold"
-          >
-            {(
-              [
-                ['library', 'Library'],
-                ['systems', 'Systems'],
-                ['downloads', 'Downloads'],
-                ['controllers', 'Controllers'],
-                ['cores', 'Cores & BIOS'],
-              ] as const
-            ).map(([key, label]) => {
-              const active = activeTab === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    if (key === 'downloads') setDownloadsSubTab('emudeck');
-                    setActiveTab(key);
-                  }}
-                  className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-                    active
-                      ? 'text-amber-300 border-amber-400'
-                      : 'text-slate-100/85 border-transparent hover:text-amber-200'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: 1 Primary CTA */}
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center justify-end">
             <button
               type="button"
               onClick={triggerFilePicker}
-              className="retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[36px] retro-btn-gold inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-md whitespace-nowrap"
             >
               <FolderPlus className="w-3.5 h-3.5" />
-              Import ROMs
+              Import
             </button>
           </div>
         </div>
-
-        {/* Mobile navigation row — 5-column zero-scroll tap grid */}
-        <nav
-          aria-label="Mobile navigation"
-          className="md:hidden border-t border-white/[0.12] px-2 py-1.5 grid grid-cols-5 gap-1"
-        >
-          {(
-            [
-              ['library', 'Library'],
-              ['systems', 'Systems'],
-              ['downloads', 'Downloads'],
-              ['controllers', 'Controls'],
-              ['cores', 'Cores'],
-            ] as const
-          ).map(([key, label]) => {
-            const active = activeTab === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  if (key === 'downloads') setDownloadsSubTab('emudeck');
-                  setActiveTab(key);
-                }}
-                className={`min-h-[38px] px-1.5 py-1 text-[11px] font-semibold rounded text-center truncate transition-colors ${
-                  active
-                    ? 'text-[#090D22] bg-amber-400 font-bold'
-                    : 'text-slate-200 hover:text-amber-200'
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </nav>
       </header>
 
-      {/* Free-Format Wide Netflix-Style Canvas — Transparent Between Swimlanes & Cards */}
-      <main className="relative z-10 flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-8 py-4 sm:py-5">
+      {/* Mobile-Scaled Centered Content Viewport */}
+      <main className="relative z-10 flex-1 max-w-[460px] w-full mx-auto px-3 pt-3.5 pb-24">
         {storageError && (
-          <div className="mb-4 p-3 rounded-lg bg-rose-950/75 backdrop-blur-md border border-rose-500/40 text-xs text-rose-100">
+          <div className="mb-3 p-3 rounded-xl bg-rose-950/85 backdrop-blur-md border-2 border-[#FACC15] text-xs text-center text-rose-100">
             {storageError}
           </div>
         )}
@@ -728,41 +834,13 @@ export default function App() {
           <PocketCabinetShelf
             games={games}
             loading={loading}
-            bindings={bindings}
-            selectedSystemFilter={selectedSystemFilter}
-            onChangeSystemFilter={setSelectedSystemFilter}
-            favoritesOnly={favoritesOnly}
-            onToggleFavoritesOnly={() => setFavoritesOnly((prev) => !prev)}
-            searchQuery={searchQuery}
-            onChangeSearchQuery={setSearchQuery}
-            totalStorageBytes={totalStorageBytes}
-            githubRepoLabel={`${githubConfig.owner}/${githubConfig.repo}`}
-            onOpenGithubTab={() => {
-              setDownloadsSubTab('github');
-              setActiveTab('downloads');
-            }}
-            onOpenEmuDeckTab={() => {
-              setDownloadsSubTab('emudeck');
-              setActiveTab('downloads');
-            }}
-            onImportFilesClick={triggerFilePicker}
-            onImportRemoteFile={handleImportRemoteFile}
-            onStockSampleShelf={handleStockSampleShelf}
-            onLaunchDiagnosticStandalone={() =>
-              setActiveLaunch({ open: true, game: null })
-            }
-            onLaunchGame={handleLaunchGame}
-            onInspectGame={(id) => setInspectedGameId(id)}
-            onToggleFavorite={(game) =>
-              handleUpdateGame(game.id, { favorite: !game.favorite })
-            }
             onOpenSystemPage={(systemId) => {
               setActiveSystemId(systemId);
               setActiveTab('systems');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            modalActive={
-              Boolean(inspectedGame) || activeLaunch.open || installerOpen
-            }
+            onLockAllOfflineVault={handleLockAllOfflineVault}
+            vaultLockProgress={vaultLockProgress}
           />
         )}
 
@@ -770,6 +848,7 @@ export default function App() {
           <SystemCatalogView
             selectedSystemId={activeSystemId}
             onSelectSystem={setActiveSystemId}
+            onBackToSystems={() => setActiveTab('library')}
             games={games}
             biosList={biosList}
             onLaunchGame={handleLaunchGame}
@@ -781,7 +860,6 @@ export default function App() {
             onImportBios={handleImportBios}
             onDeleteBios={handleDeleteBios}
             onImportRemoteFile={handleImportRemoteFile}
-            onCreateHomebrewSample={handleCreateHomebrewSample}
             onLaunchDiagnosticCore={() =>
               setActiveLaunch({ open: true, game: null })
             }
@@ -817,6 +895,7 @@ export default function App() {
             onOpenSystemPage={(systemId) => {
               setActiveSystemId(systemId);
               setActiveTab('systems');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onExportManifest={handleExportManifest}
             onRestoreBackup={handleRestoreBackup}
@@ -833,25 +912,53 @@ export default function App() {
             onImportRemoteFile={handleImportRemoteFile}
             onLaunchGame={handleLaunchGame}
             onExportManifest={handleExportManifest}
+            onLockAllOfflineVault={handleLockAllOfflineVault}
+            vaultLockProgress={vaultLockProgress}
             onOpenSettings={() => setActiveTab('cores')}
           />
         )}
       </main>
 
-      {/* Compact Translucent Footer */}
-      <footer className="relative z-10 border-t border-amber-400/20 bg-[#090D22]/62 backdrop-blur-md mt-4">
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300">
-          <div className="flex items-center gap-3">
-            <span className="font-medium text-amber-200/90">
-              Classic Arcade · Offline Retro Shelf
-            </span>
-            <PWAInstallButton compact />
-          </div>
-          <span className="text-slate-300/85">
-            No copyrighted ROMs, BIOS dumps, or third-party cores bundled.
-          </span>
+      {/* Fixed Mobile Bottom Tab Navigation Bar — Tap-Only Navigation */}
+      <nav
+        aria-label="Primary navigation"
+        className="fixed bottom-0 inset-x-0 z-30 bg-[#0A0F28]/96 backdrop-blur-md border-t-2 border-[#FACC15] shadow-[0_-6px_24px_rgba(4,6,18,0.8)]"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      >
+        <div className="max-w-[460px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1">
+          {(
+            [
+              ['library', 'Systems', LayoutGrid],
+              ['systems', 'Titles', Library],
+              ['downloads', 'Vault', Download],
+              ['controllers', 'Controls', Gamepad2],
+              ['cores', 'Cores', Cpu],
+            ] as const
+          ).map(([key, label, Icon]) => {
+            const active = activeTab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  if (key === 'downloads') setDownloadsSubTab('emudeck');
+                  setActiveTab(key);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                aria-current={active ? 'page' : undefined}
+                className={`min-h-[46px] px-1 py-1 rounded-lg flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors ${
+                  active
+                    ? 'bg-[#FACC15] text-[#090D22]'
+                    : 'text-slate-200 hover:text-amber-200'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="leading-none truncate">{label}</span>
+              </button>
+            );
+          })}
         </div>
-      </footer>
+      </nav>
 
       {/* Offline Connectivity Banner */}
       <OfflineIndicator />
@@ -871,17 +978,17 @@ export default function App() {
         </div>
       )}
 
-      {/* Toast Notification */}
+      {/* Toast Notification — Centered Mobile Position Above Bottom Bar */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-4 right-4 z-50 max-w-md px-4 py-2.5 rounded-lg border backdrop-blur-md text-xs font-medium shadow-xl ${
+          className={`fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-[436px] px-4 py-2.5 rounded-xl border-2 border-[#FACC15] backdrop-blur-md text-xs font-medium text-center shadow-xl ${
             toast.tone === 'success'
-              ? 'bg-[#0C261D]/88 border-emerald-400/50 text-emerald-100'
+              ? 'bg-[#0C261D]/95 text-emerald-100'
               : toast.tone === 'warning'
-                ? 'bg-[#2B1D0B]/88 border-amber-400/55 text-amber-100'
-                : 'bg-[#10193B]/88 border-sky-400/50 text-slate-100'
+                ? 'bg-[#2B1D0B]/95 text-amber-100'
+                : 'bg-[#10193B]/95 text-slate-100'
           }`}
         >
           {toast.message}

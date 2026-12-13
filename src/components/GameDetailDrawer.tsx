@@ -3,9 +3,11 @@ import {
   Check,
   Copy,
   ImagePlus,
+  Lock,
   Play,
   Star,
   Trash2,
+  Unlock,
   X,
 } from 'lucide-react';
 import {
@@ -22,7 +24,10 @@ interface GameDetailDrawerProps {
   onUpdateGame: (
     id: string,
     patch: Partial<
-      Pick<GameEntry, 'title' | 'favorite' | 'notes' | 'customCoverDataUrl'>
+      Pick<
+        GameEntry,
+        'title' | 'favorite' | 'notes' | 'customCoverDataUrl' | 'lockedOffline'
+      >
     >,
   ) => Promise<void>;
   onDeleteGame: (id: string) => Promise<void>;
@@ -133,41 +138,46 @@ export function GameDetailDrawer({
       onClick={onClose}
     >
       <aside
-        className="w-full max-w-md bg-[#0A0F28]/86 backdrop-blur-xl border-l border-amber-400/30 h-full flex flex-col justify-between overflow-y-auto retro-scrollbar"
+        className="w-full max-w-[460px] bg-[#0A0F28]/96 backdrop-blur-xl border-l-2 border-[#FACC15] h-full flex flex-col justify-between overflow-y-auto retro-scrollbar"
         onClick={(e) => e.stopPropagation()}
         aria-label="Game details"
       >
         <div>
-          <div className="relative h-40 w-full overflow-hidden bg-[#090D22]">
-            <img
-              src={
-                game.customCoverDataUrl ||
-                '/assets/aistudio/Gemini_Generated_Image_kbbz5ekbbz5ekbbz_3226272a.jpeg'
-              }
-              alt={game.title}
-              referrerPolicy="no-referrer"
-              className={`w-full h-full object-cover ${
-                game.customCoverDataUrl ? '' : 'pixel-art'
-              }`}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0F28] via-[#0A0F28]/45 to-black/25" />
+          <div className="relative h-48 w-full overflow-hidden bg-[#070B1E] border-b-2 border-[#FACC15]/40 flex items-center justify-center p-4">
+            {game.customCoverDataUrl ? (
+              <img
+                src={game.customCoverDataUrl}
+                alt={game.title}
+                referrerPolicy="no-referrer"
+                className="max-h-full max-w-full object-contain"
+              />
+            ) : (
+              <div className="text-center space-y-1 px-6">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
+                  {system.shortName} · {game.extension.replace('.', '').toUpperCase()}
+                </div>
+                <div className="text-base font-bold text-white leading-snug">
+                  {game.title}
+                </div>
+              </div>
+            )}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close details"
-              className="absolute top-3 right-3 p-1.5 rounded-lg bg-[#090D22]/75 border border-white/15 text-slate-100 hover:text-amber-300 transition-colors"
+              className="absolute top-3 right-3 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-[#090D22]/85 border-2 border-[#FACC15] text-amber-300 hover:text-white transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
-            <div className="absolute bottom-3 left-5 right-5">
-              <div className="text-xs font-mono text-amber-300">
-                {system.fullName} · {game.extension} ·{' '}
-                {formatPlayTime(game.playTimeSeconds ?? 0)}
-              </div>
-              <h2 className="mt-0.5 text-xl font-bold text-white truncate">
-                {game.title}
-              </h2>
+          </div>
+          <div className="px-5 pt-4 text-center space-y-1">
+            <div className="text-[11px] font-mono text-amber-300">
+              {system.fullName} · {game.extension} ·{' '}
+              {formatPlayTime(game.playTimeSeconds ?? 0)}
             </div>
+            <h2 className="text-xl font-bold text-white leading-snug">
+              {game.title}
+            </h2>
           </div>
 
           <div className="p-5 space-y-5">
@@ -179,9 +189,36 @@ export function GameDetailDrawer({
                 className="retro-btn-gold flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-md transition-colors whitespace-nowrap"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
-                {game.isDiagnosticHomebrew
-                  ? 'Launch Diagnostic Core'
-                  : 'Launch Title'}
+                Play
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  void onUpdateGame(game.id, {
+                    lockedOffline: !game.lockedOffline,
+                  })
+                }
+                aria-label={
+                  game.lockedOffline
+                    ? 'Unlock offline ROM'
+                    : 'Lock ROM offline'
+                }
+                title={
+                  game.lockedOffline
+                    ? 'Locked in offline vault (click to unlock)'
+                    : 'Lock ROM in offline storage'
+                }
+                className={`p-2 rounded-md border transition-colors ${
+                  game.lockedOffline
+                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                    : 'retro-btn-cobalt text-slate-200 hover:text-emerald-200'
+                }`}
+              >
+                {game.lockedOffline ? (
+                  <Lock className="w-4 h-4" />
+                ) : (
+                  <Unlock className="w-4 h-4" />
+                )}
               </button>
               <button
                 type="button"
@@ -277,6 +314,32 @@ export function GameDetailDrawer({
                 </span>
               </div>
               <div className="flex justify-between gap-4">
+                <span className="text-slate-400">Offline Status</span>
+                <span
+                  className={`font-semibold text-right ${
+                    game.lockedOffline ? 'text-emerald-300' : 'text-slate-200'
+                  }`}
+                >
+                  {game.lockedOffline ? 'Locked Offline' : 'Stored Locally'}
+                </span>
+              </div>
+              {game.licenseLabel && (
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-400">License</span>
+                  <span className="text-slate-200 text-right max-w-[240px]">
+                    {game.licenseLabel}
+                  </span>
+                </div>
+              )}
+              {game.sourceAttribution && (
+                <div className="flex justify-between gap-4">
+                  <span className="text-slate-400">Source</span>
+                  <span className="text-slate-300 text-right max-w-[240px]">
+                    {game.sourceAttribution}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between gap-4">
                 <span className="text-slate-400">Imported</span>
                 <span className="text-slate-200 tabular-nums">
                   {formatDateShort(game.importedAt)}
@@ -357,17 +420,30 @@ export function GameDetailDrawer({
         </div>
 
         <div className="p-6 border-t border-white/[0.08] bg-[#0D1119]">
-          <button
-            type="button"
-            onClick={async () => {
-              await onDeleteGame(game.id);
-              onClose();
-            }}
-            className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-sm font-medium text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg transition-colors"
-          >
-            <Trash2 className="w-4 h-4" />
-            Remove from Offline Storage
-          </button>
+          {game.lockedOffline ? (
+            <button
+              type="button"
+              onClick={() =>
+                void onUpdateGame(game.id, { lockedOffline: false })
+              }
+              className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-sm font-medium text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 rounded-lg transition-colors"
+            >
+              <Unlock className="w-4 h-4" />
+              Locked Offline — Click to Unlock
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={async () => {
+                await onDeleteGame(game.id);
+                onClose();
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-sm font-medium text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+              Remove from Offline Storage
+            </button>
+          )}
         </div>
       </aside>
     </div>

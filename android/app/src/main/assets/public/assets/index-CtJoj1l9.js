@@ -1,5 +1,5 @@
 // \0rolldown/runtime.js
-var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
+var __commonJSMin$1 = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
 // \0vite/modulepreload-polyfill.js
 (function polyfill() {
 	const relList = document.createElement("link").relList;
@@ -40,7 +40,7 @@ var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).expor
 * This source code is licensed under the MIT license found in the
 * LICENSE file in the root directory of this source tree.
 */
-var require_scheduler_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_scheduler_production = /* @__PURE__ */ __commonJSMin$1(((exports) => {
 	function push(heap, node) {
 		var index = heap.length;
 		heap.push(node);
@@ -285,7 +285,7 @@ var require_scheduler_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 }));
 // node_modules/scheduler/index.js
-var require_scheduler = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+var require_scheduler = /* @__PURE__ */ __commonJSMin$1(((exports, module) => {
 	module.exports = require_scheduler_production();
 }));
 // node_modules/react/cjs/react.production.js
@@ -298,7 +298,7 @@ var require_scheduler = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 * This source code is licensed under the MIT license found in the
 * LICENSE file in the root directory of this source tree.
 */
-var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_react_production = /* @__PURE__ */ __commonJSMin$1(((exports) => {
 	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
 	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
 	var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
@@ -675,7 +675,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.version = "19.3.1";
 }));
 // node_modules/react/index.js
-var require_react = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+var require_react = /* @__PURE__ */ __commonJSMin$1(((exports, module) => {
 	module.exports = require_react_production();
 }));
 // node_modules/react-dom/cjs/react-dom.production.js
@@ -688,7 +688,7 @@ var require_react = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 * This source code is licensed under the MIT license found in the
 * LICENSE file in the root directory of this source tree.
 */
-var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_react_dom_production = /* @__PURE__ */ __commonJSMin$1(((exports) => {
 	var React = require_react();
 	function formatProdErrorMessage(code) {
 		var url = "https://react.dev/errors/" + code;
@@ -831,7 +831,7 @@ var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.version = "19.3.1";
 }));
 // node_modules/react-dom/index.js
-var require_react_dom = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+var require_react_dom = /* @__PURE__ */ __commonJSMin$1(((exports, module) => {
 	function checkDCE() {
 		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
 		try {
@@ -853,7 +853,7 @@ var require_react_dom = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 * This source code is licensed under the MIT license found in the
 * LICENSE file in the root directory of this source tree.
 */
-var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin$1(((exports) => {
 	var Scheduler = require_scheduler();
 	var React = require_react();
 	var ReactDOM = require_react_dom();
@@ -11410,7 +11410,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	};
 }));
 // \0vite/preload-helper.js
-var import_client = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+var import_client = (/* @__PURE__ */ __commonJSMin$1(((exports, module) => {
 	function checkDCE() {
 		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
 		try {
@@ -11727,39 +11727,6 @@ var ArrowRight = createLucideIcon("arrow-right", [["path", {
 	d: "m12 5 7 7-7 7",
 	key: "xquz4c"
 }]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var BookOpen = createLucideIcon("book-open", [["path", {
-	d: "M12 7v14",
-	key: "1akyts"
-}], ["path", {
-	d: "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
-	key: "ruj8y"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Box = createLucideIcon("box", [
-	["path", {
-		d: "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z",
-		key: "hh9hay"
-	}],
-	["path", {
-		d: "m3.3 7 8.7 5 8.7-5",
-		key: "g66t2b"
-	}],
-	["path", {
-		d: "M12 22V12",
-		key: "d0xqtd"
-	}]
-]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12318,18 +12285,62 @@ var Keyboard = createLucideIcon("keyboard", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Layers = createLucideIcon("layers", [
+var LayoutGrid = createLucideIcon("layout-grid", [
+	["rect", {
+		width: "7",
+		height: "7",
+		x: "3",
+		y: "3",
+		rx: "1",
+		key: "1g98yp"
+	}],
+	["rect", {
+		width: "7",
+		height: "7",
+		x: "14",
+		y: "3",
+		rx: "1",
+		key: "6d4xhi"
+	}],
+	["rect", {
+		width: "7",
+		height: "7",
+		x: "14",
+		y: "14",
+		rx: "1",
+		key: "nxv5o0"
+	}],
+	["rect", {
+		width: "7",
+		height: "7",
+		x: "3",
+		y: "14",
+		rx: "1",
+		key: "1bb6yr"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Library = createLucideIcon("library", [
 	["path", {
-		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
-		key: "zw3jo"
+		d: "m16 6 4 14",
+		key: "ji33uf"
 	}],
 	["path", {
-		d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
-		key: "1wduqc"
+		d: "M12 6v14",
+		key: "1n7gus"
 	}],
 	["path", {
-		d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
-		key: "kqbvx6"
+		d: "M8 8v12",
+		key: "1gg7y9"
+	}],
+	["path", {
+		d: "M4 4v16",
+		key: "6qkkli"
 	}]
 ]);
 /**
@@ -12396,6 +12407,42 @@ var List = createLucideIcon("list", [
 var LoaderCircle = createLucideIcon("loader-circle", [["path", {
 	d: "M21 12a9 9 0 1 1-6.219-8.56",
 	key: "13zald"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var LockOpen = createLucideIcon("lock-open", [["rect", {
+	width: "18",
+	height: "11",
+	x: "3",
+	y: "11",
+	rx: "2",
+	ry: "2",
+	key: "1w4ew1"
+}], ["path", {
+	d: "M7 11V7a5 5 0 0 1 9.9-1",
+	key: "1mm8w8"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Lock = createLucideIcon("lock", [["rect", {
+	width: "18",
+	height: "11",
+	x: "3",
+	y: "11",
+	rx: "2",
+	ry: "2",
+	key: "1w4ew1"
+}], ["path", {
+	d: "M7 11V7a5 5 0 0 1 10 0v4",
+	key: "fwvmzm"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12477,19 +12524,6 @@ var RotateCcw = createLucideIcon("rotate-ccw", [["path", {
 }], ["path", {
 	d: "M3 3v5h5",
 	key: "1xhq8a"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var RotateCw = createLucideIcon("rotate-cw", [["path", {
-	d: "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8",
-	key: "1p45f6"
-}], ["path", {
-	d: "M21 3v5h-5",
-	key: "1q7to0"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -12831,15 +12865,54 @@ var X = createLucideIcon("x", [["path", {
 var SystemId = /* @__PURE__ */ function(SystemId) {
 	SystemId["NES"] = "NES";
 	SystemId["SNES"] = "SNES";
+	SystemId["GB"] = "GB";
+	SystemId["GBC"] = "GBC";
+	SystemId["GBA"] = "GBA";
 	SystemId["GENESIS"] = "GENESIS";
-	SystemId["GAMEBOY"] = "GAMEBOY";
-	SystemId["PLAYSTATION"] = "PLAYSTATION";
+	SystemId["GAMEGEAR"] = "GAMEGEAR";
+	SystemId["ATARI2600"] = "ATARI2600";
+	SystemId["ATARI5200"] = "ATARI5200";
+	SystemId["ATARI7800"] = "ATARI7800";
+	SystemId["ATARILYNX"] = "ATARILYNX";
 	SystemId["ARCADE"] = "ARCADE";
+	SystemId["MAME"] = "MAME";
+	SystemId["FBNEO"] = "FBNEO";
+	SystemId["CPS1"] = "CPS1";
+	SystemId["CPS2"] = "CPS2";
+	SystemId["CPS3"] = "CPS3";
+	SystemId["AMSTRADCPC"] = "AMSTRADCPC";
+	SystemId["NGPC"] = "NGPC";
+	SystemId["PCENGINE"] = "PCENGINE";
+	SystemId["PLAYSTATION"] = "PLAYSTATION";
 	return SystemId;
 }({});
+var SYSTEM_FAMILIES = [
+	{
+		id: "nintendo",
+		label: "Nintendo"
+	},
+	{
+		id: "sega",
+		label: "Sega"
+	},
+	{
+		id: "arcade",
+		label: "Arcade & Capcom"
+	},
+	{
+		id: "atari",
+		label: "Atari"
+	},
+	{
+		id: "classic",
+		label: "Classic & 32-Bit"
+	}
+];
+var GOLDEN_OUTLINE_HEX = "#FACC15";
 var SYSTEM_CATALOG = [
 	{
 		id: "NES",
+		family: "nintendo",
 		shortName: "NES",
 		fullName: "Nintendo Entertainment System",
 		manufacturer: "Nintendo",
@@ -12850,15 +12923,22 @@ var SYSTEM_CATALOG = [
 			".unf",
 			".fds"
 		],
+		folderAliases: [
+			"nes",
+			"nesh",
+			"famicom",
+			"fc"
+		],
 		biosRequired: false,
-		recommendedCore: "FCEUmm / Mesen",
-		coreLicense: "GPLv2 / GPLv3",
-		imagePath: "/src/assets/images/system_nes_hardware_1797017682266.jpg",
-		accentHex: "#EF4444",
-		summary: "Cartridge-based 8-bit home console supporting iNES and UNIF ROM images."
+		recommendedCore: "JSNES (Built-in Offline) / FCEUmm",
+		coreLicense: "Apache-2.0 / GPLv2",
+		imagePath: "/assets/systems/nes.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Cartridge-based 8-bit home console supporting iNES, NES Hacks (nesh), and UNIF ROM images."
 	},
 	{
 		id: "SNES",
+		family: "nintendo",
 		shortName: "SNES",
 		fullName: "Super Nintendo Entertainment System",
 		manufacturer: "Nintendo",
@@ -12870,15 +12950,77 @@ var SYSTEM_CATALOG = [
 			".fig",
 			".swc"
 		],
+		folderAliases: [
+			"snes",
+			"sfc",
+			"superfamicom",
+			"snesh"
+		],
 		biosRequired: false,
-		recommendedCore: "Snes9x / bsnes",
-		coreLicense: "Non-Commercial / GPLv3",
-		imagePath: "/src/assets/images/system_snes_hardware_1797017684583.jpg",
-		accentHex: "#38BDF8",
-		summary: "16-bit Mode 7 and custom co-processor cartridge system with LoROM and HiROM support."
+		recommendedCore: "Snes9x (Libretro WASM)",
+		coreLicense: "Non-Commercial Open Source",
+		imagePath: "/assets/systems/snes.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "16-bit Mode 7 and co-processor cartridge console with LoROM and HiROM support."
+	},
+	{
+		id: "GB",
+		family: "nintendo",
+		shortName: "Game Boy",
+		fullName: "Nintendo Game Boy (DMG)",
+		manufacturer: "Nintendo",
+		releaseYear: 1989,
+		architecture: "8-bit Sharp LR35902",
+		extensions: [".gb"],
+		folderAliases: [
+			"gb",
+			"gameboy",
+			"dmg"
+		],
+		biosRequired: false,
+		recommendedCore: "Gambatte (Libretro WASM)",
+		coreLicense: "GPLv2",
+		imagePath: "/assets/systems/gb.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Original monochrome portable cartridge handheld with battery-backed SRAM saves."
+	},
+	{
+		id: "GBC",
+		family: "nintendo",
+		shortName: "GB Color",
+		fullName: "Nintendo Game Boy Color",
+		manufacturer: "Nintendo",
+		releaseYear: 1998,
+		architecture: "8-bit Sharp LR35902 (Double-Speed)",
+		extensions: [".gbc"],
+		folderAliases: ["gbc", "gameboycolor"],
+		biosRequired: false,
+		recommendedCore: "Gambatte (Libretro WASM)",
+		coreLicense: "GPLv2",
+		imagePath: "/assets/systems/gbc.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Color-palette portable Nintendo handheld with backward compatibility for DMG cartridges."
+	},
+	{
+		id: "GBA",
+		family: "nintendo",
+		shortName: "GBA",
+		fullName: "Nintendo Game Boy Advance",
+		manufacturer: "Nintendo",
+		releaseYear: 2001,
+		architecture: "32-bit ARM7TDMI",
+		extensions: [".gba"],
+		folderAliases: ["gba", "gameboyadvance"],
+		biosRequired: false,
+		recommendedCore: "mGBA (Libretro WASM)",
+		coreLicense: "MPL-2.0",
+		imagePath: "/assets/systems/gba.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "32-bit widescreen portable Nintendo handheld with rich sprite scaling and rotation."
 	},
 	{
 		id: "GENESIS",
+		family: "sega",
 		shortName: "Genesis",
 		fullName: "Sega Genesis / Mega Drive",
 		manufacturer: "Sega",
@@ -12889,38 +13031,338 @@ var SYSTEM_CATALOG = [
 			".gen",
 			".smd",
 			".sms",
-			".gg"
+			".bin"
+		],
+		folderAliases: [
+			"genesis",
+			"megadrive",
+			"md",
+			"mastersystem",
+			"sms"
 		],
 		biosRequired: false,
-		recommendedCore: "Genesis Plus GX",
+		recommendedCore: "Genesis Plus GX (Libretro WASM)",
 		coreLicense: "Custom Open Source (Non-Commercial)",
-		imagePath: "/src/assets/images/system_genesis_hardware_1797017683984.jpg",
-		accentHex: "#F59E0B",
-		summary: "Sega Genesis / Mega Drive, Master System, and Game Gear cartridges with FM synthesis audio."
+		imagePath: "/assets/systems/genesis.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Sega Genesis / Mega Drive (and Master System) cartridges with YM2612 FM audio."
 	},
 	{
-		id: "GAMEBOY",
-		shortName: "Game Boy",
-		fullName: "Game Boy / Color / Advance",
-		manufacturer: "Nintendo",
-		releaseYear: 1989,
-		architecture: "8-bit Sharp LR35902 / 32-bit ARM7",
+		id: "GAMEGEAR",
+		family: "sega",
+		shortName: "Game Gear",
+		fullName: "Sega Game Gear",
+		manufacturer: "Sega",
+		releaseYear: 1990,
+		architecture: "8-bit Zilog Z80 (4096-Color Palette)",
+		extensions: [".gg"],
+		folderAliases: ["gamegear", "gg"],
+		biosRequired: false,
+		recommendedCore: "Genesis Plus GX (Libretro WASM)",
+		coreLicense: "Custom Open Source (Non-Commercial)",
+		imagePath: "/assets/systems/gamegear.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Backlit color portable Sega handheld running .gg cartridges via Genesis Plus GX."
+	},
+	{
+		id: "ARCADE",
+		family: "arcade",
+		shortName: "Arcade",
+		fullName: "Arcade Multi-Board",
+		manufacturer: "Multi-Vendor Coin-Op",
+		releaseYear: 1978,
+		architecture: "Multi-Board Discrete & Custom SoC",
 		extensions: [
-			".gb",
-			".gbc",
-			".gba"
+			".zip",
+			".7z",
+			".chd"
+		],
+		folderAliases: ["arcade", "coinop"],
+		biosRequired: false,
+		biosNote: "Keep arcade .zip romsets zipped—never extract chip dumps. Some boards need matching parent or BIOS ZIPs.",
+		recommendedCore: "FinalBurn Neo (Libretro WASM)",
+		coreLicense: "FBNeo Non-Commercial License",
+		imagePath: "/assets/systems/arcade.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "General classic coin-op arcade archives routed to FinalBurn Neo for multi-board play."
+	},
+	{
+		id: "MAME",
+		family: "arcade",
+		shortName: "MAME",
+		fullName: "MAME 2003-Plus Arcade",
+		manufacturer: "MAME Preservation Project",
+		releaseYear: 1977,
+		architecture: "Multi-CPU Coin-Op Preservation",
+		extensions: [
+			".zip",
+			".7z",
+			".chd"
+		],
+		folderAliases: [
+			"mame",
+			"mame2003",
+			"mame2003plus",
+			"mame-libretro"
 		],
 		biosRequired: false,
-		recommendedCore: "Gambatte / mGBA",
-		coreLicense: "GPLv2 / MPL-2.0",
-		imagePath: "/src/assets/images/system_gameboy_hardware_1797017685224.jpg",
-		accentHex: "#10B981",
-		summary: "Portable monochrome, color, and 32-bit handheld cartridges with battery SRAM saves."
+		biosNote: "Keep MAME romset .zip archives intact. Includes official free non-commercial MAMEdev ROMs ready offline.",
+		recommendedCore: "MAME 2003-Plus (Libretro WASM)",
+		coreLicense: "MAME / GPLv2",
+		imagePath: "/assets/systems/mame.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Classic MAME arcade romset shelf paired with the live MAME 2003-Plus WebAssembly core."
+	},
+	{
+		id: "FBNEO",
+		family: "arcade",
+		shortName: "FBNeo",
+		fullName: "FinalBurn Neo Arcade",
+		manufacturer: "FinalBurn Neo Team",
+		releaseYear: 1986,
+		architecture: "High-Speed 16/32-Bit Arcade SoC",
+		extensions: [".zip", ".7z"],
+		folderAliases: [
+			"fbneo",
+			"fba",
+			"fbalpha",
+			"neogeo"
+		],
+		biosRequired: false,
+		biosNote: "Keep FBNeo .zip archives zipped. Neo Geo games require a user-supplied neogeo.zip BIOS in the same folder.",
+		recommendedCore: "FinalBurn Neo (Libretro WASM)",
+		coreLicense: "FBNeo Non-Commercial License",
+		imagePath: "/assets/systems/fbneo.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Dedicated FinalBurn Neo shelf for Neo Geo, Cave, Toaplan, Sega System 16, and Konami coin-op sets."
+	},
+	{
+		id: "CPS1",
+		family: "arcade",
+		shortName: "CPS-1",
+		fullName: "Capcom Play System 1",
+		manufacturer: "Capcom",
+		releaseYear: 1988,
+		architecture: "Motorola 68000 + Z80 + YM2151",
+		extensions: [".zip"],
+		folderAliases: ["cps1", "cps-1"],
+		biosRequired: false,
+		biosNote: "Keep CPS-1 romsets zipped as standard FBAlpha / FBNeo .zip archives.",
+		recommendedCore: "FBAlpha 2012 CPS-1 (Libretro WASM)",
+		coreLicense: "FBAlpha Non-Commercial License",
+		imagePath: "/assets/systems/cps1.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Capcom first-generation arcade board optimized for lightweight, instant CPS-1 WebAssembly playback."
+	},
+	{
+		id: "CPS2",
+		family: "arcade",
+		shortName: "CPS-2",
+		fullName: "Capcom Play System 2",
+		manufacturer: "Capcom",
+		releaseYear: 1993,
+		architecture: "Motorola 68000 + QSound DSP",
+		extensions: [".zip"],
+		folderAliases: ["cps2", "cps-2"],
+		biosRequired: false,
+		biosNote: "Keep CPS-2 romsets zipped with matching parent/clone sets.",
+		recommendedCore: "FBAlpha 2012 CPS-2 (Libretro WASM)",
+		coreLicense: "FBAlpha Non-Commercial License",
+		imagePath: "/assets/systems/cps2.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Capcom QSound arcade system board with dedicated CPS-2 WebAssembly acceleration."
+	},
+	{
+		id: "CPS3",
+		family: "arcade",
+		shortName: "CPS-3",
+		fullName: "Capcom Play System 3",
+		manufacturer: "Capcom",
+		releaseYear: 1996,
+		architecture: "32-bit Hitachi SH-2 + CD-ROM/SIMM",
+		extensions: [".zip", ".chd"],
+		folderAliases: ["cps3", "cps-3"],
+		biosRequired: false,
+		biosNote: "Keep CPS-3 .zip sets intact; runs on FinalBurn Neo WebAssembly core.",
+		recommendedCore: "FinalBurn Neo (Libretro WASM)",
+		coreLicense: "FBNeo Non-Commercial License",
+		imagePath: "/assets/systems/cps3.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Capcom 32-bit SH-2 sprite powerhouse routed directly to the FinalBurn Neo CPS-3 driver."
+	},
+	{
+		id: "ATARI2600",
+		family: "atari",
+		shortName: "Atari 2600",
+		fullName: "Atari 2600 VCS",
+		manufacturer: "Atari",
+		releaseYear: 1977,
+		architecture: "8-bit MOS 6507 + TIA",
+		extensions: [".a26", ".2600"],
+		folderAliases: [
+			"atari2600",
+			"a2600",
+			"vcs",
+			"2600"
+		],
+		biosRequired: false,
+		recommendedCore: "Stella 2014 (Pending WASM Bundle)",
+		coreLicense: "GPLv2",
+		imagePath: "/assets/systems/atari2600.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Classic woodgrain VCS cartridge shelf supporting .a26/.2600 imports and subfolder auto-routing."
+	},
+	{
+		id: "ATARI5200",
+		family: "atari",
+		shortName: "Atari 5200",
+		fullName: "Atari 5200 SuperSystem",
+		manufacturer: "Atari",
+		releaseYear: 1982,
+		architecture: "8-bit MOS 6502C + ANTIC/GTIA",
+		extensions: [
+			".a52",
+			".5200",
+			".car"
+		],
+		folderAliases: [
+			"atari5200",
+			"a5200",
+			"5200"
+		],
+		biosRequired: true,
+		biosNote: "Requires a user-supplied 5200.rom BIOS once a native or WASM core is installed.",
+		recommendedCore: "a5200 / Atari800 (Pending WASM Bundle)",
+		coreLicense: "GPLv2",
+		imagePath: "/assets/systems/atari5200.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Atari 5200 SuperSystem cartridge shelf with .a52/.car header checks and subfolder auto-routing."
+	},
+	{
+		id: "ATARI7800",
+		family: "atari",
+		shortName: "Atari 7800",
+		fullName: "Atari 7800 ProSystem",
+		manufacturer: "Atari",
+		releaseYear: 1986,
+		architecture: "8-bit SALLY 6502C + MARIA",
+		extensions: [".a78", ".7800"],
+		folderAliases: [
+			"atari7800",
+			"arari7800",
+			"a7800",
+			"7800"
+		],
+		biosRequired: false,
+		recommendedCore: "ProSystem (Pending WASM Bundle)",
+		coreLicense: "GPLv2",
+		imagePath: "/assets/systems/atari7800.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Atari 7800 ProSystem shelf supporting .a78 header verification and both atari7800/arari7800 folder keys."
+	},
+	{
+		id: "ATARILYNX",
+		family: "atari",
+		shortName: "Atari Lynx",
+		fullName: "Atari Lynx",
+		manufacturer: "Atari",
+		releaseYear: 1989,
+		architecture: "16-bit Mikey + Suzy Custom CMOS",
+		extensions: [
+			".lnx",
+			".lyx",
+			".o"
+		],
+		folderAliases: ["atarilynx", "lynx"],
+		biosRequired: false,
+		biosNote: "Supports optional user-supplied lynxboot.img BIOS if required by specific ROM dumps.",
+		recommendedCore: "Handy (Libretro WASM)",
+		coreLicense: "Zlib",
+		imagePath: "/assets/systems/atarilynx.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "Color backlit 16-bit Atari handheld with live Handy WebAssembly playback for .lnx cartridges."
+	},
+	{
+		id: "AMSTRADCPC",
+		family: "classic",
+		shortName: "Amstrad CPC",
+		fullName: "Amstrad CPC 464 / 6128",
+		manufacturer: "Amstrad",
+		releaseYear: 1984,
+		architecture: "8-bit Zilog Z80A + AY-3-8912",
+		extensions: [
+			".dsk",
+			".cdt",
+			".sna",
+			".cpr"
+		],
+		folderAliases: [
+			"amstradcpc",
+			"cpc",
+			"amstrad"
+		],
+		biosRequired: false,
+		recommendedCore: "Caprice32 (Pending WASM Bundle)",
+		coreLicense: "GPLv2",
+		imagePath: "/assets/systems/amstradcpc.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "European 8-bit home computer shelf validating .dsk, .cdt, .sna, and .cpr images."
+	},
+	{
+		id: "NGPC",
+		family: "classic",
+		shortName: "NGP Color",
+		fullName: "Neo Geo Pocket / Color",
+		manufacturer: "SNK",
+		releaseYear: 1998,
+		architecture: "16-bit Toshiba TLCS-900H + Z80",
+		extensions: [
+			".ngc",
+			".ngp",
+			".npc"
+		],
+		folderAliases: [
+			"ngpc",
+			"ngp",
+			"neogeopocket",
+			"neogeopocketcolor"
+		],
+		biosRequired: false,
+		recommendedCore: "Beetle NeoPop (Libretro WASM)",
+		coreLicense: "GPLv2",
+		imagePath: "/assets/systems/ngpc.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "SNK micro-switched color handheld running .ngc and .ngp ROMs on Beetle NeoPop WebAssembly."
+	},
+	{
+		id: "PCENGINE",
+		family: "classic",
+		shortName: "PC Engine",
+		fullName: "PC Engine / TurboGrafx-16",
+		manufacturer: "NEC / Hudson Soft",
+		releaseYear: 1987,
+		architecture: "8-bit HuC6280 + 16-bit Dual GPU",
+		extensions: [".pce", ".sgx"],
+		folderAliases: [
+			"pcengine",
+			"pce",
+			"tg16",
+			"turbografx",
+			"turbografx16"
+		],
+		biosRequired: false,
+		biosNote: "HuCard .pce/.sgx titles run without BIOS; CD-ROM titles require a user syscard3.pce BIOS.",
+		recommendedCore: "Beetle PCE Fast (Libretro WASM)",
+		coreLicense: "GPLv2",
+		imagePath: "/assets/systems/pcengine.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "NEC HuCard console with live Beetle PCE Fast WebAssembly emulation for .pce and .sgx ROMs."
 	},
 	{
 		id: "PLAYSTATION",
+		family: "classic",
 		shortName: "PlayStation",
-		fullName: "Sony PlayStation",
+		fullName: "Sony PlayStation (PSX)",
 		manufacturer: "Sony",
 		releaseYear: 1994,
 		architecture: "32-bit MIPS R3000A",
@@ -12931,33 +13373,19 @@ var SYSTEM_CATALOG = [
 			".pbp",
 			".bin"
 		],
-		biosRequired: true,
-		biosNote: "Requires a user-supplied 512 KB PlayStation BIOS image (e.g. SCPH-1001.bin) validated locally.",
-		recommendedCore: "Beetle PSX / DuckStation",
-		coreLicense: "GPLv2 / GPLv3",
-		imagePath: "/src/assets/images/system_playstation_hardware_1797017684543.jpg",
-		accentHex: "#22D3EE",
-		summary: "32-bit CD-ROM disc console supporting multi-track BIN/CUE, CHD, and PBP disc images."
-	},
-	{
-		id: "ARCADE",
-		shortName: "Arcade",
-		fullName: "Arcade / MAME",
-		manufacturer: "Multi-Vendor Coin-Op",
-		releaseYear: 1978,
-		architecture: "Multi-Board Discrete & Custom SoC",
-		extensions: [
-			".zip",
-			".7z",
-			".chd"
+		folderAliases: [
+			"psx",
+			"ps1",
+			"psone",
+			"playstation"
 		],
-		biosRequired: false,
-		biosNote: "Certain arcade boards require matching parent ROM sets or board BIOS archives.",
-		recommendedCore: "FinalBurn Neo / MAME 2003-Plus",
-		coreLicense: "GPLv2 / MAME License",
-		imagePath: "/src/assets/images/system_arcade_cabinet_1797017685399.jpg",
-		accentHex: "#F97316",
-		summary: "Classic coin-op arcade ROM archives organized by compatible Libretro MAME or FBNeo sets."
+		biosRequired: true,
+		biosNote: "Supports user-supplied 512 KB PlayStation BIOS images (e.g. SCPH-1001.bin) for best compatibility, with HLE fallback on PCSX ReARMed.",
+		recommendedCore: "PCSX ReARMed (Libretro WASM)",
+		coreLicense: "GPLv2",
+		imagePath: "/assets/systems/playstation.png",
+		accentHex: GOLDEN_OUTLINE_HEX,
+		summary: "32-bit CD-ROM console running PBP, ISO, CHD, and BIN/CUE disc images on PCSX ReARMed."
 	}
 ];
 var SYSTEM_BY_ID = SYSTEM_CATALOG.reduce((acc, sys) => {
@@ -12965,6 +13393,51 @@ var SYSTEM_BY_ID = SYSTEM_CATALOG.reduce((acc, sys) => {
 	return acc;
 }, {});
 var ALL_SUPPORTED_EXTENSIONS = Array.from(new Set(SYSTEM_CATALOG.flatMap((s) => s.extensions)));
+var FOLDER_ALIAS_TO_SYSTEM = /* @__PURE__ */ new Map();
+for (const sys of SYSTEM_CATALOG) {
+	FOLDER_ALIAS_TO_SYSTEM.set(sys.id.toLowerCase(), sys.id);
+	for (const alias of sys.folderAliases) FOLDER_ALIAS_TO_SYSTEM.set(alias.toLowerCase(), sys.id);
+}
+var ARCADE_SYSTEM_IDS = /* @__PURE__ */ new Set([
+	"ARCADE",
+	"MAME",
+	"FBNEO",
+	"CPS1",
+	"CPS2",
+	"CPS3"
+]);
+/**
+* Resolves a SystemId from any subfolder segment inside a file or ZIP path
+* (e.g. "roms/cps1/game.zip", "megadrive/sonic.md", "nesh/hack.nes", "arari7800/ball.a78").
+*/
+function resolveSystemFromPath(sourcePath) {
+	if (!sourcePath) return null;
+	const segments = sourcePath.replace(/\\/g, "/").replace(/\s*→\s*/g, "/").split("/").filter(Boolean);
+	for (let i = segments.length - 2; i >= 0; i--) {
+		const raw = segments[i].trim().toLowerCase();
+		const compact = raw.replace(/[^a-z0-9-]/g, "");
+		const stripped = raw.replace(/[^a-z0-9]/g, "");
+		const hit = FOLDER_ALIAS_TO_SYSTEM.get(raw) ?? FOLDER_ALIAS_TO_SYSTEM.get(compact) ?? FOLDER_ALIAS_TO_SYSTEM.get(stripped);
+		if (hit) return hit;
+	}
+	return null;
+}
+/**
+* Migrates any legacy SystemId persisted in older IndexedDB libraries (e.g. "GAMEBOY")
+* cleanly to the new dedicated console IDs without losing save states or metadata.
+*/
+function normalizeLegacySystemId(rawSystemId, extension = "", fileName = "") {
+	const ext = (extension || getFileExtension(fileName)).toLowerCase();
+	const upper = String(rawSystemId || "").toUpperCase();
+	if (upper === "GAMEBOY") {
+		if (ext === ".gba") return "GBA";
+		if (ext === ".gbc") return "GBC";
+		return "GB";
+	}
+	if (upper === "GENESIS" && ext === ".gg") return "GAMEGEAR";
+	if (upper in SYSTEM_BY_ID) return upper;
+	return FOLDER_ALIAS_TO_SYSTEM.get(upper.toLowerCase()) ?? "NES";
+}
 function getFileExtension(fileName) {
 	const dot = fileName.lastIndexOf(".");
 	return dot >= 0 ? fileName.slice(dot).toLowerCase() : "";
@@ -12983,8 +13456,9 @@ function readAscii(bytes, start, length) {
 	}
 	return out.trim();
 }
-function detectSystemAndHeader(fileName, bytes) {
+function detectSystemAndHeader(fileName, bytes, sourcePath) {
 	const ext = getFileExtension(fileName);
+	const pathSystem = resolveSystemFromPath(sourcePath);
 	const hasInesHeader = bytes.length >= 16 && bytes[0] === 78 && bytes[1] === 69 && bytes[2] === 83 && bytes[3] === 26;
 	if (ext === ".nes" || ext === ".unf" || ext === ".fds" || hasInesHeader) {
 		if (hasInesHeader) {
@@ -13004,7 +13478,7 @@ function detectSystemAndHeader(fileName, bytes) {
 			systemId: "NES",
 			headerInfo: {
 				formatLabel: ext.toUpperCase().replace(".", "") + " Image",
-				details: "Detected by file extension; headerless or alternate container.",
+				details: "Detected NES ROM by extension or subfolder route.",
 				validSignature: false
 			}
 		};
@@ -13025,52 +13499,153 @@ function detectSystemAndHeader(fileName, bytes) {
 			}
 		};
 	}
-	const isSegaSignature = readAscii(bytes, 256, 4) === "SEGA";
-	if (ext === ".sms" || ext === ".gg") {
+	if (ext === ".gb" || ext === ".gbc" || ext === ".gba") {
+		const isGba = ext === ".gba";
+		const isGbc = ext === ".gbc" || !isGba && bytes.length > 323 && (bytes[323] === 192 || pathSystem === "GBC");
+		const internalTitle = isGba ? readAscii(bytes, 160, 12) : readAscii(bytes, 308, 15);
+		const hasGbLogo = !isGba && bytes.length > 264 && bytes[260] === 206 && bytes[261] === 237;
+		return {
+			systemId: isGba ? "GBA" : isGbc ? "GBC" : "GB",
+			headerInfo: {
+				formatLabel: isGba ? "Game Boy Advance ROM" : isGbc ? "Game Boy Color ROM" : "Game Boy Cartridge",
+				internalTitle: internalTitle || void 0,
+				details: hasGbLogo ? "Cartridge boot logo header verified." : internalTitle ? `Header title "${internalTitle}" detected.` : "Detected Nintendo handheld cartridge by extension.",
+				validSignature: hasGbLogo || Boolean(internalTitle)
+			}
+		};
+	}
+	if (ext === ".gg") {
 		const tmrSega = readAscii(bytes, 32752, 8) === "TMR SEGA" || readAscii(bytes, 16368, 8) === "TMR SEGA" || readAscii(bytes, 8176, 8) === "TMR SEGA";
 		return {
-			systemId: "GENESIS",
+			systemId: "GAMEGEAR",
 			headerInfo: {
-				formatLabel: ext === ".gg" ? "Sega Game Gear ROM" : "Sega Master System ROM",
-				details: tmrSega ? "TMR SEGA cartridge header verified (Genesis Plus GX compatible)." : "Detected Sega 8-bit cartridge by extension (Genesis Plus GX compatible).",
+				formatLabel: "Sega Game Gear ROM",
+				details: tmrSega ? "TMR SEGA Game Gear header verified (Genesis Plus GX ready)." : "Detected Sega Game Gear cartridge by extension.",
 				validSignature: tmrSega
 			}
 		};
 	}
-	if (ext === ".md" || ext === ".gen" || ext === ".smd" || ext === ".bin" && isSegaSignature) {
+	const isSegaSignature = readAscii(bytes, 256, 4) === "SEGA";
+	if (ext === ".sms") {
+		const tmrSega = readAscii(bytes, 32752, 8) === "TMR SEGA" || readAscii(bytes, 16368, 8) === "TMR SEGA" || readAscii(bytes, 8176, 8) === "TMR SEGA";
+		return {
+			systemId: "GENESIS",
+			headerInfo: {
+				formatLabel: "Sega Master System ROM",
+				details: tmrSega ? "TMR SEGA cartridge header verified (Genesis Plus GX ready)." : "Detected Sega Master System cartridge by extension.",
+				validSignature: tmrSega
+			}
+		};
+	}
+	if (ext === ".md" || ext === ".gen" || ext === ".smd" || ext === ".bin" && (isSegaSignature || pathSystem === "GENESIS")) {
 		const internalTitle = isSegaSignature ? readAscii(bytes, 288, 48) : void 0;
 		return {
 			systemId: "GENESIS",
 			headerInfo: {
 				formatLabel: isSegaSignature ? "Mega Drive / Genesis ROM" : "Raw Genesis Binary",
 				internalTitle: internalTitle || void 0,
-				details: isSegaSignature ? `SEGA signature at 0x100 verified.` : "Detected Sega Genesis ROM by extension.",
+				details: isSegaSignature ? "SEGA signature at 0x100 verified." : "Detected Sega Genesis / Mega Drive ROM by extension or folder.",
 				validSignature: isSegaSignature
 			}
 		};
 	}
-	if (ext === ".gb" || ext === ".gbc" || ext === ".gba") {
-		const isGba = ext === ".gba";
-		const internalTitle = isGba ? readAscii(bytes, 160, 12) : readAscii(bytes, 308, 15);
-		const hasGbLogo = !isGba && bytes.length > 264 && bytes[260] === 206 && bytes[261] === 237;
+	if (ext === ".a26" || ext === ".2600" || ext === ".bin" && pathSystem === "ATARI2600") return {
+		systemId: "ATARI2600",
+		headerInfo: {
+			formatLabel: "Atari 2600 Cartridge",
+			details: "Atari VCS cartridge binary verified by extension/subfolder.",
+			validSignature: bytes.length >= 2048
+		}
+	};
+	if (ext === ".a52" || ext === ".5200" || ext === ".car" || ext === ".bin" && pathSystem === "ATARI5200") {
+		const isCart = readAscii(bytes, 0, 4) === "CART";
 		return {
-			systemId: "GAMEBOY",
+			systemId: "ATARI5200",
 			headerInfo: {
-				formatLabel: isGba ? "Game Boy Advance ROM" : ext === ".gbc" ? "Game Boy Color ROM" : "Game Boy Cartridge",
+				formatLabel: isCart ? "Atari 5200 CART Image" : "Atari 5200 ROM",
+				details: isCart ? "CART container header verified." : "Detected Atari 5200 cartridge by extension/subfolder.",
+				validSignature: isCart || bytes.length >= 4096
+			}
+		};
+	}
+	if (ext === ".a78" || ext === ".7800" || ext === ".bin" && pathSystem === "ATARI7800") {
+		const isA78 = readAscii(bytes, 1, 9) === "ATARI7800";
+		const internalTitle = isA78 ? readAscii(bytes, 17, 32) : void 0;
+		return {
+			systemId: "ATARI7800",
+			headerInfo: {
+				formatLabel: isA78 ? "Atari 7800 A78 Header" : "Atari 7800 Binary",
 				internalTitle: internalTitle || void 0,
-				details: hasGbLogo ? "Cartridge boot logo header verified." : internalTitle ? `Header title "${internalTitle}" detected.` : "Detected handheld cartridge by extension.",
-				validSignature: hasGbLogo || Boolean(internalTitle)
+				details: isA78 ? `ATARI7800 signature verified${internalTitle ? ` ("${internalTitle}")` : ""}.` : "Detected Atari 7800 ROM by extension/subfolder.",
+				validSignature: isA78
+			}
+		};
+	}
+	if (ext === ".lnx" || ext === ".lyx" || ext === ".o" || ext === ".bin" && pathSystem === "ATARILYNX") {
+		const isLynx = readAscii(bytes, 0, 4) === "LYNX";
+		const internalTitle = isLynx ? readAscii(bytes, 10, 32) : void 0;
+		return {
+			systemId: "ATARILYNX",
+			headerInfo: {
+				formatLabel: isLynx ? "Atari Lynx LNX Header" : "Atari Lynx ROM",
+				internalTitle: internalTitle || void 0,
+				details: isLynx ? `LYNX cartridge header verified (Handy WASM ready).` : "Detected Atari Lynx image by extension/subfolder.",
+				validSignature: isLynx
+			}
+		};
+	}
+	if (ext === ".dsk" || ext === ".cdt" || ext === ".sna" || ext === ".cpr") {
+		const head = readAscii(bytes, 0, 16);
+		const valid = head.startsWith("MV - CPC") || head.startsWith("EXTENDED CPC DSK") || head.startsWith("ZXTape!") || head.startsWith("MV - SNA") || head.startsWith("RIFF");
+		return {
+			systemId: "AMSTRADCPC",
+			headerInfo: {
+				formatLabel: `Amstrad CPC ${ext.replace(".", "").toUpperCase()} Image`,
+				details: valid ? "Amstrad CPC disk/tape/cartridge container signature verified." : "Detected Amstrad CPC image by extension.",
+				validSignature: valid
+			}
+		};
+	}
+	if (ext === ".ngc" || ext === ".ngp" || ext === ".npc") {
+		const snkSig = readAscii(bytes, 0, 16).includes("SNK");
+		const internalTitle = readAscii(bytes, 36, 12);
+		return {
+			systemId: "NGPC",
+			headerInfo: {
+				formatLabel: ext === ".ngc" ? "Neo Geo Pocket Color ROM" : "Neo Geo Pocket ROM",
+				internalTitle: internalTitle || void 0,
+				details: snkSig ? "SNK cartridge signature verified (Beetle NeoPop WASM ready)." : "Detected Neo Geo Pocket ROM by extension.",
+				validSignature: snkSig || Boolean(internalTitle)
+			}
+		};
+	}
+	if (ext === ".pce" || ext === ".sgx") {
+		const hasCopierHeader = bytes.length % 1024 === 512;
+		return {
+			systemId: "PCENGINE",
+			headerInfo: {
+				formatLabel: ext === ".sgx" ? "PC Engine SuperGrafx HuCard" : hasCopierHeader ? "PC Engine HuCard (+512B Header)" : "PC Engine / TG-16 HuCard",
+				details: "Verified HuCard ROM image (Beetle PCE Fast WASM ready).",
+				validSignature: bytes.length >= 8192
 			}
 		};
 	}
 	if (ext === ".cue" || ext === ".iso" || ext === ".pbp" || ext === ".bin") {
+		if (pathSystem === "PCENGINE" && ext === ".cue") return {
+			systemId: "PCENGINE",
+			headerInfo: {
+				formatLabel: "PC Engine CD CUE Sheet",
+				details: "CD-ROM track descriptor routed via pcengine/ folder.",
+				validSignature: true
+			}
+		};
 		const isPbp = bytes.length >= 4 && bytes[0] === 0 && bytes[1] === 80 && bytes[2] === 66 && bytes[3] === 80;
 		const isCue = ext === ".cue";
 		return {
 			systemId: "PLAYSTATION",
 			headerInfo: {
 				formatLabel: isPbp ? "PS1 EBOOT PBP" : isCue ? "CD-ROM CUE Sheet" : "PlayStation Disc Image",
-				details: isCue ? "Track descriptor sheet; ensure matching .bin tracks are imported alongside." : "Disc image ready for local BIOS-backed Libretro core.",
+				details: isCue ? "Track descriptor sheet; ensure matching .bin tracks are imported alongside." : "Disc image ready for PCSX ReARMed WebAssembly core.",
 				validSignature: isPbp || isCue || bytes.length > 0
 			}
 		};
@@ -13078,15 +13653,29 @@ function detectSystemAndHeader(fileName, bytes) {
 	if (ext === ".zip" || ext === ".7z" || ext === ".chd") {
 		const isZip = bytes.length >= 4 && bytes[0] === 80 && bytes[1] === 75 && bytes[2] === 3 && bytes[3] === 4;
 		const isChd = readAscii(bytes, 0, 8) === "MComprHD";
+		let targetSystem = "ARCADE";
+		if (pathSystem && ARCADE_SYSTEM_IDS.has(pathSystem)) targetSystem = pathSystem;
+		else if (pathSystem === "PLAYSTATION" && ext === ".chd") targetSystem = "PLAYSTATION";
+		else if (ext === ".chd" && !fileName.toLowerCase().includes("arcade")) targetSystem = "PLAYSTATION";
+		else if (pathSystem) targetSystem = pathSystem;
+		const boardLabel = SYSTEM_BY_ID[targetSystem]?.shortName ?? "Arcade";
 		return {
-			systemId: ext === ".chd" && !fileName.toLowerCase().includes("arcade") ? "PLAYSTATION" : "ARCADE",
+			systemId: targetSystem,
 			headerInfo: {
-				formatLabel: isChd ? "Compressed Hunks of Data (CHD)" : isZip ? "MAME / FBNeo ZIP Archive" : "Arcade ROM Archive",
-				details: isChd ? "MComprHD archive signature verified." : isZip ? "ZIP archive header (PK) verified for Arcade/MAME core." : "Detected compressed archive by extension.",
+				formatLabel: isChd ? "Compressed Hunks of Data (CHD)" : isZip ? `${boardLabel} ZIP Romset` : `${boardLabel} Archive`,
+				details: isChd ? "MComprHD archive signature verified." : isZip ? `Intact ZIP romset header (PK) routed to ${boardLabel}.` : "Detected compressed archive by extension.",
 				validSignature: isZip || isChd
 			}
 		};
 	}
+	if (pathSystem && bytes.length > 0) return {
+		systemId: pathSystem,
+		headerInfo: {
+			formatLabel: `${SYSTEM_BY_ID[pathSystem].shortName} Folder-Routed Image`,
+			details: `Auto-routed via subfolder path (${sourcePath}).`,
+			validSignature: false
+		}
+	};
 	return null;
 }
 async function computeSha256Hex(buffer) {
@@ -13236,11 +13825,11 @@ var _b = freb(fdeb, 0);
 var fd = _b.b;
 _b.r;
 var rev = new u16(32768);
-for (var i = 0; i < 32768; ++i) {
-	var x = (i & 43690) >> 1 | (i & 21845) << 1;
+for (var i$1 = 0; i$1 < 32768; ++i$1) {
+	var x = (i$1 & 43690) >> 1 | (i$1 & 21845) << 1;
 	x = (x & 52428) >> 2 | (x & 13107) << 2;
 	x = (x & 61680) >> 4 | (x & 3855) << 4;
-	rev[i] = ((x & 65280) >> 8 | (x & 255) << 8) >> 1;
+	rev[i$1] = ((x & 65280) >> 8 | (x & 255) << 8) >> 1;
 }
 var hMap = (function(cd, mb, r) {
 	var s = cd.length;
@@ -13266,12 +13855,12 @@ var hMap = (function(cd, mb, r) {
 	return co;
 });
 var flt = new u8(288);
-for (var i = 0; i < 144; ++i) flt[i] = 8;
-for (var i = 144; i < 256; ++i) flt[i] = 9;
-for (var i = 256; i < 280; ++i) flt[i] = 7;
-for (var i = 280; i < 288; ++i) flt[i] = 8;
+for (var i$1 = 0; i$1 < 144; ++i$1) flt[i$1] = 8;
+for (var i$1 = 144; i$1 < 256; ++i$1) flt[i$1] = 9;
+for (var i$1 = 256; i$1 < 280; ++i$1) flt[i$1] = 7;
+for (var i$1 = 280; i$1 < 288; ++i$1) flt[i$1] = 8;
 var fdt = new u8(32);
-for (var i = 0; i < 32; ++i) fdt[i] = 5;
+for (var i$1 = 0; i$1 < 32; ++i$1) fdt[i$1] = 5;
 var flrm = /*#__PURE__*/ hMap(flt, 9, 1);
 var fdrm = /*#__PURE__*/ hMap(fdt, 5, 1);
 var max = function(a) {
@@ -14076,7 +14665,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/network/dist/esm/index.js
-var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web-OBL2BVqW.js").then((m) => new m.NetworkWeb()), []) });
+var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web-7sQ5zvve.js").then((m) => new m.NetworkWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -14129,7 +14718,6 @@ var Animation;
 var StatusBar = registerPlugin("StatusBar");
 // src/platform/androidBridge.ts
 var APP_VERSION = "0.1.0-beta.1";
-var ANDROID_APP_ID = "com.classicarcade.retrocade";
 var ClassicArcadeStorage = registerPlugin("ClassicArcadeStorage");
 var ClassicArcadeGamepad = registerPlugin("ClassicArcadeGamepad");
 function isNativeAndroid() {
@@ -14361,16 +14949,19 @@ function idbTransactionDone(tx) {
 * Enhances `.zip` ROM detection by peeking inside small ZIP archives (e.g., EmuDeck/PDRoms)
 * to identify inner `.nes`, `.sfc`, `.gb`, `.gbc`, `.gba`, or `.md` ROMs automatically.
 */
-function detectWithZipInspection(fileName, bytes) {
-	if (getFileExtension(fileName) === ".zip" && bytes.length >= 4 && bytes[0] === 80 && bytes[1] === 75 && bytes[2] === 3 && bytes[3] === 4 && bytes.byteLength <= 16777216) try {
+function detectWithZipInspection(fileName, bytes, sourcePath) {
+	const ext = getFileExtension(fileName);
+	const folderHintSystem = sourcePath ? resolveSystemFromPath(sourcePath) : null;
+	if (ext === ".zip" && folderHintSystem && ARCADE_SYSTEM_IDS.has(folderHintSystem)) return detectSystemAndHeader(fileName, bytes, sourcePath);
+	if (ext === ".zip" && bytes.length >= 4 && bytes[0] === 80 && bytes[1] === 75 && bytes[2] === 3 && bytes[3] === 4 && bytes.byteLength <= 16777216) try {
 		const files = unzipSync(bytes);
 		for (const [innerName, innerData] of Object.entries(files)) {
 			const normalized = innerName.replace(/\\/g, "/");
 			const baseName = normalized.split("/").pop() || "";
 			if (normalized.endsWith("/") || normalized.startsWith("__MACOSX/") || normalized.includes("/__MACOSX/") || baseName.startsWith("._")) continue;
 			const innerExt = getFileExtension(innerName);
-			if (innerExt === ".nes" || innerExt === ".sfc" || innerExt === ".smc" || innerExt === ".md" || innerExt === ".gen" || innerExt === ".smd" || innerExt === ".sms" || innerExt === ".gg" || innerExt === ".gb" || innerExt === ".gbc" || innerExt === ".gba" || innerExt === ".bin") {
-				const innerDetect = detectSystemAndHeader(innerName, innerData);
+			if (innerExt === ".nes" || innerExt === ".unf" || innerExt === ".fds" || innerExt === ".sfc" || innerExt === ".smc" || innerExt === ".md" || innerExt === ".gen" || innerExt === ".smd" || innerExt === ".sms" || innerExt === ".gg" || innerExt === ".gb" || innerExt === ".gbc" || innerExt === ".gba" || innerExt === ".a26" || innerExt === ".a52" || innerExt === ".a78" || innerExt === ".lnx" || innerExt === ".lyx" || innerExt === ".ngp" || innerExt === ".ngc" || innerExt === ".pce" || innerExt === ".sgx" || innerExt === ".dsk" || innerExt === ".cdt" || innerExt === ".sna" || innerExt === ".bin") {
+				const innerDetect = detectSystemAndHeader(innerName, innerData, sourcePath ? `${sourcePath}/${innerName}` : innerName);
 				if (innerDetect) return {
 					systemId: innerDetect.systemId,
 					headerInfo: {
@@ -14382,14 +14973,59 @@ function detectWithZipInspection(fileName, bytes) {
 			}
 		}
 	} catch {}
-	return detectSystemAndHeader(fileName, bytes);
+	return detectSystemAndHeader(fileName, bytes, sourcePath);
+}
+function normalizeGameTitleKey(raw) {
+	return raw.toLowerCase().replace(/\.(zip|7z|nes|unf|fds|sfc|smc|md|gen|smd|bin|sms|gg|gb|gbc|gba|a26|a52|a78|lnx|lyx|ngp|ngc|pce|sgx|cue|chd|iso|dsk|cdt|sna)$/i, "").replace(/\.(nes|sfc|smc|md|gen|sms|gg|gb|gbc|gba)$/i, "").replace(/\s*\([^)]*\)/g, " ").replace(/\s*\[[^\]]*\]/g, " ").replace(/[^a-z0-9]+/g, "").trim();
 }
 var gameRepository = {
 	async listGames() {
 		const db = await openDb();
 		const all = await idbRequest(db.transaction(STORE_GAMES, "readonly").objectStore(STORE_GAMES).getAll());
 		db.close();
-		return all.sort((a, b) => b.importedAt - a.importedAt);
+		return all.map((g) => ({
+			...g,
+			systemId: normalizeLegacySystemId(String(g.systemId), g.fileName, g.extension)
+		})).sort((a, b) => b.importedAt - a.importedAt);
+	},
+	/**
+	* Scans local IndexedDB storage and removes duplicate ROM entries that share
+	* either the same SHA-256 checksum or the same normalized title within the same system,
+	* preserving the highest-quality copy (original cover art, favorites, play time, primary file).
+	*/
+	async deduplicateGames() {
+		const all = await this.listGames();
+		if (all.length <= 1) return 0;
+		const scoreGame = (g) => {
+			let score = 0;
+			if (g.customCoverDataUrl) score += 8;
+			if (g.favorite) score += 4;
+			if ((g.playTimeSeconds ?? 0) > 0) score += 4;
+			if (g.lastSaveThumbnail) score += 3;
+			if (g.lockedOffline) score += 2;
+			if (!/\(alter\)/i.test(g.fileName)) score += 2;
+			return score;
+		};
+		const ranked = [...all].sort((a, b) => {
+			const diff = scoreGame(b) - scoreGame(a);
+			if (diff !== 0) return diff;
+			return a.fileName.length - b.fileName.length;
+		});
+		const seenSha = /* @__PURE__ */ new Set();
+		const seenSysTitle = /* @__PURE__ */ new Set();
+		const duplicateIds = [];
+		for (const game of ranked) {
+			const titleKey = normalizeGameTitleKey(game.title || game.fileName);
+			const sysKey = titleKey ? `${game.systemId}::${titleKey}` : "";
+			if (seenSha.has(game.sha256) || sysKey !== "" && seenSysTitle.has(sysKey)) duplicateIds.push(game.id);
+			else {
+				seenSha.add(game.sha256);
+				if (sysKey) seenSysTitle.add(sysKey);
+			}
+		}
+		if (duplicateIds.length === 0) return 0;
+		for (const id of duplicateIds) await this.deleteGame(id);
+		return duplicateIds.length;
 	},
 	/**
 	* Loads the raw ROM binary buffer for emulator execution.
@@ -14412,11 +15048,15 @@ var gameRepository = {
 		const skipped = [];
 		const existing = await this.listGames();
 		const existingHashes = new Set(existing.map((g) => g.sha256));
+		const existingTitleKeys = new Set(existing.map((g) => {
+			const k = normalizeGameTitleKey(g.title || g.fileName);
+			return k ? `${g.systemId}::${k}` : "";
+		}).filter(Boolean));
 		const db = await openDb();
 		for (const file of list) {
 			const arrayBuffer = await file.arrayBuffer();
 			const bytes = new Uint8Array(arrayBuffer);
-			const detection = detectWithZipInspection(file.name, bytes);
+			const detection = detectWithZipInspection(file.name, bytes, options?.sourcePath || file.webkitRelativePath || file.name);
 			if (!detection && !options?.systemOverride) {
 				skipped.push({
 					fileName: file.name,
@@ -14433,6 +15073,16 @@ var gameRepository = {
 				continue;
 			}
 			const resolvedSystemId = options?.systemOverride ?? detection.systemId;
+			const resolvedTitle = options?.customTitle?.trim() || deriveGameTitle(file.name);
+			const titleKey = normalizeGameTitleKey(resolvedTitle || file.name);
+			const sysTitleKey = titleKey ? `${resolvedSystemId}::${titleKey}` : "";
+			if (sysTitleKey && existingTitleKeys.has(sysTitleKey)) {
+				skipped.push({
+					fileName: file.name,
+					reason: `"${resolvedTitle}" is already installed for this system.`
+				});
+				continue;
+			}
 			const resolvedHeader = detection?.headerInfo ?? {
 				formatLabel: `${getFileExtension(file.name).toUpperCase().replace(".", "") || "ROM"} Archive`,
 				details: "Public-domain homebrew archive imported into offline storage.",
@@ -14449,7 +15099,7 @@ var gameRepository = {
 			const id = `game_${crypto.randomUUID()}`;
 			const entry = {
 				id,
-				title: options?.customTitle?.trim() || deriveGameTitle(file.name),
+				title: resolvedTitle,
 				fileName: file.name,
 				systemId: resolvedSystemId,
 				extension: getFileExtension(file.name),
@@ -14461,7 +15111,11 @@ var gameRepository = {
 				favorite: false,
 				notes: options?.customNotes ?? "",
 				customCoverDataUrl: options?.customCoverDataUrl,
-				nativeStoragePath
+				nativeStoragePath,
+				lockedOffline: options?.lockedOffline ?? false,
+				sourceAttribution: options?.sourceAttribution,
+				licenseLabel: options?.licenseLabel,
+				folderOrigin: options?.folderOrigin
 			};
 			const tx = db.transaction([STORE_GAMES, STORE_BLOBS], "readwrite");
 			tx.objectStore(STORE_GAMES).put(entry);
@@ -14471,6 +15125,7 @@ var gameRepository = {
 			});
 			await idbTransactionDone(tx);
 			existingHashes.add(sha256);
+			if (sysTitleKey) existingTitleKeys.add(sysTitleKey);
 			imported.push(entry);
 		}
 		db.close();
@@ -14582,8 +15237,8 @@ var gameRepository = {
 			bytes[5] = 0;
 			bytes[6] = 1;
 			buffer = bytes.buffer;
-		} else if (systemId === SystemId.GAMEBOY) {
-			fileName = "DotMatrix_Bench_Homebrew.gb";
+		} else if (systemId === SystemId.GB || systemId === SystemId.GBC) {
+			fileName = systemId === SystemId.GBC ? "DotMatrix_Color_Homebrew.gbc" : "DotMatrix_Bench_Homebrew.gb";
 			const bytes = /* @__PURE__ */ new Uint8Array(32768);
 			bytes[260] = 206;
 			bytes[261] = 237;
@@ -14653,7 +15308,7 @@ var gameRepository = {
 			SystemId.NES,
 			SystemId.SNES,
 			SystemId.GENESIS,
-			SystemId.GAMEBOY,
+			SystemId.GB,
 			SystemId.PLAYSTATION,
 			SystemId.ARCADE
 		];
@@ -14697,6 +15352,16 @@ var gameRepository = {
 		const all = await idbRequest(db.transaction(STORE_BIOS, "readonly").objectStore(STORE_BIOS).getAll());
 		db.close();
 		return all.sort((a, b) => b.importedAt - a.importedAt);
+	},
+	async getBiosBuffer(bios) {
+		if (isNativeAndroid() && bios.nativeStoragePath) try {
+			const res = await ClassicArcadeStorage.readPrivateFile({ relativePath: bios.nativeStoragePath });
+			if (res.base64Data) return base64ToArrayBuffer(res.base64Data);
+		} catch {}
+		const db = await openDb();
+		const record = await idbRequest(db.transaction(STORE_BIOS_BLOBS, "readonly").objectStore(STORE_BIOS_BLOBS).get(bios.id));
+		db.close();
+		return record?.buffer ?? null;
 	},
 	async importBiosFile(file, systemId = SystemId.PLAYSTATION) {
 		const buffer = await file.arrayBuffer();
@@ -15273,15 +15938,16 @@ function saveDisplayPreferences(prefs) {
 	} catch {}
 }
 /**
-* Modular Core Registry for CLASSIC ARCADE Beta 0.1.
-* Only truly integrated, runnable cores report `installed_active` or `built_in_diagnostic`.
-* Uninstalled cores remain explicitly marked `not_installed` until verified binaries/WASM modules are wired.
+* Modular Core Registry for CLASSIC ARCADE (21 Dedicated Systems + Diagnostic Reference).
+* Only empirically verified, locally cached/bundled cores report `installed_active`.
+* Systems without verified Emscripten WASM bundles remain honestly marked `not_installed`.
 */
 var CORE_REGISTRY = [
 	{
 		id: "core_diagnostic_builtin",
 		systemId: "DIAGNOSTIC",
 		phase: "Reference",
+		engineType: "diagnostic",
 		displayName: "Vector Pulse Diagnostic Core",
 		engineName: "Classic Arcade Reference Core",
 		targetLibretroCore: "Built-in Canvas + Web Audio Reference Core",
@@ -15291,130 +15957,4330 @@ var CORE_REGISTRY = [
 		biosRequirement: "None",
 		runtimeTarget: "HTML5 Canvas 2D + Web Audio API",
 		saveStateSupport: true,
-		notes: "Built-in 60Hz reference game verifying video frames, scanlines, synthesized audio, pause/resume lifecycle, 8-slot visual save states, touch controls, and controller routing."
+		notes: "Built-in 60Hz reference bench verifying video frames, scanlines, audio, 8-slot save states, touch controls, and controller routing."
 	},
 	{
 		id: "core_nes_jsnes",
 		systemId: SystemId.NES,
-		phase: "Phase 1",
-		displayName: "NES Emulator Core (Active)",
+		phase: "Built-in",
+		engineType: "jsnes",
+		displayName: "NES Emulator Core (Built-in Offline)",
 		engineName: "JSNES 3.1.0 + fflate ZIP",
-		targetLibretroCore: "JSNES (Web/Android WebView) · FCEUmm (Future Native)",
-		license: "Apache-2.0 (JSNES) / MIT (fflate)",
+		targetLibretroCore: "JSNES (Zero-Network Offline) · FCEUmm",
+		license: "Apache-2.0 / MIT",
 		status: "installed_active",
-		supportedExtensions: [".nes", ".zip (containing .nes)"],
-		biosRequirement: "None",
-		runtimeTarget: "Active 60Hz Canvas + Web Audio + 8-Slot JSON Save States",
-		saveStateSupport: true,
-		notes: "Active Phase 1 NES emulator running real iNES (.nes and .zip) homebrew ROMs (NROM, MMC1, UxROM, CNROM, MMC3) with keyboard, gamepad, and Android touch controls."
-	},
-	{
-		id: "core_gb_planned",
-		systemId: SystemId.GAMEBOY,
-		phase: "Phase 1",
-		displayName: "Game Boy / GBC / GBA Core",
-		engineName: "Pending Native/WASM Integration",
-		targetLibretroCore: "Gambatte / SameBoy / mGBA (Libretro)",
-		license: "GPLv2 / MIT / MPL-2.0",
-		status: "not_installed",
 		supportedExtensions: [
-			".gb",
-			".gbc",
-			".gba"
+			".nes",
+			".unf",
+			".fds",
+			".zip"
 		],
 		biosRequirement: "None",
-		runtimeTarget: "Libretro Native (.so) / WASM Adapter (Planned)",
-		saveStateSupport: false,
-		notes: "Phase 1B/2 target. ROM import, header inspection, and library cataloging work today; emulator playback awaits a verified DMG/GBC/GBA core module."
+		runtimeTarget: "Bundled 60Hz Canvas + Web Audio + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Bundled zero-network NES core running iNES and NES Hacks (nesh) offline with keyboard, USB/Bluetooth gamepad, and touch controls."
 	},
 	{
 		id: "core_snes_snes9x",
 		systemId: SystemId.SNES,
-		phase: "Phase 2",
-		displayName: "SNES Core Adapter",
-		engineName: "Pending Native/WASM Integration",
-		targetLibretroCore: "Snes9x / bsnes (Libretro)",
-		license: "Non-Commercial / GPLv3",
-		status: "not_installed",
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "snes9x",
+		displayName: "Snes9x (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (snes9x)",
+		targetLibretroCore: "snes9x_libretro",
+		license: "Non-Commercial Open Source",
+		status: "installed_active",
 		supportedExtensions: [
 			".sfc",
 			".smc",
 			".fig",
-			".swc"
+			".swc",
+			".zip"
 		],
 		biosRequirement: "None",
-		runtimeTarget: "Libretro Native (.so) / WASM Adapter (Planned)",
-		saveStateSupport: false,
-		notes: "Phase 2 target. Requires integrating an ABI-matched SNES core with license verification before SNES playback is enabled."
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Active Snes9x WebAssembly core running LoROM/HiROM SNES titles with local offline core caching and save states."
+	},
+	{
+		id: "core_gb_gambatte",
+		systemId: SystemId.GB,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "gambatte",
+		displayName: "Gambatte GB (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (gambatte)",
+		targetLibretroCore: "gambatte_libretro",
+		license: "GPLv2",
+		status: "installed_active",
+		supportedExtensions: [".gb", ".zip"],
+		biosRequirement: "None",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Cycle-accurate Game Boy (DMG) WebAssembly core running .gb cartridges offline."
+	},
+	{
+		id: "core_gbc_gambatte",
+		systemId: SystemId.GBC,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "gambatte",
+		displayName: "Gambatte GBC (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (gambatte)",
+		targetLibretroCore: "gambatte_libretro",
+		license: "GPLv2",
+		status: "installed_active",
+		supportedExtensions: [".gbc", ".zip"],
+		biosRequirement: "None",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Cycle-accurate Game Boy Color WebAssembly core running .gbc cartridges offline."
+	},
+	{
+		id: "core_gba_mgba",
+		systemId: SystemId.GBA,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "mgba",
+		displayName: "mGBA (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (mgba)",
+		targetLibretroCore: "mgba_libretro",
+		license: "MPL-2.0",
+		status: "installed_active",
+		supportedExtensions: [".gba", ".zip"],
+		biosRequirement: "None",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "High-accuracy 32-bit Game Boy Advance WebAssembly core with built-in open HLE BIOS."
 	},
 	{
 		id: "core_genesis_gpgx",
 		systemId: SystemId.GENESIS,
-		phase: "Phase 2",
-		displayName: "Sega Genesis Core Adapter",
-		engineName: "Pending Native/WASM Integration",
-		targetLibretroCore: "Genesis Plus GX (Libretro)",
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "genesis_plus_gx",
+		displayName: "Genesis Plus GX (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (genesis_plus_gx)",
+		targetLibretroCore: "genesis_plus_gx_libretro",
 		license: "Custom Open Source (Non-Commercial)",
-		status: "not_installed",
+		status: "installed_active",
 		supportedExtensions: [
 			".md",
 			".gen",
 			".smd",
 			".sms",
-			".gg"
+			".bin",
+			".zip"
 		],
 		biosRequirement: "None",
-		runtimeTarget: "Libretro Native (.so) / WASM Adapter (Planned)",
-		saveStateSupport: false,
-		notes: "Phase 2 target. Supports 3-button and 6-button controller layouts once the core module is integrated."
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Active Genesis Plus GX WebAssembly core supporting Sega Genesis, Mega Drive, and Master System cartridges."
 	},
 	{
-		id: "core_psx_beetle",
-		systemId: SystemId.PLAYSTATION,
-		phase: "Phase 3",
-		displayName: "PlayStation Core Adapter",
-		engineName: "Pending Native Integration",
-		targetLibretroCore: "Beetle PSX / DuckStation (Libretro)",
-		license: "GPLv2 / GPLv3",
-		status: "not_installed",
-		supportedExtensions: [
-			".cue",
-			".chd",
-			".iso",
-			".pbp",
-			".bin"
-		],
-		biosRequirement: "Required (User-Supplied)",
-		runtimeTarget: "Native Android ARM64 Libretro Core (Planned)",
-		saveStateSupport: false,
-		notes: "Phase 3 target. Requires both a native PlayStation core binary and a locally validated 512 KB user-supplied BIOS file."
+		id: "core_gamegear_gpgx",
+		systemId: SystemId.GAMEGEAR,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "genesis_plus_gx",
+		displayName: "Genesis Plus GX — Game Gear (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (genesis_plus_gx)",
+		targetLibretroCore: "genesis_plus_gx_libretro",
+		license: "Custom Open Source (Non-Commercial)",
+		status: "installed_active",
+		supportedExtensions: [".gg", ".zip"],
+		biosRequirement: "None",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Dedicated Sega Game Gear WebAssembly runtime powered by Genesis Plus GX."
 	},
 	{
 		id: "core_arcade_fbneo",
 		systemId: SystemId.ARCADE,
-		phase: "Phase 3",
-		displayName: "Arcade / MAME Core Adapter",
-		engineName: "Pending Native Integration",
-		targetLibretroCore: "FinalBurn Neo / MAME 2003-Plus",
-		license: "GPLv2 / MAME License",
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "fbneo",
+		displayName: "FinalBurn Neo (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (fbneo)",
+		targetLibretroCore: "fbneo_libretro",
+		license: "FBNeo Non-Commercial License",
+		status: "installed_active",
+		supportedExtensions: [".zip", ".7z"],
+		biosRequirement: "Optional per Board",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Active multi-board Arcade WebAssembly core. Keep .zip romsets zipped and matched to FBNeo revisions."
+	},
+	{
+		id: "core_mame_2003_plus",
+		systemId: SystemId.MAME,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "mame2003_plus",
+		displayName: "MAME 2003-Plus (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (mame2003_plus)",
+		targetLibretroCore: "mame2003_plus_libretro",
+		license: "MAME / GPLv2",
+		status: "installed_active",
+		supportedExtensions: [".zip"],
+		biosRequirement: "Optional per Board",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Active MAME 2003-Plus WebAssembly core ready to play the included legal MAMEdev free arcade ROMs offline."
+	},
+	{
+		id: "core_fbneo_dedicated",
+		systemId: SystemId.FBNEO,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "fbneo",
+		displayName: "FinalBurn Neo Dedicated (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (fbneo)",
+		targetLibretroCore: "fbneo_libretro",
+		license: "FBNeo Non-Commercial License",
+		status: "installed_active",
+		supportedExtensions: [".zip", ".7z"],
+		biosRequirement: "Optional per Board",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Active FinalBurn Neo WebAssembly core for FBNeo arcade sets and Neo Geo boards."
+	},
+	{
+		id: "core_cps1_fba",
+		systemId: SystemId.CPS1,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "fbalpha2012_cps1",
+		displayName: "FBAlpha 2012 CPS-1 (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (fbalpha2012_cps1)",
+		targetLibretroCore: "fbalpha2012_cps1_libretro",
+		license: "FBAlpha Non-Commercial License",
+		status: "installed_active",
+		supportedExtensions: [".zip"],
+		biosRequirement: "None",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Lightweight dedicated Capcom CPS-1 WebAssembly core (~3 MB) for fast mobile and desktop launch."
+	},
+	{
+		id: "core_cps2_fba",
+		systemId: SystemId.CPS2,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "fbalpha2012_cps2",
+		displayName: "FBAlpha 2012 CPS-2 (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (fbalpha2012_cps2)",
+		targetLibretroCore: "fbalpha2012_cps2_libretro",
+		license: "FBAlpha Non-Commercial License",
+		status: "installed_active",
+		supportedExtensions: [".zip"],
+		biosRequirement: "None",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Lightweight dedicated Capcom CPS-2 QSound WebAssembly core (~3 MB) for arcade .zip sets."
+	},
+	{
+		id: "core_cps3_fbneo",
+		systemId: SystemId.CPS3,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "fbneo",
+		displayName: "FinalBurn Neo CPS-3 (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (fbneo)",
+		targetLibretroCore: "fbneo_libretro",
+		license: "FBNeo Non-Commercial License",
+		status: "installed_active",
+		supportedExtensions: [".zip"],
+		biosRequirement: "Optional per Board",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Active FinalBurn Neo WebAssembly driver supporting CPS-3 arcade .zip sets (requires sufficient device RAM)."
+	},
+	{
+		id: "core_atari2600_stella",
+		systemId: SystemId.ATARI2600,
+		phase: "Catalog Only",
+		engineType: "not_installed",
+		displayName: "Stella 2014 (Not Bundled)",
+		engineName: "Pending Verified Emscripten Core",
+		targetLibretroCore: "stella2014_libretro",
+		license: "GPLv2",
+		status: "not_installed",
+		supportedExtensions: [".a26", ".2600"],
+		biosRequirement: "None",
+		runtimeTarget: "Catalog & Subfolder Auto-Routing Active",
+		saveStateSupport: false,
+		notes: "Atari 2600 ROM import, SHA-256 verification, and atari2600/ folder routing work today. No verified v1.22.2 Emscripten WASM binary is bundled yet."
+	},
+	{
+		id: "core_atari5200_a5200",
+		systemId: SystemId.ATARI5200,
+		phase: "Catalog Only",
+		engineType: "not_installed",
+		displayName: "a5200 (Not Bundled)",
+		engineName: "Pending Verified Emscripten Core",
+		targetLibretroCore: "a5200_libretro",
+		license: "GPLv2",
 		status: "not_installed",
 		supportedExtensions: [
-			".zip",
-			".7z",
-			".chd"
+			".a52",
+			".5200",
+			".car"
+		],
+		biosRequirement: "Required (User-Supplied)",
+		runtimeTarget: "Catalog & Subfolder Auto-Routing Active",
+		saveStateSupport: false,
+		notes: "Atari 5200 ROM import and atari5200/ folder routing work today. Playback requires a verified a5200 core and user 5200.rom BIOS."
+	},
+	{
+		id: "core_atari7800_prosystem",
+		systemId: SystemId.ATARI7800,
+		phase: "Catalog Only",
+		engineType: "not_installed",
+		displayName: "ProSystem (Not Bundled)",
+		engineName: "Pending Verified Emscripten Core",
+		targetLibretroCore: "prosystem_libretro",
+		license: "GPLv2",
+		status: "not_installed",
+		supportedExtensions: [".a78", ".7800"],
+		biosRequirement: "None",
+		runtimeTarget: "Catalog & Subfolder Auto-Routing Active",
+		saveStateSupport: false,
+		notes: "Atari 7800 .a78 header verification and atari7800/arari7800 folder routing work today. No verified v1.22.2 Emscripten WASM binary is bundled yet."
+	},
+	{
+		id: "core_atarilynx_handy",
+		systemId: SystemId.ATARILYNX,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "handy",
+		displayName: "Handy (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (handy)",
+		targetLibretroCore: "handy_libretro",
+		license: "Zlib",
+		status: "installed_active",
+		supportedExtensions: [
+			".lnx",
+			".lyx",
+			".o",
+			".zip"
 		],
 		biosRequirement: "Optional per Board",
-		runtimeTarget: "Native Android ARM64 Libretro Core (Planned)",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Active Handy WebAssembly core running Atari Lynx .lnx cartridges with local offline core caching."
+	},
+	{
+		id: "core_amstradcpc_cap32",
+		systemId: SystemId.AMSTRADCPC,
+		phase: "Catalog Only",
+		engineType: "not_installed",
+		displayName: "Caprice32 (Not Bundled)",
+		engineName: "Pending Verified Emscripten Core",
+		targetLibretroCore: "cap32_libretro",
+		license: "GPLv2",
+		status: "not_installed",
+		supportedExtensions: [
+			".dsk",
+			".cdt",
+			".sna",
+			".cpr"
+		],
+		biosRequirement: "None",
+		runtimeTarget: "Catalog & Subfolder Auto-Routing Active",
 		saveStateSupport: false,
-		notes: "Phase 3 target. Arcade ROM archives must match the exact romset revision expected by the integrated core."
+		notes: "Amstrad CPC .dsk/.cdt/.sna/.cpr validation and amstradcpc/ folder routing work today. No verified v1.22.2 Emscripten WASM binary is bundled yet."
+	},
+	{
+		id: "core_ngpc_neopop",
+		systemId: SystemId.NGPC,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "mednafen_ngp",
+		displayName: "Beetle NeoPop (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (mednafen_ngp)",
+		targetLibretroCore: "mednafen_ngp_libretro",
+		license: "GPLv2",
+		status: "installed_active",
+		supportedExtensions: [
+			".ngc",
+			".ngp",
+			".npc",
+			".zip"
+		],
+		biosRequirement: "None",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Active Beetle NeoPop WebAssembly core running Neo Geo Pocket and Neo Geo Pocket Color ROMs offline."
+	},
+	{
+		id: "core_pcengine_pcefast",
+		systemId: SystemId.PCENGINE,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "mednafen_pce_fast",
+		displayName: "Beetle PCE Fast (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (mednafen_pce_fast)",
+		targetLibretroCore: "mednafen_pce_fast_libretro",
+		license: "GPLv2",
+		status: "installed_active",
+		supportedExtensions: [
+			".pce",
+			".sgx",
+			".zip"
+		],
+		biosRequirement: "Optional per Board",
+		runtimeTarget: "Locally Cached Libretro WASM + 8-Slot Save States",
+		saveStateSupport: true,
+		notes: "Active Beetle PCE Fast WebAssembly core running PC Engine / TurboGrafx-16 HuCard ROMs offline."
+	},
+	{
+		id: "core_psx_pcsx_rearmed",
+		systemId: SystemId.PLAYSTATION,
+		phase: "WebAssembly",
+		engineType: "libretro_wasm",
+		libretroCoreSlug: "pcsx_rearmed",
+		displayName: "PCSX ReARMed (WebAssembly)",
+		engineName: "RetroArch Libretro WASM (pcsx_rearmed)",
+		targetLibretroCore: "pcsx_rearmed_libretro",
+		license: "GPLv2",
+		status: "installed_active",
+		supportedExtensions: [
+			".pbp",
+			".iso",
+			".chd",
+			".cue",
+			".bin"
+		],
+		biosRequirement: "Required (User-Supplied)",
+		runtimeTarget: "Locally Cached Libretro WASM + User BIOS / HLE",
+		saveStateSupport: true,
+		notes: "Active PCSX ReARMed WebAssembly core. Automatically mounts your verified 512 KB PlayStation BIOS when present in the BIOS Vault."
 	}
 ];
+var UNIQUE_WASM_CORE_SLUGS = Array.from(new Set(CORE_REGISTRY.map((c) => c.libretroCoreSlug).filter((s) => Boolean(s))));
 function getCoreForSystem(systemId) {
 	return CORE_REGISTRY.find((c) => c.systemId === systemId) ?? CORE_REGISTRY[0];
 }
 function isCoreRunnable(systemId) {
 	const core = getCoreForSystem(systemId);
 	return core.status === "installed_active" || core.status === "built_in_diagnostic";
+}
+// node_modules/nostalgist/dist/nostalgist.js
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod), cb = null), mod.exports);
+var __copyProps = (to, from, except, desc) => {
+	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
+		key = keys[i];
+		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
+			get: ((k) => from[k]).bind(null, key),
+			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+		});
+	}
+	return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
+	value: mod,
+	enumerable: true
+}) : target, mod));
+var systemCoreMap = {
+	gb: "mgba",
+	gba: "mgba",
+	gbc: "mgba",
+	megadrive: "genesis_plus_gx",
+	nes: "fceumm",
+	snes: "snes9x"
+};
+var require_ini = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+	const { hasOwnProperty } = Object.prototype;
+	const encode = (obj, opt = {}) => {
+		if (typeof opt === "string") opt = { section: opt };
+		opt.align = opt.align === true;
+		opt.newline = opt.newline === true;
+		opt.sort = opt.sort === true;
+		opt.whitespace = opt.whitespace === true || opt.align === true;
+		/* istanbul ignore next */
+		opt.platform = opt.platform || typeof process !== "undefined" && process.platform;
+		opt.bracketedArray = opt.bracketedArray !== false;
+		/* istanbul ignore next */
+		const eol = opt.platform === "win32" ? "\r\n" : "\n";
+		const separator = opt.whitespace ? " = " : "=";
+		const children = [];
+		const keys = opt.sort ? Object.keys(obj).sort() : Object.keys(obj);
+		let padToChars = 0;
+		if (opt.align) padToChars = safe(keys.filter((k) => obj[k] === null || Array.isArray(obj[k]) || typeof obj[k] !== "object").map((k) => Array.isArray(obj[k]) ? `${k}[]` : k).concat([""]).reduce((a, b) => safe(a).length >= safe(b).length ? a : b)).length;
+		let out = "";
+		const arraySuffix = opt.bracketedArray ? "[]" : "";
+		for (const k of keys) {
+			const val = obj[k];
+			if (val && Array.isArray(val)) for (const item of val) out += safe(`${k}${arraySuffix}`).padEnd(padToChars, " ") + separator + safe(item) + eol;
+			else if (val && typeof val === "object") children.push(k);
+			else out += safe(k).padEnd(padToChars, " ") + separator + safe(val) + eol;
+		}
+		if (opt.section && out.length) out = "[" + safe(opt.section) + "]" + (opt.newline ? eol + eol : eol) + out;
+		for (const k of children) {
+			const nk = splitSections(k, ".").join("\\.");
+			const section = (opt.section ? opt.section + "." : "") + nk;
+			const child = encode(obj[k], {
+				...opt,
+				section
+			});
+			if (out.length && child.length) out += eol;
+			out += child;
+		}
+		return out;
+	};
+	function splitSections(str, separator) {
+		var lastMatchIndex = 0;
+		var lastSeparatorIndex = 0;
+		var nextIndex = 0;
+		var sections = [];
+		do {
+			nextIndex = str.indexOf(separator, lastMatchIndex);
+			if (nextIndex !== -1) {
+				lastMatchIndex = nextIndex + separator.length;
+				if (nextIndex > 0 && str[nextIndex - 1] === "\\") continue;
+				sections.push(str.slice(lastSeparatorIndex, nextIndex));
+				lastSeparatorIndex = nextIndex + separator.length;
+			}
+		} while (nextIndex !== -1);
+		sections.push(str.slice(lastSeparatorIndex));
+		return sections;
+	}
+	const decode = (str, opt = {}) => {
+		opt.bracketedArray = opt.bracketedArray !== false;
+		const out = Object.create(null);
+		let p = out;
+		let section = null;
+		const re = /^\[([^\]]*)\]\s*$|^([^=]+)(=(.*))?$/i;
+		const lines = str.split(/[\r\n]+/g);
+		const duplicates = {};
+		for (const line of lines) {
+			if (!line || line.match(/^\s*[;#]/) || line.match(/^\s*$/)) continue;
+			const match = line.match(re);
+			if (!match) continue;
+			if (match[1] !== void 0) {
+				section = unsafe(match[1]);
+				if (section === "__proto__") {
+					p = Object.create(null);
+					continue;
+				}
+				p = out[section] = out[section] || Object.create(null);
+				continue;
+			}
+			const keyRaw = unsafe(match[2]);
+			let isArray;
+			if (opt.bracketedArray) isArray = keyRaw.length > 2 && keyRaw.slice(-2) === "[]";
+			else {
+				duplicates[keyRaw] = (duplicates?.[keyRaw] || 0) + 1;
+				isArray = duplicates[keyRaw] > 1;
+			}
+			const key = isArray && keyRaw.endsWith("[]") ? keyRaw.slice(0, -2) : keyRaw;
+			if (key === "__proto__") continue;
+			const valueRaw = match[3] ? unsafe(match[4]) : true;
+			const value = valueRaw === "true" || valueRaw === "false" || valueRaw === "null" ? JSON.parse(valueRaw) : valueRaw;
+			if (isArray) {
+				if (!hasOwnProperty.call(p, key)) p[key] = [];
+				else if (!Array.isArray(p[key])) p[key] = [p[key]];
+			}
+			if (Array.isArray(p[key])) p[key].push(value);
+			else p[key] = value;
+		}
+		const remove = [];
+		for (const k of Object.keys(out)) {
+			if (!hasOwnProperty.call(out, k) || typeof out[k] !== "object" || Array.isArray(out[k])) continue;
+			const parts = splitSections(k, ".");
+			p = out;
+			const l = parts.pop();
+			const nl = l.replace(/\\\./g, ".");
+			for (const part of parts) {
+				if (part === "__proto__") continue;
+				if (!hasOwnProperty.call(p, part) || typeof p[part] !== "object") p[part] = Object.create(null);
+				p = p[part];
+			}
+			if (p === out && nl === l) continue;
+			p[nl] = out[k];
+			remove.push(k);
+		}
+		for (const del of remove) delete out[del];
+		return out;
+	};
+	const isQuoted = (val) => {
+		return val.startsWith("\"") && val.endsWith("\"") || val.startsWith("'") && val.endsWith("'");
+	};
+	const safe = (val) => {
+		if (typeof val !== "string" || val.match(/[=\r\n]/) || val.match(/^\[/) || val.length > 1 && isQuoted(val) || val !== val.trim()) return JSON.stringify(val);
+		return val.split(";").join("\\;").split("#").join("\\#");
+	};
+	const unsafe = (val) => {
+		val = (val || "").trim();
+		if (isQuoted(val)) {
+			if (val.charAt(0) === "'") val = val.slice(1, -1);
+			try {
+				val = JSON.parse(val);
+			} catch {}
+		} else {
+			let esc = false;
+			let unesc = "";
+			for (let i = 0, l = val.length; i < l; i++) {
+				const c = val.charAt(i);
+				if (esc) {
+					if ("\\;#".indexOf(c) !== -1) unesc += c;
+					else unesc += "\\" + c;
+					esc = false;
+				} else if (";#".indexOf(c) !== -1) break;
+				else if (c === "\\") esc = true;
+				else unesc += c;
+			}
+			if (esc) unesc += "\\";
+			return unesc.trim();
+		}
+		return val;
+	};
+	module.exports = {
+		parse: decode,
+		decode,
+		stringify: encode,
+		encode,
+		safe,
+		unsafe
+	};
+}));
+var require_path_browserify = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+	function assertPath(path) {
+		if (typeof path !== "string") throw new TypeError("Path must be a string. Received " + JSON.stringify(path));
+	}
+	function normalizeStringPosix(path, allowAboveRoot) {
+		var res = "";
+		var lastSegmentLength = 0;
+		var lastSlash = -1;
+		var dots = 0;
+		var code;
+		for (var i = 0; i <= path.length; ++i) {
+			if (i < path.length) code = path.charCodeAt(i);
+			else if (code === 47) break;
+			else code = 47;
+			if (code === 47) {
+				if (lastSlash === i - 1 || dots === 1) {} else if (lastSlash !== i - 1 && dots === 2) {
+					if (res.length < 2 || lastSegmentLength !== 2 || res.charCodeAt(res.length - 1) !== 46 || res.charCodeAt(res.length - 2) !== 46) {
+						if (res.length > 2) {
+							var lastSlashIndex = res.lastIndexOf("/");
+							if (lastSlashIndex !== res.length - 1) {
+								if (lastSlashIndex === -1) {
+									res = "";
+									lastSegmentLength = 0;
+								} else {
+									res = res.slice(0, lastSlashIndex);
+									lastSegmentLength = res.length - 1 - res.lastIndexOf("/");
+								}
+								lastSlash = i;
+								dots = 0;
+								continue;
+							}
+						} else if (res.length === 2 || res.length === 1) {
+							res = "";
+							lastSegmentLength = 0;
+							lastSlash = i;
+							dots = 0;
+							continue;
+						}
+					}
+					if (allowAboveRoot) {
+						if (res.length > 0) res += "/..";
+						else res = "..";
+						lastSegmentLength = 2;
+					}
+				} else {
+					if (res.length > 0) res += "/" + path.slice(lastSlash + 1, i);
+					else res = path.slice(lastSlash + 1, i);
+					lastSegmentLength = i - lastSlash - 1;
+				}
+				lastSlash = i;
+				dots = 0;
+			} else if (code === 46 && dots !== -1) ++dots;
+			else dots = -1;
+		}
+		return res;
+	}
+	function _format(sep, pathObject) {
+		var dir = pathObject.dir || pathObject.root;
+		var base = pathObject.base || (pathObject.name || "") + (pathObject.ext || "");
+		if (!dir) return base;
+		if (dir === pathObject.root) return dir + base;
+		return dir + sep + base;
+	}
+	var posix = {
+		resolve: function resolve() {
+			var resolvedPath = "";
+			var resolvedAbsolute = false;
+			var cwd;
+			for (var i = arguments.length - 1; i >= -1 && !resolvedAbsolute; i--) {
+				var path;
+				if (i >= 0) path = arguments[i];
+				else {
+					if (cwd === void 0) cwd = process.cwd();
+					path = cwd;
+				}
+				assertPath(path);
+				if (path.length === 0) continue;
+				resolvedPath = path + "/" + resolvedPath;
+				resolvedAbsolute = path.charCodeAt(0) === 47;
+			}
+			resolvedPath = normalizeStringPosix(resolvedPath, !resolvedAbsolute);
+			if (resolvedAbsolute) {
+				if (resolvedPath.length > 0) return "/" + resolvedPath;
+				else return "/";
+			} else if (resolvedPath.length > 0) return resolvedPath;
+			else return ".";
+		},
+		normalize: function normalize(path) {
+			assertPath(path);
+			if (path.length === 0) return ".";
+			var isAbsolute = path.charCodeAt(0) === 47;
+			var trailingSeparator = path.charCodeAt(path.length - 1) === 47;
+			path = normalizeStringPosix(path, !isAbsolute);
+			if (path.length === 0 && !isAbsolute) path = ".";
+			if (path.length > 0 && trailingSeparator) path += "/";
+			if (isAbsolute) return "/" + path;
+			return path;
+		},
+		isAbsolute: function isAbsolute(path) {
+			assertPath(path);
+			return path.length > 0 && path.charCodeAt(0) === 47;
+		},
+		join: function join() {
+			if (arguments.length === 0) return ".";
+			var joined;
+			for (var i = 0; i < arguments.length; ++i) {
+				var arg = arguments[i];
+				assertPath(arg);
+				if (arg.length > 0) {
+					if (joined === void 0) joined = arg;
+					else joined += "/" + arg;
+				}
+			}
+			if (joined === void 0) return ".";
+			return posix.normalize(joined);
+		},
+		relative: function relative(from, to) {
+			assertPath(from);
+			assertPath(to);
+			if (from === to) return "";
+			from = posix.resolve(from);
+			to = posix.resolve(to);
+			if (from === to) return "";
+			var fromStart = 1;
+			for (; fromStart < from.length; ++fromStart) if (from.charCodeAt(fromStart) !== 47) break;
+			var fromEnd = from.length;
+			var fromLen = fromEnd - fromStart;
+			var toStart = 1;
+			for (; toStart < to.length; ++toStart) if (to.charCodeAt(toStart) !== 47) break;
+			var toLen = to.length - toStart;
+			var length = fromLen < toLen ? fromLen : toLen;
+			var lastCommonSep = -1;
+			var i = 0;
+			for (; i <= length; ++i) {
+				if (i === length) {
+					if (toLen > length) {
+						if (to.charCodeAt(toStart + i) === 47) return to.slice(toStart + i + 1);
+						else if (i === 0) return to.slice(toStart + i);
+					} else if (fromLen > length) {
+						if (from.charCodeAt(fromStart + i) === 47) lastCommonSep = i;
+						else if (i === 0) lastCommonSep = 0;
+					}
+					break;
+				}
+				var fromCode = from.charCodeAt(fromStart + i);
+				if (fromCode !== to.charCodeAt(toStart + i)) break;
+				else if (fromCode === 47) lastCommonSep = i;
+			}
+			var out = "";
+			for (i = fromStart + lastCommonSep + 1; i <= fromEnd; ++i) if (i === fromEnd || from.charCodeAt(i) === 47) {
+				if (out.length === 0) out += "..";
+				else out += "/..";
+			}
+			if (out.length > 0) return out + to.slice(toStart + lastCommonSep);
+			else {
+				toStart += lastCommonSep;
+				if (to.charCodeAt(toStart) === 47) ++toStart;
+				return to.slice(toStart);
+			}
+		},
+		_makeLong: function _makeLong(path) {
+			return path;
+		},
+		dirname: function dirname(path) {
+			assertPath(path);
+			if (path.length === 0) return ".";
+			var code = path.charCodeAt(0);
+			var hasRoot = code === 47;
+			var end = -1;
+			var matchedSlash = true;
+			for (var i = path.length - 1; i >= 1; --i) {
+				code = path.charCodeAt(i);
+				if (code === 47) {
+					if (!matchedSlash) {
+						end = i;
+						break;
+					}
+				} else matchedSlash = false;
+			}
+			if (end === -1) return hasRoot ? "/" : ".";
+			if (hasRoot && end === 1) return "//";
+			return path.slice(0, end);
+		},
+		basename: function basename(path, ext) {
+			if (ext !== void 0 && typeof ext !== "string") throw new TypeError("\"ext\" argument must be a string");
+			assertPath(path);
+			var start = 0;
+			var end = -1;
+			var matchedSlash = true;
+			var i;
+			if (ext !== void 0 && ext.length > 0 && ext.length <= path.length) {
+				if (ext.length === path.length && ext === path) return "";
+				var extIdx = ext.length - 1;
+				var firstNonSlashEnd = -1;
+				for (i = path.length - 1; i >= 0; --i) {
+					var code = path.charCodeAt(i);
+					if (code === 47) {
+						if (!matchedSlash) {
+							start = i + 1;
+							break;
+						}
+					} else {
+						if (firstNonSlashEnd === -1) {
+							matchedSlash = false;
+							firstNonSlashEnd = i + 1;
+						}
+						if (extIdx >= 0) {
+							if (code === ext.charCodeAt(extIdx)) {
+								if (--extIdx === -1) end = i;
+							} else {
+								extIdx = -1;
+								end = firstNonSlashEnd;
+							}
+						}
+					}
+				}
+				if (start === end) end = firstNonSlashEnd;
+				else if (end === -1) end = path.length;
+				return path.slice(start, end);
+			} else {
+				for (i = path.length - 1; i >= 0; --i) if (path.charCodeAt(i) === 47) {
+					if (!matchedSlash) {
+						start = i + 1;
+						break;
+					}
+				} else if (end === -1) {
+					matchedSlash = false;
+					end = i + 1;
+				}
+				if (end === -1) return "";
+				return path.slice(start, end);
+			}
+		},
+		extname: function extname(path) {
+			assertPath(path);
+			var startDot = -1;
+			var startPart = 0;
+			var end = -1;
+			var matchedSlash = true;
+			var preDotState = 0;
+			for (var i = path.length - 1; i >= 0; --i) {
+				var code = path.charCodeAt(i);
+				if (code === 47) {
+					if (!matchedSlash) {
+						startPart = i + 1;
+						break;
+					}
+					continue;
+				}
+				if (end === -1) {
+					matchedSlash = false;
+					end = i + 1;
+				}
+				if (code === 46) {
+					if (startDot === -1) startDot = i;
+					else if (preDotState !== 1) preDotState = 1;
+				} else if (startDot !== -1) preDotState = -1;
+			}
+			if (startDot === -1 || end === -1 || preDotState === 0 || preDotState === 1 && startDot === end - 1 && startDot === startPart + 1) return "";
+			return path.slice(startDot, end);
+		},
+		format: function format(pathObject) {
+			if (pathObject === null || typeof pathObject !== "object") throw new TypeError("The \"pathObject\" argument must be of type Object. Received type " + typeof pathObject);
+			return _format("/", pathObject);
+		},
+		parse: function parse(path) {
+			assertPath(path);
+			var ret = {
+				root: "",
+				dir: "",
+				base: "",
+				ext: "",
+				name: ""
+			};
+			if (path.length === 0) return ret;
+			var code = path.charCodeAt(0);
+			var isAbsolute = code === 47;
+			var start;
+			if (isAbsolute) {
+				ret.root = "/";
+				start = 1;
+			} else start = 0;
+			var startDot = -1;
+			var startPart = 0;
+			var end = -1;
+			var matchedSlash = true;
+			var i = path.length - 1;
+			var preDotState = 0;
+			for (; i >= start; --i) {
+				code = path.charCodeAt(i);
+				if (code === 47) {
+					if (!matchedSlash) {
+						startPart = i + 1;
+						break;
+					}
+					continue;
+				}
+				if (end === -1) {
+					matchedSlash = false;
+					end = i + 1;
+				}
+				if (code === 46) {
+					if (startDot === -1) startDot = i;
+					else if (preDotState !== 1) preDotState = 1;
+				} else if (startDot !== -1) preDotState = -1;
+			}
+			if (startDot === -1 || end === -1 || preDotState === 0 || preDotState === 1 && startDot === end - 1 && startDot === startPart + 1) {
+				if (end !== -1) {
+					if (startPart === 0 && isAbsolute) ret.base = ret.name = path.slice(1, end);
+					else ret.base = ret.name = path.slice(startPart, end);
+				}
+			} else {
+				if (startPart === 0 && isAbsolute) {
+					ret.name = path.slice(1, startDot);
+					ret.base = path.slice(1, end);
+				} else {
+					ret.name = path.slice(startPart, startDot);
+					ret.base = path.slice(startPart, end);
+				}
+				ret.ext = path.slice(startDot, end);
+			}
+			if (startPart > 0) ret.dir = path.slice(0, startPart - 1);
+			else if (isAbsolute) ret.dir = "/";
+			return ret;
+		},
+		sep: "/",
+		delimiter: ":",
+		win32: null,
+		posix: null
+	};
+	posix.posix = posix;
+	module.exports = posix;
+}));
+var import_ini = /* @__PURE__ */ __toESM(require_ini(), 1);
+var import_path_browserify = /* @__PURE__ */ __toESM(require_path_browserify(), 1);
+var vendors = {
+	ini: import_ini.default,
+	path: import_path_browserify.default
+};
+var { ini: ini$2 } = vendors;
+/**
+* RetroArch's own cheats are handled by the frontend instead of the core, and are described by an address and a
+* value rather than by a code. `cmd_cheat_set_code` has no way to express them.
+* See https://github.com/libretro/RetroArch/blob/master/cheat_manager.h
+*/
+var retroArchHandledCheat = 1;
+/** Turns whatever was passed as a cheat into a cheat whose `enabled` is always set. */
+function normalizeCheat(cheat) {
+	const { code, description, enabled } = typeof cheat === "string" ? { code: cheat } : cheat;
+	return {
+		code,
+		...description ? { description } : {},
+		enabled: enabled === true
+	};
+}
+/**
+* Parses the content of a [RetroArch cheat file](https://github.com/libretro/libretro-database/tree/master/cht).
+* Bear in mind that these files tend to mark every cheat as disabled, so `enableCheat` will likely be needed
+* after loading one.
+*/
+function parseCheatFile(content) {
+	const parsed = ini$2.parse(content);
+	if (!("cheats" in parsed)) throw new Error("the content does not look like a RetroArch cheat file");
+	const count = Number(parsed.cheats);
+	if (!Number.isSafeInteger(count) || count < 0) throw new Error(`the cheat file declares an invalid number of cheats: ${parsed.cheats}`);
+	const cheats = [];
+	for (let index = 0; index < count; index += 1) {
+		const code = parsed[`cheat${index}_code`];
+		if (!code || Number(parsed[`cheat${index}_handler`]) === retroArchHandledCheat) continue;
+		cheats.push(normalizeCheat({
+			code,
+			description: parsed[`cheat${index}_desc`],
+			enabled: parsed[`cheat${index}_enable`] === true
+		}));
+	}
+	return cheats;
+}
+/**
+* Finds the cheats a target points at, which is an index, a description, or a code, in that order.
+* Every match is returned, because cheat files do contain repeated descriptions, and nothing is returned
+* when the target points at no cheat at all.
+*/
+function resolveCheatTargets(cheats, target) {
+	if (typeof target === "number") return Number.isInteger(target) && target >= 0 && target < cheats.length ? [target] : [];
+	const byDescription = cheats.flatMap((cheat, index) => cheat.description === target ? [index] : []);
+	if (byDescription.length > 0) return byDescription;
+	return cheats.flatMap((cheat, index) => cheat.code === target ? [index] : []);
+}
+var originalSetImmediate = globalThis.setImmediate;
+var setImmediateChannel = null;
+var setImmediateQueue = [];
+function immediatePolyfill(callback, ...args) {
+	if (typeof originalSetImmediate === "function") return originalSetImmediate(callback, ...args);
+	if (typeof MessageChannel !== "undefined") {
+		if (!setImmediateChannel) {
+			setImmediateChannel = new MessageChannel();
+			setImmediateChannel.port1.addEventListener("message", () => {
+				const fn = setImmediateQueue.shift();
+				if (fn) try {
+					fn();
+				} catch {}
+			});
+			setImmediateChannel.port1.start();
+		}
+		setImmediateQueue.push(() => callback(...args));
+		setImmediateChannel.port2.postMessage(0);
+		return 0;
+	}
+	return setTimeout(() => callback(...args), 0);
+}
+function installSetImmediatePolyfill() {
+	if (typeof globalThis.setImmediate === "function") return;
+	globalThis.setImmediate = immediatePolyfill;
+}
+function uninstallSetImmediatePolyfill() {
+	if (globalThis.setImmediate === immediatePolyfill) delete globalThis.setImmediate;
+}
+var { path: path$4 } = vendors;
+var textEncoder = new TextEncoder();
+function urlBaseName(url) {
+	let pathname = url;
+	try {
+		pathname = new URL(url).pathname;
+	} catch {}
+	const name = path$4.basename(pathname);
+	try {
+		return decodeURIComponent(name);
+	} catch {
+		return name;
+	}
+}
+var i = 0;
+function id() {
+	i += 1;
+	return i;
+}
+function generateValidFileName(extension = "bin") {
+	return `data${id()}.${extension}`;
+}
+function extractValidFileName(url) {
+	let baseName = urlBaseName(url) || "";
+	baseName = baseName.replaceAll(/["%*/:<>?\\|]/gu, "-");
+	if (path$4.parse(baseName).ext) return baseName;
+	return "";
+}
+function isAbsoluteUrl(string) {
+	if (!string) return false;
+	if (typeof string !== "string") return false;
+	return [
+		"http://",
+		"https://",
+		"//",
+		"data:",
+		"blob:"
+	].some((absolutePrefix) => string.startsWith(absolutePrefix));
+}
+function updateStyle(element, style) {
+	if (!element) return;
+	for (const rule in style) {
+		const value = style[rule];
+		element.style[rule] = value || null;
+	}
+}
+function delay(time) {
+	return new Promise((resolve) => {
+		setTimeout(resolve, time);
+	});
+}
+function isNil(obj) {
+	return obj === void 0 || obj === null;
+}
+function isPlainObject$1(obj) {
+	if (isNil(obj)) return false;
+	return obj.constructor === Object || !obj.constructor;
+}
+function mergeProperty(target, source, key) {
+	const targetValue = target[key];
+	const sourceValue = source[key];
+	if (isNil(targetValue)) target[key] = sourceValue;
+	else if (Array.isArray(targetValue) && Array.isArray(sourceValue)) target[key] = [...targetValue, ...sourceValue];
+	else if (isPlainObject$1(targetValue) && isPlainObject$1(sourceValue)) {
+		target[key] = isPlainObject$1(targetValue) ? target[key] : {};
+		merge(target[key], sourceValue);
+	} else target[key] = sourceValue;
+}
+function merge(target, ...sources) {
+	if (sources.length === 1) {
+		const [source] = sources;
+		for (const key in source) mergeProperty(target, source, key);
+	} else for (const source of sources) merge(target, source);
+}
+function checkIsAborted(signal) {
+	if (signal?.aborted) {
+		uninstallSetImmediatePolyfill();
+		throw new Error("Launch aborted");
+	}
+}
+function padZero(number) {
+	return (number < 10 ? "0" : "") + number;
+}
+async function getResult(value) {
+	if (!value) return value;
+	if (typeof value?.then === "function") return getResult(await value);
+	if (typeof value === "function") return getResult(value());
+	return value;
+}
+function isResolvableFileContent(value) {
+	if (typeof value === "string") return true;
+	return [
+		globalThis.Response,
+		globalThis.Uint8Array,
+		globalThis.URL,
+		globalThis.Request,
+		globalThis.Response,
+		globalThis.FileSystemFileHandle,
+		globalThis.Blob
+	].some((clazz) => clazz && value instanceof clazz);
+}
+function isResolvableFileInput(value) {
+	if (typeof value === "string") return true;
+	if ("fileContent" in value) return true;
+	if (Array.isArray(value)) return value.every((item) => isResolvableFileInput(item));
+	return isResolvableFileContent(value);
+}
+function isZip(uint8Array) {
+	return uint8Array[0] === 80 && uint8Array[1] === 75 && (uint8Array[2] === 3 || uint8Array[2] === 5 || uint8Array[2] === 7) && (uint8Array[3] === 4 || uint8Array[3] === 6 || uint8Array[3] === 8);
+}
+var { path: path$3 } = vendors;
+function getDefaultRetroarchConfig() {
+	return {
+		menu_driver: "rgui",
+		menu_navigation_browser_filter_supported_extensions_enable: false,
+		notification_show_cheats_applied: false,
+		notification_show_when_menu_is_alive: true,
+		savestate_auto_load: true,
+		savestate_thumbnail_enable: true,
+		stdin_cmd_enable: true,
+		video_shader_enable: true,
+		input_audio_mute: "nul",
+		input_cheat_index_minus: "nul",
+		input_cheat_index_plus: "nul",
+		input_cheat_toggle: "nul",
+		input_desktop_menu_toggle: "nul",
+		input_exit_emulator: "nul",
+		input_fps_toggle: "nul",
+		input_frame_advance: "nul",
+		input_game_focus_toggle: "nul",
+		input_grab_mouse_toggle: "nul",
+		input_hold_fast_forward: "nul",
+		input_hold_slowmotion: "nul",
+		input_load_state: "nul",
+		input_netplay_game_watch: "nul",
+		input_netplay_player_chat: "nul",
+		input_pause_toggle: "nul",
+		input_reset: "nul",
+		input_rewind: "nul",
+		input_save_state: "nul",
+		input_screenshot: "nul",
+		input_shader_next: "nul",
+		input_shader_prev: "nul",
+		input_shader_toggle: "nul",
+		input_state_slot_decrease: "nul",
+		input_state_slot_increase: "nul",
+		input_toggle_fast_forward: "nul",
+		input_toggle_fullscreen: "nul",
+		input_volume_down: "nul",
+		input_volume_up: "nul",
+		input_player1_analog_dpad_mode: 1,
+		input_player2_analog_dpad_mode: 1,
+		input_player3_analog_dpad_mode: 1,
+		input_player4_analog_dpad_mode: 1
+	};
+}
+var cdnBaseUrl = "https://cdn.jsdelivr.net/gh";
+var coreRepo = "arianrhodsandlot/retroarch-emscripten-build";
+var coreVersion = "v1.22.2";
+var coreDirectory = "retroarch";
+var shaderRepo = "libretro/glsl-shaders";
+var shaderVersion = "468f67b6f6788e2719d1dd28dfb2c9b7c3db3cc7";
+var zipjsURL = "https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.8.11/+esm";
+var extractCache = /* @__PURE__ */ new Map();
+async function extractCore(core) {
+	const url = `${cdnBaseUrl}/${coreRepo}@${coreVersion}/${coreDirectory}/${core}_libretro.zip`;
+	const [{ BlobReader, BlobWriter, ZipReader }, response] = await Promise.all([import(
+		/* @vite-ignore */
+		/* webpackIgnore: true */
+		zipjsURL
+), fetch(url)]);
+	const entries = await new ZipReader(new BlobReader(await response.blob())).getEntries();
+	const result = {};
+	await Promise.all(entries.map(async (entry) => {
+		if (entry && !entry.directory) {
+			if (entry.filename.endsWith(".js")) result.js = await entry.getData?.(new BlobWriter("application/octet-stream"));
+			else if (entry.filename.endsWith(".wasm")) result.wasm = await entry.getData?.(new BlobWriter("application/octet-stream"));
+		}
+	}));
+	if (!result.js || !result.wasm) throw new Error(`Failed to extract core files for ${core}`);
+	return result;
+}
+async function extractCoreWithCache(core) {
+	if (extractCache.has(core)) return extractCache.get(core);
+	const promise = extractCore(core);
+	extractCache.set(core, promise);
+	const result = await promise;
+	extractCache.delete(core);
+	return result;
+}
+function getDefaultOptions() {
+	return {
+		element: "",
+		retroarchConfig: getDefaultRetroarchConfig(),
+		retroarchCoreConfig: {},
+		runEmulatorManually: false,
+		setupEmulatorManually: false,
+		async resolveCoreJs(core) {
+			if (typeof core !== "string") throw new TypeError("the core name must be a string");
+			const { js } = await extractCoreWithCache(core);
+			if (!js) throw new Error(`Failed to load core JS for ${core}`);
+			return js;
+		},
+		async resolveCoreWasm(core) {
+			if (typeof core !== "string") throw new TypeError("the core name must be a string");
+			const { wasm } = await extractCoreWithCache(core);
+			if (!wasm) throw new Error(`failed to load core WASM for ${core}`);
+			return wasm;
+		},
+		resolveRom(file) {
+			if (typeof file !== "string") return file || [];
+			if (isAbsoluteUrl(file)) return file;
+			const romRepo = {
+				".bin": "retrobrews/md-games",
+				".gb": "retrobrews/gbc-games",
+				".gba": "retrobrews/gba-games",
+				".gbc": "retrobrews/gbc-games",
+				".md": "retrobrews/md-games",
+				".nes": "retrobrews/nes-games",
+				".sfc": "retrobrews/snes-games",
+				".sms": "retrobrews/sms-games"
+			}[path$3.extname(file)];
+			if (romRepo) return `${cdnBaseUrl}/${romRepo}@master/${encodeURIComponent(file)}`;
+			return file;
+		},
+		resolveBios(file) {
+			return file;
+		},
+		resolveShader(name) {
+			if (!name) return [];
+			const preset = `${cdnBaseUrl}/${shaderRepo}@${shaderVersion}/${name}.glslp`;
+			const segments = name.split(path$3.sep);
+			segments.splice(-1, 0, "shaders");
+			return [preset, `${cdnBaseUrl}/${shaderRepo}@${shaderVersion}/${segments.join(path$3.sep)}.glsl`];
+		}
+	};
+}
+var globalOptions = getDefaultOptions();
+function getGlobalOptions() {
+	return globalOptions;
+}
+function updateGlobalOptions(options) {
+	merge(globalOptions, options);
+}
+function resetGlobalOptions() {
+	globalOptions = getDefaultOptions();
+}
+var { path: path$2 } = vendors;
+var fileNameHeaderRegex = /filename[^;=\n]*=(?<filename>(?<quote>['"]).*?\k<quote>|[^;\n]*)/u;
+var urlSegmentSeparator = /[?/#]/u;
+function isURLStringLike(value) {
+	if (typeof value !== "string") return false;
+	if ([
+		"http://",
+		"https://",
+		"data:",
+		"blob:",
+		"./",
+		"../"
+	].some((absolutePrefix) => value.startsWith(absolutePrefix))) return true;
+	if (["#", "{"].some((char) => value.startsWith(char))) return false;
+	if (value.includes("\n")) return false;
+	const segments = value.split(urlSegmentSeparator);
+	if (segments.length < 2) return false;
+	return segments.every((segment) => segment.length < 100);
+}
+function isURL(value) {
+	return typeof globalThis.URL === "function" && value instanceof globalThis.URL;
+}
+function isRequest(value) {
+	return typeof globalThis.Request === "function" && value instanceof globalThis.Request;
+}
+function isResponse(value) {
+	return typeof globalThis.Response === "function" && value instanceof globalThis.Response;
+}
+function isArrayBuffer(value) {
+	return typeof globalThis.ArrayBuffer === "function" && value instanceof globalThis.ArrayBuffer;
+}
+function isUint8Array(value) {
+	return typeof globalThis.Uint8Array === "function" && value instanceof globalThis.Uint8Array;
+}
+function isBlob(value) {
+	return typeof globalThis.Blob === "function" && value instanceof globalThis.Blob;
+}
+function isFileSystemFileHandle(value) {
+	return typeof globalThis.FileSystemFileHandle === "function" && value instanceof globalThis.FileSystemFileHandle;
+}
+function isFetchable(value) {
+	return isURLStringLike(value) || isURL(value) || isRequest(value);
+}
+var ResolvableFile = class ResolvableFile {
+	name = "";
+	/** The base name of the file, without its extension. */
+	get baseName() {
+		return path$2.parse(this.name).name;
+	}
+	/** The extension name of the file, with a leading ".". */
+	get extension() {
+		return path$2.parse(this.name).ext;
+	}
+	arrayBuffer;
+	blob;
+	blobType = "application/octet-stream";
+	objectUrl;
+	raw;
+	signal;
+	text;
+	uint8Array;
+	urlResolver;
+	constructor({ blobType, name, raw, signal, urlResolver }) {
+		this.raw = raw;
+		if (signal) this.signal = signal;
+		if (urlResolver) this.urlResolver = urlResolver;
+		if (blobType) this.blobType = blobType;
+		if (name) this.name = extractValidFileName(name);
+	}
+	static async create(rawOrOption) {
+		if (isNil(rawOrOption)) throw new Error("parameter is not valid");
+		if (rawOrOption instanceof ResolvableFile) return rawOrOption;
+		const option = typeof rawOrOption === "object" && "raw" in rawOrOption ? rawOrOption : { raw: rawOrOption };
+		const resolvableFile = new ResolvableFile(option);
+		await resolvableFile.load();
+		return resolvableFile;
+	}
+	dispose() {
+		if (typeof this.objectUrl === "string") URL.revokeObjectURL(this.objectUrl);
+	}
+	async getArrayBuffer() {
+		if (this.arrayBuffer) return this.arrayBuffer;
+		this.arrayBuffer = await this.getBlob().arrayBuffer();
+		return this.arrayBuffer;
+	}
+	getBlob() {
+		if (!this.blob) throw new Error("blob is not available");
+		return this.blob;
+	}
+	getObjectUrl() {
+		if (this.objectUrl) return this.objectUrl;
+		this.objectUrl = URL.createObjectURL(this.getBlob());
+		return this.objectUrl;
+	}
+	async getText() {
+		if (this.text !== void 0) return this.text;
+		this.text = await this.getBlob().text();
+		return this.text;
+	}
+	async getUint8Array() {
+		if (this.uint8Array) return this.uint8Array;
+		const arrayBuffer = await this.getArrayBuffer();
+		this.uint8Array = new Uint8Array(arrayBuffer);
+		return this.uint8Array;
+	}
+	async load() {
+		const result = await getResult(this.urlResolver ? this.urlResolver(this) : this.raw);
+		if (typeof result === "object" && "fileContent" in result && "fileName" in result) {
+			const [fileName, fileContent] = await Promise.all([getResult(result.fileName), getResult(result.fileContent)]);
+			await this.loadContent({
+				fileContent,
+				fileName
+			});
+		} else await this.loadContent(result);
+	}
+	loadArrayBuffer(arrayBuffer) {
+		this.arrayBuffer = arrayBuffer;
+		this.blob = new Blob([arrayBuffer], { type: this.blobType });
+	}
+	async loadContent(content) {
+		if (isBlob(content)) this.blob = content;
+		else if (isFetchable(content)) await this.loadFetchable(content);
+		else if (typeof content === "string") this.loadPlainText(content);
+		else if (isResolvableFileContent(content?.fileContent)) await this.loadObject(content);
+		else if (isArrayBuffer(content)) this.loadArrayBuffer(content);
+		else if (isUint8Array(content)) this.loadUint8Array(content);
+		else if (isResponse(content)) await this.loadResponse(content);
+		else if (isFileSystemFileHandle(content)) await this.loadFileSystemFileHandle(content);
+		else throw new TypeError("failed to resolve the file, file content:", content);
+		const extention = isZip(await this.getUint8Array()) ? "zip" : "bin";
+		this.name ||= generateValidFileName(extention);
+	}
+	async loadFetchable(fetchable) {
+		if (isRequest(fetchable)) this.name ||= extractValidFileName(fetchable.url);
+		else if (isURL(fetchable)) this.name ||= extractValidFileName(fetchable.href);
+		else this.name ||= extractValidFileName(fetchable);
+		const response = await fetch(fetchable, { signal: this.signal || null });
+		await this.loadResponse(response);
+	}
+	async loadFileSystemFileHandle(fileSystemFileHandle) {
+		const file = await fileSystemFileHandle.getFile();
+		this.blob = file;
+		this.name = extractValidFileName(file.name);
+	}
+	async loadObject(object) {
+		const [fileName, fileContent] = await Promise.all([getResult(object.fileName), getResult(object.fileContent)]);
+		this.name ||= extractValidFileName(fileName);
+		await this.loadContent(fileContent);
+	}
+	loadPlainText(text) {
+		this.blob = new Blob([text], { type: this.blobType });
+	}
+	async loadResponse(response) {
+		const header = response.headers.get("Content-Disposition");
+		if (header) {
+			const extracted = fileNameHeaderRegex.exec(header)?.groups?.filename?.replaceAll(/['"]/gu, "");
+			if (extracted) this.name ||= extractValidFileName(extracted);
+		}
+		if (!response.ok) throw new Error("Failed to load response", { cause: response });
+		this.blob = await response.blob();
+		this.name ||= extractValidFileName(response.url);
+	}
+	loadUint8Array(uint8Array) {
+		this.uint8Array = uint8Array;
+		this.blob = new Blob([uint8Array], { type: this.blobType });
+	}
+};
+function isPlainObject(value) {
+	if (typeof value !== "object" || value === null) return false;
+	const prototype = Object.getPrototypeOf(value);
+	return (prototype === null || prototype === Object.prototype || Object.getPrototypeOf(prototype) === null) && !(Symbol.toStringTag in value) && !(Symbol.iterator in value);
+}
+function isValidCacheKey(cacheKey) {
+	return typeof cacheKey === "string" || isPlainObject(cacheKey);
+}
+function getCacheStore() {
+	return {
+		bios: /* @__PURE__ */ new Map(),
+		core: /* @__PURE__ */ new Map(),
+		rom: /* @__PURE__ */ new Map(),
+		shader: /* @__PURE__ */ new Map(),
+		sram: /* @__PURE__ */ new Map(),
+		state: /* @__PURE__ */ new Map()
+	};
+}
+var EmulatorOptions = class EmulatorOptions {
+	static cacheStorage = getCacheStore();
+	beforeLaunch;
+	bios = [];
+	cache = {
+		bios: false,
+		core: false,
+		rom: false,
+		shader: false,
+		sram: false,
+		state: false
+	};
+	cheats = [];
+	core = {};
+	element;
+	/**
+	* An option to override the `Module` object for Emscripten. See [Module object](https://emscripten.org/docs/api_reference/module.html).
+	*
+	* This is a low level option and not well tested, so use it at your own risk.
+	*/
+	emscriptenModule;
+	onLog;
+	respondToGlobalEvents;
+	rom = [];
+	shader = [];
+	signal;
+	/**
+	*
+	* The size of the canvas element.
+	* If it's `'auto'`, the canvas element will keep its original size, or it's width and height will be updated as specified.
+	*/
+	size;
+	sram;
+	sramType;
+	state;
+	multiDisc;
+	multiDiscRom;
+	multiDiscIndex;
+	waitForInteraction;
+	/**
+	* RetroArch config.
+	* Not all options can make effects in browser.
+	*/
+	get retroarchConfig() {
+		const options = {};
+		merge(options, getGlobalOptions().retroarchConfig, this.nostalgistOptions.retroarchConfig);
+		return options;
+	}
+	/**
+	* RetroArch core config.
+	* Not all options can make effects in browser.
+	*/
+	get retroarchCoreConfig() {
+		const options = {};
+		merge(options, getGlobalOptions().retroarchCoreConfig, this.nostalgistOptions.retroarchCoreConfig);
+		return options;
+	}
+	get style() {
+		const { element, style } = this.nostalgistOptions;
+		const defaultAppearanceStyle = {
+			backgroundColor: "black",
+			imageRendering: "pixelated"
+		};
+		if (element) {
+			merge(defaultAppearanceStyle, style);
+			return defaultAppearanceStyle;
+		}
+		const defaultLayoutStyle = {
+			height: "100%",
+			left: "0",
+			position: "fixed",
+			top: "0",
+			width: "100%",
+			zIndex: "1"
+		};
+		merge(defaultLayoutStyle, defaultAppearanceStyle, style);
+		return defaultLayoutStyle;
+	}
+	loadPromises = [];
+	nostalgistOptions;
+	constructor(options) {
+		this.nostalgistOptions = options;
+		this.emscriptenModule = options.emscriptenModule ?? {};
+		this.cheats = (options.cheats ?? []).map((cheat) => normalizeCheat(cheat));
+		this.onLog = options.onLog;
+		this.respondToGlobalEvents = options.respondToGlobalEvents ?? true;
+		this.signal = options.signal;
+		this.size = options.size ?? "auto";
+		this.sramType = options.sramType ?? "srm";
+		this.waitForInteraction = options.waitForInteraction;
+		this.element = this.getElement();
+		if (typeof options.cache === "boolean") for (const key in this.cache) this.cache[key] = options.cache;
+		else Object.assign(this.cache, options.cache);
+	}
+	static async create(options) {
+		const emulatorOptions = new EmulatorOptions(options);
+		await emulatorOptions.load();
+		return emulatorOptions;
+	}
+	static resetCacheStore() {
+		Object.assign(EmulatorOptions.cacheStorage, getCacheStore());
+	}
+	async load() {
+		this.loadFromCache();
+		await Promise.all(this.loadPromises);
+		this.saveToCache();
+	}
+	loadFromCache() {
+		const loadPromises = [];
+		const loadMethodMap = {
+			bios: this.updateBios,
+			core: this.updateCore,
+			rom: this.updateRom,
+			shader: this.updateShader,
+			sram: this.updateSRAM,
+			state: this.updateState
+		};
+		for (const key in this.cache) {
+			const field = key;
+			if (this.cache[field]) {
+				const cache = EmulatorOptions.cacheStorage[field];
+				const cacheKey = this.nostalgistOptions[field];
+				if (isValidCacheKey(cacheKey)) {
+					const cacheValue = cache.get(cacheKey);
+					if (cacheValue) {
+						this[field] = cacheValue;
+						continue;
+					}
+				}
+			}
+			const promise = loadMethodMap[field].call(this);
+			loadPromises.push(promise);
+		}
+		this.loadPromises = loadPromises;
+	}
+	saveToCache() {
+		for (const key in this.cache) {
+			const field = key;
+			if (this.cache[field]) {
+				const cache = EmulatorOptions.cacheStorage[field];
+				const cacheKey = this.nostalgistOptions[field];
+				const cacheValue = this[field];
+				if (isValidCacheKey(cacheKey) && cacheValue) cache.set(cacheKey, cacheValue);
+			}
+		}
+	}
+	async updateSRAM() {
+		if (this.nostalgistOptions.sram) this.sram = await ResolvableFile.create(this.nostalgistOptions.sram);
+	}
+	async updateState() {
+		if (this.nostalgistOptions.state) this.state = await ResolvableFile.create(this.nostalgistOptions.state);
+	}
+	getElement() {
+		if (typeof document !== "object") throw new TypeError("document must be an object");
+		let { element } = this.nostalgistOptions;
+		if (typeof element === "string" && element) {
+			const canvas = document.body.querySelector(element);
+			if (!canvas) throw new Error(`can not find element "${element}"`);
+			if (!(canvas instanceof HTMLCanvasElement)) throw new TypeError(`element "${element}" is not a canvas element`);
+			element = canvas;
+		}
+		if (!element) element = document.createElement("canvas");
+		if (element instanceof HTMLCanvasElement) {
+			element.id = "canvas";
+			return element;
+		}
+		throw new TypeError("invalid element");
+	}
+	async updateBios() {
+		const { resolveBios } = this.nostalgistOptions;
+		let { bios } = this.nostalgistOptions;
+		if (!bios) return;
+		bios = await getResult(bios);
+		if (!bios) return;
+		const biosFiles = Array.isArray(bios) ? bios : [bios];
+		this.bios = await Promise.all(biosFiles.map((raw) => ResolvableFile.create(typeof raw === "string" ? {
+			raw,
+			signal: this.signal,
+			urlResolver: () => resolveBios(raw, this.nostalgistOptions)
+		} : {
+			raw,
+			signal: this.signal
+		})));
+	}
+	async updateCore() {
+		const { core, resolveCoreJs, resolveCoreWasm } = this.nostalgistOptions;
+		if (typeof core === "object" && "js" in core && "name" in core && "wasm" in core) {
+			const [js, wasm] = await Promise.all([ResolvableFile.create(core.js), ResolvableFile.create(core.wasm)]);
+			this.core = {
+				js,
+				name: core.name,
+				wasm
+			};
+			return;
+		}
+		const [coreResolvable, coreWasmResolvable] = await Promise.all([resolveCoreJs, resolveCoreWasm].map((resolver) => ResolvableFile.create({
+			raw: core,
+			signal: this.signal,
+			urlResolver: () => resolver(core, this.nostalgistOptions)
+		})));
+		const name = typeof core === "string" ? core : coreResolvable.name;
+		this.core = {
+			js: coreResolvable,
+			name,
+			wasm: coreWasmResolvable
+		};
+	}
+	async updateRom() {
+		let { rom } = this.nostalgistOptions;
+		if (!rom) return;
+		rom = await getResult(rom);
+		if (!rom) return;
+		const romFiles = Array.isArray(rom) ? rom : [rom];
+		const firstFile = await this.createResolvableFile(romFiles[0]);
+		this.multiDisc = firstFile.name.endsWith(".m3u");
+		this.rom = [firstFile];
+		if (this.multiDisc) {
+			this.rom.push(await this.createResolvableFile(romFiles[1]));
+			this.multiDiscRom = /* @__PURE__ */ new Map();
+			for (const [index, file] of romFiles.slice(2).entries()) this.multiDiscRom?.set(index + 2, file);
+			return;
+		}
+		this.rom.push(...await Promise.all(romFiles.slice(1).map((file) => this.createResolvableFile(file))));
+	}
+	async createResolvableFile(file) {
+		const { resolveRom } = this.nostalgistOptions;
+		const rom = await ResolvableFile.create(typeof file === "string" ? {
+			raw: file,
+			signal: this.signal,
+			urlResolver: () => resolveRom(file, this.nostalgistOptions)
+		} : {
+			raw: file,
+			signal: this.signal
+		});
+		rom.name ||= generateValidFileName();
+		return rom;
+	}
+	async updateShader() {
+		const { resolveShader } = this.nostalgistOptions;
+		let { shader } = this.nostalgistOptions;
+		if (!shader) return;
+		shader = await getResult(shader);
+		if (!shader) return;
+		let rawShaderFile = await resolveShader(shader, this.nostalgistOptions);
+		if (!rawShaderFile) return;
+		rawShaderFile = await getResult(rawShaderFile);
+		if (!rawShaderFile) return;
+		const rawShaderFiles = Array.isArray(rawShaderFile) ? rawShaderFile : [rawShaderFile];
+		this.shader = await Promise.all(rawShaderFiles.map((rawShaderFile) => ResolvableFile.create({
+			raw: rawShaderFile,
+			signal: this.signal
+		})));
+	}
+};
+var coreInfoMap = {
+	"3dengine": { corename: "3DEngine" },
+	"4do": {
+		corename: "4DO",
+		savestate: true
+	},
+	"81": { savestate: true },
+	"2048": {
+		savestate: true,
+		supportsNoGame: true
+	},
+	a5200: { savestate: true },
+	advanced_tests: {
+		corename: "Advanced Test",
+		supportsNoGame: true
+	},
+	ardens: {
+		corename: "Ardens",
+		savestate: true
+	},
+	arduous: { corename: "Arduous" },
+	atari800: {
+		corename: "Atari800",
+		savestate: true
+	},
+	bk: { savestate: true },
+	blastem: {
+		corename: "BlastEm",
+		savestate: true
+	},
+	bluemsx: {
+		corename: "blueMSX",
+		savestate: true
+	},
+	bnes: {
+		corename: "bnes/higan",
+		savestate: true
+	},
+	boom3: {},
+	boom3_xp: {},
+	bsnes: { savestate: true },
+	bsnes_cplusplus98: {
+		cheats: true,
+		corename: "bsnes C++98 (v085)",
+		savestate: true
+	},
+	bsnes_hd_beta: {
+		corename: "bsnes-hd beta",
+		savestate: true
+	},
+	bsnes_mercury_accuracy: {
+		cheats: true,
+		corename: "bsnes-mercury Accuracy",
+		savestate: true
+	},
+	bsnes_mercury_balanced: {
+		cheats: true,
+		corename: "bsnes-mercury Balanced",
+		savestate: true
+	},
+	bsnes_mercury_performance: {
+		cheats: true,
+		corename: "bsnes-mercury Performance",
+		savestate: true
+	},
+	bsnes2014_accuracy: {
+		cheats: true,
+		corename: "bsnes 2014 Accuracy",
+		savestate: true
+	},
+	bsnes2014_balanced: {
+		cheats: true,
+		corename: "bsnes 2014 Balanced",
+		savestate: true
+	},
+	bsnes2014_performance: {
+		cheats: true,
+		corename: "bsnes 2014 Performance",
+		savestate: true
+	},
+	cannonball: {
+		corename: "Cannonball",
+		supportsNoGame: true
+	},
+	cap32: {
+		corename: "Caprice32",
+		savestate: true,
+		supportsNoGame: true
+	},
+	cdi2015: { corename: "Philips CDi 2015" },
+	chailove: {
+		cheats: true,
+		corename: "ChaiLove",
+		savestate: true
+	},
+	chimerasnes: {
+		cheats: true,
+		corename: "ChimeraSNES",
+		savestate: true
+	},
+	citra: {
+		corename: "Citra",
+		savestate: true
+	},
+	citra_canary: { corename: "Citra Canary/Experimental" },
+	citra2018: { corename: "Citra 2018" },
+	craft: {
+		corename: "Craft",
+		supportsNoGame: true
+	},
+	crocods: {
+		corename: "CrocoDS",
+		savestate: true
+	},
+	cruzes: {
+		corename: "Cruzes",
+		supportsNoGame: true
+	},
+	daphne: { corename: "Daphne" },
+	desmume: {
+		cheats: true,
+		corename: "DeSmuME",
+		savestate: true
+	},
+	desmume2015: {
+		cheats: true,
+		corename: "DeSmuME 2015",
+		savestate: true
+	},
+	dinothawr: {
+		corename: "Dinothawr",
+		supportsNoGame: true
+	},
+	directxbox: { corename: "DirectXBox" },
+	dirksimple: {
+		corename: "DirkSimple",
+		savestate: true
+	},
+	dolphin: {
+		corename: "Dolphin",
+		savestate: true
+	},
+	dolphin_launcher: {
+		corename: "Dolphin Launcher",
+		supportsNoGame: true
+	},
+	dosbox: {
+		corename: "DOSBox",
+		supportsNoGame: true
+	},
+	dosbox_core: {
+		corename: "DOSBox-core",
+		supportsNoGame: true
+	},
+	dosbox_pure: {
+		cheats: true,
+		corename: "DOSBox-pure",
+		savestate: true,
+		supportsNoGame: true
+	},
+	dosbox_svn: {
+		corename: "DOSBox-SVN",
+		supportsNoGame: true
+	},
+	dosbox_svn_ce: {
+		corename: "DOSBox-SVN CE",
+		supportsNoGame: true
+	},
+	duckstation: {
+		corename: "DuckStation",
+		savestate: true
+	},
+	easyrpg: { corename: "EasyRPG Player" },
+	ecwolf: {
+		corename: "ECWolf",
+		savestate: true
+	},
+	emuscv: {
+		corename: "EmuSCV",
+		supportsNoGame: true
+	},
+	emux_chip8: { corename: "Emux CHIP-8" },
+	emux_gb: { corename: "Emux GB" },
+	emux_nes: { corename: "Emux NES" },
+	emux_sms: { corename: "Emux SMS" },
+	ep128emu_core: {
+		cheats: true,
+		corename: "ep128emu-core",
+		savestate: true,
+		supportsNoGame: true
+	},
+	fake08: {
+		corename: "FAKE-08",
+		savestate: true
+	},
+	fbalpha2012: {
+		corename: "FB Alpha 2012",
+		savestate: true
+	},
+	fbalpha2012_cps1: {
+		corename: "FB Alpha 2012 CPS-1",
+		savestate: true
+	},
+	fbalpha2012_cps2: {
+		corename: "FB Alpha 2012 CPS-2",
+		savestate: true
+	},
+	fbalpha2012_cps3: {
+		corename: "FB Alpha 2012 CPS-3",
+		savestate: true
+	},
+	fbalpha2012_neogeo: {
+		corename: "FB Alpha 2012 Neo Geo",
+		savestate: true
+	},
+	fbneo: {
+		cheats: true,
+		corename: "FinalBurn Neo",
+		savestate: true
+	},
+	fceumm: {
+		cheats: true,
+		corename: "FCEUmm",
+		savestate: true
+	},
+	ffmpeg: { corename: "FFmpeg" },
+	fixgb: { corename: "fixGB" },
+	fixnes: { corename: "fixNES" },
+	flycast: {
+		corename: "Flycast",
+		savestate: true
+	},
+	flycast_gles2: {
+		corename: "Flycast GLES2",
+		savestate: true
+	},
+	fmsx: { corename: "fMSX" },
+	freechaf: { corename: "FreeChaF" },
+	freeintv: { corename: "FreeIntv" },
+	freej2me: { corename: "FreeJ2ME" },
+	frodo: { corename: "Frodo" },
+	fsuae: { corename: "FS-UAE" },
+	fuse: { corename: "Fuse" },
+	galaksija: { supportsNoGame: true },
+	gambatte: {
+		corename: "Gambatte",
+		savestate: true
+	},
+	gearboy: { corename: "Gearboy" },
+	gearcoleco: { corename: "Gearcoleco" },
+	gearsystem: { corename: "Gearsystem" },
+	genesis_plus_gx: {
+		cheats: true,
+		corename: "Genesis Plus GX",
+		savestate: true
+	},
+	genesis_plus_gx_wide: {
+		cheats: true,
+		corename: "Genesis Plus GX Wide",
+		savestate: true
+	},
+	gme: { corename: "Game Music Emu" },
+	gong: {
+		corename: "Gong",
+		savestate: true,
+		supportsNoGame: true
+	},
+	gpsp: {
+		corename: "gpSP",
+		savestate: true
+	},
+	gw: { corename: "GW" },
+	handy: {
+		corename: "Handy",
+		savestate: true
+	},
+	hatari: {
+		corename: "Hatari",
+		savestate: true
+	},
+	hbmame: { corename: "HBMAME (Git)" },
+	higan_sfc: {
+		corename: "nSide (Super Famicom Accuracy)",
+		savestate: true
+	},
+	higan_sfc_balanced: {
+		corename: "nSide (Super Famicom Balanced)",
+		savestate: true
+	},
+	imageviewer: { corename: "Imageviewer" },
+	ishiiruka: {
+		corename: "Ishiiruka",
+		savestate: true
+	},
+	jaxe: { corename: "JAXE" },
+	jumpnbump: { corename: "jumpnbump" },
+	kronos: {
+		cheats: true,
+		corename: "Kronos",
+		savestate: true
+	},
+	lowresnx: { corename: "lowresnx" },
+	lutro: { corename: "Lutro" },
+	mame: {
+		corename: "MAME",
+		savestate: true
+	},
+	mame2000: {
+		corename: "MAME 2000 (0.37b5)",
+		savestate: true
+	},
+	mame2003: {
+		corename: "MAME 2003 (0.78)",
+		savestate: true
+	},
+	mame2003_midway: {
+		corename: "MAME 2003 Midway (0.78)",
+		savestate: true
+	},
+	mame2003_plus: {
+		corename: "MAME 2003-Plus",
+		savestate: true
+	},
+	mame2009: { corename: "MAME 2009 (0.135u4)" },
+	mame2010: { corename: "MAME 2010 (0.139)" },
+	mame2015: { corename: "MAME 2015 (0.160)" },
+	mame2016: { corename: "MAME 2016 (0.174)" },
+	mamearcade: { corename: "MAME (Git)" },
+	mamemess: {
+		corename: "MESS (Git)",
+		savestate: true
+	},
+	mednafen_gba: { corename: "Beetle GBA" },
+	mednafen_lynx: { corename: "Beetle Lynx" },
+	mednafen_ngp: {
+		corename: "Beetle NeoPop",
+		savestate: true
+	},
+	mednafen_pce: {
+		corename: "Beetle PCE",
+		savestate: true
+	},
+	mednafen_pce_fast: {
+		corename: "Beetle PCE Fast",
+		savestate: true
+	},
+	mednafen_pcfx: { corename: "Beetle PC-FX" },
+	mednafen_psx: {
+		cheats: true,
+		corename: "Beetle PSX",
+		savestate: true
+	},
+	mednafen_psx_hw: {
+		cheats: true,
+		corename: "Beetle PSX HW",
+		savestate: true
+	},
+	mednafen_saturn: {
+		cheats: true,
+		corename: "Beetle Saturn",
+		savestate: true
+	},
+	mednafen_snes: {
+		corename: "Beetle bsnes",
+		savestate: true
+	},
+	mednafen_supafaust: {
+		cheats: true,
+		corename: "Beetle Supafaust",
+		savestate: true
+	},
+	mednafen_supergrafx: {
+		cheats: true,
+		corename: "Beetle SuperGrafx",
+		savestate: true
+	},
+	mednafen_vb: { corename: "Beetle VB" },
+	mednafen_wswan: {
+		corename: "Beetle WonderSwan",
+		savestate: true
+	},
+	melonds: { corename: "melonDS" },
+	mesen: {
+		cheats: true,
+		corename: "Mesen",
+		savestate: true
+	},
+	"mesen-s": { corename: "Mesen-S" },
+	mess2015: { corename: "MESS 2015 (0.160)" },
+	meteor: { corename: "Meteor" },
+	mgba: {
+		cheats: true,
+		corename: "mGBA",
+		savestate: true
+	},
+	minivmac: { corename: "MinivmacII" },
+	mojozork: {
+		corename: "mojozork",
+		savestate: true
+	},
+	moonlight: {
+		corename: "Moonlight",
+		supportsNoGame: true
+	},
+	mpv: { corename: "MPV" },
+	mrboom: {
+		corename: "Mr.Boom",
+		savestate: true,
+		supportsNoGame: true
+	},
+	mu: {
+		corename: "Mu",
+		supportsNoGame: true
+	},
+	mupen64plus_next: {
+		cheats: true,
+		corename: "Mupen64Plus-Next",
+		savestate: true
+	},
+	mupen64plus_next_develop: {
+		cheats: true,
+		corename: "Mupen64Plus-Next",
+		savestate: true
+	},
+	mupen64plus_next_gles2: {
+		cheats: true,
+		corename: "Mupen64Plus-Next",
+		savestate: true
+	},
+	mupen64plus_next_gles3: {
+		cheats: true,
+		corename: "Mupen64Plus-Next",
+		savestate: true
+	},
+	nekop2: {
+		corename: "Neko Project II",
+		savestate: true
+	},
+	neocd: { corename: "NeoCD" },
+	nes: { savestate: true },
+	nestopia: {
+		cheats: true,
+		corename: "Nestopia",
+		savestate: true
+	},
+	np2kai: {
+		corename: "Neko Project II Kai",
+		savestate: true
+	},
+	numero: {
+		corename: "Numero",
+		savestate: true,
+		supportsNoGame: true
+	},
+	nxengine: {
+		corename: "NXEngine",
+		supportsNoGame: true
+	},
+	o2em: {
+		corename: "O2EM",
+		savestate: true
+	},
+	oberon: { corename: "Oberon" },
+	openlara: { corename: "OpenLara" },
+	opentyrian: {
+		corename: "OpenTyrian",
+		supportsNoGame: true
+	},
+	opera: {
+		corename: "Opera",
+		savestate: true,
+		supportsNoGame: true
+	},
+	parallel_n64: {
+		corename: "ParaLLEl N64",
+		savestate: true
+	},
+	parallel_n64_debug: {
+		corename: "ParaLLEl (Debug)",
+		savestate: true
+	},
+	pascal_pong: {
+		corename: "PascalPong",
+		supportsNoGame: true
+	},
+	pcem: {
+		corename: "PCem",
+		supportsNoGame: true
+	},
+	pcsx_rearmed: {
+		cheats: true,
+		corename: "PCSX-ReARMed",
+		savestate: true
+	},
+	pcsx_rearmed_interpreter: {
+		cheats: true,
+		corename: "PCSX ReARMed [Interpreter]",
+		savestate: true
+	},
+	pcsx_rearmed_neon: {
+		cheats: true,
+		corename: "PCSX ReARMed [NEON]",
+		savestate: true
+	},
+	pcsx1: { corename: "PCSX1" },
+	pcsx2: {
+		corename: "LRPS2",
+		savestate: true
+	},
+	picodrive: {
+		cheats: true,
+		corename: "PicoDrive",
+		savestate: true
+	},
+	play: {
+		corename: "Play!",
+		savestate: true
+	},
+	pocketcdg: { corename: "PocketCDG" },
+	pokemini: {
+		corename: "PokeMini",
+		savestate: true
+	},
+	potator: {
+		corename: "Potator",
+		savestate: true
+	},
+	ppsspp: {
+		corename: "PPSSPP",
+		savestate: true
+	},
+	prboom: {
+		cheats: true,
+		corename: "PrBoom",
+		savestate: true
+	},
+	prosystem: {
+		corename: "ProSystem",
+		savestate: true
+	},
+	puae: {
+		cheats: true,
+		corename: "PUAE",
+		savestate: true,
+		supportsNoGame: true
+	},
+	puae2021: {
+		cheats: true,
+		corename: "PUAE 2021",
+		savestate: true,
+		supportsNoGame: true
+	},
+	puzzlescript: {
+		corename: "puzzlescript",
+		savestate: true
+	},
+	px68k: {
+		corename: "PX68k",
+		supportsNoGame: true
+	},
+	quasi88: {
+		cheats: true,
+		corename: "QUASI88",
+		savestate: true,
+		supportsNoGame: true
+	},
+	quicknes: {
+		corename: "QuickNES",
+		savestate: true
+	},
+	race: {
+		corename: "RACE",
+		savestate: true
+	},
+	redbook: { corename: "Redbook" },
+	reminiscence: {
+		corename: "REminiscence",
+		savestate: true
+	},
+	remotejoy: {
+		corename: "RemoteJoy",
+		supportsNoGame: true
+	},
+	retro8: { corename: "Retro8" },
+	retrodream: { corename: "RetroDream" },
+	rustation: { corename: "Rustation" },
+	same_cdi: { corename: "SAME CDi (Git)" },
+	sameboy: { corename: "SameBoy" },
+	sameduck: {
+		corename: "SameDuck",
+		savestate: true
+	},
+	scummvm: {
+		corename: "ScummVM",
+		supportsNoGame: true
+	},
+	simcp: { corename: "SimCoupe" },
+	smsplus: { corename: "SMS Plus GX" },
+	snes9x: {
+		cheats: true,
+		corename: "Snes9x",
+		savestate: true
+	},
+	snes9x2002: {
+		cheats: true,
+		corename: "Snes9x 2002",
+		savestate: true
+	},
+	snes9x2005: {
+		cheats: true,
+		corename: "Snes9x 2005",
+		savestate: true
+	},
+	snes9x2005_plus: {
+		cheats: true,
+		corename: "Snes9x 2005 Plus",
+		savestate: true
+	},
+	snes9x2010: {
+		cheats: true,
+		corename: "Snes9x 2010",
+		savestate: true
+	},
+	squirreljme: {
+		corename: "SquirrelJME",
+		supportsNoGame: true
+	},
+	stella: {
+		corename: "Stella",
+		savestate: true
+	},
+	stella2014: {
+		corename: "Stella 2014",
+		savestate: true
+	},
+	stonesoup: { corename: "Dungeon Crawl Stone Soup" },
+	superbroswar: { corename: "superbroswar" },
+	swanstation: {
+		corename: "SwanStation",
+		savestate: true
+	},
+	tempgba: { corename: "TempGBA" },
+	test: {
+		corename: "Test",
+		supportsNoGame: true
+	},
+	test_netplay: {
+		corename: "netplay-test",
+		supportsNoGame: true
+	},
+	testaudio_callback: {
+		corename: "TestAudio Callback",
+		supportsNoGame: true
+	},
+	testaudio_no_callback: {
+		corename: "TestAudio NoCallback",
+		supportsNoGame: true
+	},
+	testaudio_playback_wav: {
+		corename: "TestAudio Playback Wav",
+		supportsNoGame: true
+	},
+	testgl: {
+		corename: "TestGL",
+		supportsNoGame: true
+	},
+	testgl_compute_shaders: {
+		corename: "TestGL ComputeShaders",
+		supportsNoGame: true
+	},
+	testgl_ff: {
+		corename: "TestGL (FF)",
+		supportsNoGame: true
+	},
+	testinput_buttontest: {
+		corename: "Button Test",
+		supportsNoGame: true
+	},
+	testretroluxury: {
+		corename: "Test RetroLuxury",
+		supportsNoGame: true
+	},
+	testsw: {
+		corename: "TestSW",
+		supportsNoGame: true
+	},
+	testsw_vram: {
+		corename: "TestSW VRAM",
+		supportsNoGame: true
+	},
+	testvulkan: {
+		corename: "TestVulkan",
+		supportsNoGame: true
+	},
+	testvulkan_async_compute: {
+		corename: "TestVulkan AsyncCompute",
+		supportsNoGame: true
+	},
+	tgbdual: {
+		corename: "TGB Dual",
+		savestate: true
+	},
+	theodore: {
+		corename: "theodore",
+		savestate: true,
+		supportsNoGame: true
+	},
+	thepowdertoy: {
+		corename: "ThePowderToy",
+		savestate: true,
+		supportsNoGame: true
+	},
+	tic80: {
+		cheats: true,
+		corename: "TIC-80",
+		savestate: true
+	},
+	tyrquake: {
+		cheats: true,
+		corename: "TyrQuake"
+	},
+	uae4arm: {
+		corename: "UAE4ARM",
+		savestate: true
+	},
+	ume2015: { corename: "UME 2015 (0.160)" },
+	uw8: {
+		corename: "MicroW8",
+		savestate: true
+	},
+	uzem: { savestate: true },
+	vaporspec: {
+		corename: "VaporSpec",
+		savestate: true
+	},
+	vba_next: {
+		corename: "VBA Next",
+		savestate: true
+	},
+	vbam: {
+		cheats: true,
+		corename: "VBA-M",
+		savestate: true
+	},
+	vecx: { savestate: true },
+	vemulator: { corename: "VeMUlator" },
+	vice_x64: {
+		cheats: true,
+		corename: "VICE x64",
+		savestate: true,
+		supportsNoGame: true
+	},
+	vice_x64dtv: {
+		cheats: true,
+		corename: "VICE x64dtv",
+		savestate: true,
+		supportsNoGame: true
+	},
+	vice_x64sc: {
+		cheats: true,
+		corename: "VICE x64sc",
+		savestate: true,
+		supportsNoGame: true
+	},
+	vice_x128: {
+		cheats: true,
+		corename: "VICE x128",
+		savestate: true,
+		supportsNoGame: true
+	},
+	vice_xcbm2: {
+		cheats: true,
+		corename: "VICE xcbm2",
+		savestate: true,
+		supportsNoGame: true
+	},
+	vice_xcbm5x0: {
+		cheats: true,
+		corename: "VICE xcbm5x0",
+		savestate: true,
+		supportsNoGame: true
+	},
+	vice_xpet: {
+		cheats: true,
+		corename: "VICE xpet",
+		savestate: true,
+		supportsNoGame: true
+	},
+	vice_xplus4: {
+		cheats: true,
+		corename: "VICE xplus4",
+		savestate: true,
+		supportsNoGame: true
+	},
+	vice_xscpu64: {
+		cheats: true,
+		corename: "VICE xscpu64",
+		savestate: true,
+		supportsNoGame: true
+	},
+	vice_xvic: {
+		cheats: true,
+		corename: "VICE xvic",
+		savestate: true,
+		supportsNoGame: true
+	},
+	vircon32: {
+		corename: "Vircon32",
+		supportsNoGame: true
+	},
+	virtualjaguar: { corename: "Virtual Jaguar" },
+	virtualxt: {},
+	vitaquake2: { corename: "vitaQuake 2" },
+	"vitaquake2-rogue": { corename: "vitaQuake 2 [Rogue]" },
+	"vitaquake2-xatrix": { corename: "vitaQuake 2 [Xatrix]" },
+	"vitaquake2-zaero": { corename: "vitaQuake 2 [Zaero]" },
+	vitaquake3: { corename: "vitaQuake 3" },
+	vitavoyager: { corename: "vitaVoyager" },
+	wasm4: {
+		corename: "WASM-4",
+		savestate: true
+	},
+	x1: {},
+	x64sdl: { corename: "VICE SDL" },
+	xrick: {
+		corename: "XRick",
+		supportsNoGame: true
+	},
+	yabasanshiro: {
+		cheats: true,
+		corename: "YabaSanshiro",
+		savestate: true
+	},
+	yabause: {
+		cheats: true,
+		corename: "Yabause",
+		savestate: true
+	}
+};
+var keyboardCodeMap = {
+	add: "NumpadAdd",
+	alt: "AltLeft",
+	backquote: "Backquote",
+	backslash: "",
+	backspace: "Backspace",
+	capslock: "CapsLock",
+	comma: "Comma",
+	ctrl: "ControlLeft",
+	del: "Delete",
+	divide: "NumpadDivide",
+	down: "ArrowDown",
+	end: "End",
+	enter: "Enter",
+	equals: "Equal",
+	escape: "Escape",
+	home: "Home",
+	insert: "Insert",
+	kp_enter: "NumpadEnter",
+	kp_equals: "NumpadEquals",
+	kp_minus: "NumpadSubtract",
+	kp_period: "NumpadDecimal",
+	kp_plus: "NumpadAdd",
+	left: "ArrowLeft",
+	leftbracket: "BracketLeft",
+	minus: "Minus",
+	multiply: "NumpadMultiply",
+	numlock: "NumLock",
+	pagedown: "PageDown",
+	pageup: "PageUp",
+	pause: "Pause",
+	period: "Period",
+	print_screen: "PrintScreen",
+	quote: "Quote",
+	ralt: "AltRight",
+	rctrl: "ControlRight",
+	right: "ArrowRight",
+	rightbracket: "BracketRight",
+	rshift: "ShiftRight",
+	scroll_lock: "ScrollLock",
+	semicolon: "Semicolon",
+	shift: "ShiftLeft",
+	slash: "Slash",
+	space: "Space",
+	subtract: "NumpadSubtract",
+	tab: "Tab",
+	tilde: "",
+	up: "ArrowUp"
+};
+/**
+* RetroArch prefixes every log line with its level, and marks the lines a core emits with an extra tag.
+* See https://github.com/libretro/RetroArch/blob/master/verbosity.h and
+* https://github.com/libretro/RetroArch/blob/master/runloop.c
+*/
+var logTagPattern = /^\[(?<core>libretro )?(?<level>DEBUG|ERROR|INFO|WARN)\] ?/u;
+function parseLogLine(raw, stream) {
+	const tag = logTagPattern.exec(raw);
+	if (!tag?.groups) return {
+		level: stream === "stderr" ? "error" : "info",
+		message: raw,
+		source: "frontend"
+	};
+	const { core, level } = tag.groups;
+	return {
+		level: level.toLowerCase(),
+		message: raw.slice(tag[0].length),
+		source: core ? "core" : "frontend"
+	};
+}
+/** Writes a message to the browser console at its own level, which is what happens without an `onLog` option. */
+function logToConsole({ level, message, source }) {
+	console[level](source === "core" ? `[libretro] ${message}` : message);
+}
+function emitLog(onLog, args, stream) {
+	try {
+		onLog(parseLogLine(args.map(String).join(" "), stream));
+	} catch (error) {
+		console.error(error);
+	}
+}
+function getEmscriptenModuleOverrides(overrides, { onLog } = {}) {
+	let resolveRunDependenciesPromise;
+	const runDependenciesPromise = new Promise((resolve) => {
+		resolveRunDependenciesPromise = resolve;
+	});
+	const handleLog = onLog ?? logToConsole;
+	return {
+		noExitRuntime: false,
+		noInitialRun: true,
+		locateFile(file) {
+			return file;
+		},
+		async monitorRunDependencies(left) {
+			if (left === 0) resolveRunDependenciesPromise();
+			return await runDependenciesPromise;
+		},
+		print(...args) {
+			emitLog(handleLog, args, "stdout");
+		},
+		printErr(...args) {
+			emitLog(handleLog, args, "stderr");
+		},
+		quit(status, toThrow) {
+			if (status) console.info(status, toThrow);
+		},
+		...overrides
+	};
+}
+function isGlobalScript(js) {
+	return js.startsWith("var Module");
+}
+function isEsmScript(js) {
+	return js.includes("import.meta.url");
+}
+async function patchCoreJs({ js, name }) {
+	let jsContent = await js.getText();
+	name = name.replaceAll("-", "_");
+	if (isGlobalScript(jsContent)) jsContent = `export function getEmscripten({ Module }) {
+        ${jsContent};
+        Module.FS = FS;
+        Module.PATH = PATH;
+        Module.ERRNO_CODES = ERRNO_CODES;
+        return {
+          AL: typeof AL === 'undefined' ? null: AL,
+          Browser: typeof Browser === 'undefined' ? null: Browser,
+          JSEvents,
+          Module,
+          exit: _emscripten_force_exit
+         }
+      }`;
+	else if (isEsmScript(jsContent)) jsContent = `${jsContent.replace("var setImmediate", "").replace("readyPromiseResolve(Module)", `readyPromiseResolve({
+          AL: typeof AL === 'undefined' ? null: AL,
+          Browser: typeof Browser === 'undefined' ? null: Browser,
+          JSEvents,
+          Module,
+          exit: _emscripten_force_exit
+        })`).replace("return moduleRtn;", `return moduleRtn.then((Module) => ({
+          AL: typeof AL === 'undefined' ? null: AL,
+          Browser: typeof Browser === 'undefined' ? null: Browser,
+          JSEvents,
+          exit: _emscripten_force_exit,
+          ...Module,
+        }));`)};
+    export function getEmscripten({ Module }) {
+      const fnA = (typeof libretro_${name} === "function") ? libretro_${name} : null;
+      const fnB = (typeof ${name} === "function") ? ${name} : null;
+
+      const factory = fnA || fnB;
+
+      return factory ? factory(Module) : null;
+    }
+    `;
+	return jsContent;
+}
+async function importCoreJsAsESM({ js, name }) {
+	const jsContent = await patchCoreJs({
+		js,
+		name
+	});
+	const jsResolvable = await ResolvableFile.create({
+		blobType: "application/javascript",
+		raw: jsContent
+	});
+	const jsObjectUrl = jsResolvable.getObjectUrl();
+	try {
+		return await import(
+			/* @vite-ignore */
+			/* webpackIgnore: true */
+			jsObjectUrl
+);
+	} catch {
+		return await new Function(`return import('${jsObjectUrl}')`)();
+	} finally {
+		jsResolvable.dispose();
+	}
+}
+var { ini: ini$1, path: path$1 } = vendors;
+var userdataDirectory = "/home/web_user/retroarch/userdata";
+var bundleDirectory = "/home/web_user/retroarch/bundle";
+var contentDirectory = path$1.join(userdataDirectory, "content");
+var systemDirectory = path$1.join(userdataDirectory, "system");
+var configDirectory = path$1.join(userdataDirectory, "config");
+var screenshotsDirectory = path$1.join(userdataDirectory, "screenshots");
+var shaderDirectory = path$1.join(bundleDirectory, "shaders", "shaders_glsl");
+var shaderAssetsDirectory = path$1.join(shaderDirectory, "shaders");
+var configPath = path$1.join(userdataDirectory, "retroarch.cfg");
+var coreConfigPath = path$1.join(userdataDirectory, "retroarch-core-options.cfg");
+var EmulatorFileSystem = class EmulatorFileSystem {
+	static bundleDirectory = bundleDirectory;
+	static configDirectory = configDirectory;
+	static configPath = configPath;
+	static contentDirectory = contentDirectory;
+	static coreConfigPath = coreConfigPath;
+	static screenshotsDirectory = screenshotsDirectory;
+	static shaderDirectory = shaderDirectory;
+	static systemDirectory = systemDirectory;
+	static userdataDirectory = userdataDirectory;
+	emscriptenModule;
+	signal;
+	get FS() {
+		return this.emscriptenModule.FS;
+	}
+	constructor({ emscriptenModule, signal }) {
+		this.emscriptenModule = emscriptenModule;
+		this.signal = signal;
+	}
+	static async create(...args) {
+		const emulatorFileSystem = new EmulatorFileSystem(...args);
+		await emulatorFileSystem.prepare();
+		return emulatorFileSystem;
+	}
+	mkdirTree(directory) {
+		const { FS } = this;
+		FS.mkdirTree(directory);
+	}
+	readdir(path) {
+		const { FS } = this;
+		return FS.readdir(path);
+	}
+	readFile(path, encoding = "utf8") {
+		const { FS } = this;
+		return FS.readFile(path, { encoding });
+	}
+	stat(path) {
+		const { FS } = this;
+		try {
+			return FS.stat(path);
+		} catch {
+			return null;
+		}
+	}
+	unlink(path) {
+		const { FS } = this;
+		try {
+			FS.unlink(path);
+		} catch {}
+	}
+	async waitForFile(fileName) {
+		const maxRetries = 120;
+		let lastSize = -1;
+		let isFinished = false;
+		let retryTimes = 0;
+		while (retryTimes <= maxRetries && !isFinished) {
+			await delay(Math.min(50 * 2 ** retryTimes, 500));
+			checkIsAborted(this.signal);
+			const stats = this.stat(fileName);
+			if (stats) {
+				const currentSize = stats.size;
+				if (lastSize > 0 && currentSize === lastSize) isFinished = true;
+				lastSize = currentSize;
+			}
+			retryTimes += 1;
+		}
+		if (!isFinished) throw new Error("fs timeout");
+		return this.readFile(fileName, "binary").buffer;
+	}
+	async writeFile(filePath, fileContent) {
+		const { FS } = this;
+		const directory = path$1.dirname(filePath);
+		const fileName = path$1.basename(filePath);
+		const buffer = await (await ResolvableFile.create(fileContent)).getUint8Array();
+		FS.createDataFile("/", fileName, buffer, true, false);
+		const encoding = "binary";
+		const data = this.readFile(fileName, encoding);
+		this.mkdirTree(directory);
+		FS.writeFile(filePath, data, { encoding });
+		this.unlink(fileName);
+	}
+	async writeIni(path, config) {
+		if (!config) return;
+		const clonedConfig = {};
+		for (const key in config) clonedConfig[key] = `__${config[key]}__`;
+		const fileContent = ini$1.stringify(clonedConfig, {
+			platform: "linux",
+			whitespace: true
+		}).replaceAll("__", "\"");
+		await this.writeFile(path, fileContent);
+	}
+	async prepare() {
+		const directories = [
+			configDirectory,
+			contentDirectory,
+			shaderDirectory,
+			shaderAssetsDirectory,
+			systemDirectory
+		];
+		for (const directory of directories) this.mkdirTree(directory);
+		const maxWaitTime = 100;
+		let waitTime = 0;
+		while (!this.emscriptenModule.asm && waitTime < maxWaitTime) {
+			await delay(10);
+			checkIsAborted(this.signal);
+			waitTime += 5;
+		}
+	}
+};
+var { ini, path } = vendors;
+var interactableElements = [
+	globalThis.HTMLAnchorElement,
+	globalThis.HTMLButtonElement,
+	globalThis.HTMLDetailsElement,
+	globalThis.HTMLInputElement,
+	globalThis.HTMLSelectElement,
+	globalThis.HTMLTextAreaElement
+].filter(Boolean);
+function isInteractable(element) {
+	return element && interactableElements.some((clazz) => element instanceof clazz);
+}
+var Emulator = class {
+	blobUrlJs;
+	blobUrlWasm;
+	cachedKeyboardCodes = null;
+	cachedRetroarchConfigMtime = 0;
+	canvasInitialSize = {
+		height: 0,
+		width: 0
+	};
+	emscripten;
+	eventListeners = {
+		beforeLaunch: [],
+		onLaunch: []
+	};
+	fileSystem;
+	gameStatus = "initial";
+	globalDOMEventListeners = /* @__PURE__ */ new Map();
+	messageQueue = [];
+	options;
+	get coreFullName() {
+		const { core } = this.options;
+		const coreFullName = coreInfoMap[core.name]?.corename || core.name;
+		if (!coreFullName) throw new Error(`invalid core name: ${core.name}`);
+		return coreFullName;
+	}
+	get enabledCheats() {
+		return this.options.cheats.filter(({ enabled }) => enabled);
+	}
+	get fs() {
+		if (!this.fileSystem) throw new Error("fileSystem is not ready");
+		return this.fileSystem;
+	}
+	get romBaseName() {
+		const { rom: [{ baseName }] } = this.options;
+		return baseName;
+	}
+	get sramFileDirectory() {
+		return path.join(EmulatorFileSystem.userdataDirectory, "saves", this.coreFullName);
+	}
+	get sramFilePath() {
+		return path.join(this.sramFileDirectory, `${this.romBaseName}.${this.sramFileType}`);
+	}
+	get sramFileType() {
+		return this.options.sramType;
+	}
+	get stateFileDirectory() {
+		return path.join(EmulatorFileSystem.userdataDirectory, "states", this.coreFullName);
+	}
+	get stateFilePath() {
+		return path.join(this.stateFileDirectory, `${this.romBaseName}.state`);
+	}
+	get stateThumbnailFilePath() {
+		return `${this.stateFilePath}.png`;
+	}
+	constructor(options) {
+		this.options = options;
+	}
+	addCheat(cheat) {
+		this.options.cheats.push(normalizeCheat(cheat));
+		return this.syncCheats();
+	}
+	callCommand(command) {
+		const { Module } = this.getEmscripten();
+		Module[command]?.();
+	}
+	clearCheats() {
+		return this.setCheats([]);
+	}
+	disableCheat(target) {
+		return this.setCheatsEnabled(target, false);
+	}
+	enableCheat(target) {
+		return this.setCheatsEnabled(target, true);
+	}
+	exit(statusCode = 0) {
+		const { exit, JSEvents } = this.getEmscripten();
+		try {
+			exit(statusCode);
+		} catch {}
+		JSEvents.removeAllEventListeners();
+		this.removeGlobalDOMEventListeners();
+		if (this.blobUrlWasm !== void 0) {
+			URL.revokeObjectURL(this.blobUrlWasm);
+			this.blobUrlWasm = void 0;
+		}
+		if (this.blobUrlJs !== void 0) {
+			URL.revokeObjectURL(this.blobUrlJs);
+			this.blobUrlJs = void 0;
+		}
+		uninstallSetImmediatePolyfill();
+		this.gameStatus = "terminated";
+	}
+	getCheats() {
+		return this.options.cheats.map((cheat) => ({ ...cheat }));
+	}
+	getEmscripten() {
+		if (!this.emscripten) throw new Error("emulator is not ready");
+		return this.emscripten;
+	}
+	getOptions() {
+		return this.options;
+	}
+	getStatus() {
+		return this.gameStatus;
+	}
+	async launch() {
+		const { element, respondToGlobalEvents, signal, style, waitForInteraction } = this.options;
+		updateStyle(element, style);
+		const removeProperty = element.style.removeProperty.bind(element.style);
+		element.style.removeProperty = (property) => {
+			if (property !== "width" && property !== "height") return removeProperty(property);
+			return element.style[property];
+		};
+		if (!element.isConnected) {
+			document.body.append(element);
+			signal?.addEventListener("abort", () => {
+				element?.remove();
+			});
+		}
+		this.canvasInitialSize = this.getElementSize();
+		if (!respondToGlobalEvents) {
+			if (!element.tabIndex || element.tabIndex === -1) element.tabIndex = 0;
+			const { activeElement } = document;
+			element.focus();
+			signal?.addEventListener("abort", () => {
+				if (activeElement instanceof HTMLElement) activeElement.focus();
+			});
+		}
+		await this.runEventListeners("beforeLaunch");
+		if (waitForInteraction) waitForInteraction({ done: async () => {
+			this.runMain();
+			await this.runEventListeners("onLaunch");
+		} });
+		else {
+			this.runMain();
+			await this.runEventListeners("onLaunch");
+		}
+	}
+	async loadState(state) {
+		this.clearStateFile();
+		await this.fs.writeFile(this.stateFilePath, state);
+		await this.fs.waitForFile(this.stateFilePath);
+		this.sendCommand("LOAD_STATE");
+	}
+	on(event, callback) {
+		this.eventListeners[event].push(callback);
+		return this;
+	}
+	pause() {
+		if (this.gameStatus === "running") this.sendCommand("PAUSE_TOGGLE");
+		this.gameStatus = "paused";
+	}
+	async press(button, player = 1, time = 100) {
+		const code = this.getKeyboardCode(button, player);
+		if (code) await this.keyboardPress(code, time);
+	}
+	pressDown(button, player = 1) {
+		const code = this.getKeyboardCode(button, player);
+		if (code) this.keyboardDown(code);
+	}
+	pressUp(button, player = 1) {
+		const code = this.getKeyboardCode(button, player);
+		if (code) this.keyboardUp(code);
+	}
+	resize({ height, width }) {
+		const { Module } = this.getEmscripten();
+		if (typeof width === "number" && typeof height === "number") try {
+			Module.setCanvasSize(width, height);
+		} catch (error) {
+			if (error instanceof DOMException) {
+				Module.canvas.setAttribute("width", width.toString());
+				Module.canvas.setAttribute("height", height.toString());
+			} else throw error;
+		}
+	}
+	restart() {
+		this.sendCommand("RESET");
+		this.resume();
+	}
+	resume() {
+		if (this.gameStatus === "paused") this.sendCommand("PAUSE_TOGGLE");
+		this.gameStatus = "running";
+	}
+	async saveSRAM() {
+		this.fs.unlink(this.sramFilePath);
+		this.callCommand("_cmd_savefiles");
+		const buffer = await this.fs.waitForFile(this.sramFilePath);
+		return new Blob([buffer], { type: "application/octet-stream" });
+	}
+	async saveState() {
+		this.clearStateFile();
+		this.sendCommand("SAVE_STATE");
+		const savestateThumbnailEnable = this.options.retroarchConfig.savestate_thumbnail_enable;
+		let stateBuffer;
+		let stateThumbnailBuffer;
+		if (savestateThumbnailEnable) [stateBuffer, stateThumbnailBuffer] = await Promise.all([this.fs.waitForFile(this.stateFilePath), this.fs.waitForFile(this.stateThumbnailFilePath)]);
+		else stateBuffer = await this.fs.waitForFile(this.stateFilePath);
+		this.clearStateFile();
+		const state = new Blob([stateBuffer], { type: "application/octet-stream" });
+		const thumbnail = stateThumbnailBuffer ? new Blob([stateThumbnailBuffer], { type: "image/png" }) : void 0;
+		const { multiDiscIndex } = this.options;
+		return {
+			state,
+			thumbnail,
+			...multiDiscIndex !== void 0 && { multiDiscIndex }
+		};
+	}
+	async screenshot() {
+		this.sendCommand("SCREENSHOT");
+		const screenshotFileName = this.guessScreenshotFileName();
+		const screenshotPath = path.join(EmulatorFileSystem.screenshotsDirectory, screenshotFileName);
+		const buffer = await this.fs.waitForFile(screenshotPath);
+		this.fs.unlink(screenshotPath);
+		return new Blob([buffer], { type: "image/png" });
+	}
+	sendCommand(msg) {
+		const exportedCommand = {
+			LOAD_STATE: "_cmd_load_state",
+			PAUSE_TOGGLE: "_cmd_toggle_pause",
+			RESET: "_cmd_reset",
+			SAVE_STATE: "_cmd_save_state",
+			SCREENSHOT: "_cmd_take_screenshot"
+		};
+		const { Module } = this.getEmscripten();
+		if (exportedCommand[msg] && exportedCommand[msg] in Module) this.callCommand(exportedCommand[msg]);
+		else if ("EmscriptenSendCommand" in Module) Module.EmscriptenSendCommand?.(msg);
+		else {
+			const bytes = textEncoder.encode(`${msg}\n`);
+			this.messageQueue.push([bytes, 0]);
+		}
+	}
+	setCheats(cheats) {
+		this.options.cheats = cheats.map((cheat) => normalizeCheat(cheat));
+		return this.syncCheats();
+	}
+	async setup() {
+		await this.setupEmscripten();
+		await this.setupFileSystem();
+	}
+	async switchDisc(index) {
+		const { multiDiscRom } = this.options;
+		if (!multiDiscRom) return;
+		let delta = this.options.multiDiscIndex ? index - this.options.multiDiscIndex : 0;
+		if (delta === 0) return;
+		const requestedRom = multiDiscRom.get(index);
+		if (requestedRom) {
+			const requestedResolvableFile = await this.options.createResolvableFile(requestedRom);
+			if (!requestedResolvableFile) return;
+			await this.fs.writeFile(path.join(EmulatorFileSystem.contentDirectory, requestedResolvableFile.name), requestedResolvableFile);
+			multiDiscRom.delete(index);
+		}
+		this.sendCommand("DISK_EJECT_TOGGLE");
+		while (delta !== 0) if (delta > 0) {
+			this.sendCommand("DISK_NEXT");
+			delta -= 1;
+		} else {
+			this.sendCommand("DISK_PREV");
+			delta += 1;
+		}
+		this.sendCommand("DISK_EJECT_TOGGLE");
+		this.options.multiDiscIndex = index;
+	}
+	clearStateFile() {
+		try {
+			this.fs.unlink(this.stateFilePath);
+			this.fs.unlink(this.stateThumbnailFilePath);
+		} catch {}
+	}
+	fireKeyboardEvent(type, code) {
+		const { JSEvents } = this.getEmscripten();
+		for (const { eventListenerFunc, eventTypeString } of JSEvents.eventHandlers) if (eventTypeString === type) try {
+			eventListenerFunc({
+				code,
+				target: this.options.element
+			});
+		} catch {}
+	}
+	getCurrentRetroarchConfig() {
+		const configContent = this.fs.readFile(EmulatorFileSystem.configPath);
+		return ini.parse(configContent);
+	}
+	getElementSize() {
+		const { element, size } = this.options;
+		return !size || size === "auto" ? {
+			height: element.offsetHeight,
+			width: element.offsetWidth
+		} : size;
+	}
+	getKeyboardCode(button, player = 1) {
+		const stats = this.fs.stat(EmulatorFileSystem.configPath);
+		const currentMtime = stats ? stats.mtime.getTime() : 0;
+		if (!this.cachedKeyboardCodes || currentMtime > this.cachedRetroarchConfigMtime) {
+			const config = this.getCurrentRetroarchConfig();
+			this.cachedKeyboardCodes = /* @__PURE__ */ new Map();
+			this.cachedRetroarchConfigMtime = currentMtime;
+			for (const configKey in config) if (configKey.startsWith("input_player")) this.cachedKeyboardCodes.set(configKey, config[configKey]);
+		}
+		const configName = `input_player${player}_${button}`;
+		const key = this.cachedKeyboardCodes.get(configName);
+		if (!key || key === "nul") return;
+		const { length } = key;
+		if (length === 1) return `Key${key.toUpperCase()}`;
+		if (key.startsWith("f") && (length === 2 || length === 3)) return key.toUpperCase();
+		if (length === 4 && key.startsWith("num")) return `Numpad${key.at(-1)}`;
+		if (length === 7 && key.startsWith("keypad")) return `Digit${key.at(-1)}`;
+		return keyboardCodeMap[key] || "";
+	}
+	guessScreenshotFileName() {
+		const date = /* @__PURE__ */ new Date();
+		const dateString = `${date.getFullYear() % 1e3}${padZero(date.getMonth() + 1)}${padZero(date.getDate())}-${padZero(date.getHours())}${padZero(date.getMinutes())}${padZero(date.getSeconds())}`;
+		return `${this.romBaseName}-${dateString}.png`;
+	}
+	keyboardDown(code) {
+		this.fireKeyboardEvent("keydown", code);
+	}
+	async keyboardPress(code, time = 100) {
+		this.keyboardDown(code);
+		await delay(time);
+		this.keyboardUp(code);
+	}
+	keyboardUp(code) {
+		this.fireKeyboardEvent("keyup", code);
+	}
+	postRun() {
+		this.resize(this.canvasInitialSize);
+		for (const gamepad of navigator.getGamepads?.() ?? []) if (gamepad) globalThis.dispatchEvent(new GamepadEvent("gamepadconnected", { gamepad }));
+		this.updateKeyboardEventHandlers();
+		if (this.enabledCheats.length > 0) this.syncCheats();
+	}
+	recordGlobalDOMEventListeners() {
+		for (const eventTarget of [globalThis, document]) eventTarget.addEventListener = (...args) => {
+			const [type, listener] = args;
+			const value = this.globalDOMEventListeners.get(eventTarget) || {};
+			value[type] = listener;
+			this.globalDOMEventListeners.set(eventTarget, value);
+			return EventTarget.prototype.addEventListener.apply(eventTarget, args);
+		};
+	}
+	removeGlobalDOMEventListeners() {
+		for (const [eventTarget, eventListeners] of this.globalDOMEventListeners) for (const eventType in eventListeners) {
+			const listener = eventListeners[eventType];
+			eventTarget.removeEventListener(eventType, listener);
+		}
+	}
+	async runEventListeners(event) {
+		const { [event]: eventListeners } = this.eventListeners;
+		for (const eventListener of eventListeners) await eventListener();
+	}
+	runMain() {
+		checkIsAborted(this.options.signal);
+		const { Module } = this.getEmscripten();
+		const raArgs = Module.arguments || [];
+		const { rom, signal } = this.options;
+		if (!Module.arguments && rom.length > 0) {
+			const [{ name }] = rom;
+			raArgs.push(path.join(EmulatorFileSystem.contentDirectory, name));
+		}
+		raArgs.push("-c", EmulatorFileSystem.configPath);
+		installSetImmediatePolyfill();
+		this.recordGlobalDOMEventListeners();
+		if (this.options.multiDisc) this.options.multiDiscIndex = 1;
+		Module.callMain(raArgs);
+		for (const [eventTarget] of this.globalDOMEventListeners) delete eventTarget.addEventListener;
+		signal?.addEventListener("abort", () => {
+			this.exit();
+		});
+		this.gameStatus = "running";
+		this.postRun();
+	}
+	setCheatsEnabled(target, enabled) {
+		const indexes = resolveCheatTargets(this.options.cheats, target);
+		if (indexes.length === 0) return false;
+		for (const index of indexes) this.options.cheats[index].enabled = enabled;
+		return this.syncCheats();
+	}
+	async setupEmscripten() {
+		const { core, element, emscriptenModule, onLog } = this.options;
+		const { js, name, wasm } = core;
+		const { locateFile } = emscriptenModule;
+		const blobJs = (() => {
+			try {
+				return js.getBlob();
+			} catch {}
+		})();
+		const blobWasm = (() => {
+			try {
+				return wasm.getBlob();
+			} catch {}
+		})();
+		if (blobJs !== void 0 && this.blobUrlJs === void 0) this.blobUrlJs = URL.createObjectURL(blobJs);
+		if (blobWasm !== void 0 && this.blobUrlWasm === void 0) this.blobUrlWasm = URL.createObjectURL(blobWasm);
+		const initialModule = getEmscriptenModuleOverrides({
+			canvas: element,
+			preRun: [],
+			wasmBinary: await wasm.getArrayBuffer(),
+			...blobJs === void 0 ? {} : { mainScriptUrlOrBlob: blobJs },
+			...emscriptenModule,
+			locateFile: (url, scriptDirectory) => {
+				if (this.blobUrlJs !== void 0 && url === `${name}_libretro.js`) return this.blobUrlJs;
+				if (this.blobUrlWasm !== void 0 && url === `${name}_libretro.wasm`) return this.blobUrlWasm;
+				if (typeof locateFile === "function") return locateFile(url, scriptDirectory);
+				return scriptDirectory + url;
+			}
+		}, { onLog });
+		initialModule.preRun?.push(() => {
+			if (typeof initialModule.FS.init === "function") initialModule.FS.init(() => this.stdin());
+		});
+		const { getEmscripten } = await importCoreJsAsESM(core);
+		checkIsAborted(this.options.signal);
+		const emscripten = await getEmscripten({ Module: initialModule });
+		checkIsAborted(this.options.signal);
+		const Module = emscripten.Module ?? emscripten;
+		this.emscripten = {
+			...emscripten,
+			Module
+		};
+		await Module.monitorRunDependencies();
+		checkIsAborted(this.options.signal);
+	}
+	async setupFileSystem() {
+		const { Module } = this.getEmscripten();
+		const { bios, rom, signal, sram, state } = this.options;
+		for (const { name } of bios) if (!name) throw new Error("file name is required for bios");
+		const fileSystem = await EmulatorFileSystem.create({
+			emscriptenModule: Module,
+			signal
+		});
+		this.fileSystem = fileSystem;
+		if (state) this.fs.mkdirTree(this.stateFileDirectory);
+		if (sram) this.fs.mkdirTree(this.sramFileDirectory);
+		const filePromises = [...rom.map((file) => this.fs.writeFile(path.join(EmulatorFileSystem.contentDirectory, file.name), file)), ...bios.map((file) => this.fs.writeFile(path.join(EmulatorFileSystem.systemDirectory, file.name), file))];
+		if (state) filePromises.push(this.fs.writeFile(`${this.stateFilePath}.auto`, state));
+		if (sram) filePromises.push(this.fs.writeFile(this.sramFilePath, sram));
+		await Promise.all(filePromises);
+		checkIsAborted(signal);
+		await this.setupRaConfigFiles();
+		checkIsAborted(this.options.signal);
+	}
+	async setupRaConfigFiles() {
+		await this.fs.writeIni(EmulatorFileSystem.configPath, this.options.retroarchConfig);
+		await this.fs.writeIni(EmulatorFileSystem.coreConfigPath, this.options.retroarchCoreConfig);
+		await this.setupRaShaderFiles();
+	}
+	async setupRaShaderFiles() {
+		const { shader } = this.options;
+		if (shader.length === 0) return;
+		const glslpFiles = shader.filter((file) => file.name.endsWith(".glslp"));
+		if (glslpFiles.length === 0) return;
+		for (const { name } of shader) if (!name) throw new Error("file name is required for shader");
+		const globalGlslpContent = glslpFiles.map((file) => `#reference "${path.join(EmulatorFileSystem.shaderDirectory, file.name)}"`).join("\n");
+		await this.fs.writeFile(path.join(EmulatorFileSystem.configDirectory, "global.glslp"), globalGlslpContent);
+		await Promise.all(shader.map(async (resolvable) => {
+			const directory = resolvable.extension === ".glslp" ? EmulatorFileSystem.shaderDirectory : path.join(EmulatorFileSystem.shaderDirectory, "shaders");
+			await this.fs.writeFile(path.join(directory, resolvable.name), resolvable);
+		}));
+	}
+	stdin() {
+		const { messageQueue } = this;
+		while (messageQueue.length > 0) {
+			const msg = messageQueue[0][0];
+			const index = messageQueue[0][1];
+			if (index >= msg.length) messageQueue.shift();
+			else {
+				messageQueue[0][1] = index + 1;
+				return msg[index];
+			}
+		}
+		return null;
+	}
+	/**
+	* Rebuilds RetroArch's cheat list so that it contains exactly the enabled cheats.
+	* Rebuilding, instead of toggling individual cheats, keeps `this.options.cheats` the only source of truth,
+	* and avoids `cmd_cheat_toggle_index`, which flips a cheat's state rather than setting it.
+	*/
+	syncCheats() {
+		const { Module } = this.getEmscripten();
+		if (!("_cmd_cheat_realloc" in Module)) return false;
+		if (this.gameStatus === "initial") return true;
+		const { _cmd_cheat_apply_cheats: applyCheats, _cmd_cheat_realloc: realloc, _cmd_cheat_set_code: setCode, _free: free } = Module;
+		const { enabledCheats } = this;
+		realloc(0);
+		realloc(Math.max(enabledCheats.length, 1));
+		for (const [index, { code }] of enabledCheats.entries()) {
+			const pointer = Module.stringToNewUTF8(code);
+			setCode(index, pointer);
+			free(pointer);
+		}
+		applyCheats();
+		if (enabledCheats.length === 0) realloc(0);
+		return true;
+	}
+	updateKeyboardEventHandlers() {
+		const { JSEvents } = this.getEmscripten();
+		const { element, respondToGlobalEvents } = this.options;
+		if (!respondToGlobalEvents) {
+			if (!element.getAttribute("tabindex")) element.tabIndex = -1;
+			element.focus();
+			element.addEventListener("click", () => {
+				element.focus();
+			});
+		}
+		const keyboardEvents = /* @__PURE__ */ new Set([
+			"keydown",
+			"keypress",
+			"keyup"
+		]);
+		const globalKeyboardEventHandlers = JSEvents.eventHandlers.filter(({ eventTypeString, target }) => keyboardEvents.has(eventTypeString) && (target === document || target === element));
+		for (const globalKeyboardEventHandler of globalKeyboardEventHandlers) {
+			const { eventTypeString, handlerFunc, target } = globalKeyboardEventHandler;
+			JSEvents.registerOrRemoveHandler({
+				eventTypeString,
+				target
+			});
+			JSEvents.registerOrRemoveHandler({
+				...globalKeyboardEventHandler,
+				handlerFunc: (...args) => {
+					const [event] = args;
+					const target = event?.target;
+					if (respondToGlobalEvents ? !isInteractable(target) : target === element) handlerFunc(...args);
+				},
+				target: respondToGlobalEvents ? document : element
+			});
+		}
+	}
+};
+var Nostalgist = class Nostalgist {
+	static Nostalgist = Nostalgist;
+	static vendors = vendors;
+	emulator;
+	emulatorOptions;
+	options;
+	constructor(options) {
+		const mergedOptions = {};
+		merge(mergedOptions, getGlobalOptions(), options);
+		this.options = mergedOptions;
+	}
+	static clearCache() {
+		EmulatorOptions.resetCacheStore();
+	}
+	/**
+	* Update the global options for `Nostalgist`, so everytime the `Nostalgist.launch` method or shortcuts like `Nostalgist.nes` is called, the default options specified here will be used.
+	*
+	* You may want to specify how to resolve ROMs and RetroArch cores here.
+	*
+	* @see {@link https://nostalgist.js.org/apis/configure/}
+	*
+	* @example
+	* ```js
+	* Nostalgist.configure({
+	*   resolveRom({ file }) {
+	*     return `https://example.com/roms/${file}`
+	*   },
+	*   // other configuation can also be specified here
+	* })
+	* ```
+	*/
+	static configure(options) {
+		updateGlobalOptions(options);
+	}
+	/**
+	* A shortcut method for Nostalgist.launch method, with some additional default options for GB emulation.
+	*
+	* It will use mgba as the default core for emulation.
+	*
+	* @see {@link https://nostalgist.js.org/apis/gb/}
+	*/
+	static async gb(options) {
+		return await Nostalgist.launchSystem("gb", options);
+	}
+	/**
+	* A shortcut method for Nostalgist.launch method, with some additional default options for GBA emulation.
+	*
+	* It will use mgba as the default core for emulation.
+	*
+	* @see {@link https://nostalgist.js.org/apis/gba/}
+	*/
+	static async gba(options) {
+		return await Nostalgist.launchSystem("gba", options);
+	}
+	/**
+	* A shortcut method for Nostalgist.launch method, with some additional default options for GBC emulation.
+	*
+	* It will use mgba as the default core for emulation.
+	*
+	* @see {@link https://nostalgist.js.org/apis/gbc/}
+	*/
+	static async gbc(options) {
+		return await Nostalgist.launchSystem("gbc", options);
+	}
+	/**
+	* Launch an emulator and return a `Promise` of the instance of the emulator.
+	*
+	* @see {@link https://nostalgist.js.org/apis/launch/}
+	*
+	* @example
+	* A simple example:
+	* ```js
+	* const nostalgist = await Nostalgist.launch({
+	*   core: 'fceumm',
+	*   rom: 'flappybird.nes',
+	* })
+	* ```
+	*
+	* @example
+	* A more complex one:
+	* ```js
+	* const nostalgist = await Nostalgist.launch({
+	*   element: document.querySelector('.emulator-canvas'),
+	*   core: 'fbneo',
+	*   rom: ['mslug.zip'],
+	*   bios: ['neogeo.zip'],
+	*   retroarchConfig: {
+	*     rewind_enable: true,
+	*     savestate_thumbnail_enable: true,
+	*   }
+	*   runEmulatorManually: false,
+	*   resolveCoreJs(core) {
+	*     return `https://example.com/core/${core}_libretro.js`
+	*   },
+	*   resolveCoreWasm(core) {
+	*     return `https://example.com/core/${core}_libretro.wasm`
+	*   },
+	*   resolveRom(file) {
+	*     return `https://example.com/roms/${file}`
+	*   },
+	*   resolveBios(bios) {
+	*     return `https://example.com/system/${bios}`
+	*   },
+	* })
+	* ```
+	*/
+	static async launch(options) {
+		const nostalgist = new Nostalgist(options);
+		await nostalgist.load();
+		return nostalgist;
+	}
+	/**
+	* A shortcut method for Nostalgist.launch method, with some additional default options for Sega Genesis / Megadrive emulation.
+	*
+	* It will use genesis_plus_gx as the default core for emulation.
+	*
+	* @see {@link https://nostalgist.js.org/apis/megadrive/}
+	*/
+	static async megadrive(options) {
+		return await Nostalgist.launchSystem("megadrive", options);
+	}
+	/**
+	* A shortcut method for Nostalgist.launch method, with some additional default options for NES emulation.
+	*
+	* It will use fceumm as the default core for emulation.
+	*
+	* @see {@link https://nostalgist.js.org/apis/nes/}
+	*/
+	static async nes(options) {
+		return await Nostalgist.launchSystem("nes", options);
+	}
+	static async prepare(options) {
+		const nostalgist = new Nostalgist({
+			...options,
+			runEmulatorManually: true
+		});
+		await nostalgist.load();
+		return nostalgist;
+	}
+	/**
+	* Reset the global configuation set by `Nostalgist.configure` to default.
+	*
+	* @see {@link https://nostalgist.js.org/apis/reset-to-default/}
+	*/
+	static resetToDefault() {
+		resetGlobalOptions();
+	}
+	/**
+	* A shortcut method for Nostalgist.launch method, with some additional default options for SNES emulation.
+	*
+	* It will use snes9x as the default core for emulation.
+	*
+	* @see {@link https://nostalgist.js.org/apis/snes/}
+	*/
+	static async snes(options) {
+		return await Nostalgist.launchSystem("snes", options);
+	}
+	static async launchSystem(system, options) {
+		const optionsResult = await getResult(options);
+		const launchOptions = isResolvableFileInput(optionsResult) ? { rom: optionsResult } : optionsResult;
+		return await Nostalgist.launch({
+			...launchOptions,
+			core: systemCoreMap[system]
+		});
+	}
+	/**
+	* Add a cheat. Cheats are added disabled, so `enabled` needs to be set for the cheat to be applied right
+	* away, or `enableCheat` needs to be called later.
+	*
+	* Returns whether the cheats could be applied, which is `false` when the core does not support cheats.
+	*
+	* @see {@link https://nostalgist.js.org/apis/add-cheat/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('contra.nes')
+	*
+	* nostalgist.addCheat({ code: '00AE:41', description: 'Totally Invincible P1', enabled: true })
+	* ```
+	*/
+	addCheat(cheat) {
+		return this.getEmulator().addCheat(cheat);
+	}
+	/**
+	* Remove every cheat, and stop applying them.
+	*
+	* Returns whether the cheats could be applied, which is `false` when the core does not support cheats.
+	*
+	* @see {@link https://nostalgist.js.org/apis/clear-cheats/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('contra.nes')
+	*
+	* nostalgist.clearCheats()
+	* ```
+	*/
+	clearCheats() {
+		return this.getEmulator().clearCheats();
+	}
+	/**
+	* Stop applying a cheat, without removing it.
+	*
+	* The cheat can be pointed at by its index, its description, or its code.
+	* If more than one cheat matches, all of them are disabled.
+	*
+	* Returns whether the cheats could be applied, which is `false` when no cheat matches the target, or when
+	* the core does not support cheats.
+	*
+	* @see {@link https://nostalgist.js.org/apis/disable-cheat/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('contra.nes')
+	*
+	* nostalgist.disableCheat('Totally Invincible P1')
+	* ```
+	*/
+	disableCheat(target) {
+		return this.getEmulator().disableCheat(target);
+	}
+	/**
+	* Apply a cheat that has been added but is not enabled.
+	*
+	* The cheat can be pointed at by its index, its description, or its code.
+	* If more than one cheat matches, all of them are enabled.
+	*
+	* Returns whether the cheats could be applied, which is `false` when no cheat matches the target, or when
+	* the core does not support cheats.
+	*
+	* @see {@link https://nostalgist.js.org/apis/enable-cheat/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('contra.nes')
+	*
+	* await nostalgist.loadCheats(cheatFile)
+	* nostalgist.enableCheat('Totally Invincible P1')
+	* ```
+	*/
+	enableCheat(target) {
+		return this.getEmulator().enableCheat(target);
+	}
+	/**
+	* Exit the current running game and the emulator. Remove the canvas element used by the emulator if needed.
+	*
+	* @see {@link https://nostalgist.js.org/apis/exit/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* nostalgist.exit()
+	* ```
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* // the canvas element will not be removed
+	* nostalgist.exit({ removeCanvas: false })
+	* ```
+	*/
+	exit({ removeCanvas = true } = {}) {
+		this.getEmulator().exit();
+		if (removeCanvas) this.getCanvas().remove();
+	}
+	/**
+	* Get the canvas DOM element that the current emulator is using.
+	*
+	* @see {@link https://nostalgist.js.org/apis/get-canvas/}
+	*/
+	getCanvas() {
+		return this.getEmulatorOptions().element;
+	}
+	/**
+	* Get the cheats that have been added, in the order they were added.
+	*
+	* The index of a cheat here is the index that `enableCheat` and `disableCheat` accept. It's not related to
+	* the index RetroArch uses internally, which only counts the enabled ones.
+	*
+	* @see {@link https://nostalgist.js.org/apis/get-cheats/}
+	*/
+	getCheats() {
+		return this.getEmulator().getCheats();
+	}
+	/**
+	* Get the Emscripten object exposed by RetroArch.
+	*
+	* @see {@link https://nostalgist.js.org/apis/get-emscripten-module/}
+	*/
+	getEmscripten() {
+		return this.getEmulator().getEmscripten();
+	}
+	/**
+	* Get the Emscripten AL object exposed by RetroArch.
+	*
+	* @see {@link https://nostalgist.js.org/apis/get-emscripten-module/}
+	*/
+	getEmscriptenAL() {
+		return this.getEmulator().getEmscripten().AL;
+	}
+	/**
+	* Get the Emscripten FS object of the current running emulator.
+	*
+	* @see {@link https://nostalgist.js.org/apis/get-emscripten-fs/}
+	*/
+	getEmscriptenFS() {
+		return this.getEmulator().getEmscripten().Module.FS;
+	}
+	/**
+	* Get the Emscripten Module object of the current running emulator.
+	*
+	* @see {@link https://nostalgist.js.org/apis/get-emscripten-module/}
+	*/
+	getEmscriptenModule() {
+		return this.getEmulator().getEmscripten().Module;
+	}
+	getEmulator() {
+		const { emulator } = this;
+		if (!emulator) throw new Error("emulator is not ready");
+		return emulator;
+	}
+	getEmulatorOptions() {
+		if (!this.emulatorOptions) throw new Error("emulator options are not ready");
+		return this.emulatorOptions;
+	}
+	getOptions() {
+		return this.options;
+	}
+	/**
+	* Get the status of current emulation.
+	*
+	* @see {@link https://nostalgist.js.org/apis/get-status/}
+	*
+	* @returns One of 'initial' | 'paused' | 'running' | 'terminated'
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.prepare('flappybird.nes')
+	* console.log(nostalgist.getStatus()) // 'initial'
+	
+	* await nostalgist.launch()
+	* console.log(nostalgist.getStatus()) // 'running'
+	
+	* await nostalgist.pause()
+	* console.log(nostalgist.getStatus()) // 'paused'
+	
+	* nostalgist.exit()
+	* console.log(nostalgist.getStatus()) // 'terminated'
+	* ```
+	*/
+	getStatus() {
+		return this.getEmulator().getStatus();
+	}
+	/**
+	* Launch the emulator, if it's not launched, because of the launch option `runEmulatorManually` being set to `true`.
+	* @deprecated Use the `start` method instead.
+	* @see {@link https://nostalgist.js.org/apis/launch-emulator/}
+	*/
+	async launchEmulator() {
+		return await this.start();
+	}
+	/**
+	* Replace the current cheats with the ones described by a
+	* [RetroArch cheat file](https://github.com/libretro/libretro-database/tree/master/cht).
+	*
+	* The file can be passed as its content, or as anything else that is a
+	* [resolvable file](https://nostalgist.js.org/apis/resolvable-file), like a url or a `File` object.
+	*
+	* Bear in mind that these files tend to mark every cheat as disabled, so `enableCheat` will likely be
+	* needed afterwards.
+	*
+	* @see {@link https://nostalgist.js.org/apis/load-cheats/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('contra.nes')
+	*
+	* await nostalgist.loadCheats('https://example.com/cheats/Contra (USA).cht')
+	* nostalgist.enableCheat('Infinite Lives P2')
+	* ```
+	*/
+	async loadCheats(file) {
+		const resolvable = await ResolvableFile.create(file);
+		return this.setCheats(parseCheatFile(await resolvable.getText()));
+	}
+	/**
+	* Load a state for the current running emulator and game.
+	*
+	* @see {@link https://nostalgist.js.org/apis/load-state/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* // save the state
+	* const { state } = await nostalgist.saveState()
+	*
+	* // load the state
+	* await nostalgist.loadState(state)
+	* ```
+	*/
+	async loadState(state) {
+		const resolvable = await ResolvableFile.create(state);
+		await this.getEmulator().loadState(resolvable);
+	}
+	/**
+	* Pause the current running game.
+	*
+	* @see {@link https://nostalgist.js.org/apis/pause/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* nostalgist.pause()
+	* ```
+	*/
+	pause() {
+		this.getEmulator().pause();
+	}
+	/**
+	* Press a button and then release it programmatically. Analog Joysticks are not supported by now.
+	*
+	* @see {@link https://nostalgist.js.org/apis/press/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* await nostalgist.press('start')
+	* ```
+	*/
+	async press(options) {
+		const emulator = this.getEmulator();
+		await (typeof options === "string" ? emulator.press(options) : emulator.press(options.button, options.player, options.time));
+	}
+	/**
+	* Press a button programmatically. Analog Joysticks are not supported by now.
+	*
+	* @see {@link https://nostalgist.js.org/apis/press-down/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* nostalgist.pressDown('start')
+	* ```
+	*/
+	pressDown(options) {
+		const emulator = this.getEmulator();
+		if (typeof options === "string") return emulator.pressDown(options);
+		return emulator.pressDown(options.button, options.player);
+	}
+	/**
+	* Release it programmatically. Analog Joysticks are not supported by now.
+	*
+	* @see {@link https://nostalgist.js.org/apis/press-up/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* nostalgist.pressUp('start')
+	* ```
+	*/
+	pressUp(options) {
+		const emulator = this.getEmulator();
+		if (typeof options === "string") return emulator.pressUp(options);
+		return emulator.pressUp(options.button, options.player);
+	}
+	/**
+	* Resize the canvas element of the emulator.
+	*
+	* @see {@link https://nostalgist.js.org/apis/resize/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* nostalgist.resize({ width: 1000, height: 800 })
+	* ```
+	*/
+	resize(size) {
+		return this.getEmulator().resize(size);
+	}
+	/**
+	* Restart the current running game.
+	*
+	* @see {@link https://nostalgist.js.org/apis/restart/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* nostalgist.restart()
+	* ```
+	*/
+	restart() {
+		this.getEmulator().restart();
+	}
+	/**
+	* Resume the current running game, if it has been paused by `pause`.
+	*
+	* @see {@link https://nostalgist.js.org/apis/resume/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* nostalgist.pause()
+	* await new Promise(resolve => setTimeout(resolve, 1000))
+	* nostalgist.resume()
+	* ```
+	*/
+	resume() {
+		this.getEmulator().resume();
+	}
+	/**
+	* Save the SRAM of the current running game.
+	*
+	* @see {@link https://nostalgist.js.org/apis/save-sram/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* const sram = await nostalgist.saveSRAM()
+	* ```
+	*/
+	async saveSRAM() {
+		return await this.getEmulator().saveSRAM();
+	}
+	/**
+	* Save the state of the current running game.
+	*
+	* @see {@link https://nostalgist.js.org/apis/save-state/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* // save the state
+	* const { state } = await nostalgist.saveState()
+	*
+	* // load the state
+	* await nostalgist.loadState(state)
+	* ```
+	* @returns
+	* A Promise of the state of the current running game.
+	*
+	* Its type is like `Promise<{ state: Blob, thumbnail: Blob | undefined }>`.
+	*
+	* If RetroArch is launched with the option `savestate_thumbnail_enable` set to `true`, which is the default value inside Nostalgist.js, then the `thumbnail` will be a `Blob`. Otherwise the `thumbnail` will be `undefined`.
+	*/
+	async saveState() {
+		return await this.getEmulator().saveState();
+	}
+	/**
+	* Take a screenshot for the current running game.
+	*
+	* @see {@link https://nostalgist.js.org/apis/screenshot/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* const blob = await nostalgist.screenshot()
+	* ```
+	*/
+	async screenshot() {
+		return await this.getEmulator().screenshot();
+	}
+	/**
+	* Send a command to RetroArch.
+	* The commands are listed here: https://docs.libretro.com/development/retroarch/network-control-interface/#commands .
+	* But not all of them are supported inside a browser.
+	*
+	* @see {@link https://nostalgist.js.org/apis/send-command/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('flappybird.nes')
+	*
+	* nostalgist.sendCommand('FAST_FORWARD')
+	* ```
+	*/
+	sendCommand(command) {
+		return this.getEmulator().sendCommand(command);
+	}
+	/**
+	* Replace every cheat with the given ones, and apply the enabled ones.
+	*
+	* Returns whether the cheats could be applied, which is `false` when the core does not support cheats.
+	*
+	* @see {@link https://nostalgist.js.org/apis/set-cheats/}
+	*
+	* @example
+	* ```js
+	* const nostalgist = await Nostalgist.nes('contra.nes')
+	*
+	* nostalgist.setCheats(['SXIOPO', { code: '0033:09', description: 'Infinite Lives P2' }])
+	* ```
+	*/
+	setCheats(cheats) {
+		return this.getEmulator().setCheats(cheats);
+	}
+	/**
+	* Start the emulator if it's not started because of the instance is returned by `Nostalgist.prepare` rather than `Nostalgist.launch`, or the option `runEmulatorManually` for `Nostalgist.launch` being set to `true`.
+	*
+	* @see {@link https://nostalgist.js.org/apis/start/}
+	*/
+	async start() {
+		return await this.getEmulator().launch();
+	}
+	/**
+	*  Switch to a different disc in a multi-disc game. This method will load, if necessary, the needed disc to Emscripten filesystem and then send the needed commands to RetroArch.
+	*  Disc index starts at 1.
+	*  
+	*  @param  index - The index of the disc to switch to. Starts at 1.
+	*  @returns  A Promise that resolves when the disc switch is complete.
+	* 
+	*  @example - switch to disc 2 in a multi-disc game
+	* ```js
+	* nostalgist = await Nostalgist.launch({
+	core: 'pcsx_rearmed',      
+	rom: ['./disc.m3u', './disc01.chd', './disc02.chd', './disc03.chd', './disc04.chd'],
+	})
+	*     
+	* nostalgist.switchDisc(2)
+	* ```
+	
+	*/
+	async switchDisc(index) {
+		return await this.getEmulator().switchDisc(index);
+	}
+	/**
+	* Load options and then launch corresponding emulator if should
+	*/
+	async load() {
+		this.emulatorOptions = await EmulatorOptions.create(this.options);
+		checkIsAborted(this.options.signal);
+		if (this.options.setupEmulatorManually) return;
+		await this.setupEmulator();
+		if (this.options.runEmulatorManually) return;
+		await this.start();
+	}
+	async setupEmulator() {
+		const emulatorOptions = this.getEmulatorOptions();
+		this.emulator = new Emulator(emulatorOptions);
+		this.emulator.on("onLaunch", () => this.options.onLaunch?.(this)).on("beforeLaunch", () => this.options.beforeLaunch?.(this));
+		await this.emulator.setup();
+	}
+};
+// src/emulation/libretroWasmRunner.ts
+var CORE_CACHE_NAME = "classic-arcade-libretro-wasm-v1";
+function getLocalCoreUrls(coreSlug) {
+	return {
+		jsUrl: resolveApiUrl(`/api/cores/${encodeURIComponent(coreSlug)}_libretro.js`),
+		wasmUrl: resolveApiUrl(`/api/cores/${encodeURIComponent(coreSlug)}_libretro.wasm`)
+	};
+}
+/**
+* Fetches a Libretro core asset (.js or .wasm) through browser Cache Storage first
+* so previously cached cores boot 100% offline in airplane mode without network access.
+*/
+async function fetchCachedCoreBlob(url, mimeType) {
+	if (typeof caches !== "undefined") try {
+		const cache = await caches.open(CORE_CACHE_NAME);
+		const cached = await cache.match(url);
+		if (cached && cached.ok) {
+			const buf = await cached.arrayBuffer();
+			return new Blob([buf], { type: mimeType });
+		}
+		const network = await fetch(url);
+		if (!network.ok) throw new Error(`Core download failed (${network.status}) for ${url}`);
+		const clone = network.clone();
+		await cache.put(url, clone);
+		const buf = await network.arrayBuffer();
+		return new Blob([buf], { type: mimeType });
+	} catch (err) {
+		const res = await fetch(url).catch(() => null);
+		if (!res || !res.ok) throw err instanceof Error ? err : /* @__PURE__ */ new Error("Unable to load offline WebAssembly core.");
+		const buf = await res.arrayBuffer();
+		return new Blob([buf], { type: mimeType });
+	}
+	const res = await fetch(url);
+	if (!res.ok) throw new Error(`Core asset request failed (${res.status}).`);
+	const buf = await res.arrayBuffer();
+	return new Blob([buf], { type: mimeType });
+}
+async function isCoreCachedOffline(coreSlug) {
+	if (typeof caches === "undefined") return false;
+	try {
+		const cache = await caches.open(CORE_CACHE_NAME);
+		const { jsUrl, wasmUrl } = getLocalCoreUrls(coreSlug);
+		const [jsHit, wasmHit] = await Promise.all([cache.match(jsUrl), cache.match(wasmUrl)]);
+		return Boolean(jsHit?.ok && wasmHit?.ok);
+	} catch {
+		return false;
+	}
+}
+async function listCachedOfflineCores() {
+	const cached = /* @__PURE__ */ new Set();
+	await Promise.all(UNIQUE_WASM_CORE_SLUGS.map(async (slug) => {
+		if (await isCoreCachedOffline(slug)) cached.add(slug);
+	}));
+	return cached;
+}
+async function precacheCoreOffline(coreSlug) {
+	const { jsUrl, wasmUrl } = getLocalCoreUrls(coreSlug);
+	await Promise.all([fetchCachedCoreBlob(jsUrl, "application/javascript"), fetchCachedCoreBlob(wasmUrl, "application/wasm")]);
+}
+async function precacheAllCoresOffline(onProgress) {
+	const failed = [];
+	let cached = 0;
+	for (let i = 0; i < UNIQUE_WASM_CORE_SLUGS.length; i++) {
+		const slug = UNIQUE_WASM_CORE_SLUGS[i];
+		onProgress?.(i, UNIQUE_WASM_CORE_SLUGS.length, slug);
+		try {
+			await precacheCoreOffline(slug);
+			cached++;
+		} catch {
+			failed.push(slug);
+		}
+	}
+	onProgress?.(UNIQUE_WASM_CORE_SLUGS.length, UNIQUE_WASM_CORE_SLUGS.length, "done");
+	return {
+		cached,
+		failed
+	};
+}
+function browserKeyCodeToRetroArchKey(code) {
+	const map = {
+		ArrowUp: "up",
+		ArrowDown: "down",
+		ArrowLeft: "left",
+		ArrowRight: "right",
+		Enter: "enter",
+		Space: "space",
+		ShiftLeft: "rshift",
+		ShiftRight: "rshift",
+		Backspace: "backspace",
+		Tab: "tab"
+	};
+	if (map[code]) return map[code];
+	if (code.startsWith("Key") && code.length === 4) return code.slice(3).toLowerCase();
+	if (code.startsWith("Digit") && code.length === 6) return `num${code.slice(5)}`;
+	return null;
+}
+function buildRetroArchInputConfig(bindings, audioVolume, audioEnabled) {
+	const cfg = {
+		audio_mute_enable: !audioEnabled,
+		audio_volume: audioVolume <= .01 ? -40 : Math.round((audioVolume - 1) * 18),
+		video_smooth: false,
+		menu_enable_widgets: false,
+		notification_show_autoconfig: false,
+		notification_show_remap_load: false,
+		notification_show_config_override_load: false
+	};
+	const controlToRa = {
+		[ArcadeControl.DPAD_UP]: "input_player1_up",
+		[ArcadeControl.DPAD_DOWN]: "input_player1_down",
+		[ArcadeControl.DPAD_LEFT]: "input_player1_left",
+		[ArcadeControl.DPAD_RIGHT]: "input_player1_right",
+		[ArcadeControl.BUTTON_A]: "input_player1_a",
+		[ArcadeControl.BUTTON_B]: "input_player1_b",
+		[ArcadeControl.BUTTON_X]: "input_player1_x",
+		[ArcadeControl.BUTTON_Y]: "input_player1_y",
+		[ArcadeControl.L1]: "input_player1_l",
+		[ArcadeControl.R1]: "input_player1_r",
+		[ArcadeControl.L2]: "input_player1_l2",
+		[ArcadeControl.R2]: "input_player1_r2",
+		[ArcadeControl.START]: "input_player1_start",
+		[ArcadeControl.SELECT]: "input_player1_select"
+	};
+	for (const b of bindings) {
+		const raKey = controlToRa[b.control];
+		const mapped = browserKeyCodeToRetroArchKey(b.keyboardCode);
+		if (raKey && mapped) cfg[raKey] = mapped;
+	}
+	return cfg;
+}
+function controlToNostalgistButton(control) {
+	switch (control) {
+		case ArcadeControl.DPAD_UP: return "up";
+		case ArcadeControl.DPAD_DOWN: return "down";
+		case ArcadeControl.DPAD_LEFT: return "left";
+		case ArcadeControl.DPAD_RIGHT: return "right";
+		case ArcadeControl.BUTTON_A: return "a";
+		case ArcadeControl.BUTTON_B: return "b";
+		case ArcadeControl.BUTTON_X: return "x";
+		case ArcadeControl.BUTTON_Y: return "y";
+		case ArcadeControl.L1: return "l";
+		case ArcadeControl.R1: return "r";
+		case ArcadeControl.L2: return "l2";
+		case ArcadeControl.R2: return "r2";
+		case ArcadeControl.START: return "start";
+		case ArcadeControl.SELECT: return "select";
+		default: return null;
+	}
+}
+async function blobToBase64(blob) {
+	const buf = await blob.arrayBuffer();
+	const bytes = new Uint8Array(buf);
+	let binary = "";
+	const chunk = 32768;
+	for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+	return btoa(binary);
+}
+function base64ToBlob(base64) {
+	const binary = atob(base64);
+	const bytes = new Uint8Array(binary.length);
+	for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+	return new Blob([bytes.buffer], { type: "application/octet-stream" });
+}
+async function blobToDataUrl$1(blob) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => resolve(String(reader.result || ""));
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("Thumbnail encode failed"));
+		reader.readAsDataURL(blob);
+	});
+}
+async function launchLibretroWasmSession(options) {
+	const { jsUrl, wasmUrl } = getLocalCoreUrls(options.coreSlug);
+	const [jsBlob, wasmBlob] = await Promise.all([fetchCachedCoreBlob(jsUrl, "application/javascript"), fetchCachedCoreBlob(wasmUrl, "application/wasm")]);
+	const romFile = new File([options.romBytes], options.romFileName, { type: "application/octet-stream" });
+	const biosList = options.biosFiles && options.biosFiles.length > 0 ? options.biosFiles.map((b) => new File([b.bytes], b.fileName, { type: "application/octet-stream" })) : void 0;
+	const nostalgist = await Nostalgist.launch({
+		element: options.canvas,
+		core: {
+			name: options.coreSlug,
+			js: jsBlob,
+			wasm: wasmBlob
+		},
+		rom: romFile,
+		bios: biosList,
+		size: {
+			width: 640,
+			height: 480
+		},
+		retroarchConfig: buildRetroArchInputConfig(options.bindings, options.audioVolume, options.audioEnabled)
+	});
+	return {
+		coreSlug: options.coreSlug,
+		pause: () => nostalgist.pause(),
+		resume: () => nostalgist.resume(),
+		restart: () => nostalgist.restart(),
+		saveState: async () => {
+			const result = await nostalgist.saveState();
+			const stateBase64 = await blobToBase64(result.state);
+			let thumbnailDataUrl = null;
+			if (result.thumbnail) try {
+				thumbnailDataUrl = await blobToDataUrl$1(result.thumbnail);
+			} catch {
+				thumbnailDataUrl = null;
+			}
+			return {
+				stateBase64,
+				thumbnailDataUrl
+			};
+		},
+		loadState: async (stateBase64) => {
+			const blob = base64ToBlob(stateBase64);
+			await nostalgist.loadState(blob);
+		},
+		pressDown: (control) => {
+			const btn = controlToNostalgistButton(control);
+			if (btn) nostalgist.pressDown(btn);
+		},
+		pressUp: (control) => {
+			const btn = controlToNostalgistButton(control);
+			if (btn) nostalgist.pressUp(btn);
+		},
+		exit: async () => {
+			try {
+				await nostalgist.exit({ removeCanvas: false });
+			} catch {}
+		}
+	};
+}
+// src/data/emudeckHomebrew.ts
+var memoryCatalogCache = null;
+function getEmuDeckFileUrl(repoPath) {
+	try {
+		return resolveApiUrl(`/api/emudeck/file?path=${encodeURIComponent(repoPath)}`);
+	} catch {
+		return `/api/emudeck/file?path=${encodeURIComponent(repoPath)}`;
+	}
+}
+async function fetchEmuDeckCatalog(forceRefresh = false) {
+	if (!forceRefresh && memoryCatalogCache) return memoryCatalogCache;
+	const url = resolveApiUrl(`/api/emudeck/catalog${forceRefresh ? "?refresh=1" : ""}`);
+	const res = await fetch(url);
+	const json = await res.json();
+	if (!res.ok) throw new Error(json.error || `EmuDeck catalog request failed (${res.status}).`);
+	memoryCatalogCache = json;
+	return json;
+}
+async function blobToDataUrl(blob) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => resolve(String(reader.result || ""));
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("Failed to encode artwork image."));
+		reader.readAsDataURL(blob);
+	});
+}
+async function fetchEmuDeckArtworkDataUrl(repoPath) {
+	try {
+		const artUrl = resolveApiUrl(`/api/emudeck/file?path=${encodeURIComponent(repoPath)}`);
+		const artRes = await fetch(artUrl);
+		if (!artRes.ok) return null;
+		const artBlob = await artRes.blob();
+		if (artBlob.size === 0 || artBlob.size > 3145728) return null;
+		return await blobToDataUrl(artBlob);
+	} catch {
+		return null;
+	}
+}
+async function downloadEmuDeckItemForImport(item) {
+	const romUrl = resolveApiUrl(`/api/emudeck/file?path=${encodeURIComponent(item.romPath)}`);
+	const romRes = await fetch(romUrl);
+	if (!romRes.ok) {
+		const errJson = await romRes.json().catch(() => ({}));
+		throw new Error(errJson.error || `Homebrew ROM download failed (${romRes.status}).`);
+	}
+	const fileName = romRes.headers.get("x-homebrew-filename") || item.fileName || "homebrew.zip";
+	const romBlob = await romRes.blob();
+	const file = new File([romBlob], fileName, { type: "application/octet-stream" });
+	let customCoverDataUrl;
+	const artPath = item.artworkPath || item.screenshotPath;
+	if (artPath) try {
+		const artUrl = resolveApiUrl(`/api/emudeck/file?path=${encodeURIComponent(artPath)}`);
+		const artRes = await fetch(artUrl);
+		if (artRes.ok) {
+			const artBlob = await artRes.blob();
+			if (artBlob.size > 0 && artBlob.size <= 3145728) customCoverDataUrl = await blobToDataUrl(artBlob);
+		}
+	} catch {}
+	const licenseLabel = item.license || "Public Domain / Open-Source Homebrew";
+	const sourceAttribution = item.sourceAttribution || `Offline Vault (${item.folderLabel} pack · github.com/EmuDeck/emudeck-homebrew)`;
+	return {
+		file,
+		options: {
+			systemOverride: item.systemId,
+			customTitle: item.title,
+			customNotes: `${licenseLabel} — ${sourceAttribution}.`,
+			customCoverDataUrl,
+			sourcePath: item.romPath,
+			lockedOffline: true,
+			licenseLabel,
+			sourceAttribution,
+			folderOrigin: item.folder
+		}
+	};
 }
 var CONSOLE_ROM_EXTENSIONS = /* @__PURE__ */ new Set([
 	".nes",
@@ -15432,6 +20298,25 @@ var CONSOLE_ROM_EXTENSIONS = /* @__PURE__ */ new Set([
 	".gb",
 	".gbc",
 	".gba",
+	".a26",
+	".2600",
+	".a52",
+	".5200",
+	".car",
+	".a78",
+	".7800",
+	".lnx",
+	".lyx",
+	".o",
+	".dsk",
+	".cdt",
+	".sna",
+	".cpr",
+	".ngc",
+	".ngp",
+	".npc",
+	".pce",
+	".sgx",
 	".cue",
 	".chd",
 	".iso",
@@ -15448,7 +20333,6 @@ var NON_GAME_SKIP_EXTENSIONS = /* @__PURE__ */ new Set([
 	".bmp",
 	".ico",
 	".json",
-	".md",
 	".txt",
 	".nfo",
 	".xml",
@@ -15470,6 +20354,12 @@ var NON_GAME_SKIP_EXTENSIONS = /* @__PURE__ */ new Set([
 	".gitattributes",
 	".license"
 ]);
+function isMarkdownDocFile(fileName, sizeBytes) {
+	const lower = fileName.toLowerCase();
+	if (!lower.endsWith(".md")) return false;
+	if (/^(readme|license|changelog|contributing|security|code_of_conduct|notice|authors|credits)\.md$/i.test(lower)) return true;
+	return sizeBytes < 16384;
+}
 function isZipSignature$1(bytes) {
 	return bytes.length >= 4 && bytes[0] === 80 && bytes[1] === 75 && bytes[2] === 3 && bytes[3] === 4;
 }
@@ -15552,7 +20442,7 @@ function unpackZipArchiveRecursively(zipFileName, bytes, options = {}) {
 			if (isJunkPath(file.name)) return false;
 			const ext = getFileExtension(file.name);
 			let kind = "other";
-			if (CONSOLE_ROM_EXTENSIONS.has(ext)) kind = "console_rom";
+			if (CONSOLE_ROM_EXTENSIONS.has(ext) && !isMarkdownDocFile(file.name, file.originalSize)) kind = "console_rom";
 			else if (ext === ".zip") kind = "nested_zip";
 			else if (isLikelyBiosEntryMeta(file.name, file.originalSize)) kind = "bios_bin";
 			metas.push({
@@ -15590,7 +20480,7 @@ function unpackZipArchiveRecursively(zipFileName, bytes, options = {}) {
 		warnings: budget.warnings,
 		unpackedZipCount: budget.unpackedZips
 	};
-	if (depth > 1 && hasArcadeFolderHint(breadcrumbPrefix) && consoleMetas.length === 0 && nestedZipMetas.length === 0 && biosMetas.every((b) => b.originalSize !== 524288)) return {
+	if (hasArcadeFolderHint(breadcrumbPrefix) && consoleMetas.length === 0 && nestedZipMetas.length === 0 && biosMetas.every((b) => b.originalSize !== 524288)) return {
 		mode: "keep_intact",
 		extracted: [],
 		skippedEntries: budget.skippedEntries,
@@ -15824,7 +20714,7 @@ async function scanFilesForInstall(items, existingGames, alreadyStagedHashes = /
 			});
 			return;
 		}
-		const detection = detectWithZipInspection(file.name, bytes);
+		const detection = detectWithZipInspection(file.name, bytes, sourcePath);
 		if (existingRomHashes.has(sha256)) {
 			candidates.push({
 				id: `stage_${crypto.randomUUID()}`,
@@ -15952,7 +20842,7 @@ async function scanFilesForInstall(items, existingGames, alreadyStagedHashes = /
 				continue;
 			}
 		}
-		if (NON_GAME_SKIP_EXTENSIONS.has(ext) || file.name.toLowerCase() === "license") {
+		if (NON_GAME_SKIP_EXTENSIONS.has(ext) || isMarkdownDocFile(file.name, file.size) || file.name.toLowerCase() === "license") {
 			if (skippedEntries.length < 300) skippedEntries.push({
 				id: `skip_${crypto.randomUUID()}`,
 				fileName: file.name,
@@ -16093,7 +20983,7 @@ async function extractFilesFromDataTransfer(dataTransfer) {
 * This source code is licensed under the MIT license found in the
 * LICENSE file in the root directory of this source tree.
 */
-var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin$1(((exports) => {
 	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
 	var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
 	function jsxProd(type, config, maybeKey) {
@@ -16118,7 +21008,7 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsxs = jsxProd;
 }));
 // src/components/ControllerMapper.tsx
-var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin$1(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
 function ControllerMapper({ bindings, profiles, activeProfileId, onSelectProfile, onCreateProfile, onChangeBindings }) {
@@ -16171,51 +21061,54 @@ function ControllerMapper({ bindings, profiles, activeProfileId, onSelectProfile
 		setNewProfileName("");
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
+		className: "space-y-3.5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "retro-panel rounded-xl px-4 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					className: "text-2xl font-bold tracking-tight text-white",
-					children: "Controller Input, Profiles & Key Mapping"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-0.5 text-xs text-slate-200 max-w-2xl",
-					children: "Press buttons on a connected Bluetooth/USB gamepad or keyboard to test live routing across Web and Android KeyEvent codes."
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				className: "retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						className: "text-lg font-bold tracking-tight text-white",
+						children: "Controller & Key Mapping"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-200 leading-relaxed",
+						children: "Press any gamepad button or key to test live input routing."
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: handleReset,
-					className: "retro-btn-cobalt inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto",
+					className: "min-h-[38px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-amber-200 rounded-lg transition-colors whitespace-nowrap",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-3.5 h-3.5 text-amber-300" }), "Reset Active Profile"]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "retro-panel rounded-xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3",
+				className: "retro-panel rounded-xl px-3.5 py-3 space-y-2.5 text-center",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex flex-wrap items-center gap-1.5",
+					className: "grid grid-cols-2 gap-2",
 					children: profiles.map((profile) => {
 						const active = profile.id === activeProfileId;
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => onSelectProfile(profile.id),
-							className: `px-3 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${active ? "bg-amber-400 text-[#090D22]" : "retro-panel-deep text-slate-200 hover:text-amber-200"}`,
+							className: `min-h-[38px] px-2.5 py-1.5 text-xs font-bold rounded-lg transition-colors truncate border-2 border-[#FACC15] ${active ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B] text-slate-100 hover:text-amber-200"}`,
 							children: profile.name
 						}, profile.id);
 					})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 					onSubmit: handleAddProfile,
-					className: "flex items-center gap-2",
+					className: "grid grid-cols-[1fr_auto] gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 						type: "text",
 						value: newProfileName,
 						onChange: (e) => setNewProfileName(e.target.value),
-						placeholder: "New profile (e.g. Backbone One)...",
+						placeholder: "New profile name...",
 						"aria-label": "New controller profile name",
-						className: "w-52 px-3 py-1.5 text-xs text-white placeholder:text-slate-400 retro-panel-deep rounded-md focus:border-amber-400"
+						className: "w-full min-h-[38px] px-3 py-1.5 text-xs text-center text-white placeholder:text-slate-400 retro-panel-deep rounded-lg focus:outline-none"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "submit",
 						disabled: !newProfileName.trim(),
-						className: "retro-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md disabled:opacity-50 whitespace-nowrap shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), "Save Profile"]
+						className: "min-h-[38px] retro-btn-gold inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50 whitespace-nowrap",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), "Save"]
 					})]
 				})]
 			}),
@@ -16893,6 +21786,10 @@ function CoresAndBiosView({ biosList, games, displayPrefs, activeControllerProfi
 	const [biosBusy, setBiosBusy] = (0, import_react.useState)(false);
 	const [restoreBusy, setRestoreBusy] = (0, import_react.useState)(false);
 	const [expandedCoreId, setExpandedCoreId] = (0, import_react.useState)("core_nes_jsnes");
+	const [selectedFamily, setSelectedFamily] = (0, import_react.useState)("ALL");
+	const [cachedCoreSlugs, setCachedCoreSlugs] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
+	const [busyCoreSlug, setBusyCoreSlug] = (0, import_react.useState)(null);
+	const [precacheAllProgress, setPrecacheAllProgress] = (0, import_react.useState)(null);
 	const [backendSettings, setBackendSettings] = (0, import_react.useState)(() => loadBackendSettings());
 	const [backendUrlDraft, setBackendUrlDraft] = (0, import_react.useState)(() => loadBackendSettings().apiBaseUrl);
 	const [urlError, setUrlError] = (0, import_react.useState)(null);
@@ -16905,8 +21802,51 @@ function CoresAndBiosView({ biosList, games, displayPrefs, activeControllerProfi
 	const [nativeStorage, setNativeStorage] = (0, import_react.useState)(null);
 	const totalRomBytes = games.reduce((sum, g) => sum + g.sizeBytes, 0);
 	const totalBiosBytes = biosList.reduce((sum, b) => sum + b.sizeBytes, 0);
-	const activeCoreCount = CORE_REGISTRY.filter((c) => c.status === "installed_active" || c.status === "built_in_diagnostic").length;
-	const plannedCoreCount = CORE_REGISTRY.length - activeCoreCount;
+	const activeCores = CORE_REGISTRY.filter((c) => c.status === "installed_active" || c.status === "built_in_diagnostic");
+	const activeCoreCount = activeCores.length;
+	const refreshCachedCores = async () => {
+		try {
+			const slugs = await listCachedOfflineCores();
+			setCachedCoreSlugs(new Set(slugs));
+		} catch {}
+	};
+	(0, import_react.useEffect)(() => {
+		refreshCachedCores();
+	}, []);
+	const handleCacheSingleCore = async (slug) => {
+		setBusyCoreSlug(slug);
+		try {
+			await precacheCoreOffline(slug);
+			await refreshCachedCores();
+		} finally {
+			setBusyCoreSlug(null);
+		}
+	};
+	const handlePrecacheAllCores = async () => {
+		if (precacheAllProgress) return;
+		setPrecacheAllProgress({
+			done: 0,
+			total: UNIQUE_WASM_CORE_SLUGS.length,
+			slug: UNIQUE_WASM_CORE_SLUGS[0] ?? ""
+		});
+		try {
+			await precacheAllCoresOffline((done, total, slug) => {
+				setPrecacheAllProgress({
+					done,
+					total,
+					slug
+				});
+			});
+			await refreshCachedCores();
+		} finally {
+			setPrecacheAllProgress(null);
+		}
+	};
+	const visibleCores = activeCores.filter((core) => {
+		if (selectedFamily === "ALL") return true;
+		if (core.systemId === "DIAGNOSTIC") return false;
+		return SYSTEM_BY_ID[core.systemId]?.family === selectedFamily;
+	});
 	(0, import_react.useEffect)(() => {
 		let active = true;
 		const refreshStatus = async () => {
@@ -16999,99 +21939,102 @@ function CoresAndBiosView({ biosList, games, displayPrefs, activeControllerProfi
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-4",
+		className: "space-y-3.5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "retro-panel rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					className: "text-2xl font-bold tracking-tight text-white",
-					children: "Core Registry, Android Settings & BIOS Vault"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-0.5 text-xs text-slate-200 max-w-2xl",
-					children: "Modular emulator registry, Android offline/online backend configuration, Storage Access Framework settings, and local BIOS validation. No copyrighted ROMs or proprietary BIOS files are bundled."
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center gap-2 self-start sm:self-auto",
+				className: "retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						className: "text-lg font-bold tracking-tight text-white",
+						children: "Cores, Settings & BIOS"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-200 leading-relaxed",
+						children: "Emulator core registry, offline storage, and local BIOS validation."
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center justify-center gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: onLaunchDiagnosticCore,
-						className: "retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), "Launch Vector Pulse"]
+						className: "min-h-[38px] retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition-colors whitespace-nowrap shrink-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), "Vector Pulse Test"]
 					})]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "retro-panel rounded-xl p-4 sm:p-5 space-y-4",
+				className: "retro-panel rounded-xl p-4 space-y-3.5",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-white/[0.12]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-5 h-5 text-amber-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-base font-bold text-amber-300",
-								children: "Android Beta 0.1 & Online/Offline Configuration"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs text-slate-300",
-								children: "CLASSIC ARCADE opens and plays offline without a server. Set a hosted HTTPS backend URL below when you want online homebrew catalogs on Android."
-							})] })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-2 text-xs font-mono",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "px-2.5 py-1 rounded-md retro-panel-deep text-amber-200",
-								children: ["v", APP_VERSION]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border ${backendSettings.offlineOnlyMode || !networkState.connected ? "bg-amber-950/70 border-amber-400/45 text-amber-200" : "bg-emerald-950/60 border-emerald-400/40 text-emerald-200"}`,
-								children: backendSettings.offlineOnlyMode || !networkState.connected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-3.5 h-3.5" }), backendSettings.offlineOnlyMode ? "Offline-Only Mode" : "Offline"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wifi, { className: "w-3.5 h-3.5" }),
-									"Online (",
-									networkState.connectionType,
-									")"
-								] })
-							})]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3",
+						className: "flex flex-col items-center text-center gap-2 pb-3 border-b border-white/[0.12]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "retro-panel-deep rounded-lg p-3 space-y-1",
+								className: "inline-flex items-center justify-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smartphone, { className: "w-4 h-4 text-amber-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: "text-sm font-bold text-amber-300",
+									children: "Runtime & Offline Settings"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-slate-300 leading-snug",
+								children: "Plays offline without a server. Add a hosted HTTPS URL only for remote catalogs."
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-center gap-2 text-xs font-mono",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "px-2.5 py-1 rounded-md retro-panel-deep text-amber-200",
+									children: ["v", APP_VERSION]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-2 border-[#FACC15] ${backendSettings.offlineOnlyMode || !networkState.connected ? "bg-amber-950/70 text-amber-200" : "bg-emerald-950/60 text-emerald-200"}`,
+									children: backendSettings.offlineOnlyMode || !networkState.connected ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-3.5 h-3.5" }), backendSettings.offlineOnlyMode ? "Offline-Only" : "Offline"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wifi, { className: "w-3.5 h-3.5" }),
+										"Online (",
+										networkState.connectionType,
+										")"
+									] })
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-2.5 text-center",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "retro-panel-deep rounded-lg p-2.5 space-y-1",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] font-mono text-slate-400",
-										children: "Runtime & Build"
+										className: "text-[10px] font-mono text-amber-300",
+										children: "Runtime"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-sm font-bold text-white",
+										className: "text-xs font-bold text-white truncate",
 										children: getPlatformLabel()
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] font-mono text-slate-300 truncate",
-										children: [
-											ANDROID_APP_ID,
-											" · Min API ",
-											24
-										]
+										className: "text-[10px] font-mono text-slate-300 truncate",
+										children: ["API ", 24]
 									})
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "retro-panel-deep rounded-lg p-3 space-y-1",
+								className: "retro-panel-deep rounded-lg p-2.5 space-y-1",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] font-mono text-slate-400",
+										className: "text-[10px] font-mono text-amber-300",
 										children: "Emulator Cores"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-sm font-bold text-emerald-300",
-										children: [
-											activeCoreCount,
-											" Active · ",
-											plannedCoreCount,
-											" Planned"
-										]
+										className: "text-xs font-bold text-emerald-300 tabular-nums",
+										children: [activeCoreCount, " Active Offline"]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] text-slate-300",
-										children: "NES (JSNES) + Vector Pulse active"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-[10px] text-slate-300 tabular-nums",
+										children: [
+											cachedCoreSlugs.size,
+											"/",
+											UNIQUE_WASM_CORE_SLUGS.length,
+											" WASM Cached"
+										]
 									})
 								]
 							}),
@@ -17249,124 +22192,161 @@ function CoresAndBiosView({ biosList, games, displayPrefs, activeControllerProfi
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				className: "retro-panel rounded-xl overflow-hidden",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "px-4 py-2.5 border-b border-white/[0.12] bg-[#080C1F]/65 flex items-baseline justify-between gap-4",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "text-sm font-bold text-amber-300",
-						children: "Registered Core Adapters (Honest Integration Status)"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "text-xs text-slate-300 tabular-nums",
-						children: [
-							activeCoreCount,
-							" Active · ",
-							plannedCoreCount,
-							" Not Installed"
-						]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "divide-y divide-white/[0.1]",
-					children: CORE_REGISTRY.map((core) => {
-						const isBuiltIn = core.status === "built_in_diagnostic";
-						const isActiveEmulator = core.status === "installed_active";
-						const isExpanded = expandedCoreId === core.id;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "transition-colors hover:bg-white/[0.02]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setExpandedCoreId((prev) => prev === core.id ? null : core.id),
-									"aria-expanded": isExpanded,
-									className: "flex items-start sm:items-center gap-2.5 text-left min-w-0 flex-1 min-h-[40px]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "mt-0.5 sm:mt-0 text-amber-300 shrink-0",
-										children: isExpanded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "px-4 py-3 border-b border-white/[0.12] bg-[#080C1F]/65 flex flex-col lg:flex-row lg:items-center justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "text-sm font-bold text-amber-300",
+							children: "Active Offline Emulator Cores"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-xs text-slate-300 tabular-nums mt-0.5",
+							children: [
+								activeCoreCount,
+								" Active (",
+								cachedCoreSlugs.size,
+								"/",
+								UNIQUE_WASM_CORE_SLUGS.length,
+								" WASM cached offline)"
+							]
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex flex-wrap items-center gap-2",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: Boolean(precacheAllProgress),
+								onClick: () => void handlePrecacheAllCores(),
+								className: "min-h-[36px] retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-70",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), precacheAllProgress ? `Caching ${precacheAllProgress.done}/${precacheAllProgress.total}: ${precacheAllProgress.slug}` : cachedCoreSlugs.size >= UNIQUE_WASM_CORE_SLUGS.length ? `All ${UNIQUE_WASM_CORE_SLUGS.length} WASM Cores Locked Offline` : `Lock All ${UNIQUE_WASM_CORE_SLUGS.length} WASM Cores Offline`]
+							})
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "px-4 py-2 border-b border-white/[0.08] bg-[#070B1E]/60 flex flex-wrap items-center gap-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setSelectedFamily("ALL"),
+							className: `min-h-[32px] px-2.5 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${selectedFamily === "ALL" ? "bg-amber-400 text-[#090D22]" : "text-slate-300 hover:text-amber-200"}`,
+							children: [
+								"All (",
+								activeCores.length,
+								")"
+							]
+						}), SYSTEM_FAMILIES.filter((family) => activeCores.some((c) => c.systemId !== "DIAGNOSTIC" && SYSTEM_BY_ID[c.systemId]?.family === family.id)).map((family) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setSelectedFamily(family.id),
+							className: `min-h-[32px] px-2.5 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${selectedFamily === family.id ? "bg-amber-400 text-[#090D22]" : "text-slate-300 hover:text-amber-200"}`,
+							children: family.label
+						}, family.id))]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "divide-y divide-white/[0.1]",
+						children: visibleCores.map((core) => {
+							const isBuiltIn = core.status === "built_in_diagnostic";
+							const isActiveEmulator = core.status === "installed_active";
+							const isExpanded = expandedCoreId === core.id;
+							const wasmSlug = core.libretroCoreSlug;
+							const isWasmCached = Boolean(wasmSlug && cachedCoreSlugs.has(wasmSlug));
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "transition-colors hover:bg-white/[0.02]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setExpandedCoreId((prev) => prev === core.id ? null : core.id),
+										"aria-expanded": isExpanded,
+										className: "flex items-start sm:items-center gap-2.5 text-left min-w-0 flex-1 min-h-[40px]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "mt-0.5 sm:mt-0 text-amber-300 shrink-0",
+											children: isExpanded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap items-center gap-x-2.5 gap-y-0.5",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-mono text-amber-200",
+														children: core.phase
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														className: "text-slate-500",
+														children: "·"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-sm font-bold text-white",
+														children: core.displayName
+													})
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-xs font-mono text-slate-400 truncate",
+												children: core.supportedExtensions.join(", ")
+											})]
+										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-x-2.5 gap-y-0.5",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-mono text-amber-200",
-													children: core.phase
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													className: "text-slate-500",
-													children: "·"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-sm font-bold text-white",
-													children: core.displayName
-												})
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xs font-mono text-slate-400 truncate",
-											children: core.supportedExtensions.join(", ")
+										className: "flex flex-wrap items-center gap-2.5 pl-6 sm:pl-0 shrink-0",
+										children: [isBuiltIn ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: onLaunchDiagnosticCore,
+											className: "min-h-[36px] retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-md whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), "Launch Test"]
+										}) : isActiveEmulator ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), core.engineType === "jsnes" ? "Active (Built-In)" : isWasmCached ? "Locked Offline" : "Active WASM"]
+										}), wasmSlug && !isWasmCached && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: busyCoreSlug === wasmSlug,
+											onClick: () => void handleCacheSingleCore(wasmSlug),
+											className: "min-h-[36px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-emerald-200 rounded-md whitespace-nowrap disabled:opacity-60",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), busyCoreSlug === wasmSlug ? "Caching..." : "Lock Offline"]
+										})] }) : null, onOpenSystemPage && core.systemId !== "DIAGNOSTIC" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onOpenSystemPage(core.systemId),
+											className: "min-h-[36px] retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-200 rounded-md whitespace-nowrap shrink-0",
+											children: ["Open Page", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
 										})]
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2.5 pl-6 sm:pl-0 shrink-0",
-									children: [isBuiltIn ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: onLaunchDiagnosticCore,
-										className: "min-h-[36px] retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-md whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), "Launch Test"]
-									}) : isActiveEmulator ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), "Active Core"]
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 whitespace-nowrap",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5" }), "Not Installed"]
-									}), onOpenSystemPage && core.systemId !== "DIAGNOSTIC" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => onOpenSystemPage(core.systemId),
-										className: "min-h-[36px] retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-200 rounded-md whitespace-nowrap shrink-0",
-										children: ["Open Page", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
+								}), isExpanded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "px-4 pb-4 pt-2.5 pl-10 border-t border-white/[0.08] bg-[#070B1E]/65 space-y-2 text-xs",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-slate-400",
+													children: "Engine / Target"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "font-semibold text-white mt-0.5",
+													children: core.engineName
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-[11px] text-slate-300",
+													children: core.targetLibretroCore
+												})
+											] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-slate-400",
+												children: "Verified License"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "font-medium text-slate-100 mt-0.5",
+												children: core.license
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-slate-400",
+												children: "BIOS Requirement"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "font-medium text-slate-100 mt-0.5",
+												children: core.biosRequirement
+											})] })
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-slate-300 leading-relaxed",
+										children: core.notes
 									})]
 								})]
-							}), isExpanded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "px-4 pb-4 pt-2.5 pl-10 border-t border-white/[0.08] bg-[#070B1E]/65 space-y-2 text-xs",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "text-slate-400",
-												children: "Engine / Target"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "font-semibold text-white mt-0.5",
-												children: core.engineName
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "text-[11px] text-slate-300",
-												children: core.targetLibretroCore
-											})
-										] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-slate-400",
-											children: "Verified License"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "font-medium text-slate-100 mt-0.5",
-											children: core.license
-										})] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-slate-400",
-											children: "BIOS Requirement"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "font-medium text-slate-100 mt-0.5",
-											children: core.biosRequirement
-										})] })
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-slate-300 leading-relaxed",
-									children: core.notes
-								})]
-							})]
-						}, core.id);
+							}, core.id);
+						})
 					})
-				})]
+				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "grid grid-cols-1 lg:grid-cols-12 gap-4 items-start",
@@ -17463,7 +22443,7 @@ function CoresAndBiosView({ biosList, games, displayPrefs, activeControllerProfi
 							children: "Surface, Storage & Backup"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "mt-0.5 text-xs text-slate-200",
-							children: "Applied to the Phase 1 NES Core and Vector Pulse, plus safe JSON backup & restore."
+							children: "Applied to JSNES, all 12 Libretro WASM cores, and Vector Pulse, plus safe JSON backup & restore."
 						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "space-y-4",
@@ -26172,16 +31152,18 @@ function captureCanvasThumbnail(source) {
 	}
 }
 function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChangeDisplayPrefs, onSyncGameProgress, onOpenCoresAndBios, onClose }) {
-	const isRealNesGame = Boolean(game && game.systemId === SystemId.NES && !game.isDiagnosticHomebrew);
+	const activeCore = game ? getCoreForSystem(game.systemId) : null;
+	const isRealNesGame = Boolean(game && activeCore?.engineType === "jsnes" && !game.isDiagnosticHomebrew);
+	const isRealLibretroGame = Boolean(game && activeCore?.engineType === "libretro_wasm" && activeCore?.libretroCoreSlug && !game.isDiagnosticHomebrew);
 	const isPlayableDiagnostic = !game || Boolean(game.isDiagnosticHomebrew);
-	const [surfaceMode, setSurfaceMode] = (0, import_react.useState)(isRealNesGame ? "nes_core" : isPlayableDiagnostic ? "diagnostic" : "preflight");
+	const [surfaceMode, setSurfaceMode] = (0, import_react.useState)(isRealNesGame ? "nes_core" : isRealLibretroGame ? "libretro_wasm" : isPlayableDiagnostic ? "diagnostic" : "preflight");
 	const sessionGameId = game ? game.id : "builtin_diagnostic_vector_pulse";
 	const [saveSlots, setSaveSlots] = (0, import_react.useState)([]);
 	const [statusMessage, setStatusMessage] = (0, import_react.useState)(null);
 	const [nesPaused, setNesPaused] = (0, import_react.useState)(false);
-	const [nesLoading, setNesLoading] = (0, import_react.useState)(isRealNesGame);
+	const [nesLoading, setNesLoading] = (0, import_react.useState)(isRealNesGame || isRealLibretroGame);
 	const [nesError, setNesError] = (0, import_react.useState)(null);
-	const [nesMetaLabel, setNesMetaLabel] = (0, import_react.useState)("JSNES Phase 1 Core");
+	const [nesMetaLabel, setNesMetaLabel] = (0, import_react.useState)(activeCore ? `${activeCore.displayName} · Offline Core` : "Vector Pulse Diagnostic Core");
 	const [showTouchPad, setShowTouchPad] = (0, import_react.useState)(() => {
 		const cfg = loadBackendSettings();
 		if (cfg.showTouchControls === "always") return true;
@@ -26196,7 +31178,9 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 	});
 	const canvasRef = (0, import_react.useRef)(null);
 	const nesCanvasRef = (0, import_react.useRef)(null);
+	const wasmCanvasRef = (0, import_react.useRef)(null);
 	const nesSessionRef = (0, import_react.useRef)(null);
+	const wasmSessionRef = (0, import_react.useRef)(null);
 	const nesPausedRef = (0, import_react.useRef)(false);
 	nesPausedRef.current = nesPaused;
 	const machineRef = (0, import_react.useRef)(createInitialMachineState());
@@ -26206,8 +31190,8 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 	const prevAPressedRef = (0, import_react.useRef)(false);
 	const sessionPlaySecondsRef = (0, import_react.useRef)(0);
 	const initialPlaySecondsRef = (0, import_react.useRef)(game?.playTimeSeconds ?? 0);
-	const isRunningCore = surfaceMode === "nes_core" || surfaceMode === "diagnostic";
-	const { pressedControls } = useLiveControllerInput(bindings, isRunningCore);
+	const isRunningCore = surfaceMode === "nes_core" || surfaceMode === "libretro_wasm" || surfaceMode === "diagnostic";
+	const { pressedControls } = useLiveControllerInput(bindings, surfaceMode === "nes_core" || surfaceMode === "diagnostic");
 	const pressedRef = (0, import_react.useRef)(pressedControls);
 	pressedRef.current = pressedControls;
 	const displayPrefsRef = (0, import_react.useRef)(displayPrefs);
@@ -26219,11 +31203,16 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 		}, 2400);
 	}, []);
 	const setTouchControl = (0, import_react.useCallback)((ctrl, down) => {
+		if (surfaceMode === "libretro_wasm") {
+			if (down) wasmSessionRef.current?.pressDown(ctrl);
+			else wasmSessionRef.current?.pressUp(ctrl);
+			return;
+		}
 		if (down) {
 			touchControlsRef.current.add(ctrl);
 			nesSessionRef.current?.unlockAudio();
 		} else touchControlsRef.current.delete(ctrl);
-	}, []);
+	}, [surfaceMode]);
 	(0, import_react.useEffect)(() => {
 		if (!isRunningCore) return;
 		gameRepository.listSaveStates(sessionGameId).then(setSaveSlots).catch(() => {});
@@ -26238,7 +31227,7 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 	(0, import_react.useEffect)(() => {
 		if (!isRunningCore) return;
 		const timer = window.setInterval(() => {
-			if (surfaceMode === "nes_core" ? !nesPausedRef.current && Boolean(nesSessionRef.current) : machineRef.current.phase === "PLAYING") sessionPlaySecondsRef.current += 1;
+			if (surfaceMode === "nes_core" ? !nesPausedRef.current && Boolean(nesSessionRef.current) : surfaceMode === "libretro_wasm" ? !nesPausedRef.current && Boolean(wasmSessionRef.current) : machineRef.current.phase === "PLAYING") sessionPlaySecondsRef.current += 1;
 		}, 1e3);
 		return () => {
 			window.clearInterval(timer);
@@ -26310,6 +31299,74 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 			nesSessionRef.current = null;
 		};
 	}, [surfaceMode, game]);
+	(0, import_react.useEffect)(() => {
+		if (surfaceMode !== "libretro_wasm" || !game) return;
+		const coreDef = getCoreForSystem(game.systemId);
+		const coreSlug = coreDef.libretroCoreSlug;
+		if (!coreSlug) return;
+		let cancelled = false;
+		let activeSession = null;
+		setNesLoading(true);
+		setNesError(null);
+		setNesPaused(false);
+		setNesMetaLabel(`${coreDef.displayName} (${coreSlug}) · Loading Offline WASM Core...`);
+		const bootWasmCore = async () => {
+			try {
+				const buffer = await gameRepository.getRomBuffer(game);
+				if (!buffer) throw new Error("ROM binary could not be loaded from offline storage. Try re-importing the file.");
+				if (cancelled) return;
+				const canvas = wasmCanvasRef.current;
+				if (!canvas) throw new Error("Emulator WebAssembly video surface was not mounted.");
+				const biosFiles = [];
+				if (game.systemId === SystemId.PLAYSTATION) {
+					const verifiedBios = biosList.filter((b) => b.systemId === SystemId.PLAYSTATION && b.status === "verified");
+					for (const b of verifiedBios) {
+						const biosBuf = await gameRepository.getBiosBuffer(b);
+						if (biosBuf) biosFiles.push({
+							fileName: b.fileName,
+							bytes: biosBuf
+						});
+					}
+				}
+				if (cancelled) return;
+				const session = await launchLibretroWasmSession({
+					coreSlug,
+					romFileName: game.fileName,
+					romBytes: buffer,
+					canvas,
+					bindings,
+					audioEnabled: displayPrefsRef.current.audioEnabled,
+					audioVolume: displayPrefsRef.current.audioVolume,
+					biosFiles: biosFiles.length > 0 ? biosFiles : void 0
+				});
+				if (cancelled) {
+					await session.exit();
+					return;
+				}
+				activeSession = session;
+				wasmSessionRef.current = session;
+				const biosNote = game.systemId === SystemId.PLAYSTATION ? biosFiles.length > 0 ? " · Verified BIOS Attached" : " · HLE BIOS Fallback" : "";
+				setNesMetaLabel(`${coreDef.displayName} (${coreSlug}) · Offline WASM Ready${biosNote}`);
+				setNesLoading(false);
+			} catch (err) {
+				if (!cancelled) {
+					setNesLoading(false);
+					setNesError(err instanceof Error ? err.message : `Failed to boot ${game.title} in ${coreDef.displayName}.`);
+				}
+			}
+		};
+		bootWasmCore();
+		return () => {
+			cancelled = true;
+			if (activeSession) activeSession.exit();
+			if (wasmSessionRef.current === activeSession) wasmSessionRef.current = null;
+		};
+	}, [
+		surfaceMode,
+		game,
+		biosList,
+		bindings
+	]);
 	const playTone = (0, import_react.useCallback)((freq, durationMs, type = "square") => {
 		const prefs = displayPrefsRef.current;
 		if (!prefs.audioEnabled || prefs.audioVolume <= 0) return;
@@ -26363,6 +31420,15 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 			setNesPaused((p) => !p);
 			return;
 		}
+		if (surfaceMode === "libretro_wasm") {
+			setNesPaused((prev) => {
+				const next = !prev;
+				if (next) wasmSessionRef.current?.pause();
+				else wasmSessionRef.current?.resume();
+				return next;
+			});
+			return;
+		}
 		const m = machineRef.current;
 		if (m.phase === "PLAYING") {
 			m.phase = "PAUSED";
@@ -26385,6 +31451,12 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 			flashStatus("NES console reset");
 			return;
 		}
+		if (surfaceMode === "libretro_wasm") {
+			wasmSessionRef.current?.restart();
+			setNesPaused(false);
+			flashStatus("Core reset");
+			return;
+		}
 		machineRef.current = createInitialMachineState(1, 0, 3, "PLAYING");
 		machineRef.current.ballAttached = false;
 		playTone(480, 90, "triangle");
@@ -26397,17 +31469,37 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 		flashStatus
 	]);
 	const handleSaveSlot = async (slotIndex) => {
-		const thumbnailDataUrl = captureCanvasThumbnail(surfaceMode === "nes_core" ? nesCanvasRef.current : canvasRef.current);
+		let thumbnailDataUrl = null;
 		let payloadJson;
 		let previewMeta;
 		if (surfaceMode === "nes_core") {
 			if (!nesSessionRef.current) return;
+			thumbnailDataUrl = captureCanvasThumbnail(nesCanvasRef.current);
 			payloadJson = nesSessionRef.current.serializeState();
 			previewMeta = `NES State · ${(/* @__PURE__ */ new Date()).toLocaleTimeString([], {
 				hour: "2-digit",
 				minute: "2-digit"
 			})}`;
+		} else if (surfaceMode === "libretro_wasm") {
+			if (!wasmSessionRef.current) return;
+			try {
+				const res = await wasmSessionRef.current.saveState();
+				thumbnailDataUrl = res.thumbnailDataUrl || captureCanvasThumbnail(wasmCanvasRef.current);
+				payloadJson = JSON.stringify({
+					format: "libretro_wasm_v1",
+					coreSlug: wasmSessionRef.current.coreSlug,
+					stateBase64: res.stateBase64
+				});
+				previewMeta = `${game ? SYSTEM_BY_ID[game.systemId].shortName : "WASM"} State · ${(/* @__PURE__ */ new Date()).toLocaleTimeString([], {
+					hour: "2-digit",
+					minute: "2-digit"
+				})}`;
+			} catch {
+				flashStatus("This core does not support save states for this ROM");
+				return;
+			}
 		} else {
+			thumbnailDataUrl = captureCanvasThumbnail(canvasRef.current);
 			const m = machineRef.current;
 			payloadJson = JSON.stringify({
 				...m,
@@ -26436,13 +31528,23 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 		if (surfaceMode === "diagnostic") playTone(740, 80, "triangle");
 		flashStatus(`Saved state to Slot ${slotIndex}`);
 	};
-	const handleLoadSlot = (slot) => {
+	const handleLoadSlot = async (slot) => {
 		try {
 			if (surfaceMode === "nes_core") {
 				if (!nesSessionRef.current) return;
 				nesSessionRef.current.loadState(slot.payloadJson);
 				setNesPaused(false);
 				flashStatus(`Loaded NES Slot ${slot.slotIndex}`);
+				return;
+			}
+			if (surfaceMode === "libretro_wasm") {
+				if (!wasmSessionRef.current) return;
+				const parsed = JSON.parse(slot.payloadJson);
+				if (parsed.format !== "libretro_wasm_v1" || !parsed.stateBase64) throw new Error("Incompatible save slot");
+				await wasmSessionRef.current.loadState(parsed.stateBase64);
+				wasmSessionRef.current.resume();
+				setNesPaused(false);
+				flashStatus(`Loaded Slot ${slot.slotIndex}`);
 				return;
 			}
 			const parsed = JSON.parse(slot.payloadJson);
@@ -26739,17 +31841,14 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "mt-1 text-xs text-slate-400 leading-relaxed",
 									children: [
-										"Not installed yet in Beta 0.1 (",
-										core.phase,
-										"). Right now, NES titles run natively inside the active JSNES (Apache-2.0) core, and Vector Pulse runs on the built-in Diagnostic Core. ",
+										core.notes,
+										" Your ",
 										system.shortName,
-										" execution requires attaching a verified ",
-										core.license,
-										" core module."
+										" ROM is verified and stored offline with full folder auto-routing and SHA-256 cataloging."
 									]
 								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 									className: "inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 whitespace-nowrap shrink-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-4 h-4" }), "Not Installed"]
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-4 h-4" }), "Catalog Only"]
 								})]
 							})
 						]
@@ -26774,7 +31873,7 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 			})
 		});
 	}
-	const isPaused = surfaceMode === "nes_core" ? nesPaused : hudSnapshot.phase === "PAUSED";
+	const isPaused = surfaceMode === "nes_core" || surfaceMode === "libretro_wasm" ? nesPaused : hudSnapshot.phase === "PAUSED";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/90 backdrop-blur-sm overflow-y-auto",
 		role: "dialog",
@@ -26790,10 +31889,10 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						id: "core-surface-title",
 						className: "text-base font-bold text-white truncate",
-						children: surfaceMode === "nes_core" && game ? `${game.title} — NES Core` : game ? `${game.title} — Diagnostic Core` : "Vector Pulse — Diagnostic Core"
+						children: surfaceMode === "nes_core" && game ? `${game.title} — NES Core` : surfaceMode === "libretro_wasm" && game ? `${game.title} — ${SYSTEM_BY_ID[game.systemId].shortName}` : game ? `${game.title} — Diagnostic Core` : "Vector Pulse — Diagnostic Core"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "text-xs text-amber-300/90 font-mono tabular-nums truncate",
-						children: surfaceMode === "nes_core" ? nesMetaLabel : `60Hz CRT Surface · Score ${hudSnapshot.score} · Level ${hudSnapshot.level}`
+						children: surfaceMode === "nes_core" || surfaceMode === "libretro_wasm" ? nesMetaLabel : `60Hz CRT Surface · Score ${hudSnapshot.score} · Level ${hudSnapshot.level}`
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex flex-wrap items-center gap-1.5",
@@ -26883,6 +31982,51 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "text-base font-bold text-white",
 											children: "NES Core Launch Error"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs text-slate-200 max-w-md leading-relaxed",
+											children: nesError
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setSurfaceMode("diagnostic"),
+											className: "retro-btn-gold px-4 py-2 text-xs font-bold rounded-md",
+											children: "Run Vector Pulse Diagnostic Instead"
+										})
+									]
+								})
+							] }) : surfaceMode === "libretro_wasm" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
+									ref: wasmCanvasRef,
+									width: CANVAS_W,
+									height: CANVAS_H,
+									className: "w-full h-full block pixel-art cursor-pointer"
+								}),
+								nesLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "absolute inset-0 bg-[#050814]/92 flex flex-col items-center justify-center text-center p-6 space-y-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-7 h-7 text-amber-300 animate-spin" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-sm font-bold text-white",
+											children: [
+												"Booting ",
+												activeCore?.displayName || "Libretro WASM Core",
+												"..."
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs text-slate-300 max-w-sm",
+											children: "Caching WebAssembly engine locally so future launches run 100% offline."
+										})
+									]
+								}),
+								nesError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "absolute inset-0 bg-[#090D22]/95 flex flex-col items-center justify-center text-center p-6 space-y-3",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-8 h-8 text-amber-400" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-base font-bold text-white",
+											children: "WebAssembly Core Launch Error"
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 											className: "text-xs text-slate-200 max-w-md leading-relaxed",
@@ -27054,41 +32198,42 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 								children: "Snapshots save the live emulator state and capture the current CRT frame directly onto the back of the game's box."
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "grid grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1",
+								className: "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2",
 								children: SAVE_SLOT_INDICES.map((slotIdx) => {
 									const existing = saveSlots.find((s) => s.slotIndex === slotIdx);
+									const disableSaveLoad = (surfaceMode === "nes_core" || surfaceMode === "libretro_wasm") && (Boolean(nesError) || nesLoading);
 									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "rounded-lg bg-[#080C1F] border border-white/[0.1] overflow-hidden flex flex-col justify-between",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "relative aspect-[4/3] bg-[#050814] border-b border-white/[0.08] flex items-center justify-center overflow-hidden",
+											className: "relative aspect-[16/10] bg-[#050814] border-b border-white/[0.08] flex items-center justify-center overflow-hidden",
 											children: [existing?.thumbnailDataUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 												src: existing.thumbnailDataUrl,
 												alt: `Save slot ${slotIdx} snapshot`,
 												className: "w-full h-full object-cover pixel-art"
 											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 												className: "text-[10px] font-mono text-slate-500",
-												children: ["EMPTY SLOT ", slotIdx]
+												children: ["SLOT ", slotIdx]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-slate-200 tabular-nums",
+												className: "absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-slate-200 tabular-nums",
 												children: ["#", slotIdx]
 											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-2 space-y-2",
+											className: "p-1.5 space-y-1.5",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "text-[10px] font-mono text-slate-300 truncate tabular-nums",
-												children: existing ? existing.previewMeta : "Ready to save"
+												children: existing ? existing.previewMeta : "Empty"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "grid grid-cols-2 gap-1.5",
+												className: "grid grid-cols-2 gap-1",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
-													disabled: surfaceMode === "nes_core" && Boolean(nesError),
+													disabled: disableSaveLoad,
 													onClick: () => void handleSaveSlot(slotIdx),
 													className: "inline-flex items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-100 bg-[#172145] hover:bg-[#223163] disabled:opacity-35 rounded transition-colors whitespace-nowrap",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Save, { className: "w-3 h-3 text-amber-300" }), "Save"]
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
-													disabled: !existing || surfaceMode === "nes_core" && Boolean(nesError),
-													onClick: () => existing && handleLoadSlot(existing),
+													disabled: !existing || disableSaveLoad,
+													onClick: () => existing && void handleLoadSlot(existing),
 													className: "inline-flex items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-100 bg-[#172145] hover:bg-[#223163] disabled:opacity-35 disabled:cursor-not-allowed rounded transition-colors whitespace-nowrap",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3 h-3 text-emerald-400" }), "Load"]
 												})]
@@ -27117,62 +32262,6 @@ function DiagnosticCoreSurface({ game, biosList, bindings, displayPrefs, onChang
 			})]
 		})
 	});
-}
-// src/data/emudeckHomebrew.ts
-var memoryCatalogCache = null;
-function getEmuDeckFileUrl(repoPath) {
-	try {
-		return resolveApiUrl(`/api/emudeck/file?path=${encodeURIComponent(repoPath)}`);
-	} catch {
-		return `/api/emudeck/file?path=${encodeURIComponent(repoPath)}`;
-	}
-}
-async function fetchEmuDeckCatalog(forceRefresh = false) {
-	if (!forceRefresh && memoryCatalogCache) return memoryCatalogCache;
-	const url = resolveApiUrl(`/api/emudeck/catalog${forceRefresh ? "?refresh=1" : ""}`);
-	const res = await fetch(url);
-	const json = await res.json();
-	if (!res.ok) throw new Error(json.error || `EmuDeck catalog request failed (${res.status}).`);
-	memoryCatalogCache = json;
-	return json;
-}
-async function blobToDataUrl(blob) {
-	return new Promise((resolve, reject) => {
-		const reader = new FileReader();
-		reader.onload = () => resolve(String(reader.result || ""));
-		reader.onerror = () => reject(/* @__PURE__ */ new Error("Failed to encode artwork image."));
-		reader.readAsDataURL(blob);
-	});
-}
-async function downloadEmuDeckItemForImport(item) {
-	const romUrl = resolveApiUrl(`/api/emudeck/file?path=${encodeURIComponent(item.romPath)}`);
-	const romRes = await fetch(romUrl);
-	if (!romRes.ok) {
-		const errJson = await romRes.json().catch(() => ({}));
-		throw new Error(errJson.error || `Homebrew ROM download failed (${romRes.status}).`);
-	}
-	const fileName = romRes.headers.get("x-homebrew-filename") || item.fileName || "homebrew.zip";
-	const romBlob = await romRes.blob();
-	const file = new File([romBlob], fileName, { type: "application/octet-stream" });
-	let customCoverDataUrl;
-	const artPath = item.artworkPath || item.screenshotPath;
-	if (artPath) try {
-		const artUrl = resolveApiUrl(`/api/emudeck/file?path=${encodeURIComponent(artPath)}`);
-		const artRes = await fetch(artUrl);
-		if (artRes.ok) {
-			const artBlob = await artRes.blob();
-			if (artBlob.size > 0 && artBlob.size <= 3145728) customCoverDataUrl = await blobToDataUrl(artBlob);
-		}
-	} catch {}
-	return {
-		file,
-		options: {
-			systemOverride: item.systemId,
-			customTitle: item.title,
-			customNotes: `Public-domain & freeware homebrew from EmuDeck (${item.folderLabel} pack · github.com/EmuDeck/emudeck-homebrew).`,
-			customCoverDataUrl
-		}
-	};
 }
 // src/data/githubRepo.ts
 var DEFAULT_GITHUB_REPO = {
@@ -27346,7 +32435,7 @@ function formatIsoDate(iso) {
 		year: "numeric"
 	}).format(new Date(ts));
 }
-function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportManifest }) {
+function GitHubRepoView({ config, games, onChangeConfig, onImportRemoteFile, onLaunchGame, onExportManifest }) {
 	const [currentPath, setCurrentPath] = (0, import_react.useState)("");
 	const [meta, setMeta] = (0, import_react.useState)(null);
 	const [contents, setContents] = (0, import_react.useState)([]);
@@ -27409,12 +32498,19 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 		onChangeConfig(DEFAULT_GITHUB_REPO);
 		setEditingRepo(false);
 	};
-	const handleImportItem = async (item) => {
+	const findLocalGame = (fileName) => games.find((g) => g.fileName.trim().toLowerCase() === fileName.trim().toLowerCase()) ?? null;
+	const handlePlayItem = async (item) => {
+		const existing = findLocalGame(item.name);
+		if (existing) {
+			onLaunchGame(existing);
+			return;
+		}
 		setBusyPath(item.path);
 		try {
-			await onImportRemoteFile(await downloadGitHubFileAsBrowserFile(item));
+			const imported = await onImportRemoteFile(await downloadGitHubFileAsBrowserFile(item));
+			if (imported) onLaunchGame(imported);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : `Failed to import ${item.name}.`);
+			setError(err instanceof Error ? err.message : `Failed to launch ${item.name}.`);
 		} finally {
 			setBusyPath(null);
 		}
@@ -27697,13 +32793,16 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 													className: "text-xs font-mono text-slate-500 tabular-nums hidden sm:inline",
 													children: formatBytes(item.size)
 												}),
-												isRom && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-													type: "button",
-													disabled: busy,
-													onClick: () => void handleImportItem(item),
-													className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#090C12] bg-cyan-400 hover:bg-cyan-300 rounded-md transition-colors whitespace-nowrap",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), busy ? "Importing..." : "Import Offline"]
-												}),
+												isRom && (() => {
+													const isOffline = Boolean(findLocalGame(item.name));
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														disabled: busy,
+														onClick: () => void handlePlayItem(item),
+														className: `min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap disabled:opacity-60 ${isOffline ? "retro-btn-gold" : "retro-btn-cobalt text-sky-200"}`,
+														children: [isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3.5 h-3.5 text-sky-300" }), busy ? "Connecting..." : isOffline ? "Play" : "Play Online"]
+													});
+												})(),
 												canPreview && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
 													disabled: busy,
@@ -27779,10 +32878,10 @@ function GitHubRepoView({ config, onChangeConfig, onImportRemoteFile, onExportMa
 										]
 									}),
 									" ",
-									"appear above with one-click ",
+									"appear above with one-tap ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "text-white font-semibold",
-										children: "Import Offline"
+										children: "Play Online"
 									}),
 									". Use the GitHub sync button in the AI Studio toolbar to push this workspace's code."
 								]
@@ -27996,14 +33095,14 @@ var PDROMS_TABS = [
 		systemId: SystemId.GENESIS
 	},
 	{
-		key: "GAMEBOY",
+		key: "GB",
 		label: "Game Boy",
-		systemId: SystemId.GAMEBOY
+		systemId: SystemId.GB
 	},
 	{
 		key: "GBA",
 		label: "GBA",
-		systemId: SystemId.GAMEBOY
+		systemId: SystemId.GBA
 	},
 	{
 		key: "PLAYSTATION",
@@ -28015,12 +33114,12 @@ var EMUDECK_FOLDER_ORDER = [
 	{
 		key: "snes",
 		label: "SNES",
-		stripe: "#38BDF8"
+		stripe: "#FACC15"
 	},
 	{
 		key: "nes",
 		label: "NES",
-		stripe: "#EF4444"
+		stripe: "#FACC15"
 	},
 	{
 		key: "genesis",
@@ -28030,30 +33129,29 @@ var EMUDECK_FOLDER_ORDER = [
 	{
 		key: "gba",
 		label: "GBA",
-		stripe: "#22C55E"
+		stripe: "#FACC15"
 	},
 	{
 		key: "gbc",
 		label: "GBC",
-		stripe: "#34D399"
+		stripe: "#FACC15"
 	},
 	{
 		key: "gb",
 		label: "Game Boy",
-		stripe: "#4ADE80"
-	},
-	{
-		key: "mastersystem",
-		label: "Master System",
-		stripe: "#F59E0B"
+		stripe: "#FACC15"
 	},
 	{
 		key: "gamegear",
 		label: "Game Gear",
-		stripe: "#FB923C"
+		stripe: "#FACC15"
+	},
+	{
+		key: "mame",
+		label: "MAME Arcade",
+		stripe: "#FACC15"
 	}
 ];
-var ARCADE_MURAL_FALLBACK = "/assets/aistudio/Gemini_Generated_Image_kbbz5ekbbz5ekbbz_3226272a.jpeg";
 function cleanPdromsTitle(raw) {
 	return raw.replace(/\s*\((Super Nintendo Entertainment System|Nintendo Entertainment System|Sega Genesis \/ Mega Drive|Gameboy|Gameboy Advance|Playstation|Miscellaneous)\)\s*$/i, "").trim();
 }
@@ -28066,177 +33164,181 @@ function formatPubDate(raw) {
 		year: "numeric"
 	}).format(new Date(ts));
 }
-function EmuDeckSwimlane({ title, stripeColor, items, expandedId, busyId, importedIds, findInstalledGame, onSelectExpand, onImportItem, onPlayItem }) {
+function EmuDeckSwimlane({ title, items, expandedId, busyId, findInstalledGame, onSelectExpand, onPlayItem }) {
 	const [sectionOpen, setSectionOpen] = (0, import_react.useState)(true);
 	const [showAll, setShowAll] = (0, import_react.useState)(false);
 	if (items.length === 0) return null;
 	const hasMore = items.length > 4;
 	const visibleItems = showAll ? items : items.slice(0, 4);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "space-y-3 bg-transparent",
+		className: "space-y-2.5 bg-transparent",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex flex-wrap items-center justify-between gap-2.5",
+			className: "flex items-center justify-between gap-2",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 				type: "button",
 				onClick: () => setSectionOpen((v) => !v),
 				"aria-expanded": sectionOpen,
-				className: "group inline-flex items-center gap-2 text-left min-h-[40px]",
+				className: "group inline-flex items-center gap-2 text-left min-h-[38px]",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "retro-btn-cobalt w-7 h-7 rounded-md inline-flex items-center justify-center text-amber-300 shrink-0",
 						children: sectionOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "text-base sm:text-lg font-bold text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]",
+						className: "text-sm font-bold text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]",
 						children: title
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "text-xs font-mono text-amber-300/90 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
-						children: [items.length, " titles"]
+						className: "text-[11px] font-mono text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
+						children: [
+							"(",
+							items.length,
+							")"
+						]
 					})
 				]
 			}), sectionOpen && hasMore && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 				type: "button",
 				onClick: () => setShowAll((v) => !v),
-				className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums",
-				children: showAll ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["Show Less", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-					"Expand All (",
+				className: "min-h-[34px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 tabular-nums",
+				children: showAll ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["Less", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					"All (",
 					items.length,
 					")",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })
 				] })
 			})]
 		}), sectionOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-transparent",
+			className: "grid grid-cols-2 gap-3 bg-transparent",
 			children: visibleItems.map((item, idx) => {
 				const isExpanded = expandedId === item.id;
 				const isBusy = busyId === item.id;
-				const runnable = isCoreRunnable(item.systemId);
 				const installedGame = findInstalledGame(item);
-				const isImported = Boolean(installedGame) || importedIds.has(item.id);
-				const artSrc = item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : ARCADE_MURAL_FALLBACK;
+				const isOffline = Boolean(installedGame);
+				const artSrc = item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : null;
 				const nextItem = visibleItems[(idx + 1) % visibleItems.length];
 				if (isExpanded) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-					style: { borderColor: stripeColor },
-					className: "expand-card sm:col-span-2 relative w-full min-h-[210px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					className: "expand-card col-span-2 retro-card-glass rounded-xl overflow-hidden text-center flex flex-col",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "relative h-[160px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden",
+						children: [artSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							src: artSrc,
 							alt: `${item.title} cover artwork`,
 							loading: "lazy",
 							referrerPolicy: "no-referrer",
-							className: "pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E] p-3 opacity-55"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/82 to-[#090D22]/45" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative z-10 flex-1 p-4 flex flex-col justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-xs font-mono font-bold tabular-nums",
-										style: { color: stripeColor },
+							className: "max-h-full max-w-full object-contain"
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "px-4 text-center space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-[11px] font-mono uppercase text-amber-300",
+								children: item.folderLabel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-sm font-bold text-white",
+								children: item.title
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onSelectExpand(item.id),
+							className: "absolute top-2.5 right-2.5 min-h-[32px] retro-btn-cobalt px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md",
+							children: "Close"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-3 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 space-y-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-0.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "text-sm font-bold text-white leading-snug",
+								children: item.title
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "text-[11px] font-mono tabular-nums flex items-center justify-center gap-1.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-amber-300",
 										children: [
 											item.folderLabel,
 											" · ",
-											formatBytes(item.sizeBytes),
-											isImported ? " · Offline" : ""
+											formatBytes(item.sizeBytes)
 										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => onSelectExpand(item.id),
-										className: "min-h-[34px] retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-slate-200 rounded-md whitespace-nowrap",
-										children: "Collapse"
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "text-lg font-bold text-white leading-snug truncate",
-									children: item.title
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex flex-wrap items-center gap-2",
-									children: runnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										disabled: isBusy,
-										onClick: () => onPlayItem(item),
-										className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "Starting..." : "Play"]
-									}), isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-300",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Offline"]
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										disabled: isBusy,
-										onClick: () => onImportItem(item),
-										className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), "Save Offline"]
-									})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										disabled: isBusy,
-										onClick: () => onImportItem(item),
-										className: `min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${isImported ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400" : "retro-btn-gold disabled:opacity-60"}`,
-										children: isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "On Shelf"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Importing..." : "Add to Shelf"] })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										className: "text-slate-500",
+										children: "·"
+									}),
+									isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-emerald-300 font-bold",
+										children: "Offline"
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-sky-300 font-bold",
+										children: "Online"
 									})
-								}), visibleItems.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => onSelectExpand(nextItem.id),
-									className: "min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 transition-colors whitespace-nowrap shrink-0",
-									children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
-								})]
+								]
 							})]
-						})
-					]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `grid gap-2 ${visibleItems.length > 1 ? "grid-cols-2" : "grid-cols-1"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: isBusy,
+								onClick: () => onPlayItem(item),
+								className: `min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${isOffline ? "retro-btn-gold" : "retro-btn-cobalt text-sky-200"}`,
+								children: [isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3.5 h-3.5 text-sky-300" }), isBusy ? "Connecting..." : isOffline ? "Play" : "Play Online"]
+							}), visibleItems.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onSelectExpand(nextItem.id),
+								className: "min-h-[38px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md",
+								children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
+							})]
+						})]
+					})]
 				}, item.id);
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-					className: "expand-card group relative w-full h-[210px] rounded-xl overflow-hidden retro-card-glass text-left flex flex-col justify-between transition-all",
+					className: "expand-card group retro-card-glass rounded-xl overflow-hidden text-center flex flex-col",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => onSelectExpand(item.id),
 						"aria-label": `Expand ${item.title} (${item.folderLabel})`,
-						className: "relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2 cursor-pointer",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						className: "relative h-[112px] w-full bg-[#070B1E]/75 overflow-hidden flex items-center justify-center p-2 cursor-pointer",
+						children: artSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							src: artSrc,
 							alt: `${item.title} box art`,
 							loading: "lazy",
 							referrerPolicy: "no-referrer",
-							className: "max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
+							className: "max-h-full max-w-full object-contain group-hover:scale-[1.04] transition-transform duration-200"
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "px-2 text-center space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-[10px] font-mono text-amber-300 uppercase",
+								children: item.folderLabel
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-xs font-bold text-white line-clamp-2",
+								children: item.title
+							})]
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "px-3 py-2 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2",
+						className: "flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => onSelectExpand(item.id),
-							className: "min-w-0 flex-1 text-left cursor-pointer space-y-0.5",
+							className: "w-full text-center cursor-pointer space-y-0.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate",
+								className: "text-xs font-bold text-white group-hover:text-amber-200 leading-snug line-clamp-2 min-h-[32px] flex items-center justify-center",
 								children: item.title
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "text-[11px] font-mono font-semibold tabular-nums truncate",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									style: { color: stripeColor },
-									children: item.folderLabel
-								}), isImported && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-[10px] font-mono font-bold tabular-nums flex items-center justify-center gap-1",
+								children: isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3 h-3 text-emerald-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "text-emerald-300",
-									children: " · Offline"
-								})]
+									children: "Offline"
+								})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-sky-300",
+									children: "Online"
+								})] })
 							})]
-						}), runnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							disabled: isBusy,
 							onClick: () => onPlayItem(item),
-							className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "..." : "Play"]
-						}) : isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Offline"]
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							disabled: isBusy,
-							onClick: () => onImportItem(item),
-							className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "..." : "Save"]
+							className: `min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${isOffline ? "retro-btn-gold" : "retro-btn-cobalt text-sky-200"}`,
+							children: [isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3 h-3 fill-current" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300" }), isBusy ? "Connecting..." : isOffline ? "Play" : "Play Online"]
 						})]
 					})]
 				}, item.id);
@@ -28244,7 +33346,7 @@ function EmuDeckSwimlane({ title, stripeColor, items, expandedId, busyId, import
 		})]
 	});
 }
-function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onChangeGithubConfig, onImportRemoteFile, onLaunchGame, onExportManifest, onOpenSettings }) {
+function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onChangeGithubConfig, onImportRemoteFile, onLaunchGame, onExportManifest, onLockAllOfflineVault, vaultLockProgress, onOpenSettings }) {
 	const [subTab, setSubTab] = (0, import_react.useState)(initialSubTab);
 	(0, import_react.useEffect)(() => {
 		setSubTab(initialSubTab);
@@ -28256,8 +33358,6 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 	const [emuSearch, setEmuSearch] = (0, import_react.useState)("");
 	const [expandedEmuId, setExpandedEmuId] = (0, import_react.useState)(null);
 	const [busyEmuId, setBusyEmuId] = (0, import_react.useState)(null);
-	const [importedEmuIds, setImportedEmuIds] = (0, import_react.useState)(/* @__PURE__ */ new Set());
-	const [bulkProgress, setBulkProgress] = (0, import_react.useState)(null);
 	const [feedKey, setFeedKey] = (0, import_react.useState)("SNES");
 	const [feedData, setFeedData] = (0, import_react.useState)(null);
 	const [feedLoading, setFeedLoading] = (0, import_react.useState)(false);
@@ -28310,8 +33410,13 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 	const filteredEmuItems = (0, import_react.useMemo)(() => {
 		if (!emuCatalog) return [];
 		const q = emuSearch.trim().toLowerCase();
+		const seen = /* @__PURE__ */ new Set();
 		return emuCatalog.items.filter((item) => {
+			if (!isCoreRunnable(item.systemId)) return false;
 			if (emuFolder !== "ALL" && item.folder !== emuFolder) return false;
+			const key = `${item.systemId}::${normalizeGameTitleKey(item.title || item.fileName)}`;
+			if (seen.has(key)) return false;
+			seen.add(key);
 			if (q) return item.title.toLowerCase().includes(q) || item.folderLabel.toLowerCase().includes(q);
 			return true;
 		});
@@ -28321,23 +33426,10 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 		emuSearch
 	]);
 	const findInstalledGame = (0, import_react.useCallback)((item) => {
-		const targetTitle = item.title.trim().toLowerCase();
+		const targetNorm = normalizeGameTitleKey(item.title || item.fileName);
 		const targetFile = item.fileName.trim().toLowerCase();
-		return games.find((g) => g.systemId === item.systemId && (g.title.trim().toLowerCase() === targetTitle || g.fileName.trim().toLowerCase() === targetFile)) ?? null;
+		return games.find((g) => g.systemId === item.systemId && (g.fileName.trim().toLowerCase() === targetFile || targetNorm !== "" && normalizeGameTitleKey(g.title || g.fileName) === targetNorm)) ?? null;
 	}, [games]);
-	const handleImportEmuItem = async (item) => {
-		setBusyEmuId(item.id);
-		setEmuError(null);
-		try {
-			const { file, options } = await downloadEmuDeckItemForImport(item);
-			await onImportRemoteFile(file, options);
-			setImportedEmuIds((prev) => new Set(prev).add(item.id));
-		} catch (err) {
-			setEmuError(err instanceof Error ? err.message : "Failed to import homebrew game from EmuDeck pack.");
-		} finally {
-			setBusyEmuId(null);
-		}
-	};
 	const handlePlayEmuItem = async (item) => {
 		const existing = findInstalledGame(item);
 		if (existing) {
@@ -28347,35 +33439,15 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 		setBusyEmuId(item.id);
 		setEmuError(null);
 		try {
-			const { file, options } = await downloadEmuDeckItemForImport(item);
+			const coreSlug = getCoreForSystem(item.systemId).libretroCoreSlug;
+			const [{ file, options }] = await Promise.all([downloadEmuDeckItemForImport(item), coreSlug ? precacheCoreOffline(coreSlug).catch(() => void 0) : Promise.resolve()]);
 			const entry = await onImportRemoteFile(file, options);
-			setImportedEmuIds((prev) => new Set(prev).add(item.id));
 			if (entry && isCoreRunnable(item.systemId)) onLaunchGame(entry);
 		} catch (err) {
-			setEmuError(err instanceof Error ? err.message : "Failed to launch homebrew game.");
+			setEmuError(err instanceof Error ? err.message : "Failed to connect and launch game.");
 		} finally {
 			setBusyEmuId(null);
 		}
-	};
-	const handleBulkImportVisible = async () => {
-		if (bulkProgress || filteredEmuItems.length === 0) return;
-		const batch = filteredEmuItems.filter((item) => !importedEmuIds.has(item.id)).slice(0, 8);
-		if (batch.length === 0) return;
-		setEmuError(null);
-		for (let i = 0; i < batch.length; i++) {
-			const item = batch[i];
-			setBulkProgress({
-				current: i + 1,
-				total: batch.length,
-				label: item.title
-			});
-			try {
-				const { file, options } = await downloadEmuDeckItemForImport(item);
-				await onImportRemoteFile(file, options);
-				setImportedEmuIds((prev) => new Set(prev).add(item.id));
-			} catch {}
-		}
-		setBulkProgress(null);
 	};
 	const filteredPdromsItems = (0, import_react.useMemo)(() => {
 		if (!feedData) return [];
@@ -28383,8 +33455,15 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 		if (!q) return feedData.items;
 		return feedData.items.filter((item) => item.title.toLowerCase().includes(q) || item.description.toLowerCase().includes(q));
 	}, [feedData, feedSearch]);
-	const handleImportPdromsItem = async (item) => {
+	const handlePlayPdromsItem = async (item) => {
 		if (!feedData) return;
+		const cleanTitle = cleanPdromsTitle(item.title);
+		const targetSystemId = PDROMS_TABS.find((t) => t.key === feedKey)?.systemId ?? SystemId.SNES;
+		const existing = games.find((g) => g.systemId === targetSystemId && g.title.trim().toLowerCase() === cleanTitle.toLowerCase());
+		if (existing) {
+			onLaunchGame(existing);
+			return;
+		}
 		setBusyItemLink(item.link);
 		setFeedError(null);
 		try {
@@ -28393,16 +33472,17 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 				const errJson = await res.json().catch(() => ({}));
 				throw new Error(errJson.error || `Download failed with status ${res.status}.`);
 			}
-			const fileName = res.headers.get("x-pdroms-filename") || `${cleanPdromsTitle(item.title).replace(/\s+/g, "_")}.zip`;
+			const fileName = res.headers.get("x-pdroms-filename") || `${cleanTitle.replace(/\s+/g, "_")}.zip`;
 			const blob = await res.blob();
-			await onImportRemoteFile(new File([blob], fileName, { type: "application/octet-stream" }), {
-				systemOverride: PDROMS_TABS.find((t) => t.key === feedKey)?.systemId ?? SystemId.SNES,
-				customTitle: cleanPdromsTitle(item.title),
+			const imported = await onImportRemoteFile(new File([blob], fileName, { type: "application/octet-stream" }), {
+				systemOverride: targetSystemId,
+				customTitle: cleanTitle,
 				customNotes: `${item.description}\n\nSource: PDRoms Public-Domain Archive (${item.link})`.trim()
 			});
 			setImportedLinks((prev) => new Set(prev).add(item.link));
+			if (imported) onLaunchGame(imported);
 		} catch (err) {
-			setFeedError(err instanceof Error ? err.message : "Failed to download homebrew archive from PDRoms.");
+			setFeedError(err instanceof Error ? err.message : "Failed to launch online homebrew from PDRoms.");
 		} finally {
 			setBusyItemLink(null);
 		}
@@ -28420,118 +33500,89 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 			const res = await fetch(resolveApiUrl(`/api/homebrew/fetch-url?url=${encodeURIComponent(trimmed)}`));
 			if (!res.ok) {
 				const errJson = await res.json().catch(() => ({}));
-				throw new Error(errJson.error || `Import failed with status ${res.status}.`);
+				throw new Error(errJson.error || `Connection failed with status ${res.status}.`);
 			}
 			const fileName = res.headers.get("x-pdroms-filename") || "homebrew.zip";
 			const blob = await res.blob();
-			await onImportRemoteFile(new File([blob], fileName, { type: "application/octet-stream" }), {
+			const imported = await onImportRemoteFile(new File([blob], fileName, { type: "application/octet-stream" }), {
 				systemOverride: directSystem === "AUTO" ? void 0 : directSystem,
 				customTitle: directTitle.trim() || void 0,
-				customNotes: `Imported directly from ${trimmed}`
+				customNotes: `Played online from ${trimmed}`
 			});
 			setDirectUrl("");
 			setDirectTitle("");
+			if (imported) onLaunchGame(imported);
 		} catch (err) {
-			setDirectError(err instanceof Error ? err.message : "Unable to fetch remote file.");
+			setDirectError(err instanceof Error ? err.message : "Unable to connect to remote file.");
 		} finally {
 			setDirectBusy(false);
 		}
 	};
 	const showEmuDeckSwimlanes = emuFolder === "ALL" && emuSearch.trim() === "";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-5",
+		className: "space-y-3.5",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					role: "tablist",
-					"aria-label": "Homebrew download sources",
-					className: "inline-flex flex-wrap items-center gap-1 p-1 retro-panel-deep rounded-lg self-start",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							role: "tab",
-							"aria-selected": subTab === "emudeck",
-							onClick: () => setSubTab("emudeck"),
-							className: `px-3 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${subTab === "emudeck" ? "bg-amber-400 text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
-							children: "EmuDeck Pack"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							role: "tab",
-							"aria-selected": subTab === "pdroms",
-							onClick: () => setSubTab("pdroms"),
-							className: `px-3 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${subTab === "pdroms" ? "bg-amber-400 text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
-							children: "PDRoms RSS"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							role: "tab",
-							"aria-selected": subTab === "direct_url",
-							onClick: () => setSubTab("direct_url"),
-							className: `px-3 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${subTab === "direct_url" ? "bg-amber-400 text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
-							children: "Direct URL Import"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							role: "tab",
-							"aria-selected": subTab === "github",
-							onClick: () => setSubTab("github"),
-							className: `px-3 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 ${subTab === "github" ? "bg-amber-400 text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
-							children: [
-								"GitHub (",
-								githubConfig.repo,
-								")"
-							]
-						})
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "text-xs text-slate-200 retro-panel-deep px-3 py-1.5 rounded-lg",
-					children: "Legal public-domain & freeware homebrew sources only"
-				})]
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "tablist",
+				"aria-label": "Homebrew download sources",
+				className: "grid grid-cols-2 gap-2",
+				children: [
+					["emudeck", "Offline Vault"],
+					["pdroms", "PDRoms RSS"],
+					["direct_url", "Direct URL"],
+					["github", "GitHub Repo"]
+				].map(([key, label]) => {
+					const active = subTab === key;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						role: "tab",
+						"aria-selected": active,
+						onClick: () => setSubTab(key),
+						className: `min-h-[40px] px-2.5 py-1.5 text-xs font-bold rounded-lg text-center transition-colors border-2 border-[#FACC15] ${active ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B]/90 text-slate-100 hover:text-amber-200"}`,
+						children: label
+					}, key);
+				})
 			}),
 			subTab === "emudeck" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-5",
+				className: "space-y-3.5",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "retro-panel rounded-xl px-5 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-							className: "text-2xl font-bold tracking-tight text-white",
-							children: "EmuDeck Public-Domain Homebrew Pack"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "mt-1 text-xs text-slate-200 max-w-2xl leading-relaxed",
+						className: "retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+								className: "text-lg font-bold tracking-tight text-white",
+								children: "Offline Homebrew Vault"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-slate-200 leading-relaxed",
+								children: "Verified public-domain & MAMEdev freeware ROMs with original artwork and SHA-256 verification."
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-center gap-2",
 							children: [
-								"Live catalog from",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-mono text-amber-200",
-									children: "EmuDeck/emudeck-homebrew"
-								}),
-								". Click any full-artwork card to expand and add individual ROMs with automatic box art, or stock a console pack directly to your offline shelf."
-							]
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-2 self-start xl:self-auto",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								onLockAllOfflineVault && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
-									disabled: emuLoading || Boolean(bulkProgress) || filteredEmuItems.length === 0,
-									onClick: () => void handleBulkImportVisible(),
-									className: "retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3.5 h-3.5" }), bulkProgress ? `Importing ${bulkProgress.current}/${bulkProgress.total}: ${bulkProgress.label}` : `Import ${emuFolder === "ALL" ? "Starter Pack (8)" : `${EMUDECK_FOLDER_ORDER.find((f) => f.key === emuFolder)?.label ?? "Console"} Pack`}`]
+									disabled: emuLoading || Boolean(vaultLockProgress),
+									onClick: () => void onLockAllOfflineVault(),
+									className: "min-h-[38px] w-full retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg disabled:opacity-60 transition-colors",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "truncate",
+										children: vaultLockProgress ? `Syncing ${vaultLockProgress.done}/${vaultLockProgress.total}...` : `Sync All ${emuCatalog?.count ?? 107} Offline + 12 Cores`
+									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									disabled: emuLoading,
 									onClick: () => void loadEmuCatalog(true),
-									className: "retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0",
+									className: "min-h-[36px] flex-1 retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-lg transition-colors whitespace-nowrap",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${emuLoading ? "animate-spin" : ""}` }), "Refresh"]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 									href: "https://github.com/EmuDeck/emudeck-homebrew",
 									target: "_blank",
 									rel: "noopener noreferrer",
-									className: "retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0",
-									children: ["GitHub Repo", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" })]
+									className: "min-h-[36px] flex-1 retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-lg transition-colors whitespace-nowrap",
+									children: ["Source Repo", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" })]
 								})
 							]
 						})]
@@ -28607,67 +33658,65 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 						children: EMUDECK_FOLDER_ORDER.map((folder) => {
 							const folderItems = filteredEmuItems.filter((i) => i.folder === folder.key);
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EmuDeckSwimlane, {
-								title: `${folder.label} Homebrew`,
-								stripeColor: folder.stripe,
+								title: `${folder.label} Titles`,
 								items: folderItems,
 								expandedId: expandedEmuId,
 								busyId: busyEmuId,
-								importedIds: importedEmuIds,
 								findInstalledGame,
 								onSelectExpand: (id) => setExpandedEmuId((prev) => prev === id ? null : id),
-								onImportItem: (item) => void handleImportEmuItem(item),
 								onPlayItem: (item) => void handlePlayEmuItem(item)
 							}, folder.key);
 						})
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 bg-transparent",
+						className: "grid grid-cols-2 gap-3 bg-transparent",
 						children: filteredEmuItems.map((item) => {
 							const isBusy = busyEmuId === item.id;
-							const runnable = isCoreRunnable(item.systemId);
 							const installedGame = findInstalledGame(item);
-							const isImported = Boolean(installedGame) || importedEmuIds.has(item.id);
-							const folderMeta = EMUDECK_FOLDER_ORDER.find((f) => f.key === item.folder);
-							const artSrc = item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : ARCADE_MURAL_FALLBACK;
+							const isOffline = Boolean(installedGame);
+							const artSrc = item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : null;
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-								className: "retro-card-glass rounded-xl overflow-hidden flex flex-col justify-between transition-colors",
+								className: "retro-card-glass rounded-xl overflow-hidden text-center flex flex-col",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "relative h-40 bg-[#070B1E] flex items-center justify-center p-2.5 overflow-hidden",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									className: "relative h-[112px] bg-[#070B1E]/75 flex items-center justify-center p-2 overflow-hidden",
+									children: artSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 										src: artSrc,
 										alt: `${item.title} cover art`,
 										loading: "lazy",
 										referrerPolicy: "no-referrer",
 										className: "max-h-full max-w-full object-contain"
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "px-2 text-center space-y-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[10px] font-mono text-amber-300 uppercase",
+											children: item.folderLabel
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs font-bold text-white line-clamp-2",
+											children: item.title
+										})]
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3.5 space-y-2.5 bg-[#0A102B] border-t border-white/20",
+									className: "flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-0.5",
+										className: "w-full space-y-0.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "text-sm font-bold text-white truncate",
+											className: "text-xs font-bold text-white leading-snug line-clamp-2 min-h-[32px] flex items-center justify-center",
 											children: item.title
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[11px] font-mono font-semibold flex items-center justify-between gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												style: { color: folderMeta?.stripe ?? "#FACC15" },
-												children: item.folderLabel
-											}), isImported && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[10px] font-mono font-bold tabular-nums flex items-center justify-center gap-1",
+											children: isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3 h-3 text-emerald-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "text-emerald-300",
 												children: "Offline"
-											})]
+											})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-sky-300",
+												children: "Online"
+											})] })
 										})]
-									}), runnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										disabled: isBusy,
 										onClick: () => void handlePlayEmuItem(item),
-										className: "min-h-[38px] w-full retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors disabled:opacity-60",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "Starting..." : "Play"]
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										disabled: isBusy,
-										onClick: () => void handleImportEmuItem(item),
-										className: `min-h-[38px] w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors ${isImported ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400" : "retro-btn-gold disabled:opacity-60"}`,
-										children: isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "On Shelf"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Importing..." : "Add to Shelf"] })
+										className: `min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${isOffline ? "retro-btn-gold" : "retro-btn-cobalt text-sky-200"}`,
+										children: [isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3 h-3 fill-current" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300" }), isBusy ? "Connecting..." : isOffline ? "Play" : "Play Online"]
 									})]
 								})]
 							}, item.id);
@@ -28679,36 +33728,39 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 				className: "space-y-3.5",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "retro-panel rounded-xl px-4 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-							className: "text-2xl font-bold tracking-tight text-white",
-							children: "PDRoms Public-Domain Homebrew"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "mt-0.5 text-xs text-slate-200 max-w-2xl",
-							children: [
-								"Live RSS catalog from",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-mono text-amber-200",
-									children: "pdroms.de"
-								}),
-								". Download freeware and public-domain homebrew releases straight to your offline shelf."
-							]
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2 self-start lg:self-auto",
+						className: "retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+								className: "text-lg font-bold tracking-tight text-white",
+								children: "PDRoms Online Archive"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-xs text-slate-200 leading-relaxed",
+								children: [
+									"Live RSS catalog from",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono text-amber-200",
+										children: "pdroms.de"
+									}),
+									". Tap Play Online to connect and launch directly in the emulator."
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								disabled: feedLoading,
 								onClick: () => void loadPdromsFeed(feedKey),
-								className: "retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0",
+								className: "min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-lg transition-colors whitespace-nowrap",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 ${feedLoading ? "animate-spin" : ""}` }), "Refresh Feed"]
-							}), feedData && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+							}), feedData ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 								href: feedData.feedUrl,
 								target: "_blank",
 								rel: "noopener noreferrer",
-								className: "retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0",
+								className: "min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-lg transition-colors whitespace-nowrap",
 								children: ["RSS XML", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3.5 h-3.5" })]
-							})]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {})]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -28754,43 +33806,42 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 						className: "retro-panel rounded-xl p-8 text-center text-xs text-slate-200",
 						children: "No homebrew releases matched your filter in this feed."
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 bg-transparent",
+						className: "grid grid-cols-2 gap-3 bg-transparent",
 						children: filteredPdromsItems.map((item) => {
 							const displayTitle = cleanPdromsTitle(item.title);
 							const isBusy = busyItemLink === item.link;
-							const alreadyImported = importedLinks.has(item.link);
+							const targetSysId = PDROMS_TABS.find((t) => t.key === feedKey)?.systemId ?? SystemId.SNES;
+							const isOffline = importedLinks.has(item.link) || games.some((g) => g.systemId === targetSysId && g.title.trim().toLowerCase() === displayTitle.toLowerCase());
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "retro-card-glass rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors",
+								className: "retro-card-glass rounded-xl p-3 text-center flex flex-col justify-between gap-2.5 transition-colors",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0 space-y-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-baseline justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-											className: "text-sm font-bold text-white truncate",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+											className: "text-xs font-bold text-white leading-snug line-clamp-2 min-h-[32px] flex items-center justify-center",
 											children: displayTitle
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[11px] font-mono text-amber-200/80 tabular-nums shrink-0",
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[10px] font-mono text-amber-300 tabular-nums",
 											children: formatPubDate(item.pubDate)
-										})]
-									}), item.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs text-slate-200/90 leading-snug line-clamp-2",
-										children: item.description
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-end gap-2 pt-2 border-t border-white/[0.1]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-										href: item.link,
-										target: "_blank",
-										rel: "noopener noreferrer",
-										className: "retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap",
-										children: ["Details", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "w-3 h-3" })]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										disabled: isBusy,
-										onClick: () => void handleImportPdromsItem(item),
-										className: `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap ${alreadyImported ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/50" : "retro-btn-gold disabled:opacity-60"}`,
-										children: alreadyImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "On Shelf"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Downloading..." : "Add to Shelf"] })
-									})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[10px] font-mono font-bold flex items-center justify-center gap-1",
+											children: isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3 h-3 text-emerald-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-emerald-300",
+												children: "Offline"
+											})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-sky-300",
+												children: "Online"
+											})] })
+										})
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: isBusy,
+									onClick: () => void handlePlayPdromsItem(item),
+									className: `min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md transition-colors disabled:opacity-60 ${isOffline ? "retro-btn-gold" : "retro-btn-cobalt text-sky-200"}`,
+									children: [isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3 h-3 fill-current" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300" }), isBusy ? "Connecting..." : isOffline ? "Play" : "Play Online"]
 								})]
 							}, item.link);
 						})
@@ -28854,7 +33905,7 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 										value: "AUTO",
 										children: "Auto-detect from file header/extension"
-									}), SYSTEM_CATALOG.map((sys) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									}), SYSTEM_CATALOG.filter((sys) => isCoreRunnable(sys.id)).map((sys) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 										value: sys.id,
 										children: sys.fullName
 									}, sys.id))]
@@ -28893,7 +33944,7 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 								type: "submit",
 								disabled: directBusy,
 								className: "retro-btn-gold inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold disabled:opacity-60 rounded-md transition-colors whitespace-nowrap",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), directBusy ? "Downloading..." : "Import to Shelf"]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3.5 h-3.5" }), directBusy ? "Connecting..." : "Play Online"]
 							})]
 						})
 					]
@@ -28906,7 +33957,7 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-xs text-slate-200 leading-relaxed",
-							children: "For security, the direct-URL importer fetches over HTTPS only from verified public homebrew and open-source repository hosts:"
+							children: "For security, the direct-URL launcher connects over HTTPS only to verified public homebrew and open-source repository hosts:"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", {
 							className: "space-y-1.5 text-xs font-mono text-amber-100",
@@ -28923,7 +33974,7 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 								"Files downloaded from itch.io or other websites can be dropped directly onto Classic Arcade or added via ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "text-amber-300 font-semibold",
-									children: "Import ROMs"
+									children: "Import"
 								}),
 								"."
 							]
@@ -28933,10 +33984,10 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 			}),
 			subTab === "github" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GitHubRepoView, {
 				config: githubConfig,
+				games,
 				onChangeConfig: onChangeGithubConfig,
-				onImportRemoteFile: async (file) => {
-					await onImportRemoteFile(file);
-				},
+				onImportRemoteFile,
+				onLaunchGame,
 				onExportManifest
 			})
 		]
@@ -29025,214 +34076,272 @@ function GameDetailDrawer({ game, onClose, onUpdateGame, onDeleteGame, onLaunchG
 		className: "fixed inset-0 z-40 flex justify-end bg-[#070B1E]/60 backdrop-blur-xs",
 		onClick: onClose,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-			className: "w-full max-w-md bg-[#0A0F28]/86 backdrop-blur-xl border-l border-amber-400/30 h-full flex flex-col justify-between overflow-y-auto retro-scrollbar",
+			className: "w-full max-w-[460px] bg-[#0A0F28]/96 backdrop-blur-xl border-l-2 border-[#FACC15] h-full flex flex-col justify-between overflow-y-auto retro-scrollbar",
 			onClick: (e) => e.stopPropagation(),
 			"aria-label": "Game details",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "relative h-40 w-full overflow-hidden bg-[#090D22]",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: game.customCoverDataUrl || "/assets/aistudio/Gemini_Generated_Image_kbbz5ekbbz5ekbbz_3226272a.jpeg",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "relative h-48 w-full overflow-hidden bg-[#070B1E] border-b-2 border-[#FACC15]/40 flex items-center justify-center p-4",
+					children: [game.customCoverDataUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: game.customCoverDataUrl,
 						alt: game.title,
 						referrerPolicy: "no-referrer",
-						className: `w-full h-full object-cover ${game.customCoverDataUrl ? "" : "pixel-art"}`
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-gradient-to-t from-[#0A0F28] via-[#0A0F28]/45 to-black/25" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						className: "max-h-full max-w-full object-contain"
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "text-center space-y-1 px-6",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-[11px] font-mono uppercase tracking-wider text-amber-300",
+							children: [
+								system.shortName,
+								" · ",
+								game.extension.replace(".", "").toUpperCase()
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-base font-bold text-white leading-snug",
+							children: game.title
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: onClose,
 						"aria-label": "Close details",
-						className: "absolute top-3 right-3 p-1.5 rounded-lg bg-[#090D22]/75 border border-white/15 text-slate-100 hover:text-amber-300 transition-colors",
+						className: "absolute top-3 right-3 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-[#090D22]/85 border-2 border-[#FACC15] text-amber-300 hover:text-white transition-colors",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "absolute bottom-3 left-5 right-5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-xs font-mono text-amber-300",
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "px-5 pt-4 text-center space-y-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "text-[11px] font-mono text-amber-300",
+						children: [
+							system.fullName,
+							" · ",
+							game.extension,
+							" ·",
+							" ",
+							formatPlayTime(game.playTimeSeconds ?? 0)
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "text-xl font-bold text-white leading-snug",
+						children: game.title
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "p-5 space-y-5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2.5",
 							children: [
-								system.fullName,
-								" · ",
-								game.extension,
-								" ·",
-								" ",
-								formatPlayTime(game.playTimeSeconds ?? 0)
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => onLaunchGame(game),
+									className: "retro-btn-gold flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-md transition-colors whitespace-nowrap",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), "Play"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => void onUpdateGame(game.id, { lockedOffline: !game.lockedOffline }),
+									"aria-label": game.lockedOffline ? "Unlock offline ROM" : "Lock ROM offline",
+									title: game.lockedOffline ? "Locked in offline vault (click to unlock)" : "Lock ROM in offline storage",
+									className: `p-2 rounded-md border transition-colors ${game.lockedOffline ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300" : "retro-btn-cobalt text-slate-200 hover:text-emerald-200"}`,
+									children: game.lockedOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-4 h-4" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => onUpdateGame(game.id, { favorite: !game.favorite }),
+									"aria-label": game.favorite ? "Remove from favorites" : "Add to favorites",
+									className: `p-2 rounded-md border transition-colors ${game.favorite ? "bg-amber-400/20 border-amber-400/50 text-amber-300" : "retro-btn-cobalt text-slate-200 hover:text-amber-200"}`,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-4 h-4 ${game.favorite ? "fill-current" : ""}` })
+								})
 							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "mt-0.5 text-xl font-bold text-white truncate",
-							children: game.title
-						})]
-					})
-				]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-5 space-y-5",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => onLaunchGame(game),
-							className: "retro-btn-gold flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-md transition-colors whitespace-nowrap",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), game.isDiagnosticHomebrew ? "Launch Diagnostic Core" : "Launch Title"]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => onUpdateGame(game.id, { favorite: !game.favorite }),
-							"aria-label": game.favorite ? "Remove from favorites" : "Add to favorites",
-							className: `p-2 rounded-md border transition-colors ${game.favorite ? "bg-amber-400/20 border-amber-400/50 text-amber-300" : "retro-btn-cobalt text-slate-200 hover:text-amber-200"}`,
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-4 h-4 ${game.favorite ? "fill-current" : ""}` })
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-4 rounded-lg bg-[#0D1119] border border-white/[0.08] space-y-3",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex items-center justify-between gap-2",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-xs font-medium text-white",
-									children: "Custom Box Cover Artwork"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[11px] text-slate-400",
-									children: "Stored offline in IndexedDB and applied to the 3D box and cartridge label."
-								})] })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								ref: coverInputRef,
-								type: "file",
-								accept: "image/png,image/jpeg,image/webp",
-								onChange: (e) => void handleCoverPick(e.target.files),
-								className: "hidden"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: coverBusy,
-									onClick: () => coverInputRef.current?.click(),
-									className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 bg-[#171E2C] border border-white/[0.1] hover:bg-[#222C40] rounded-md transition-colors whitespace-nowrap",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImagePlus, { className: "w-3.5 h-3.5 text-cyan-400" }), coverBusy ? "Processing..." : game.customCoverDataUrl ? "Replace Cover Art" : "Attach Local Cover Art"]
-								}), game.customCoverDataUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => void onUpdateGame(game.id, { customCoverDataUrl: null }),
-									className: "px-3 py-1.5 text-xs font-medium text-rose-300 hover:text-rose-200 whitespace-nowrap",
-									children: "Reset Default"
-								})]
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-3 pt-2 border-t border-white/[0.06] text-xs",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-400",
-									children: "Stored Filename"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-mono text-slate-200 truncate text-right",
-									children: game.fileName
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-400",
-									children: "File Size"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-mono text-slate-200 tabular-nums",
-									children: formatBytes(game.sizeBytes)
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-400",
-									children: "Binary Format"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-200 text-right",
-									children: game.headerInfo.formatLabel
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-400",
-									children: "Header Analysis"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-300 text-right max-w-[240px]",
-									children: game.headerInfo.details
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between gap-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-400",
-									children: "Imported"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-200 tabular-nums",
-									children: formatDateShort(game.importedAt)
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "pt-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-slate-400 mb-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "SHA-256 Checksum" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-4 rounded-lg bg-[#0D1119] border border-white/[0.08] space-y-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex items-center justify-between gap-2",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-xs font-medium text-white",
+										children: "Custom Box Cover Artwork"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-slate-400",
+										children: "Stored offline in IndexedDB and applied to the 3D box and cartridge label."
+									})] })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									ref: coverInputRef,
+									type: "file",
+									accept: "image/png,image/jpeg,image/webp",
+									onChange: (e) => void handleCoverPick(e.target.files),
+									className: "hidden"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
-										onClick: handleCopySha,
-										className: "inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200",
-										children: copiedHash ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5" }), "Copied"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5" }), "Copy"] })
+										disabled: coverBusy,
+										onClick: () => coverInputRef.current?.click(),
+										className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 bg-[#171E2C] border border-white/[0.1] hover:bg-[#222C40] rounded-md transition-colors whitespace-nowrap",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ImagePlus, { className: "w-3.5 h-3.5 text-cyan-400" }), coverBusy ? "Processing..." : game.customCoverDataUrl ? "Replace Cover Art" : "Attach Local Cover Art"]
+									}), game.customCoverDataUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => void onUpdateGame(game.id, { customCoverDataUrl: null }),
+										className: "px-3 py-1.5 text-xs font-medium text-rose-300 hover:text-rose-200 whitespace-nowrap",
+										children: "Reset Default"
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "p-2.5 rounded-md bg-[#0D1119] border border-white/[0.06] font-mono text-[11px] text-slate-400 break-all",
-									children: game.sha256
-								})]
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-4 pt-4 border-t border-white/[0.06]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									htmlFor: "edit-game-title",
-									className: "block text-xs font-medium text-slate-300",
-									children: "Display Title"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									id: "edit-game-title",
-									type: "text",
-									value: titleDraft,
-									onChange: (e) => setTitleDraft(e.target.value),
-									className: "w-full px-3 py-2 text-sm text-white bg-[#0D1119] border border-white/[0.1] rounded-lg focus:border-cyan-400"
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									htmlFor: "edit-game-notes",
-									className: "block text-xs font-medium text-slate-300",
-									children: "Back-of-Box Notes"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-									id: "edit-game-notes",
-									rows: 3,
-									value: notesDraft,
-									onChange: (e) => setNotesDraft(e.target.value),
-									placeholder: "Controller profile, region notes, or ROM verification details...",
-									className: "w-full px-3 py-2 text-sm text-white bg-[#0D1119] border border-white/[0.1] rounded-lg focus:border-cyan-400 resize-none"
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								disabled: saving,
-								onClick: handleSaveDetails,
-								className: "w-full py-2 px-4 text-sm font-medium text-white bg-[#1A2233] border border-white/[0.1] hover:bg-[#232D42] rounded-lg transition-colors",
-								children: saving ? "Saving..." : "Save Changes"
-							})
-						]
-					})
-				]
-			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3 pt-2 border-t border-white/[0.06] text-xs",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-400",
+										children: "Stored Filename"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono text-slate-200 truncate text-right",
+										children: game.fileName
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-400",
+										children: "File Size"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono text-slate-200 tabular-nums",
+										children: formatBytes(game.sizeBytes)
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-400",
+										children: "Binary Format"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-200 text-right",
+										children: game.headerInfo.formatLabel
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-400",
+										children: "Header Analysis"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-300 text-right max-w-[240px]",
+										children: game.headerInfo.details
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-400",
+										children: "Offline Status"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: `font-semibold text-right ${game.lockedOffline ? "text-emerald-300" : "text-slate-200"}`,
+										children: game.lockedOffline ? "Locked Offline" : "Stored Locally"
+									})]
+								}),
+								game.licenseLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-400",
+										children: "License"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-200 text-right max-w-[240px]",
+										children: game.licenseLabel
+									})]
+								}),
+								game.sourceAttribution && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-400",
+										children: "Source"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-300 text-right max-w-[240px]",
+										children: game.sourceAttribution
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex justify-between gap-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-400",
+										children: "Imported"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-slate-200 tabular-nums",
+										children: formatDateShort(game.importedAt)
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pt-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between text-slate-400 mb-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "SHA-256 Checksum" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: handleCopySha,
+											className: "inline-flex items-center gap-1 text-cyan-300 hover:text-cyan-200",
+											children: copiedHash ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5" }), "Copied"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "w-3.5 h-3.5" }), "Copy"] })
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "p-2.5 rounded-md bg-[#0D1119] border border-white/[0.06] font-mono text-[11px] text-slate-400 break-all",
+										children: game.sha256
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-4 pt-4 border-t border-white/[0.06]",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										htmlFor: "edit-game-title",
+										className: "block text-xs font-medium text-slate-300",
+										children: "Display Title"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "edit-game-title",
+										type: "text",
+										value: titleDraft,
+										onChange: (e) => setTitleDraft(e.target.value),
+										className: "w-full px-3 py-2 text-sm text-white bg-[#0D1119] border border-white/[0.1] rounded-lg focus:border-cyan-400"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										htmlFor: "edit-game-notes",
+										className: "block text-xs font-medium text-slate-300",
+										children: "Back-of-Box Notes"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+										id: "edit-game-notes",
+										rows: 3,
+										value: notesDraft,
+										onChange: (e) => setNotesDraft(e.target.value),
+										placeholder: "Controller profile, region notes, or ROM verification details...",
+										className: "w-full px-3 py-2 text-sm text-white bg-[#0D1119] border border-white/[0.1] rounded-lg focus:border-cyan-400 resize-none"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									disabled: saving,
+									onClick: handleSaveDetails,
+									className: "w-full py-2 px-4 text-sm font-medium text-white bg-[#1A2233] border border-white/[0.1] hover:bg-[#232D42] rounded-lg transition-colors",
+									children: saving ? "Saving..." : "Save Changes"
+								})
+							]
+						})
+					]
+				})
+			] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "p-6 border-t border-white/[0.08] bg-[#0D1119]",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				children: game.lockedOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => void onUpdateGame(game.id, { lockedOffline: false }),
+					className: "w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-sm font-medium text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 rounded-lg transition-colors",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LockOpen, { className: "w-4 h-4" }), "Locked Offline — Click to Unlock"]
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: async () => {
 						await onDeleteGame(game.id);
@@ -29245,1301 +34354,210 @@ function GameDetailDrawer({ game, onClose, onUpdateGame, onDeleteGame, onLaunchG
 		})
 	});
 }
-// src/components/PhysicalGameBox.tsx
-var ARCADE_MURAL_PATH$1 = "/assets/aistudio/Gemini_Generated_Image_kbbz5ekbbz5ekbbz_3226272a.jpeg";
-function getPackagingGeometry(systemId) {
-	switch (systemId) {
-		case SystemId.NES: return {
-			boxClass: "w-[186px] h-[252px] sm:w-[200px] sm:h-[270px] rounded-[6px]",
-			caseLabel: "8-Bit Cartridge Box",
-			stripeColor: "#EF4444",
-			serialPrefix: "NES-USA",
-			mediaKind: "cartridge",
-			muralPosition: "48% 82%"
-		};
-		case SystemId.SNES: return {
-			boxClass: "w-[264px] h-[192px] sm:w-[292px] sm:h-[212px] rounded-[6px]",
-			caseLabel: "16-Bit Landscape Box",
-			stripeColor: "#38BDF8",
-			serialPrefix: "SNS-USA",
-			mediaKind: "cartridge",
-			muralPosition: "82% 84%"
-		};
-		case SystemId.GENESIS: return {
-			boxClass: "w-[184px] h-[254px] sm:w-[198px] sm:h-[272px] rounded-[8px]",
-			caseLabel: "16-Bit Clamshell Case",
-			stripeColor: "#FACC15",
-			serialPrefix: "MK-1600",
-			mediaKind: "cartridge",
-			muralPosition: "82% 16%"
-		};
-		case SystemId.GAMEBOY: return {
-			boxClass: "w-[214px] h-[214px] sm:w-[232px] sm:h-[232px] rounded-[6px]",
-			caseLabel: "Handheld Cartridge Box",
-			stripeColor: "#22C55E",
-			serialPrefix: "DMG-USA",
-			mediaKind: "cartridge",
-			muralPosition: "44% 16%"
-		};
-		case SystemId.PLAYSTATION: return {
-			boxClass: "w-[218px] h-[218px] sm:w-[236px] sm:h-[236px] rounded-[5px]",
-			caseLabel: "CD-ROM Jewel Case",
-			stripeColor: "#38BDF8",
-			serialPrefix: "SLUS-00",
-			mediaKind: "disc",
-			muralPosition: "15% 54%"
-		};
-		case SystemId.ARCADE:
-		default: return {
-			boxClass: "w-[254px] h-[196px] sm:w-[280px] sm:h-[214px] rounded-[6px]",
-			caseLabel: "Coin-Op Board Sleeve",
-			stripeColor: "#F97316",
-			serialPrefix: "ARC-PCB",
-			mediaKind: "cartridge",
-			muralPosition: "88% 46%"
-		};
-	}
-}
-function TactileMediaInside({ game, stripeColor, muralPosition, clickingIn }) {
-	const sys = SYSTEM_BY_ID[game.systemId];
-	const glideClass = clickingIn ? "translate-x-28 -translate-y-4 scale-90 opacity-0" : "translate-x-0 translate-y-0 scale-100 opacity-100";
-	if (game.systemId === SystemId.PLAYSTATION) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: `cart-glide-in relative flex items-center justify-center w-36 h-36 sm:w-40 sm:h-40 ${glideClass}`,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "relative w-full h-full rounded-full border border-white/30 shadow-2xl overflow-hidden flex items-center justify-center",
-			style: { background: "conic-gradient(from 40deg, #1b2448, #38bdf8, #1e295b, #facc15, #1f2947, #60a5fa, #1b2448)" },
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: game.customCoverDataUrl || ARCADE_MURAL_PATH$1,
-					alt: "",
-					referrerPolicy: "no-referrer",
-					style: game.customCoverDataUrl ? void 0 : { objectPosition: muralPosition },
-					className: `absolute inset-0 w-full h-full object-cover opacity-45 mix-blend-luminosity ${game.customCoverDataUrl ? "" : "pixel-art"}`
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-2 rounded-full border border-white/20" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative z-10 flex flex-col items-center justify-between h-full py-4 px-5 text-center",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "text-[9px] font-mono tracking-wider text-amber-200 uppercase",
-						children: [sys.shortName, " · CD-ROM"]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "text-[11px] font-bold text-white line-clamp-2 max-w-[108px] mt-8",
-						children: game.title
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "absolute w-12 h-12 rounded-full bg-[#090D22] border-4 border-slate-400/60 flex items-center justify-center shadow-inner",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-5 h-5 rounded-full bg-[#182246] border border-white/25" })
-				})
-			]
-		})
-	});
-	const isGenesis = game.systemId === SystemId.GENESIS;
-	const isGameBoy = game.systemId === SystemId.GAMEBOY;
-	const shellSize = game.systemId === SystemId.SNES ? "w-44 h-32 rounded-t-xl rounded-b-md" : isGameBoy ? "w-32 h-36 rounded-t-md rounded-b-md" : isGenesis ? "w-36 h-36 rounded-t-2xl rounded-b-md" : "w-34 h-38 rounded-md";
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: `cart-glide-in relative ${shellSize} ${isGenesis ? "bg-gradient-to-b from-[#1A203A] to-[#0E1326] border-white/20" : "bg-gradient-to-b from-[#334066] to-[#202945] border-white/20"} border shadow-2xl p-2.5 flex flex-col justify-between ${glideClass}`,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center justify-between gap-2",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex-1 space-y-1",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[2px] w-full bg-black/45 rounded-full" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[2px] w-full bg-black/45 rounded-full" })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "text-[9px] font-mono text-amber-200 tracking-wider uppercase px-1",
-						children: sys.shortName
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex-1 space-y-1",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[2px] w-full bg-black/45 rounded-full" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[2px] w-full bg-black/45 rounded-full" })]
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "relative flex-1 my-1.5 rounded-sm overflow-hidden bg-[#0D132B] border border-white/20 flex flex-col justify-end p-2",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: game.customCoverDataUrl || ARCADE_MURAL_PATH$1,
-						alt: "",
-						referrerPolicy: "no-referrer",
-						style: game.customCoverDataUrl ? void 0 : { objectPosition: muralPosition },
-						className: `absolute inset-0 w-full h-full object-cover opacity-90 ${game.customCoverDataUrl ? "" : "pixel-art"}`
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-gradient-to-t from-[#090D22]/95 via-[#090D22]/45 to-transparent" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "absolute top-0 left-0 right-0 h-1",
-						style: { backgroundColor: stripeColor }
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative z-10",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-[10px] font-bold text-white leading-tight line-clamp-2",
-							children: game.title
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-0.5 text-[9px] font-mono text-amber-200",
-							children: [
-								game.extension,
-								" · ",
-								formatBytes(game.sizeBytes)
-							]
-						})]
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "h-2 rounded-xs bg-[#090D22] border border-white/15 flex items-center justify-center",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "w-14 h-[2px] bg-amber-300/45 rounded-full" })
-			})
-		]
-	});
-}
-function PhysicalGameBox({ game, mode, clickingIn, onToggleFlip, onToggleOpen }) {
-	const sys = SYSTEM_BY_ID[game.systemId];
-	const geo = getPackagingGeometry(game.systemId);
-	const isBack = mode === "back";
-	const isOpen = mode === "open" || clickingIn;
-	const serialCode = `${geo.serialPrefix}-${game.sha256.slice(0, 4).toUpperCase()}`;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "box-scene relative flex items-center justify-center min-h-[246px] sm:min-h-[278px] py-1.5 select-none",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute bottom-1 w-56 h-5 rounded-full bg-[#040612]/80 blur-xl" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: `box-stage-3d relative ${geo.boxClass}`,
-			style: { transform: isBack ? "rotateY(180deg)" : isOpen ? "translateX(22px)" : "rotateY(-6deg)" },
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: `box-face absolute inset-0 ${geo.boxClass} bg-[#0B1028]/90 border border-amber-400/30 shadow-2xl overflow-hidden flex items-center justify-center p-3`,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-2 rounded-[4px] border border-white/[0.08] bg-gradient-to-br from-[#131C42] to-[#080C1F]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TactileMediaInside, {
-						game,
-						stripeColor: geo.stripeColor,
-						muralPosition: geo.muralPosition,
-						clickingIn
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					onClick: () => {
-						if (isBack) onToggleFlip();
-						else onToggleOpen();
-					},
-					role: "button",
-					tabIndex: 0,
-					onKeyDown: (e) => {
-						if (e.key === "Enter" || e.key === " ") {
-							e.preventDefault();
-							if (isBack) onToggleFlip();
-							else onToggleOpen();
-						}
-					},
-					"aria-label": isOpen ? `Close ${game.title} case` : `Open ${game.title} case to inspect ${geo.mediaKind}`,
-					className: `box-face box-hinge-cover absolute inset-0 ${geo.boxClass} cursor-pointer shadow-[0_18px_40px_rgba(4,6,18,0.75)] ${isOpen ? "box-hinge-cover-open" : ""}`,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `box-face absolute inset-0 ${geo.boxClass} overflow-hidden bg-[#0E1430] border-2 border-amber-300/45 flex flex-col justify-between`,
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								src: game.customCoverDataUrl || ARCADE_MURAL_PATH$1,
-								alt: `${game.title} box cover`,
-								referrerPolicy: "no-referrer",
-								style: game.customCoverDataUrl ? void 0 : { objectPosition: geo.muralPosition },
-								className: `absolute inset-0 w-full h-full object-cover opacity-95 ${game.customCoverDataUrl ? "" : "pixel-art"}`
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-gradient-to-t from-[#080C20]/96 via-[#090D22]/30 to-[#090D22]/50" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "absolute inset-y-0 left-0 w-4 bg-[#090D22]/90 border-r border-amber-400/25 flex flex-col items-center justify-between py-2.5",
-								"aria-hidden": "true",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "w-1.5 h-7 rounded-full",
-									style: { backgroundColor: geo.stripeColor }
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[8px] font-mono text-amber-200 [writing-mode:vertical-rl] rotate-180 tracking-widest",
-									children: sys.shortName
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "relative z-10 pl-7 pr-3 pt-2.5 flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[11px] font-bold tracking-wide text-amber-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
-									children: sys.shortName
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[10px] font-mono text-white/90 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
-									children: serialCode
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "relative z-10 pl-7 pr-3 pb-3 space-y-1",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "w-7 h-[2px] rounded-full",
-										style: { backgroundColor: geo.stripeColor }
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-										className: "text-base sm:text-lg font-bold text-white leading-tight line-clamp-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]",
-										children: game.title
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[10px] text-slate-200 flex items-center gap-1.5 tabular-nums",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: geo.caseLabel }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"aria-hidden": "true",
-												children: "·"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "font-mono text-amber-200",
-												children: formatBytes(game.sizeBytes)
-											})
-										]
-									})
-								]
-							})
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `box-face box-face-back absolute inset-0 ${geo.boxClass} bg-[#0E131E] border border-white/[0.12] p-5 flex flex-col justify-between`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-1.5",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[10px] font-mono text-cyan-400",
-									children: "Manual & Sleeve Notes"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-sm font-semibold text-white line-clamp-2",
-									children: game.title
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-slate-400 leading-relaxed line-clamp-5",
-									children: game.notes || `${sys.fullName} image verified locally in offline storage. Click Play to insert this ${geo.mediaKind} into the console.`
-								})
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "pt-3 border-t border-white/[0.08] text-[10px] font-mono text-slate-500",
-							children: game.headerInfo.formatLabel
-						})]
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					onClick: onToggleFlip,
-					role: "button",
-					tabIndex: 0,
-					onKeyDown: (e) => {
-						if (e.key === "Enter" || e.key === " ") {
-							e.preventDefault();
-							onToggleFlip();
-						}
-					},
-					"aria-label": `Flip ${game.title} box back to front`,
-					className: `box-face box-face-back absolute inset-0 ${geo.boxClass} bg-[#0F1522] border border-white/[0.16] shadow-2xl p-4 sm:p-5 flex flex-col justify-between cursor-pointer overflow-hidden`,
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "absolute top-0 left-0 right-0 h-1",
-							style: { backgroundColor: geo.stripeColor }
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[10px] font-mono text-slate-400",
-											children: ["Back Cover · ", serialCode]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-sm font-semibold text-white truncate",
-											children: game.title
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[10px] font-mono text-cyan-300 whitespace-nowrap",
-										children: sys.shortName
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-2.5 rounded-md bg-[#090D16] border border-white/[0.08] flex items-center gap-3",
-									children: [game.lastSaveThumbnail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-										src: game.lastSaveThumbnail,
-										alt: "Latest saved frame",
-										className: "w-14 h-11 rounded-xs object-cover border border-white/10 shrink-0"
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "w-14 h-11 rounded-xs bg-[#131A29] border border-white/[0.06] flex items-center justify-center text-[9px] font-mono text-slate-500 shrink-0",
-										children: "NO SAVE"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0 text-[11px] leading-snug",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "font-medium text-slate-200 truncate",
-											children: game.lastSaveMeta || "Fresh Cartridge State"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-slate-400 font-mono tabular-nums mt-0.5",
-											children: ["Play time ", formatPlayTime(game.playTimeSeconds ?? 0)]
-										})]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-[11px] text-slate-300 leading-relaxed line-clamp-3",
-									children: game.notes || game.headerInfo.details
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pt-2.5 border-t border-white/[0.08] space-y-1 text-[10px] font-mono text-slate-400 tabular-nums",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Imported" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-300",
-									children: formatDateShort(game.importedAt)
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "SHA-256" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-slate-300",
-									children: [game.sha256.slice(0, 12), "..."]
-								})]
-							})]
-						})
-					]
-				})
-			]
-		})]
-	});
-}
 // src/components/PocketCabinetShelf.tsx
-var ARCADE_MURAL_PATH = "/assets/aistudio/Gemini_Generated_Image_kbbz5ekbbz5ekbbz_3226272a.jpeg";
-function getSystemRetroTheme(systemId) {
-	switch (systemId) {
-		case SystemId.NES: return {
-			stripeColor: "#EF4444",
-			glowRgba: "rgba(239, 68, 68, 0.34)",
-			muralPosition: "48% 82%"
-		};
-		case SystemId.SNES: return {
-			stripeColor: "#38BDF8",
-			glowRgba: "rgba(56, 189, 248, 0.34)",
-			muralPosition: "82% 84%"
-		};
-		case SystemId.GENESIS: return {
-			stripeColor: "#FACC15",
-			glowRgba: "rgba(250, 204, 21, 0.36)",
-			muralPosition: "82% 16%"
-		};
-		case SystemId.GAMEBOY: return {
-			stripeColor: "#22C55E",
-			glowRgba: "rgba(34, 197, 94, 0.34)",
-			muralPosition: "44% 16%"
-		};
-		case SystemId.PLAYSTATION: return {
-			stripeColor: "#38BDF8",
-			glowRgba: "rgba(56, 189, 248, 0.34)",
-			muralPosition: "15% 54%"
-		};
-		case SystemId.ARCADE:
-		default: return {
-			stripeColor: "#F97316",
-			glowRgba: "rgba(249, 115, 22, 0.36)",
-			muralPosition: "88% 46%"
-		};
-	}
-}
-function ExpandableShelfSection({ title, countLabel, items, previewCount = 4, defaultOpen = true, actionLabel, onAction, renderItem }) {
-	const [sectionOpen, setSectionOpen] = (0, import_react.useState)(defaultOpen);
-	const [expandedAll, setExpandedAll] = (0, import_react.useState)(false);
-	const hasMore = items.length > previewCount;
-	const visibleItems = expandedAll ? items : items.slice(0, previewCount);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "space-y-3 bg-transparent",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex flex-wrap items-center justify-between gap-2.5",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				onClick: () => setSectionOpen((prev) => !prev),
-				"aria-expanded": sectionOpen,
-				className: "group inline-flex items-center gap-2 text-left min-h-[40px] pr-2",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "retro-btn-cobalt w-7 h-7 rounded-md inline-flex items-center justify-center text-amber-300 shrink-0",
-						children: sectionOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
-						children: title
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "text-xs font-mono text-amber-300/90 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]",
-						children: countLabel
-					})
-				]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-2 shrink-0",
-				children: [sectionOpen && hasMore && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => setExpandedAll((prev) => !prev),
-					className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums",
-					children: expandedAll ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["Show Less", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-						"Expand All (",
-						items.length,
-						")",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })
-					] })
-				}), actionLabel && onAction && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: onAction,
-					className: "min-h-[38px] text-xs font-semibold text-sky-300 hover:text-amber-200 transition-colors inline-flex items-center gap-1 px-2 whitespace-nowrap shrink-0",
-					children: [actionLabel, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" })]
-				})]
-			})]
-		}), sectionOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-transparent",
-			children: visibleItems.map((item, idx) => renderItem(item, visibleItems, idx))
-		})]
-	});
-}
-function PocketCabinetShelf({ games, loading, bindings, selectedSystemFilter, onChangeSystemFilter, favoritesOnly, onToggleFavoritesOnly, searchQuery, onChangeSearchQuery, totalStorageBytes, githubRepoLabel, onOpenGithubTab, onOpenEmuDeckTab, onOpenSystemPage, onImportFilesClick, onImportRemoteFile, onStockSampleShelf, onLaunchDiagnosticStandalone, onLaunchGame, onInspectGame, onToggleFavorite, modalActive }) {
+function PocketCabinetShelf({ games, loading, onOpenSystemPage, onLockAllOfflineVault, vaultLockProgress }) {
+	const [selectedFamily, setSelectedFamily] = (0, import_react.useState)("ALL");
 	const [emuItems, setEmuItems] = (0, import_react.useState)([]);
-	const [emuLoading, setEmuLoading] = (0, import_react.useState)(true);
-	const [busyEmuId, setBusyEmuId] = (0, import_react.useState)(null);
-	const [importedEmuIds, setImportedEmuIds] = (0, import_react.useState)(/* @__PURE__ */ new Set());
+	const [failedSystemImages, setFailedSystemImages] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
 	(0, import_react.useEffect)(() => {
 		let active = true;
 		fetchEmuDeckCatalog(false).then((res) => {
 			if (active) setEmuItems(res.items);
-		}).catch(() => {}).finally(() => {
-			if (active) setEmuLoading(false);
-		});
+		}).catch(() => {});
 		return () => {
 			active = false;
 		};
 	}, []);
-	const filteredGames = (0, import_react.useMemo)(() => {
-		const q = searchQuery.trim().toLowerCase();
-		return games.filter((g) => {
-			if (selectedSystemFilter !== "ALL" && g.systemId !== selectedSystemFilter) return false;
-			if (favoritesOnly && !g.favorite) return false;
-			if (q) {
-				const sysName = SYSTEM_BY_ID[g.systemId].fullName.toLowerCase();
-				return g.title.toLowerCase().includes(q) || g.fileName.toLowerCase().includes(q) || sysName.includes(q);
+	const titleCountBySystem = (0, import_react.useMemo)(() => {
+		const counts = {};
+		for (const sys of SYSTEM_CATALOG) {
+			const owned = games.filter((g) => g.systemId === sys.id);
+			const seenKeys = /* @__PURE__ */ new Set();
+			const seenHashes = /* @__PURE__ */ new Set();
+			let uniqueOwned = 0;
+			for (const g of owned) {
+				const tKey = normalizeGameTitleKey(g.title || g.fileName);
+				if (seenHashes.has(g.sha256) || tKey && seenKeys.has(tKey)) continue;
+				seenHashes.add(g.sha256);
+				if (tKey) seenKeys.add(tKey);
+				uniqueOwned += 1;
 			}
-			return true;
-		});
-	}, [
-		games,
-		selectedSystemFilter,
-		favoritesOnly,
-		searchQuery
-	]);
-	const filteredEmuItems = (0, import_react.useMemo)(() => {
-		const q = searchQuery.trim().toLowerCase();
-		return emuItems.filter((item) => {
-			if (selectedSystemFilter !== "ALL" && item.systemId !== selectedSystemFilter) return false;
-			if (q) return item.title.toLowerCase().includes(q) || item.folderLabel.toLowerCase().includes(q);
-			return true;
-		});
-	}, [
-		emuItems,
-		selectedSystemFilter,
-		searchQuery
-	]);
-	const continueGames = (0, import_react.useMemo)(() => {
-		return games.filter((g) => g.lastPlayedAt !== null && (selectedSystemFilter === "ALL" || g.systemId === selectedSystemFilter)).sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0)).slice(0, 8);
-	}, [games, selectedSystemFilter]);
-	const recentIds = (0, import_react.useMemo)(() => new Set(continueGames.slice(0, 3).map((g) => g.id)), [continueGames]);
-	const [selectedShelfId, setSelectedShelfId] = (0, import_react.useState)(null);
-	const [selectedEmuId, setSelectedEmuId] = (0, import_react.useState)(null);
-	const [heroSource, setHeroSource] = (0, import_react.useState)("shelf");
-	const [show3DStage, setShow3DStage] = (0, import_react.useState)(false);
-	const [boxMode, setBoxMode] = (0, import_react.useState)("front");
-	const [clickingIn, setClickingIn] = (0, import_react.useState)(false);
-	const [stockingShelf, setStockingShelf] = (0, import_react.useState)(false);
-	const clickInTimerRef = (0, import_react.useRef)(null);
-	const selectedShelfIndex = (0, import_react.useMemo)(() => {
-		if (filteredGames.length === 0) return -1;
-		const idx = filteredGames.findIndex((g) => g.id === selectedShelfId);
-		return idx >= 0 ? idx : 0;
-	}, [filteredGames, selectedShelfId]);
-	const selectedShelfGame = selectedShelfIndex >= 0 ? filteredGames[selectedShelfIndex] : null;
-	const selectedEmuItem = (0, import_react.useMemo)(() => {
-		if (filteredEmuItems.length === 0) return null;
-		if (selectedEmuId) {
-			const found = filteredEmuItems.find((i) => i.id === selectedEmuId);
-			if (found) return found;
-		}
-		return filteredEmuItems.find((i) => i.artworkPath && i.folder === "snes") || filteredEmuItems.find((i) => i.artworkPath) || filteredEmuItems[0];
-	}, [filteredEmuItems, selectedEmuId]);
-	(0, import_react.useEffect)(() => {
-		if (selectedShelfGame && selectedShelfGame.id !== selectedShelfId) setSelectedShelfId(selectedShelfGame.id);
-	}, [selectedShelfGame, selectedShelfId]);
-	const prevGameCountRef = (0, import_react.useRef)(games.length);
-	(0, import_react.useEffect)(() => {
-		if (games.length > prevGameCountRef.current && games[0]) {
-			setSelectedShelfId(games[0].id);
-			setHeroSource("shelf");
-		}
-		prevGameCountRef.current = games.length;
-	}, [games]);
-	(0, import_react.useEffect)(() => {
-		return () => {
-			if (clickInTimerRef.current) window.clearTimeout(clickInTimerRef.current);
-		};
-	}, []);
-	const selectShelfByOffset = (0, import_react.useCallback)((delta) => {
-		if (filteredGames.length === 0 || clickingIn) return;
-		const nextIdx = ((selectedShelfIndex >= 0 ? selectedShelfIndex : 0) + delta + filteredGames.length) % filteredGames.length;
-		setSelectedShelfId(filteredGames[nextIdx].id);
-		setHeroSource("shelf");
-		setBoxMode("front");
-	}, [
-		filteredGames,
-		selectedShelfIndex,
-		clickingIn
-	]);
-	const triggerClickInLaunch = (0, import_react.useCallback)((game) => {
-		if (clickingIn) return;
-		if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			onLaunchGame(game);
-			return;
-		}
-		setShow3DStage(true);
-		setBoxMode("open");
-		setClickingIn(true);
-		clickInTimerRef.current = window.setTimeout(() => {
-			setClickingIn(false);
-			setBoxMode("front");
-			onLaunchGame(game);
-		}, 480);
-	}, [clickingIn, onLaunchGame]);
-	const findInstalledGameForEmu = (0, import_react.useCallback)((item) => {
-		const targetTitle = item.title.trim().toLowerCase();
-		const targetFile = item.fileName.trim().toLowerCase();
-		return games.find((g) => g.systemId === item.systemId && (g.title.trim().toLowerCase() === targetTitle || g.fileName.trim().toLowerCase() === targetFile)) ?? null;
-	}, [games]);
-	const handleImportEmuItem = (0, import_react.useCallback)(async (item) => {
-		setBusyEmuId(item.id);
-		try {
-			const { file, options } = await downloadEmuDeckItemForImport(item);
-			await onImportRemoteFile(file, options);
-			setImportedEmuIds((prev) => new Set(prev).add(item.id));
-		} finally {
-			setBusyEmuId(null);
-		}
-	}, [onImportRemoteFile]);
-	const handlePlayEmuItem = (0, import_react.useCallback)(async (item) => {
-		const existing = findInstalledGameForEmu(item);
-		if (existing) {
-			triggerClickInLaunch(existing);
-			return;
-		}
-		setBusyEmuId(item.id);
-		try {
-			const { file, options } = await downloadEmuDeckItemForImport(item);
-			const entry = await onImportRemoteFile(file, options);
-			setImportedEmuIds((prev) => new Set(prev).add(item.id));
-			if (entry && isCoreRunnable(item.systemId)) triggerClickInLaunch(entry);
-		} finally {
-			setBusyEmuId(null);
-		}
-	}, [
-		findInstalledGameForEmu,
-		onImportRemoteFile,
-		triggerClickInLaunch
-	]);
-	const { pressedControls } = useLiveControllerInput(bindings, !modalActive);
-	const prevPadRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
-	(0, import_react.useEffect)(() => {
-		if (modalActive || !selectedShelfGame) return;
-		const prev = prevPadRef.current;
-		const justPressed = (ctrl) => pressedControls.has(ctrl) && !prev.has(ctrl);
-		if (justPressed(ArcadeControl.DPAD_LEFT)) selectShelfByOffset(-1);
-		else if (justPressed(ArcadeControl.DPAD_RIGHT)) selectShelfByOffset(1);
-		else if (justPressed(ArcadeControl.BUTTON_Y)) {
-			setShow3DStage(true);
-			setBoxMode((m) => m === "back" ? "front" : "back");
-		} else if (justPressed(ArcadeControl.BUTTON_X)) {
-			setShow3DStage(true);
-			setBoxMode((m) => m === "open" ? "front" : "open");
-		} else if (justPressed(ArcadeControl.BUTTON_A) || justPressed(ArcadeControl.START)) triggerClickInLaunch(selectedShelfGame);
-		prevPadRef.current = new Set(pressedControls);
-	}, [
-		pressedControls,
-		modalActive,
-		selectedShelfGame,
-		selectShelfByOffset,
-		triggerClickInLaunch
-	]);
-	(0, import_react.useEffect)(() => {
-		if (modalActive || !selectedShelfGame) return;
-		const onKeyDown = (e) => {
-			if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-			if (e.key === "f" || e.key === "F") {
-				setShow3DStage(true);
-				setBoxMode((m) => m === "back" ? "front" : "back");
-			} else if (e.key === "o" || e.key === "O") {
-				setShow3DStage(true);
-				setBoxMode((m) => m === "open" ? "front" : "open");
+			let extraVault = 0;
+			for (const item of emuItems) {
+				if (item.systemId !== sys.id) continue;
+				const tKey = normalizeGameTitleKey(item.title || item.fileName);
+				if (item.sha256 && seenHashes.has(item.sha256) || tKey && seenKeys.has(tKey)) continue;
+				if (item.sha256) seenHashes.add(item.sha256);
+				if (tKey) seenKeys.add(tKey);
+				extraVault += 1;
 			}
-		};
-		window.addEventListener("keydown", onKeyDown);
-		return () => window.removeEventListener("keydown", onKeyDown);
-	}, [modalActive, selectedShelfGame]);
-	const handleStockShelf = async () => {
-		setStockingShelf(true);
-		try {
-			await onStockSampleShelf();
-		} finally {
-			setStockingShelf(false);
+			counts[sys.id] = {
+				installed: uniqueOwned,
+				total: uniqueOwned + extraVault
+			};
 		}
-	};
-	const emuNintendoRow = (0, import_react.useMemo)(() => filteredEmuItems.filter((i) => i.folder === "snes" || i.folder === "nes"), [filteredEmuItems]);
-	const emuSegaRow = (0, import_react.useMemo)(() => filteredEmuItems.filter((i) => i.folder === "genesis" || i.folder === "mastersystem" || i.folder === "gamegear"), [filteredEmuItems]);
-	const emuHandheldRow = (0, import_react.useMemo)(() => filteredEmuItems.filter((i) => i.folder === "gba" || i.folder === "gbc" || i.folder === "gb"), [filteredEmuItems]);
+		return counts;
+	}, [games, emuItems]);
+	const availableSystems = (0, import_react.useMemo)(() => SYSTEM_CATALOG.filter((sys) => isCoreRunnable(sys.id) && (titleCountBySystem[sys.id]?.total ?? 0) > 0), [titleCountBySystem]);
+	const availableFamilies = (0, import_react.useMemo)(() => SYSTEM_FAMILIES.filter((family) => availableSystems.some((sys) => sys.family === family.id)), [availableSystems]);
+	(0, import_react.useEffect)(() => {
+		if (selectedFamily !== "ALL" && !availableFamilies.some((f) => f.id === selectedFamily)) setSelectedFamily("ALL");
+	}, [availableFamilies, selectedFamily]);
+	const totalUniqueTitles = (0, import_react.useMemo)(() => availableSystems.reduce((sum, sys) => sum + (titleCountBySystem[sys.id]?.total ?? 0), 0), [availableSystems, titleCountBySystem]);
+	const totalOfflineInstalled = (0, import_react.useMemo)(() => availableSystems.reduce((sum, sys) => sum + (titleCountBySystem[sys.id]?.installed ?? 0), 0), [availableSystems, titleCountBySystem]);
+	const visibleSystems = (0, import_react.useMemo)(() => {
+		if (selectedFamily === "ALL") return availableSystems;
+		return availableSystems.filter((sys) => sys.family === selectedFamily);
+	}, [availableSystems, selectedFamily]);
+	const allVaultLocked = emuItems.length > 0 && totalOfflineInstalled >= totalUniqueTitles;
 	if (loading) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-5",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[340px] rounded-2xl retro-panel animate-pulse" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "flex gap-3 overflow-hidden",
+		className: "space-y-3",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-24 rounded-xl retro-panel animate-pulse" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "grid grid-cols-2 gap-3",
 			children: [
 				1,
 				2,
 				3,
 				4,
-				5
-			].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[180px] w-[260px] shrink-0 rounded-xl retro-panel animate-pulse" }, n))
+				5,
+				6
+			].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[192px] rounded-xl retro-panel animate-pulse" }, n))
 		})]
 	});
-	const spotlightShelfGame = heroSource === "shelf" && selectedShelfGame ? selectedShelfGame : !selectedEmuItem ? selectedShelfGame : null;
-	const spotlightEmuItem = !spotlightShelfGame ? selectedEmuItem : null;
-	const activeShelfSystem = spotlightShelfGame ? SYSTEM_BY_ID[spotlightShelfGame.systemId] : null;
-	const activeShelfTheme = spotlightShelfGame ? getSystemRetroTheme(spotlightShelfGame.systemId) : null;
-	const isInstantContinue = spotlightShelfGame ? recentIds.has(spotlightShelfGame.id) : false;
-	const renderShelfCard = (game, rowGames, idx) => {
-		const sys = SYSTEM_BY_ID[game.systemId];
-		const theme = getSystemRetroTheme(game.systemId);
-		const runnable = isCoreRunnable(game.systemId);
-		const isExpanded = heroSource === "shelf" && selectedShelfGame?.id === game.id;
-		const isRecent = recentIds.has(game.id);
-		const cardArtwork = game.lastSaveThumbnail || game.customCoverDataUrl || ARCADE_MURAL_PATH;
-		const isPixelFallback = !game.customCoverDataUrl && !game.lastSaveThumbnail;
-		const nextGame = rowGames[(idx + 1) % rowGames.length];
-		if (isExpanded) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-			style: {
-				borderColor: theme.stripeColor,
-				boxShadow: `0 0 0 1px rgba(5,8,22,0.95), 0 14px 32px ${theme.glowRgba}`
-			},
-			className: "expand-card sm:col-span-2 relative w-full min-h-[212px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: cardArtwork,
-					alt: `${game.title} artwork`,
-					referrerPolicy: "no-referrer",
-					style: isPixelFallback ? { objectPosition: theme.muralPosition } : void 0,
-					className: `pointer-events-none absolute inset-0 w-full h-full ${game.customCoverDataUrl ? "object-contain bg-[#070B1E] p-3" : "object-cover"} opacity-55 ${isPixelFallback ? "pixel-art" : ""}`
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/82 to-[#090D22]/45" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative z-10 flex-1 p-4 flex flex-col justify-between gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-1",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-xs font-mono font-bold tabular-nums",
-									style: { color: theme.stripeColor },
-									children: [
-										sys.shortName,
-										isRecent ? " · Continue" : "",
-										" · ",
-										formatBytes(game.sizeBytes)
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex items-center gap-1.5",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => void onToggleFavorite(game),
-										"aria-label": game.favorite ? "Remove from favorites" : "Add to favorites",
-										className: `p-1.5 rounded-md border transition-colors ${game.favorite ? "bg-amber-400/25 border-amber-400 text-amber-200" : "bg-[#090D22]/85 border-white/30 text-slate-200 hover:border-amber-300"}`,
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-3.5 h-3.5 ${game.favorite ? "fill-current" : ""}` })
-									})
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "text-lg font-bold text-white leading-snug truncate",
-								children: game.title
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs text-slate-200 line-clamp-1",
-								children: game.notes || game.headerInfo.details
-							})
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: clickingIn,
-								onClick: () => triggerClickInLaunch(game),
-								className: `min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0 ${runnable ? "retro-btn-gold" : "retro-btn-cobalt text-white"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), clickingIn ? "Loading..." : runnable ? isRecent ? "Continue" : "Play" : "Core Info"]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => onInspectGame(game.id),
-								className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap shrink-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "w-3.5 h-3.5" }), "Details"]
-							})]
-						}), rowGames.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => {
-								setSelectedShelfId(nextGame.id);
-								setHeroSource("shelf");
-								setBoxMode("front");
-							},
-							className: "min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0",
-							children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
-						})]
-					})]
-				})
-			]
-		}, game.id);
-		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-			className: "expand-card group relative w-full h-[212px] rounded-xl overflow-hidden retro-card-glass text-left flex flex-col justify-between transition-all",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				onClick: () => {
-					setSelectedShelfId(game.id);
-					setHeroSource("shelf");
-					setBoxMode("front");
-				},
-				"aria-label": `Expand ${game.title} (${sys.shortName})`,
-				className: "relative flex-1 w-full bg-[#070B1E] overflow-hidden block cursor-pointer",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: cardArtwork,
-					alt: `${game.title} box artwork`,
-					referrerPolicy: "no-referrer",
-					style: isPixelFallback ? { objectPosition: theme.muralPosition } : void 0,
-					className: `w-full h-full ${game.customCoverDataUrl ? "object-contain p-2" : "object-cover"} group-hover:scale-[1.03] transition-transform duration-200 ${isPixelFallback ? "pixel-art" : ""}`
-				}), game.favorite && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "w-4 h-4 text-amber-300 fill-current absolute top-2 right-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]" })]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "px-3 py-2 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => {
-						setSelectedShelfId(game.id);
-						setHeroSource("shelf");
-						setBoxMode("front");
-					},
-					className: "min-w-0 flex-1 text-left cursor-pointer space-y-0.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate",
-						children: game.title
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "text-[11px] font-mono font-semibold truncate",
-						style: { color: theme.stripeColor },
-						children: sys.shortName
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					disabled: clickingIn,
-					onClick: () => triggerClickInLaunch(game),
-					className: `min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60 ${runnable ? "retro-btn-gold" : "retro-btn-cobalt text-slate-100"}`,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), runnable ? isRecent ? "Continue" : "Play" : "Info"]
-				})]
-			})]
-		}, game.id);
-	};
-	const renderEmuCard = (item, rowItems, idx) => {
-		const theme = getSystemRetroTheme(item.systemId);
-		const runnable = isCoreRunnable(item.systemId);
-		const installedGame = findInstalledGameForEmu(item);
-		const isExpanded = heroSource === "emudeck" && selectedEmuItem?.id === item.id;
-		const isBusy = busyEmuId === item.id;
-		const isImported = Boolean(installedGame) || importedEmuIds.has(item.id);
-		const artSrc = item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : ARCADE_MURAL_PATH;
-		const nextItem = rowItems[(idx + 1) % rowItems.length];
-		if (isExpanded) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-			style: {
-				borderColor: theme.stripeColor,
-				boxShadow: `0 0 0 1px rgba(5,8,22,0.95), 0 14px 32px ${theme.glowRgba}`
-			},
-			className: "expand-card sm:col-span-2 relative w-full min-h-[212px] rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: artSrc,
-					alt: `${item.title} artwork`,
-					loading: "lazy",
-					referrerPolicy: "no-referrer",
-					className: "pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E] p-3 opacity-55"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/82 to-[#090D22]/45" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative z-10 flex-1 p-4 flex flex-col justify-between gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-1",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-xs font-mono font-bold tabular-nums",
-							style: { color: theme.stripeColor },
-							children: [
-								item.folderLabel,
-								" · ",
-								formatBytes(item.sizeBytes),
-								isImported ? " · Offline" : ""
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-							className: "text-lg font-bold text-white leading-snug truncate",
-							children: item.title
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex flex-wrap items-center gap-2",
-							children: runnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: isBusy || clickingIn,
-								onClick: () => void handlePlayEmuItem(item),
-								className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 whitespace-nowrap shrink-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "Starting..." : "Play"]
-							}), isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-300",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Offline"]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: isBusy,
-								onClick: () => void handleImportEmuItem(item),
-								className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), "Save Offline"]
-							})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								disabled: isBusy,
-								onClick: () => void handleImportEmuItem(item),
-								className: `min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${isImported ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400" : "retro-btn-gold disabled:opacity-60"}`,
-								children: isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "On Shelf"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Adding..." : "Add to Shelf"] })
-							})
-						}), rowItems.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => {
-								setSelectedEmuId(nextItem.id);
-								setHeroSource("emudeck");
-							},
-							className: "min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0",
-							children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
-						})]
-					})]
-				})
-			]
-		}, item.id);
-		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-			className: "expand-card group relative w-full h-[212px] rounded-xl overflow-hidden retro-card-glass text-left flex flex-col justify-between transition-all",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				onClick: () => {
-					setSelectedEmuId(item.id);
-					setHeroSource("emudeck");
-				},
-				"aria-label": `Expand ${item.title} (${item.folderLabel})`,
-				className: "relative flex-1 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2 cursor-pointer",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: artSrc,
-					alt: `${item.title} cover art`,
-					loading: "lazy",
-					referrerPolicy: "no-referrer",
-					className: "max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
-				})
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "px-3 py-2 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => {
-						setSelectedEmuId(item.id);
-						setHeroSource("emudeck");
-					},
-					className: "min-w-0 flex-1 text-left cursor-pointer space-y-0.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight truncate",
-						children: item.title
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "text-[11px] font-mono font-semibold tabular-nums truncate",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							style: { color: theme.stripeColor },
-							children: item.folderLabel
-						}), isImported && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-emerald-300",
-							children: " · Offline"
-						})]
-					})]
-				}), runnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					disabled: isBusy || clickingIn,
-					onClick: () => void handlePlayEmuItem(item),
-					className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "..." : "Play"]
-				}) : isImported ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-					className: "inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 shrink-0",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Offline"]
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					disabled: isBusy,
-					onClick: () => void handleImportEmuItem(item),
-					className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 disabled:opacity-60",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "..." : "Save"]
-				})]
-			})]
-		}, item.id);
-	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-6",
+		className: "space-y-3.5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "relative rounded-2xl overflow-hidden border-2 border-amber-400/55 bg-[#090D22]/85 backdrop-blur-md shadow-[0_18px_48px_rgba(4,6,18,0.8)] min-h-[340px] lg:min-h-[395px] flex items-stretch",
-				children: [
-					spotlightShelfGame ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: spotlightShelfGame.lastSaveThumbnail || spotlightShelfGame.customCoverDataUrl || ARCADE_MURAL_PATH,
-						alt: `${spotlightShelfGame.title} featured banner`,
-						referrerPolicy: "no-referrer",
-						style: !spotlightShelfGame.customCoverDataUrl && !spotlightShelfGame.lastSaveThumbnail && activeShelfTheme ? { objectPosition: activeShelfTheme.muralPosition } : void 0,
-						className: `pointer-events-none absolute inset-0 w-full h-full ${spotlightShelfGame.customCoverDataUrl ? "object-contain object-right pr-6 sm:pr-12 py-6 opacity-90" : "object-cover opacity-80 pixel-art"}`
-					}) : spotlightEmuItem ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: spotlightEmuItem.artworkPath ? getEmuDeckFileUrl(spotlightEmuItem.artworkPath) : ARCADE_MURAL_PATH,
-						alt: `${spotlightEmuItem.title} featured artwork`,
-						referrerPolicy: "no-referrer",
-						className: "pointer-events-none absolute inset-0 w-full h-full object-contain object-right pr-6 sm:pr-14 py-6 opacity-90"
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: ARCADE_MURAL_PATH,
-						alt: "Classic Arcade 16-bit retro pixel mural",
-						className: "pointer-events-none absolute inset-0 w-full h-full object-cover opacity-80 pixel-art"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "pointer-events-none absolute inset-0",
-						style: { background: "linear-gradient(90deg, rgba(6, 9, 26, 0.96) 0%, rgba(9, 13, 34, 0.84) 44%, rgba(9, 13, 34, 0.25) 78%, rgba(9, 13, 34, 0.45) 100%)" }
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A]/90 via-transparent to-[#090D22]/35" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative z-10 w-full p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "lg:col-span-7 space-y-4",
-							children: spotlightShelfGame && activeShelfSystem ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2 text-xs font-mono font-semibold text-amber-300 tabular-nums",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: activeShelfSystem.fullName }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatBytes(spotlightShelfGame.sizeBytes) }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Play time ", formatPlayTime(spotlightShelfGame.playTimeSeconds ?? 0)] })
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-									className: "text-[clamp(1.85rem,3.4vw,3.1rem)] font-bold leading-[1.06] tracking-tight text-white [text-wrap:balance] drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)]",
-									children: spotlightShelfGame.title
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-sm text-slate-200 max-w-xl leading-relaxed line-clamp-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]",
-									children: spotlightShelfGame.notes || spotlightShelfGame.headerInfo.details
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2.5 pt-1",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											disabled: clickingIn,
-											onClick: () => triggerClickInLaunch(spotlightShelfGame),
-											className: `inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 ${isCoreRunnable(spotlightShelfGame.systemId) ? "retro-btn-gold" : "retro-btn-cobalt text-white"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-4 h-4 fill-current" }), clickingIn ? "Clicking In..." : isCoreRunnable(spotlightShelfGame.systemId) ? isInstantContinue ? "Continue" : "Play" : "Core Info"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => onInspectGame(spotlightShelfGame.id),
-											className: "retro-btn-cobalt inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white rounded-md transition-colors whitespace-nowrap shrink-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "w-4 h-4 text-sky-300" }), "More Info"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => setShow3DStage((prev) => !prev),
-											className: `inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 ${show3DStage ? "bg-sky-400/25 border-sky-300/70 text-sky-100" : "retro-btn-cobalt text-slate-100"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Box, { className: "w-4 h-4 text-amber-300" }), show3DStage ? "Hide 3D Case" : "Inspect 3D Case"]
-										})
-									]
-								})
-							] }) : spotlightEmuItem ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2 text-xs font-mono font-semibold text-amber-300 tabular-nums",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Pulled Homebrew Spotlight" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: spotlightEmuItem.folderLabel }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatBytes(spotlightEmuItem.sizeBytes) })
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-									className: "text-[clamp(1.85rem,3.4vw,3.1rem)] font-bold leading-[1.06] tracking-tight text-white [text-wrap:balance] drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)]",
-									children: spotlightEmuItem.title
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-sm text-slate-200 max-w-xl leading-relaxed drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]",
-									children: "Pulled legal homebrew ROM ready offline with original cover art. Launch runnable NES titles directly or save any console pack to your private offline shelf."
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2.5 pt-1",
-									children: [
-										isCoreRunnable(spotlightEmuItem.systemId) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											disabled: busyEmuId === spotlightEmuItem.id || clickingIn,
-											onClick: () => void handlePlayEmuItem(spotlightEmuItem),
-											className: "retro-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-4 h-4 fill-current" }), busyEmuId === spotlightEmuItem.id ? "Starting..." : "Play Now"]
-										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											disabled: busyEmuId === spotlightEmuItem.id,
-											onClick: () => void handleImportEmuItem(spotlightEmuItem),
-											className: "retro-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md disabled:opacity-60 transition-colors whitespace-nowrap shrink-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4" }), busyEmuId === spotlightEmuItem.id ? "Adding to Shelf..." : Boolean(findInstalledGameForEmu(spotlightEmuItem)) || importedEmuIds.has(spotlightEmuItem.id) ? "On Shelf" : "Add to Shelf"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: onOpenEmuDeckTab,
-											className: "retro-btn-cobalt inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white rounded-md transition-colors whitespace-nowrap shrink-0",
-											children: ["Browse Full Pack", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4 text-amber-300" })]
-										}),
-										games.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											disabled: stockingShelf,
-											onClick: () => void handleStockShelf(),
-											className: "retro-btn-cobalt inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-amber-200 rounded-md transition-colors whitespace-nowrap shrink-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-4 h-4 text-sky-300" }), stockingShelf ? "Stocking..." : "Stock 6 Sample Boxes"]
-										})
-									]
-								})
-							] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-xs font-mono font-semibold text-amber-300",
-									children: "Classic Arcade · Offline Retro Shelf"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-									className: "text-[clamp(1.85rem,3.4vw,3.1rem)] font-bold leading-[1.06] tracking-tight text-white [text-wrap:balance]",
-									children: "Your personal offline retro arcade, styled for instant play."
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-sm text-slate-200 max-w-xl leading-relaxed",
-									children: "Import your own ROM backups, browse curated public-domain homebrew packs with real box art, and play offline anytime."
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2.5 pt-1",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: onImportFilesClick,
-											className: "retro-btn-gold inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-md whitespace-nowrap shrink-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderPlus, { className: "w-4 h-4" }), "Import ROMs"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											disabled: stockingShelf,
-											onClick: () => void handleStockShelf(),
-											className: "retro-btn-cobalt inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white rounded-md whitespace-nowrap shrink-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-4 h-4 text-sky-300" }), stockingShelf ? "Stocking..." : "Stock Sample Shelf"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: onLaunchDiagnosticStandalone,
-											className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), "Diagnostic Core"]
-										})
-									]
-								})
-							] })
-						}), spotlightShelfGame && show3DStage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "lg:col-span-5 retro-panel-deep rounded-xl p-4 space-y-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between text-xs",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-bold text-amber-300",
-									children: "3D Physical Case"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-1.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setBoxMode((m) => m === "back" ? "front" : "back"),
-										className: "retro-btn-cobalt inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-slate-100 rounded",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCw, { className: "w-3 h-3" }), boxMode === "back" ? "Front" : "Flip"]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setBoxMode((m) => m === "open" ? "front" : "open"),
-										className: "retro-btn-cobalt inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-slate-100 rounded",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "w-3 h-3" }), boxMode === "open" ? "Close" : "Open"]
-									})]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PhysicalGameBox, {
-								game: spotlightShelfGame,
-								mode: boxMode,
-								clickingIn,
-								onToggleFlip: () => setBoxMode((m) => m === "back" ? "front" : "back"),
-								onToggleOpen: () => setBoxMode((m) => m === "open" ? "front" : "open")
-							})]
-						})]
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col xl:flex-row xl:items-center justify-between gap-2.5",
+				className: "retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					role: "tablist",
-					"aria-label": "Filter rows by console",
-					className: "flex flex-wrap items-center gap-1 p-1 retro-panel-deep rounded-lg",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						role: "tab",
-						"aria-selected": selectedSystemFilter === "ALL",
-						onClick: () => onChangeSystemFilter("ALL"),
-						className: `px-2.5 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums ${selectedSystemFilter === "ALL" ? "bg-amber-400 text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
-						children: "All Consoles"
-					}), SYSTEM_CATALOG.map((sys) => {
-						const count = games.filter((g) => g.systemId === sys.id).length;
-						const active = selectedSystemFilter === sys.id;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							role: "tab",
-							"aria-selected": active,
-							onClick: () => onChangeSystemFilter(sys.id),
-							className: `px-2.5 py-1 text-xs font-bold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums ${active ? "bg-amber-400 text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
-							children: [sys.shortName, count > 0 ? ` (${count})` : ""]
-						}, sys.id);
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center gap-2",
+					className: "space-y-1",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "relative flex-1 sm:w-52",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-3.5 h-3.5 text-amber-300/80 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "search",
-								value: searchQuery,
-								onChange: (e) => onChangeSearchQuery(e.target.value),
-								placeholder: "Search games & homebrew...",
-								"aria-label": "Search library and homebrew",
-								className: "w-full pl-8 pr-2.5 py-1.5 text-xs text-white placeholder:text-slate-300/75 retro-panel-deep rounded-lg focus:border-amber-400"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: onToggleFavoritesOnly,
-							"aria-pressed": favoritesOnly,
-							className: `inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 ${favoritesOnly ? "bg-amber-400/25 border-amber-400/70 text-amber-200 backdrop-blur-md" : "retro-panel-deep text-slate-200 hover:text-amber-200"}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-3.5 h-3.5 ${favoritesOnly ? "fill-current" : ""}` }), "My List"]
-						}),
-						selectedSystemFilter !== "ALL" && onOpenSystemPage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => onOpenSystemPage(selectedSystemFilter),
-							className: "retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-lg whitespace-nowrap shrink-0",
+							className: "text-[11px] font-mono font-bold uppercase tracking-widest text-amber-300 tabular-nums",
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5 text-amber-300" }),
-								"Open ",
-								SYSTEM_BY_ID[selectedSystemFilter].shortName,
-								" Page",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })
+								availableSystems.length,
+								" Systems · ",
+								totalUniqueTitles,
+								" Titles"
 							]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "hidden 2xl:flex items-center gap-2 text-xs font-mono text-slate-200 retro-panel-deep px-2.5 py-1.5 rounded-lg tabular-nums",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [games.length, " shelved"] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									"aria-hidden": "true",
-									children: "·"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatBytes(totalStorageBytes) }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									"aria-hidden": "true",
-									children: "·"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: onOpenGithubTab,
-									className: "text-sky-300 hover:text-sky-200",
-									children: githubRepoLabel
-								})
-							]
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+							className: "text-xl font-bold tracking-tight text-white",
+							children: "Gaming Systems"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-slate-200 leading-snug",
+							children: "Tap any system to choose Offline or Online play."
 						})
 					]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-7 bg-transparent",
-				children: [
-					continueGames.length > 0 && !favoritesOnly && searchQuery.trim() === "" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandableShelfSection, {
-						title: "Continue Playing",
-						countLabel: `${continueGames.length} recent`,
-						items: continueGames,
-						previewCount: 4,
-						renderItem: (game, visible, idx) => renderShelfCard(game, visible, idx)
-					}),
-					filteredGames.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandableShelfSection, {
-						title: favoritesOnly ? "My Favorites List" : "My Offline Shelf",
-						countLabel: `${filteredGames.length} ${filteredGames.length === 1 ? "title" : "titles"}`,
-						items: filteredGames,
-						previewCount: 4,
-						actionLabel: "Import ROMs",
-						onAction: onImportFilesClick,
-						renderItem: (game, visible, idx) => renderShelfCard(game, visible, idx)
-					}),
-					!favoritesOnly && emuNintendoRow.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandableShelfSection, {
-						title: selectedSystemFilter !== "ALL" ? `${SYSTEM_BY_ID[selectedSystemFilter].shortName} Free Homebrew` : "SNES & NES Homebrew Spotlight",
-						countLabel: `${emuNintendoRow.length} free titles`,
-						items: emuNintendoRow,
-						previewCount: 4,
-						actionLabel: "Explore All",
-						onAction: onOpenEmuDeckTab,
-						renderItem: (item, visible, idx) => renderEmuCard(item, visible, idx)
-					}),
-					!favoritesOnly && emuSegaRow.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandableShelfSection, {
-						title: selectedSystemFilter !== "ALL" ? `${SYSTEM_BY_ID[selectedSystemFilter].shortName} Free Homebrew` : "Sega Genesis, Master System & Game Gear Pack",
-						countLabel: `${emuSegaRow.length} free titles`,
-						items: emuSegaRow,
-						previewCount: 4,
-						actionLabel: "Explore All",
-						onAction: onOpenEmuDeckTab,
-						renderItem: (item, visible, idx) => renderEmuCard(item, visible, idx)
-					}),
-					!favoritesOnly && emuHandheldRow.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandableShelfSection, {
-						title: selectedSystemFilter !== "ALL" ? `${SYSTEM_BY_ID[selectedSystemFilter].shortName} Free Homebrew` : "Game Boy, GBC & GBA Handheld Collection",
-						countLabel: `${emuHandheldRow.length} free titles`,
-						items: emuHandheldRow,
-						previewCount: 4,
-						actionLabel: "Explore All",
-						onAction: onOpenEmuDeckTab,
-						renderItem: (item, visible, idx) => renderEmuCard(item, visible, idx)
-					}),
-					emuLoading && filteredGames.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5",
-						children: [
-							1,
-							2,
-							3,
-							4
-						].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[212px] w-full rounded-xl retro-panel animate-pulse" }, n))
-					}),
-					!emuLoading && filteredGames.length === 0 && filteredEmuItems.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "retro-panel rounded-xl p-8 text-center space-y-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-sm text-slate-200",
-							children: "No games matched your current filter."
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => {
-								onChangeSystemFilter("ALL");
-								if (favoritesOnly) onToggleFavoritesOnly();
-								onChangeSearchQuery("");
-							},
-							className: "px-3.5 py-1.5 text-xs font-bold text-amber-300 hover:text-amber-200",
-							children: "Reset Filters"
+				}), onLockAllOfflineVault && !allVaultLocked && emuItems.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "pt-0.5 flex justify-center",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						disabled: Boolean(vaultLockProgress),
+						onClick: () => void onLockAllOfflineVault(),
+						className: "min-h-[40px] w-full retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg disabled:opacity-70 tabular-nums",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "truncate",
+							children: vaultLockProgress ? `Locking ${vaultLockProgress.done}/${vaultLockProgress.total}...` : `Sync All ${emuItems.length} Titles Offline`
 						})]
 					})
-				]
+				})]
+			}),
+			availableFamilies.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				role: "tablist",
+				"aria-label": "Filter gaming systems by category",
+				className: `grid gap-2 ${availableFamilies.length + 1 <= 2 ? "grid-cols-2" : availableFamilies.length + 1 === 3 ? "grid-cols-3" : "grid-cols-2"}`,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					role: "tab",
+					"aria-selected": selectedFamily === "ALL",
+					onClick: () => setSelectedFamily("ALL"),
+					className: `min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold text-center transition-colors border-2 border-[#FACC15] ${selectedFamily === "ALL" ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B]/90 text-slate-100 hover:text-amber-200"}`,
+					children: [
+						"All (",
+						availableSystems.length,
+						")"
+					]
+				}), availableFamilies.map((family) => {
+					const active = selectedFamily === family.id;
+					const count = availableSystems.filter((s) => s.family === family.id).length;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						role: "tab",
+						"aria-selected": active,
+						onClick: () => setSelectedFamily(family.id),
+						className: `min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold text-center transition-colors border-2 border-[#FACC15] truncate ${active ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B]/90 text-slate-100 hover:text-amber-200"}`,
+						children: [
+							family.label,
+							" (",
+							count,
+							")"
+						]
+					}, family.id);
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+				"aria-label": "Gaming systems grid",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-2 gap-3",
+					children: visibleSystems.map((sys) => {
+						const counts = titleCountBySystem[sys.id] ?? {
+							total: 0,
+							installed: 0
+						};
+						const allOffline = counts.total > 0 && counts.installed >= counts.total;
+						const imgFailed = failedSystemImages.has(sys.id);
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onOpenSystemPage(sys.id),
+							"aria-label": `Open ${sys.fullName} (${counts.total} titles)`,
+							className: "group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "relative h-[108px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden",
+								children: !imgFailed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									src: sys.imagePath,
+									alt: sys.fullName,
+									loading: "lazy",
+									onError: () => setFailedSystemImages((prev) => new Set(prev).add(sys.id)),
+									className: "max-h-full max-w-full object-contain group-hover:scale-[1.06] transition-transform duration-200"
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-sm font-bold text-amber-300 px-2",
+									children: sys.shortName
+								})
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "w-full px-2.5 py-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-1 flex-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight line-clamp-1 w-full",
+										children: sys.shortName
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "text-[11px] font-mono text-amber-300 font-semibold tabular-nums",
+										children: [
+											counts.total,
+											" ",
+											counts.total === 1 ? "Title" : "Titles"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "inline-flex items-center justify-center gap-1 text-[10px] font-bold",
+										children: allOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3 h-3 text-emerald-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-emerald-300",
+											children: "Play Offline"
+										})] }) : counts.installed > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3 h-3 text-emerald-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "text-emerald-300",
+											children: [counts.installed, " Offline · Online"]
+										})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-sky-300",
+											children: "Play Online"
+										})] })
+									})
+								]
+							})]
+						}, sys.id);
+					})
+				})
 			})
 		]
 	});
@@ -30963,7 +34981,9 @@ function RomInstallerModal({ open, existingGames, existingBios = [], initialDrop
 					systemOverride: sysId,
 					customTitle: item.title,
 					customNotes: noteParts.join(" · ") || void 0,
-					nativeStoragePath: item.nativeStoragePath
+					nativeStoragePath: item.nativeStoragePath,
+					sourcePath: item.sourcePath,
+					folderOrigin: item.folderGroup
 				});
 				if (report.imported.length > 0) {
 					addedGames.push(...report.imported);
@@ -30991,7 +35011,7 @@ function RomInstallerModal({ open, existingGames, existingBios = [], initialDrop
 		setSkippedEntries([]);
 		setStep("complete");
 	};
-	const firstPlayableInstalled = (0, import_react.useMemo)(() => installedGames.find((g) => g.systemId === SystemId.NES) ?? null, [installedGames]);
+	const firstPlayableInstalled = (0, import_react.useMemo)(() => installedGames.find((g) => isCoreRunnable(g.systemId)) ?? null, [installedGames]);
 	const renderCandidateRow = (item) => {
 		const effectiveSys = getEffectiveSystemId(item);
 		const playable = isCandidatePlayable(item);
@@ -31236,30 +35256,43 @@ function RomInstallerModal({ open, existingGames, existingBios = [], initialDrop
 												className: "flex flex-wrap items-baseline justify-between gap-2",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 													className: "text-xs font-bold text-amber-200",
-													children: "Supported Systems & BIOS Vault"
+													children: "Supported Systems & Folder Auto-Routing (21 Systems)"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "text-[11px] text-slate-300",
-													children: "NES playable now · PlayStation 512 KB BIOS validated offline"
+													children: "17 systems playable offline · Subfolder names route automatically"
 												})]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 												className: "divide-y divide-white/10 rounded-lg bg-[#0A102B] border-2 border-slate-300/30 text-xs",
 												children: SYSTEM_CATALOG.map((sys) => {
-													const playable = sys.id === SystemId.NES;
+													const playable = isCoreRunnable(sys.id);
+													const core = getCoreForSystem(sys.id);
 													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 														className: "px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1",
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "flex items-center gap-2 min-w-0",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "font-semibold text-white",
-																children: sys.shortName
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "font-mono text-[11px] text-slate-300 truncate",
-																children: sys.extensions.join(", ")
-															})]
+															className: "flex flex-wrap items-center gap-2 min-w-0",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "font-semibold text-white",
+																	children: sys.shortName
+																}),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																	className: "font-mono text-[11px] text-amber-200/85",
+																	children: ["/", sys.folderAliases.slice(0, 3).join(", /")]
+																}),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "font-mono text-[11px] text-slate-300 truncate",
+																	children: sys.extensions.join(", ")
+																})
+															]
 														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 															className: `inline-flex items-center gap-1 text-[11px] font-medium whitespace-nowrap ${playable ? "text-emerald-300" : "text-slate-300"}`,
-															children: playable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Ready to Play (Phase 1 Core)"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5 text-amber-300" }), "Catalog Only (Core Planned)"] })
+															children: playable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }),
+																"Ready (",
+																core.displayName,
+																")"
+															] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5 text-amber-300" }), "Catalog & Routing Only"] })
 														})]
 													}, sys.id);
 												})
@@ -31614,7 +35647,7 @@ function RomInstallerModal({ open, existingGames, existingBios = [], initialDrop
 														formatBytes(game.sizeBytes)
 													]
 												})]
-											}), game.systemId === SystemId.NES ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											}), isCoreRunnable(game.systemId) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												onClick: () => {
 													handleClose();
@@ -31740,34 +35773,34 @@ function RomInstallerModal({ open, existingGames, existingBios = [], initialDrop
 	});
 }
 // src/components/SystemCatalogView.tsx
-function SystemCatalogView({ selectedSystemId, onSelectSystem, games, biosList, onLaunchGame, onInspectGame, onToggleFavorite, onImportForSystem, onImportBios, onDeleteBios, onImportRemoteFile, onCreateHomebrewSample, onLaunchDiagnosticCore }) {
+var PDROMS_SYSTEM_FEED_KEYS = {
+	[SystemId.NES]: "NES",
+	[SystemId.SNES]: "SNES",
+	[SystemId.GENESIS]: "GENESIS",
+	[SystemId.GB]: "GB",
+	[SystemId.GBC]: "GBC",
+	[SystemId.GBA]: "GBA",
+	[SystemId.GAMEGEAR]: "GAMEGEAR",
+	[SystemId.PLAYSTATION]: "PLAYSTATION"
+};
+function cleanOnlineFeedTitle(raw) {
+	return raw.replace(/\s*\([^)]+\)\s*$/i, "").replace(/\s+/g, " ").trim();
+}
+function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, games, biosList, onLaunchGame, onInspectGame, onToggleFavorite, onImportForSystem, onImportBios, onDeleteBios, onImportRemoteFile, onLaunchDiagnosticCore }) {
+	const [selectedMode, setSelectedMode] = (0, import_react.useState)(null);
 	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
 	const [failedImages, setFailedImages] = (0, import_react.useState)(/* @__PURE__ */ new Set());
 	const [emuItems, setEmuItems] = (0, import_react.useState)([]);
-	const [busyEmuId, setBusyEmuId] = (0, import_react.useState)(null);
-	const [bulkInstalling, setBulkInstalling] = (0, import_react.useState)(null);
-	const [importedEmuIds, setImportedEmuIds] = (0, import_react.useState)(/* @__PURE__ */ new Set());
-	const [sampleBusy, setSampleBusy] = (0, import_react.useState)(false);
+	const [pdromsItems, setPdromsItems] = (0, import_react.useState)([]);
+	const [onlineLoading, setOnlineLoading] = (0, import_react.useState)(false);
+	const [onlineError, setOnlineError] = (0, import_react.useState)(null);
+	const [busyKey, setBusyKey] = (0, import_react.useState)(null);
 	const [biosBusy, setBiosBusy] = (0, import_react.useState)(false);
 	const [emulatorDetailsOpen, setEmulatorDetailsOpen] = (0, import_react.useState)(false);
-	const [expandedGameId, setExpandedGameId] = (0, import_react.useState)(null);
-	const [showAllGames, setShowAllGames] = (0, import_react.useState)(false);
-	const [homebrewOpen, setHomebrewOpen] = (0, import_react.useState)(true);
-	const [showAllHomebrew, setShowAllHomebrew] = (0, import_react.useState)(false);
-	const [expandedHomebrewId, setExpandedHomebrewId] = (0, import_react.useState)(null);
+	const [expandedKey, setExpandedKey] = (0, import_react.useState)(null);
+	const [coreCachedOffline, setCoreCachedOffline] = (0, import_react.useState)(false);
+	const [cachingCoreBusy, setCachingCoreBusy] = (0, import_react.useState)(false);
 	const biosInputRef = (0, import_react.useRef)(null);
-	const selectedIndex = (0, import_react.useMemo)(() => Math.max(0, SYSTEM_CATALOG.findIndex((s) => s.id === selectedSystemId)), [selectedSystemId]);
-	const system = SYSTEM_BY_ID[selectedSystemId] ?? SYSTEM_CATALOG[0];
-	const connectedCore = (0, import_react.useMemo)(() => getCoreForSystem(system.id), [system.id]);
-	const coreRunnable = isCoreRunnable(system.id);
-	(0, import_react.useEffect)(() => {
-		setSearchQuery("");
-		setExpandedGameId(null);
-		setShowAllGames(false);
-		setShowAllHomebrew(false);
-		setExpandedHomebrewId(null);
-		setEmulatorDetailsOpen(false);
-	}, [selectedSystemId]);
 	(0, import_react.useEffect)(() => {
 		let active = true;
 		fetchEmuDeckCatalog(false).then((res) => {
@@ -31777,93 +35810,214 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, games, biosList, 
 			active = false;
 		};
 	}, []);
-	const systemGames = (0, import_react.useMemo)(() => games.filter((g) => g.systemId === system.id), [games, system.id]);
-	const visibleGames = (0, import_react.useMemo)(() => {
-		const q = searchQuery.trim().toLowerCase();
-		if (!q) return systemGames;
-		return systemGames.filter((g) => g.title.toLowerCase().includes(q) || g.fileName.toLowerCase().includes(q));
-	}, [searchQuery, systemGames]);
-	const systemBios = (0, import_react.useMemo)(() => biosList.filter((b) => b.systemId === system.id), [biosList, system.id]);
-	const hasVerifiedBios = systemBios.some((b) => b.status === "verified");
-	const systemHomebrew = (0, import_react.useMemo)(() => {
-		const ownedByTitle = /* @__PURE__ */ new Map();
-		const ownedByFileName = /* @__PURE__ */ new Map();
-		for (const g of systemGames) {
-			ownedByTitle.set(g.title.trim().toLowerCase(), g);
-			ownedByFileName.set(g.fileName.trim().toLowerCase(), g);
-		}
-		return emuItems.filter((item) => item.systemId === system.id).map((item) => {
-			const installedGame = ownedByTitle.get(item.title.trim().toLowerCase()) ?? ownedByFileName.get(item.fileName.trim().toLowerCase()) ?? null;
-			return {
-				...item,
-				installedGame,
-				alreadyInstalled: Boolean(installedGame) || importedEmuIds.has(item.id)
-			};
+	const activeSystems = (0, import_react.useMemo)(() => {
+		const withTitles = SYSTEM_CATALOG.filter((sys) => {
+			if (!isCoreRunnable(sys.id)) return false;
+			const hasOwned = games.some((g) => g.systemId === sys.id);
+			const hasVault = emuItems.some((item) => item.systemId === sys.id);
+			return hasOwned || hasVault;
 		});
+		return withTitles.length > 0 ? withTitles : SYSTEM_CATALOG.filter((sys) => isCoreRunnable(sys.id));
+	}, [games, emuItems]);
+	const system = (0, import_react.useMemo)(() => {
+		return activeSystems.find((s) => s.id === selectedSystemId) ?? activeSystems[0] ?? SYSTEM_BY_ID[selectedSystemId];
+	}, [activeSystems, selectedSystemId]);
+	const selectedIndex = (0, import_react.useMemo)(() => Math.max(0, activeSystems.findIndex((s) => s.id === system.id)), [activeSystems, system.id]);
+	(0, import_react.useEffect)(() => {
+		if (system && system.id !== selectedSystemId) onSelectSystem(system.id);
 	}, [
-		emuItems,
-		importedEmuIds,
-		system.id,
-		systemGames
+		system,
+		selectedSystemId,
+		onSelectSystem
 	]);
-	const stepSystem = (delta) => {
-		onSelectSystem(SYSTEM_CATALOG[(selectedIndex + delta + SYSTEM_CATALOG.length) % SYSTEM_CATALOG.length].id);
-	};
-	const handleAddSample = async () => {
-		setSampleBusy(true);
-		try {
-			await onCreateHomebrewSample(system.id);
-		} finally {
-			setSampleBusy(false);
-		}
-	};
-	const handleInstallHomebrew = async (item) => {
-		setBusyEmuId(item.id);
-		try {
-			const { file, options } = await downloadEmuDeckItemForImport(item);
-			await onImportRemoteFile(file, options);
-			setImportedEmuIds((prev) => new Set(prev).add(item.id));
-		} finally {
-			setBusyEmuId(null);
-		}
-	};
-	const handlePlayHomebrew = async (item) => {
-		if (item.installedGame) {
-			onLaunchGame(item.installedGame);
+	const connectedCore = (0, import_react.useMemo)(() => getCoreForSystem(system.id), [system.id]);
+	const isArcadeBoard = ARCADE_SYSTEM_IDS.has(system.id);
+	(0, import_react.useEffect)(() => {
+		setSelectedMode(null);
+		setSearchQuery("");
+		setExpandedKey(null);
+		setEmulatorDetailsOpen(false);
+		setOnlineError(null);
+	}, [system.id]);
+	(0, import_react.useEffect)(() => {
+		const feedKey = PDROMS_SYSTEM_FEED_KEYS[system.id];
+		if (!feedKey) {
+			setPdromsItems([]);
+			setOnlineLoading(false);
 			return;
 		}
-		setBusyEmuId(item.id);
+		let active = true;
+		setOnlineLoading(true);
+		setOnlineError(null);
+		fetch(resolveApiUrl(`/api/pdroms/feed?system=${encodeURIComponent(feedKey)}`)).then(async (res) => {
+			if (!res.ok) throw new Error("Online feed unavailable");
+			const json = await res.json();
+			if (active) setPdromsItems(Array.isArray(json.items) ? json.items : []);
+		}).catch(() => {
+			if (active) setPdromsItems([]);
+		}).finally(() => {
+			if (active) setOnlineLoading(false);
+		});
+		return () => {
+			active = false;
+		};
+	}, [system.id]);
+	(0, import_react.useEffect)(() => {
+		let active = true;
+		const slug = connectedCore.libretroCoreSlug;
+		if (!slug) {
+			setCoreCachedOffline(connectedCore.engineType === "jsnes");
+			return;
+		}
+		isCoreCachedOffline(slug).then((hit) => {
+			if (active) setCoreCachedOffline(hit);
+		});
+		return () => {
+			active = false;
+		};
+	}, [connectedCore]);
+	const systemGames = (0, import_react.useMemo)(() => games.filter((g) => g.systemId === system.id), [games, system.id]);
+	const systemBios = (0, import_react.useMemo)(() => biosList.filter((b) => b.systemId === system.id), [biosList, system.id]);
+	const hasVerifiedBios = systemBios.some((b) => b.status === "verified");
+	const { offlineTitles, onlineTitles } = (0, import_react.useMemo)(() => {
+		const vaultItems = emuItems.filter((item) => item.systemId === system.id);
+		const vaultBySha = /* @__PURE__ */ new Map();
+		const vaultByNorm = /* @__PURE__ */ new Map();
+		for (const v of vaultItems) {
+			if (v.sha256) vaultBySha.set(v.sha256, v);
+			const nk = normalizeGameTitleKey(v.title || v.fileName);
+			if (nk && !vaultByNorm.has(nk)) vaultByNorm.set(nk, v);
+		}
+		const offline = [];
+		const seenOfflineSha = /* @__PURE__ */ new Set();
+		const seenOfflineNorm = /* @__PURE__ */ new Set();
+		for (const game of systemGames) {
+			const normKey = normalizeGameTitleKey(game.title || game.fileName);
+			if (seenOfflineSha.has(game.sha256) || normKey !== "" && seenOfflineNorm.has(normKey)) continue;
+			seenOfflineSha.add(game.sha256);
+			if (normKey) seenOfflineNorm.add(normKey);
+			const matchedVault = vaultBySha.get(game.sha256) ?? (normKey ? vaultByNorm.get(normKey) : void 0) ?? null;
+			const originalArtUrl = game.customCoverDataUrl || (matchedVault?.artworkPath ? getEmuDeckFileUrl(matchedVault.artworkPath) : null);
+			offline.push({
+				key: `offline_${game.id}`,
+				title: game.title,
+				extensionLabel: game.extension.replace(".", "").toUpperCase(),
+				sizeBytes: game.sizeBytes,
+				originalArtUrl,
+				installedGame: game,
+				vaultItem: matchedVault,
+				pdromsItem: null,
+				isOffline: true,
+				notes: game.notes || game.headerInfo.details
+			});
+		}
+		const online = [];
+		const seenOnlineNorm = new Set(seenOfflineNorm);
+		for (const item of vaultItems) {
+			const normKey = normalizeGameTitleKey(item.title || item.fileName);
+			if (item.sha256 && seenOfflineSha.has(item.sha256) || normKey !== "" && seenOnlineNorm.has(normKey)) continue;
+			if (normKey) seenOnlineNorm.add(normKey);
+			const extMatch = item.fileName.match(/\.([a-z0-9]+)$/i);
+			online.push({
+				key: `online_vault_${item.id}`,
+				title: item.title,
+				extensionLabel: (extMatch?.[1] ?? "ROM").toUpperCase(),
+				sizeBytes: item.sizeBytes,
+				originalArtUrl: item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : null,
+				installedGame: null,
+				vaultItem: item,
+				pdromsItem: null,
+				isOffline: false,
+				notes: item.license ? `${item.license} · ${item.sourceAttribution ?? item.folderLabel}` : item.folderLabel
+			});
+		}
+		for (const pItem of pdromsItems) {
+			const cleanTitle = cleanOnlineFeedTitle(pItem.title);
+			const normKey = normalizeGameTitleKey(cleanTitle);
+			if (!normKey || seenOnlineNorm.has(normKey)) continue;
+			seenOnlineNorm.add(normKey);
+			online.push({
+				key: `online_pdroms_${pItem.link}`,
+				title: cleanTitle,
+				extensionLabel: "ONLINE",
+				sizeBytes: null,
+				originalArtUrl: null,
+				installedGame: null,
+				vaultItem: null,
+				pdromsItem: pItem,
+				isOffline: false,
+				notes: pItem.description || `PDRoms Public-Domain Archive (${system.shortName})`
+			});
+		}
+		offline.sort((a, b) => a.title.localeCompare(b.title));
+		online.sort((a, b) => a.title.localeCompare(b.title));
+		return {
+			offlineTitles: offline,
+			onlineTitles: online
+		};
+	}, [
+		emuItems,
+		pdromsItems,
+		system.id,
+		system.shortName,
+		systemGames
+	]);
+	const activeList = selectedMode === "offline" ? offlineTitles : onlineTitles;
+	const visibleTitles = (0, import_react.useMemo)(() => {
+		const q = searchQuery.trim().toLowerCase();
+		if (!q) return activeList;
+		return activeList.filter((t) => t.title.toLowerCase().includes(q));
+	}, [activeList, searchQuery]);
+	const stepSystem = (delta) => {
+		if (activeSystems.length === 0) return;
+		const nextIdx = (selectedIndex + delta + activeSystems.length) % activeSystems.length;
+		onSelectSystem(activeSystems[nextIdx].id);
+	};
+	const handlePrecacheSystemCore = async () => {
+		const slug = connectedCore.libretroCoreSlug;
+		if (!slug) return;
+		setCachingCoreBusy(true);
 		try {
-			const { file, options } = await downloadEmuDeckItemForImport(item);
-			const entry = await onImportRemoteFile(file, options);
-			setImportedEmuIds((prev) => new Set(prev).add(item.id));
-			if (entry) onLaunchGame(entry);
+			await precacheCoreOffline(slug);
+			setCoreCachedOffline(true);
 		} finally {
-			setBusyEmuId(null);
+			setCachingCoreBusy(false);
 		}
 	};
-	const handleInstallAllHomebrew = async () => {
-		const pending = systemHomebrew.filter((i) => !i.alreadyInstalled);
-		if (pending.length === 0) return;
-		setBulkInstalling({
-			done: 0,
-			total: pending.length
-		});
+	const handlePlayTitle = async (entry) => {
+		if (entry.installedGame) {
+			onLaunchGame(entry.installedGame);
+			return;
+		}
+		setBusyKey(entry.key);
+		setOnlineError(null);
+		const slug = connectedCore.libretroCoreSlug;
 		try {
-			for (let i = 0; i < pending.length; i++) {
-				const item = pending[i];
-				setBulkInstalling({
-					done: i + 1,
-					total: pending.length
-				});
-				try {
-					const { file, options } = await downloadEmuDeckItemForImport(item);
-					await onImportRemoteFile(file, options);
-					setImportedEmuIds((prev) => new Set(prev).add(item.id));
-				} catch {}
+			if (entry.vaultItem) {
+				const [downloadResult] = await Promise.all([downloadEmuDeckItemForImport(entry.vaultItem), slug && !coreCachedOffline ? precacheCoreOffline(slug).catch(() => void 0) : Promise.resolve()]);
+				const imported = await onImportRemoteFile(downloadResult.file, downloadResult.options);
+				if (imported) onLaunchGame(imported);
+				return;
 			}
+			if (entry.pdromsItem) {
+				const [res] = await Promise.all([fetch(resolveApiUrl(`/api/pdroms/download?itemUrl=${encodeURIComponent(entry.pdromsItem.link)}`)), slug && !coreCachedOffline ? precacheCoreOffline(slug).catch(() => void 0) : Promise.resolve()]);
+				if (!res.ok) {
+					const errJson = await res.json().catch(() => ({}));
+					throw new Error(errJson.error || `Unable to connect to online ROM (${res.status}).`);
+				}
+				const fileName = res.headers.get("x-pdroms-filename") || `${entry.title.replace(/\s+/g, "_")}.zip`;
+				const blob = await res.blob();
+				const imported = await onImportRemoteFile(new File([blob], fileName, { type: "application/octet-stream" }), {
+					systemOverride: system.id,
+					customTitle: entry.title,
+					customNotes: entry.notes
+				});
+				if (imported) onLaunchGame(imported);
+			}
+		} catch (err) {
+			setOnlineError(err instanceof Error ? err.message : "Could not connect to online title right now.");
 		} finally {
-			setBulkInstalling(null);
+			setBusyKey(null);
 		}
 	};
 	const handleBiosPick = async (files) => {
@@ -31876,785 +36030,528 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, games, biosList, 
 			if (biosInputRef.current) biosInputRef.current.value = "";
 		}
 	};
-	const heroImageFailed = failedImages.has(`sys_${system.id}`);
-	const displayedGames = showAllGames ? visibleGames : visibleGames.slice(0, 8);
-	const displayedHomebrew = showAllHomebrew ? systemHomebrew : systemHomebrew.slice(0, 4);
-	const uninstalledHomebrewCount = systemHomebrew.filter((i) => !i.alreadyInstalled).length;
+	const systemImgFailed = failedImages.has(`sys_${system.id}`);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-5",
+		className: "space-y-3.5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "retro-panel rounded-xl px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					role: "tablist",
-					"aria-label": "Select gaming system",
-					className: "flex flex-wrap items-center gap-1.5",
-					children: SYSTEM_CATALOG.map((entry) => {
-						const active = entry.id === system.id;
-						const entryCount = games.filter((g) => g.systemId === entry.id).length;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							role: "tab",
-							type: "button",
-							"aria-selected": active,
-							onClick: () => onSelectSystem(entry.id),
-							className: `min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 tabular-nums border-2 ${active ? "bg-amber-400 text-[#090D22] border-amber-300" : "bg-[#0A102B] text-slate-200 border-slate-300/25 hover:border-amber-400/70 hover:text-amber-200"}`,
-							children: [entry.shortName, entryCount > 0 ? ` (${entryCount})` : ""]
-						}, entry.id);
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between lg:justify-end gap-2 shrink-0",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "text-xs font-mono text-slate-300 tabular-nums",
-						children: [
-							"System ",
-							selectedIndex + 1,
-							" / ",
-							SYSTEM_CATALOG.length
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-1.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => stepSystem(-1),
-							"aria-label": "Previous system",
-							className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-3.5 h-3.5" }), "Prev"]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => stepSystem(1),
-							"aria-label": "Next system",
-							className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0",
-							children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" })]
-						})]
-					})]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				style: { borderColor: system.accentHex },
-				className: "relative rounded-xl overflow-hidden border-2 bg-[#090D22] shadow-2xl",
+				className: "grid grid-cols-3 gap-2",
 				children: [
-					!heroImageFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: system.imagePath,
-						alt: `${system.fullName} console`,
-						referrerPolicy: "no-referrer",
-						onError: () => setFailedImages((prev) => new Set(prev).add(`sys_${system.id}`)),
-						className: "pointer-events-none absolute inset-0 w-full h-full object-cover opacity-35"
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: onBackToSystems,
+						className: "min-h-[40px] retro-card-glass rounded-lg px-2 py-1.5 inline-flex items-center justify-center gap-1 text-xs font-bold text-amber-200 hover:text-white",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-3.5 h-3.5 shrink-0" }), "Systems"]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070B1E]/96 via-[#090D22]/90 to-[#090D22]/82" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative z-10 p-5 sm:p-6 space-y-5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col lg:flex-row lg:items-start justify-between gap-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-1.5 max-w-2xl",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-xs font-mono font-bold tabular-nums",
-										style: { color: system.accentHex },
-										children: [
-											system.manufacturer,
-											" · ",
-											system.releaseYear,
-											" ·",
-											" ",
-											system.architecture
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-										className: "text-2xl sm:text-3xl font-bold tracking-tight text-white",
-										children: system.fullName
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs sm:text-sm text-slate-200 leading-relaxed",
-										children: system.summary
-									})
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-2 shrink-0",
-								children: [
-									coreRunnable && systemGames.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => onLaunchGame(systemGames[0]),
-										className: "min-h-[44px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }),
-											"Play ",
-											systemGames[0].title
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: onImportForSystem,
-										className: `min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 ${coreRunnable && systemGames.length > 0 ? "retro-btn-cobalt text-white" : "retro-btn-gold"}`,
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderPlus, { className: "w-3.5 h-3.5" }),
-											"Import ",
-											system.shortName,
-											" ROMs"
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										disabled: sampleBusy,
-										onClick: () => void handleAddSample(),
-										className: "min-h-[44px] retro-btn-cobalt px-3.5 py-2 text-xs font-semibold text-white rounded-lg whitespace-nowrap shrink-0 disabled:opacity-50",
-										children: sampleBusy ? "Adding..." : `Add ${system.shortName} Sample`
-									})
-								]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pt-4 border-t border-white/15 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "lg:col-span-8 space-y-2.5",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-x-3 gap-y-1",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-bold text-amber-300",
-													children: "Connected Emulator"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													className: "text-slate-500",
-													children: "·"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-sm font-bold text-white",
-													children: connectedCore.displayName
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													className: "text-slate-500",
-													children: "·"
-												}),
-												coreRunnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-300",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Active & Ready to Play"]
-												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "inline-flex items-center gap-1 text-xs font-semibold text-amber-300",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Cpu, { className: "w-3.5 h-3.5" }), "Core Not Installed (Catalog Only)"]
-												})
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => setEmulatorDetailsOpen((v) => !v),
-											"aria-expanded": emulatorDetailsOpen,
-											className: "min-h-[36px] retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-200 rounded-md whitespace-nowrap shrink-0",
-											children: [emulatorDetailsOpen ? "Hide Core Specs" : "Core Specs", emulatorDetailsOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })]
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-400",
-												children: "Formats: "
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "font-mono text-amber-200",
-												children: connectedCore.supportedExtensions.join(", ")
-											})] }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"aria-hidden": "true",
-												className: "text-slate-500",
-												children: "·"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-400",
-												children: "Save States: "
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-slate-100",
-												children: connectedCore.saveStateSupport ? "8-Slot Local" : "Available once core is installed"
-											})] })
-										]
-									}),
-									emulatorDetailsOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "pt-2.5 border-t border-white/10 space-y-1.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-xs text-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-slate-400",
-													children: "Engine: "
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-mono text-white",
-													children: connectedCore.engineName
-												})] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													className: "text-slate-500",
-													children: "·"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-slate-400",
-													children: "Target: "
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-slate-100",
-													children: connectedCore.targetLibretroCore
-												})] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													"aria-hidden": "true",
-													className: "text-slate-500",
-													children: "·"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-slate-400",
-													children: "License: "
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-slate-100",
-													children: connectedCore.license
-												})] })
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs text-slate-300 leading-relaxed max-w-2xl",
-											children: connectedCore.notes
-										})]
-									})
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "lg:col-span-4 space-y-2.5 lg:border-l lg:border-white/15 lg:pl-4",
-								children: [
-									system.id === SystemId.NES && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-2",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "text-xs font-bold text-emerald-300",
-												children: "NES Runtime Ready"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs text-slate-300 leading-relaxed",
-												children: "Runs `.nes` and zipped NES homebrew offline with keyboard, USB/Bluetooth controllers, and touch controls."
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: onLaunchDiagnosticCore,
-												className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-md whitespace-nowrap",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), "Test Controls (Vector Pulse)"]
-											})
-										]
-									}),
-									system.id === SystemId.PLAYSTATION && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-2.5",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center justify-between gap-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "text-xs font-bold text-sky-300",
-													children: "PlayStation BIOS"
-												}), hasVerifiedBios ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-300",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-3.5 h-3.5" }), "Verified"]
-												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "inline-flex items-center gap-1 text-xs font-semibold text-amber-300",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "w-3.5 h-3.5" }), "512 KB Required"]
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												ref: biosInputRef,
-												type: "file",
-												accept: ".bin,.rom",
-												onChange: (e) => void handleBiosPick(e.target.files),
-												className: "hidden"
-											}),
-											systemBios.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "divide-y divide-white/10 rounded-lg bg-[#070B1E] border border-slate-300/30",
-												children: systemBios.map((bios) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "px-3 py-2 flex items-center justify-between gap-2 text-xs",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "min-w-0",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "font-mono font-semibold text-white truncate",
-															children: bios.fileName
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "text-[11px] text-slate-300 truncate",
-															children: bios.detectedModel
-														})]
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														type: "button",
-														onClick: () => void onDeleteBios(bios.id),
-														"aria-label": `Remove ${bios.fileName}`,
-														className: "p-1.5 text-slate-300 hover:text-rose-300 shrink-0",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
-													})]
-												}, bios.id))
-											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs text-slate-300 leading-snug",
-												children: "Add your own 512 KB PlayStation BIOS dump (e.g. SCPH-1001.bin) for local validation."
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												disabled: biosBusy,
-												onClick: () => biosInputRef.current?.click(),
-												className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5 text-sky-300" }), biosBusy ? "Validating..." : "Import PlayStation BIOS"]
-											})
-										]
-									}),
-									system.id === SystemId.ARCADE && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xs font-bold text-amber-300",
-											children: "Romset & Board BIOS"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs text-slate-300 leading-relaxed",
-											children: "Keep Arcade `.zip` archives zipped—do not extract chip files. Certain coin-op boards require matching parent or board BIOS archives."
-										})]
-									}),
-									system.id !== SystemId.NES && system.id !== SystemId.PLAYSTATION && system.id !== SystemId.ARCADE && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xs font-bold text-slate-200",
-											children: "Offline Library Ready"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "text-xs text-slate-300 leading-relaxed",
-											children: [
-												"No BIOS file is required for ",
-												system.shortName,
-												". Imported",
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-mono text-amber-200",
-													children: system.extensions.join(", ")
-												}),
-												" ",
-												"titles are verified and stored offline for when the",
-												" ",
-												connectedCore.phase,
-												" core is installed."
-											]
-										})]
-									})
-								]
-							})]
-						})]
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => stepSystem(-1),
+						"aria-label": "Previous system",
+						className: "min-h-[40px] retro-card-glass rounded-lg px-2 py-1.5 inline-flex items-center justify-center gap-1 text-xs font-bold text-slate-100 hover:text-amber-200",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-3.5 h-3.5 shrink-0" }), "Prev"]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => stepSystem(1),
+						"aria-label": "Next system",
+						className: "min-h-[40px] retro-card-glass rounded-lg px-2 py-1.5 inline-flex items-center justify-center gap-1 text-xs font-bold text-slate-100 hover:text-amber-200",
+						children: ["Next", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5 shrink-0" })]
 					})
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "space-y-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-baseline gap-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-							className: "text-lg font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
+				className: "retro-panel rounded-xl p-4 text-center space-y-3",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col items-center gap-2",
+						children: [!systemImgFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "h-[74px] w-[136px] rounded-lg bg-[#070B1E]/75 border-2 border-[#FACC15]/45 flex items-center justify-center p-2",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								src: system.imagePath,
+								alt: system.fullName,
+								onError: () => setFailedImages((prev) => new Set(prev).add(`sys_${system.id}`)),
+								className: "max-h-full max-w-full object-contain"
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-0.5",
 							children: [
-								"Installed ",
-								system.shortName,
-								" Games"
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "text-xs font-mono text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]",
-							children: [
-								systemGames.length,
-								" ",
-								systemGames.length === 1 ? "game" : "games"
-							]
-						})]
-					}), systemGames.length > 4 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-						className: "relative w-full sm:w-64",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-3.5 h-3.5 text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "search",
-							value: searchQuery,
-							onChange: (e) => setSearchQuery(e.target.value),
-							placeholder: `Filter ${system.shortName} games...`,
-							className: "w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs text-white bg-[#090D22] border-2 border-slate-300/35 rounded-lg focus:border-amber-400 focus:outline-none"
-						})]
-					})]
-				}), systemGames.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "retro-panel rounded-xl p-6 text-center space-y-3",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-base font-bold text-white",
-							children: [
-								"No ",
-								system.shortName,
-								" games installed yet"
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "text-xs text-slate-300 max-w-lg mx-auto",
-							children: [
-								"Import your own",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-mono text-amber-200",
-									children: system.extensions.join(", ")
-								}),
-								" ",
-								"files or a zipped folder, or add a free public-domain",
-								" ",
-								system.shortName,
-								" sample below."
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center justify-center gap-2.5 pt-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: onImportForSystem,
-								className: "min-h-[44px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderPlus, { className: "w-3.5 h-3.5" }),
-									"Import ",
-									system.shortName,
-									" ROMs"
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: sampleBusy,
-								onClick: () => void handleAddSample(),
-								className: "min-h-[44px] retro-btn-cobalt px-4 py-2 text-xs font-semibold text-white rounded-lg whitespace-nowrap disabled:opacity-50",
-								children: [
-									"Add ",
-									system.shortName,
-									" Sample"
-								]
-							})]
-						})
-					]
-				}) : visibleGames.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "retro-panel rounded-xl p-5 text-center text-xs text-slate-300",
-					children: [
-						"No ",
-						system.shortName,
-						" games match “",
-						searchQuery,
-						"”."
-					]
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5",
-						children: displayedGames.map((game) => {
-							const coverSrc = game.customCoverDataUrl || system.imagePath;
-							const imgFailed = failedImages.has(game.id);
-							if (expandedGameId === game.id) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-								style: { borderColor: system.accentHex },
-								className: "expand-card sm:col-span-2 relative rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl",
-								children: [
-									!imgFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-										src: coverSrc,
-										alt: game.title,
-										referrerPolicy: "no-referrer",
-										onError: () => setFailedImages((prev) => new Set(prev).add(game.id)),
-										className: "pointer-events-none absolute inset-0 w-full h-full object-cover opacity-40"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/85 to-[#090D22]/55" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative z-10 p-4 flex-1 flex flex-col justify-between gap-3",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "space-y-1.5",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center justify-between gap-2",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-														className: "text-xs font-mono font-bold tabular-nums",
-														style: { color: system.accentHex },
-														children: [
-															system.shortName,
-															" ·",
-															" ",
-															game.extension.replace(".", "").toUpperCase(),
-															" ·",
-															" ",
-															formatBytes(game.sizeBytes)
-														]
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "flex items-center gap-1.5",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-															type: "button",
-															onClick: () => void onToggleFavorite(game),
-															"aria-label": game.favorite ? `Remove ${game.title} from favorites` : `Favorite ${game.title}`,
-															className: "min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-[#090D22]/85 border border-white/25 text-slate-200 hover:text-amber-300 transition-colors",
-															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-4 h-4 ${game.favorite ? "fill-amber-400 text-amber-400" : ""}` })
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-															type: "button",
-															onClick: () => setExpandedGameId(null),
-															className: "min-h-[36px] retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-slate-200 rounded-md whitespace-nowrap",
-															children: "Collapse"
-														})]
-													})]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-													className: "text-lg font-bold text-white leading-snug",
-													children: game.title
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "text-xs text-slate-200 leading-relaxed line-clamp-2",
-													children: game.notes || game.headerInfo.details
-												})
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-2 pt-3 border-t border-white/20",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => onLaunchGame(game),
-												className: `min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap ${coreRunnable ? "retro-btn-gold" : "retro-btn-cobalt text-white"}`,
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), coreRunnable ? "Play Now" : "Core Info"]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => onInspectGame(game.id),
-												className: "min-h-[40px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-100 rounded-lg whitespace-nowrap",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "w-3.5 h-3.5" }), "Full Details"]
-											})]
-										})]
-									})
-								]
-							}, game.id);
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-								className: "expand-card group retro-card-glass rounded-xl overflow-hidden text-left flex flex-col justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setExpandedGameId(game.id),
-									"aria-label": `Expand ${game.title}`,
-									className: "relative h-36 w-full bg-[#070B1E] overflow-hidden block text-left cursor-pointer",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "text-[11px] font-mono font-bold text-amber-300 tabular-nums",
 									children: [
-										!imgFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-											src: coverSrc,
-											alt: game.title,
-											referrerPolicy: "no-referrer",
-											onError: () => setFailedImages((prev) => new Set(prev).add(game.id)),
-											className: "w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A102B] via-transparent to-[#070B1E]/35" }),
-										game.favorite && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "w-4 h-4 fill-amber-400 text-amber-400 absolute top-2.5 right-2.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]" })
+										system.manufacturer,
+										" · ",
+										system.releaseYear,
+										" · System",
+										" ",
+										selectedIndex + 1,
+										"/",
+										activeSystems.length
 									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+									className: "text-xl font-bold tracking-tight text-white leading-snug",
+									children: system.fullName
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "inline-flex items-center justify-center gap-1.5 text-xs font-semibold pt-0.5 text-emerald-300",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [connectedCore.displayName, " · Playable"] })]
+								})
+							]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-2 pt-0.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: onImportForSystem,
+							className: "min-h-[40px] retro-btn-gold inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderPlus, { className: "w-3.5 h-3.5 shrink-0" }), "Import ROMs"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setEmulatorDetailsOpen((v) => !v),
+							"aria-expanded": emulatorDetailsOpen,
+							className: "min-h-[40px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-lg",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: emulatorDetailsOpen ? "Hide Specs" : "Core Specs" }), emulatorDetailsOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5 shrink-0" })]
+						})]
+					}),
+					emulatorDetailsOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pt-3 border-t border-white/15 space-y-2.5 text-center",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-slate-200 leading-relaxed",
+								children: system.summary
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-2 text-[11px]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "retro-panel-deep rounded-lg p-2 space-y-0.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-slate-400",
+										children: "Formats"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "font-mono font-bold text-amber-200 break-words",
+										children: connectedCore.supportedExtensions.join(", ")
+									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "w-full p-3 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => setExpandedGameId(game.id),
-										className: "min-w-0 flex-1 text-left cursor-pointer space-y-0.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-sm font-bold text-white group-hover:text-amber-200 truncate",
-											children: game.title
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[11px] font-mono text-slate-300 truncate tabular-nums",
-											children: [
-												game.extension.replace(".", "").toUpperCase(),
-												" ·",
-												" ",
-												formatBytes(game.sizeBytes)
-											]
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => onLaunchGame(game),
-										className: `min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 ${coreRunnable ? "retro-btn-gold" : "retro-btn-cobalt text-slate-100"}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), coreRunnable ? "Play" : "Core Info"]
+									className: "retro-panel-deep rounded-lg p-2 space-y-0.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-slate-400",
+										children: "Folders"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "font-mono font-bold text-amber-200 break-words",
+										children: ["/", system.folderAliases.slice(0, 3).join(", /")]
 									})]
 								})]
-							}, game.id);
-						})
-					}), visibleGames.length > 8 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex justify-center pt-1",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setShowAllGames((v) => !v),
-							className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-amber-200 rounded-lg whitespace-nowrap tabular-nums",
-							children: showAllGames ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["Show Less", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-								"Expand All ",
-								visibleGames.length,
-								" ",
-								system.shortName,
-								" Games",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })
-							] })
-						})
-					})]
-				})]
-			}),
-			systemHomebrew.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "space-y-3 pt-1",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center justify-between gap-2.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => setHomebrewOpen((v) => !v),
-						"aria-expanded": homebrewOpen,
-						className: "group inline-flex items-center gap-2 text-left min-h-[40px]",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "retro-btn-cobalt w-7 h-7 rounded-md inline-flex items-center justify-center text-amber-300 shrink-0",
-								children: homebrewOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-4 h-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-4 h-4" })
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-								className: "text-base font-bold text-white group-hover:text-amber-200 transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
+							connectedCore.libretroCoreSlug && !coreCachedOffline && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: cachingCoreBusy,
+								onClick: () => void handlePrecacheSystemCore(),
+								className: "min-h-[38px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-lg disabled:opacity-60",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5" }), cachingCoreBusy ? "Caching Core Offline..." : `Cache ${connectedCore.displayName} Offline`]
+							}),
+							system.id === SystemId.NES && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: onLaunchDiagnosticCore,
+								className: "min-h-[38px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-200 rounded-lg",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), "Test Controls (Vector Pulse)"]
+							}),
+							isArcadeBoard && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-[11px] text-slate-300 leading-relaxed",
 								children: [
-									"Pulled ",
+									"Keep ",
 									system.shortName,
-									" Homebrew Pack"
+									" `.zip` romsets zipped so board chips remain intact."
 								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-xs font-mono text-amber-300 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]",
-								children: [systemHomebrew.length, " ready"]
+							system.id === SystemId.PLAYSTATION && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pt-2 border-t border-white/10 space-y-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "inline-flex items-center justify-center gap-1.5 text-xs font-bold",
+										children: hasVerifiedBios ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "w-3.5 h-3.5 text-emerald-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-emerald-300",
+											children: "PlayStation BIOS Verified"
+										})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldAlert, { className: "w-3.5 h-3.5 text-amber-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-amber-300",
+											children: "PlayStation 512 KB BIOS Optional (HLE Ready)"
+										})] })
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										ref: biosInputRef,
+										type: "file",
+										accept: ".bin,.rom",
+										onChange: (e) => void handleBiosPick(e.target.files),
+										className: "hidden"
+									}),
+									systemBios.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "divide-y divide-white/10 rounded-lg bg-[#070B1E] border-2 border-[#FACC15]/50",
+										children: systemBios.map((bios) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "px-3 py-2 flex items-center justify-between gap-2 text-xs",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "min-w-0 text-left",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "font-mono font-semibold text-white truncate",
+													children: bios.fileName
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-[11px] text-slate-300 truncate",
+													children: bios.detectedModel
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => void onDeleteBios(bios.id),
+												"aria-label": `Remove ${bios.fileName}`,
+												className: "p-1.5 text-slate-300 hover:text-rose-300 shrink-0",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
+											})]
+										}, bios.id))
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: biosBusy,
+										onClick: () => biosInputRef.current?.click(),
+										className: "min-h-[38px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white rounded-lg",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5 text-amber-300" }), biosBusy ? "Validating..." : "Import PlayStation BIOS"]
+									})
+								]
 							})
 						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center gap-2 shrink-0",
-						children: [uninstalledHomebrewCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							disabled: Boolean(bulkInstalling),
-							onClick: () => void handleInstallAllHomebrew(),
-							className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60 tabular-nums",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layers, { className: "w-3.5 h-3.5" }), bulkInstalling ? `Installing ${bulkInstalling.done}/${bulkInstalling.total}...` : `Install All ${system.shortName} (${uninstalledHomebrewCount})`]
-						}), homebrewOpen && systemHomebrew.length > 4 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setShowAllHomebrew((v) => !v),
-							className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 tabular-nums",
-							children: showAllHomebrew ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["Show Less", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "w-3.5 h-3.5" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-								"Expand All (",
-								systemHomebrew.length,
-								")",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "w-3.5 h-3.5" })
-							] })
+					})
+				]
+			}),
+			selectedMode === null ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				"aria-label": "Choose Offline or Online",
+				className: "space-y-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "text-center space-y-0.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "text-base font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
+						children: "Choose Mode"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "text-xs text-amber-200 drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]",
+						children: ["Select Offline or Online titles for ", system.shortName]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid grid-cols-2 gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => {
+							setSelectedMode("offline");
+							setSearchQuery("");
+							setExpandedKey(null);
+						},
+						className: "group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "h-[104px] w-full bg-[#070B1E]/75 flex flex-col items-center justify-center gap-2 p-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "w-12 h-12 rounded-xl bg-emerald-500/15 border-2 border-[#FACC15] flex items-center justify-center text-emerald-300 group-hover:scale-105 transition-transform",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-6 h-6" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-sm font-bold text-white",
+								children: "Offline"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex-1 w-full p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-0.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "text-xs font-mono font-bold text-emerald-300 tabular-nums",
+									children: [
+										offlineTitles.length,
+										" ",
+										offlineTitles.length === 1 ? "Title" : "Titles"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-[10px] text-slate-300",
+									children: "Saved on Device"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "min-h-[34px] w-full retro-btn-gold inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold rounded-md",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3 h-3 fill-current" }), "Offline"]
+							})]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => {
+							setSelectedMode("online");
+							setSearchQuery("");
+							setExpandedKey(null);
+						},
+						className: "group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "h-[104px] w-full bg-[#070B1E]/75 flex flex-col items-center justify-center gap-2 p-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "w-12 h-12 rounded-xl bg-sky-500/15 border-2 border-[#FACC15] flex items-center justify-center text-sky-300 group-hover:scale-105 transition-transform",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-6 h-6" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-sm font-bold text-white",
+								children: "Online"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex-1 w-full p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-0.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-xs font-mono font-bold text-sky-300 tabular-nums",
+									children: onlineLoading ? "Loading..." : `${onlineTitles.length} ${onlineTitles.length === 1 ? "Title" : "Titles"}`
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-[10px] text-slate-300",
+									children: "Connect & Play"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "min-h-[34px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold text-sky-200 rounded-md",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300" }), "Online"]
+							})]
 						})]
 					})]
-				}), homebrewOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5",
-					children: displayedHomebrew.map((item) => {
-						const artSrc = item.artworkPath ? getEmuDeckFileUrl(item.artworkPath) : system.imagePath;
-						const isBusy = busyEmuId === item.id;
-						if (expandedHomebrewId === item.id) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-							style: { borderColor: system.accentHex },
-							className: "expand-card sm:col-span-2 relative rounded-xl overflow-hidden border-2 bg-[#090D22] flex flex-col justify-between shadow-2xl min-h-[196px]",
+				})]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "space-y-3",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						role: "tablist",
+						"aria-label": `${system.shortName} Offline or Online titles`,
+						className: "grid grid-cols-2 gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							role: "tab",
+							"aria-selected": selectedMode === "offline",
+							onClick: () => {
+								setSelectedMode("offline");
+								setSearchQuery("");
+								setExpandedKey(null);
+								setOnlineError(null);
+							},
+							className: `min-h-[42px] px-2.5 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 border-2 border-[#FACC15] transition-colors tabular-nums ${selectedMode === "offline" ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B]/80 text-emerald-300 hover:text-amber-200"}`,
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									src: artSrc,
-									alt: item.title,
-									referrerPolicy: "no-referrer",
-									className: "pointer-events-none absolute inset-0 w-full h-full object-contain bg-[#070B1E] p-3 opacity-45"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06091A] via-[#090D22]/84 to-[#090D22]/55" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "relative z-10 p-4 flex-1 flex flex-col justify-between gap-3",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-3.5 h-3.5 shrink-0" }),
+								"Offline (",
+								offlineTitles.length,
+								")"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							role: "tab",
+							"aria-selected": selectedMode === "online",
+							onClick: () => {
+								setSelectedMode("online");
+								setSearchQuery("");
+								setExpandedKey(null);
+								setOnlineError(null);
+							},
+							className: `min-h-[42px] px-2.5 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 border-2 border-[#FACC15] transition-colors tabular-nums ${selectedMode === "online" ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B]/80 text-sky-300 hover:text-amber-200"}`,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3.5 h-3.5 shrink-0" }),
+								"Online (",
+								onlineLoading ? "..." : onlineTitles.length,
+								")"
+							]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "text-center space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+							className: "text-base font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
+							children: [
+								system.shortName,
+								" ",
+								selectedMode === "offline" ? "Offline Titles" : "Online Titles"
+							]
+						}), activeList.length > 6 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "relative block w-full",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-3.5 h-3.5 text-amber-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "search",
+								value: searchQuery,
+								onChange: (e) => setSearchQuery(e.target.value),
+								placeholder: `Search ${system.shortName} ${selectedMode} titles...`,
+								className: "w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs text-center text-white bg-[#090D22]/85 border-2 border-[#FACC15] rounded-lg focus:outline-none"
+							})]
+						})]
+					}),
+					onlineError && selectedMode === "online" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "p-3 rounded-xl bg-amber-950/80 border-2 border-[#FACC15] text-xs text-center text-amber-100",
+						children: onlineError
+					}),
+					selectedMode === "online" && onlineLoading && visibleTitles.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-2 gap-3",
+						children: [
+							1,
+							2,
+							3,
+							4
+						].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-[196px] rounded-xl retro-card-glass animate-pulse" }, n))
+					}) : visibleTitles.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "retro-panel rounded-xl p-5 text-center space-y-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-slate-200 leading-relaxed",
+							children: searchQuery ? `No ${system.shortName} ${selectedMode} titles match "${searchQuery}".` : selectedMode === "offline" ? `No ${system.shortName} titles saved offline yet.` : `All available ${system.shortName} titles are already saved in Offline mode.`
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setSelectedMode(selectedMode === "offline" ? "online" : "offline"),
+							className: "min-h-[38px] retro-btn-gold inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-lg",
+							children: selectedMode === "offline" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3.5 h-3.5" }), "Switch to Online"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-3.5 h-3.5" }),
+								"Switch to Offline (",
+								offlineTitles.length,
+								")"
+							] })
+						})]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-2 gap-3",
+						children: visibleTitles.map((entry) => {
+							const isExpanded = expandedKey === entry.key;
+							const isBusy = busyKey === entry.key;
+							const hasOriginalArt = Boolean(entry.originalArtUrl) && !failedImages.has(entry.key);
+							if (isExpanded) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+								className: "expand-card col-span-2 retro-card-glass rounded-xl overflow-hidden text-center flex flex-col",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "relative h-[168px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden",
+									children: [
+										hasOriginalArt ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: entry.originalArtUrl,
+											alt: entry.title,
+											referrerPolicy: "no-referrer",
+											onError: () => setFailedImages((prev) => new Set(prev).add(entry.key)),
+											className: "max-h-full max-w-full object-contain"
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "px-4 text-center space-y-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[11px] font-mono uppercase tracking-wider text-amber-300",
+												children: [
+													system.shortName,
+													" · ",
+													entry.extensionLabel
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-base font-bold text-white",
+												children: entry.title
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setExpandedKey(null),
+											className: "absolute top-2.5 right-2.5 min-h-[32px] retro-btn-cobalt px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md",
+											children: "Close"
+										}),
+										entry.installedGame && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => void onToggleFavorite(entry.installedGame),
+											"aria-label": entry.installedGame.favorite ? `Remove ${entry.title} from favorites` : `Favorite ${entry.title}`,
+											className: "absolute top-2.5 left-2.5 min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-md bg-[#090D22]/90 border-2 border-[#FACC15] text-amber-300",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `w-3.5 h-3.5 ${entry.installedGame.favorite ? "fill-current" : ""}` })
+										})
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-3.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 space-y-2.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-center justify-between gap-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "text-xs font-mono font-bold tabular-nums",
-													style: { color: system.accentHex },
-													children: [
-														item.folderLabel,
-														" · ",
-														formatBytes(item.sizeBytes)
-													]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => setExpandedHomebrewId(null),
-													className: "min-h-[34px] retro-btn-cobalt px-2.5 py-1 text-xs font-semibold text-slate-200 rounded-md whitespace-nowrap",
-													children: "Collapse"
-												})]
-											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 												className: "text-base font-bold text-white leading-snug",
-												children: item.title
+												children: entry.title
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[11px] font-mono tabular-nums flex items-center justify-center gap-1.5",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-amber-300",
+														children: [system.shortName, entry.sizeBytes !== null ? ` · ${formatBytes(entry.sizeBytes)}` : ""]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														className: "text-slate-500",
+														children: "·"
+													}),
+													entry.isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-emerald-300 font-bold",
+														children: "Offline"
+													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-sky-300 font-bold",
+														children: "Online"
+													})
+												]
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "text-xs text-slate-300 font-mono truncate",
-												children: item.fileName
+												className: "text-xs text-slate-300 leading-relaxed line-clamp-2",
+												children: entry.notes
 											})
 										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/20",
-										children: coreRunnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												disabled: isBusy,
-												onClick: () => void handlePlayHomebrew(item),
-												className: "min-h-[40px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-md whitespace-nowrap disabled:opacity-50",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "Starting..." : "Play Now"]
-											}), item.alreadyInstalled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-300",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Saved Offline"]
-											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												disabled: isBusy,
-												onClick: () => void handleInstallHomebrew(item),
-												className: "min-h-[40px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap disabled:opacity-50",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), "Save Offline"]
-											})]
-										}) : item.alreadyInstalled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex flex-wrap items-center gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), "Installed Offline"]
-											}), item.installedGame && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => onLaunchGame(item.installedGame),
-												className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "w-3.5 h-3.5" }), "Core Info"]
-											})]
-										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: `grid gap-2 pt-1 ${entry.installedGame ? "grid-cols-2" : "grid-cols-1"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											disabled: isBusy,
-											onClick: () => void handleInstallHomebrew(item),
-											className: "min-h-[40px] retro-btn-gold inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-md whitespace-nowrap disabled:opacity-50",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "Saving Offline..." : `Save to ${system.shortName}`]
-										})
+											onClick: () => void handlePlayTitle(entry),
+											className: `min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg disabled:opacity-60 ${entry.isOffline ? "retro-btn-gold" : "retro-btn-cobalt text-sky-200"}`,
+											children: [entry.isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3.5 h-3.5 text-sky-300" }), isBusy ? "Connecting..." : entry.isOffline ? "Play" : "Play Online"]
+										}), entry.installedGame && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onInspectGame(entry.installedGame.id),
+											className: "min-h-[42px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-white rounded-lg",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, { className: "w-3.5 h-3.5 text-amber-300" }), "Details"]
+										})]
 									})]
-								})
-							]
-						}, item.id);
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-							className: "expand-card group retro-card-glass rounded-xl overflow-hidden text-left flex flex-col justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setExpandedHomebrewId(item.id),
-								"aria-label": `Expand ${item.title}`,
-								className: "relative h-32 w-full bg-[#070B1E] overflow-hidden flex items-center justify-center p-2 cursor-pointer",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									src: artSrc,
-									alt: item.title,
-									loading: "lazy",
-									referrerPolicy: "no-referrer",
-									className: "max-h-full max-w-full object-contain group-hover:scale-[1.03] transition-transform duration-200"
-								})
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "w-full p-3 bg-[#0A102B] border-t border-white/20 flex items-center justify-between gap-2",
+								})]
+							}, entry.key);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+								className: "expand-card group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
-									onClick: () => setExpandedHomebrewId(item.id),
-									className: "min-w-0 flex-1 text-left cursor-pointer",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xs font-bold text-white group-hover:text-amber-200 truncate",
-										children: item.title
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] font-mono text-slate-300 tabular-nums truncate",
-										children: [
-											item.folderLabel,
-											" · ",
-											formatBytes(item.sizeBytes),
-											item.alreadyInstalled ? " · Offline" : ""
-										]
+									onClick: () => setExpandedKey(entry.key),
+									"aria-label": `Inspect ${entry.title}`,
+									className: "relative h-[112px] w-full bg-[#070B1E]/75 flex items-center justify-center p-2 overflow-hidden cursor-pointer",
+									children: [hasOriginalArt ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: entry.originalArtUrl,
+										alt: entry.title,
+										loading: "lazy",
+										referrerPolicy: "no-referrer",
+										onError: () => setFailedImages((prev) => new Set(prev).add(entry.key)),
+										className: "max-h-full max-w-full object-contain group-hover:scale-[1.04] transition-transform duration-200"
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "px-2 text-center space-y-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300",
+											children: [
+												system.shortName,
+												" · ",
+												entry.extensionLabel
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs font-bold text-white line-clamp-2 leading-snug",
+											children: entry.title
+										})]
+									}), entry.installedGame?.favorite && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "w-3.5 h-3.5 fill-amber-400 text-amber-400 absolute top-2 right-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setExpandedKey(entry.key),
+										className: "w-full text-center space-y-0.5 cursor-pointer",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs font-bold text-white group-hover:text-amber-200 leading-snug line-clamp-2 min-h-[32px] flex items-center justify-center",
+											children: entry.title
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-[10px] font-mono font-bold tabular-nums flex items-center justify-center gap-1",
+											children: entry.isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3 h-3 text-emerald-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-emerald-300",
+												children: "Offline"
+											})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-sky-300",
+												children: "Online"
+											})] })
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: isBusy,
+										onClick: () => void handlePlayTitle(entry),
+										className: `min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${entry.isOffline ? "retro-btn-gold" : "retro-btn-cobalt text-sky-200"}`,
+										children: [entry.isOffline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3 h-3 fill-current shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isBusy ? "Connecting..." : entry.isOffline ? "Play" : "Play Online" })]
 									})]
-								}), coreRunnable ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: isBusy,
-									onClick: () => void handlePlayHomebrew(item),
-									className: "min-h-[38px] retro-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-50",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3.5 h-3.5 fill-current" }), isBusy ? "..." : "Play"]
-								}) : item.alreadyInstalled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 shrink-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5" }), "Offline"]
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: isBusy,
-									onClick: () => void handleInstallHomebrew(item),
-									className: "min-h-[38px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0 disabled:opacity-50",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), isBusy ? "..." : "Save"]
 								})]
-							})]
-						}, item.id);
+							}, entry.key);
+						})
 					})
-				})]
+				]
 			})
 		]
 	});
@@ -32668,9 +36565,6 @@ function App() {
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [storageError, setStorageError] = (0, import_react.useState)(null);
 	const [activeSystemId, setActiveSystemId] = (0, import_react.useState)(SystemId.NES);
-	const [selectedSystemFilter, setSelectedSystemFilter] = (0, import_react.useState)("ALL");
-	const [favoritesOnly, setFavoritesOnly] = (0, import_react.useState)(false);
-	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
 	const [controllerState, setControllerState] = (0, import_react.useState)(() => loadControllerProfiles());
 	const activeProfile = (0, import_react.useMemo)(() => controllerState.profiles.find((p) => p.id === controllerState.activeProfileId) ?? controllerState.profiles[0], [controllerState]);
 	const bindings = activeProfile?.bindings ?? DEFAULT_CONTROL_BINDINGS;
@@ -32685,7 +36579,10 @@ function App() {
 	const [droppedInstallerItems, setDroppedInstallerItems] = (0, import_react.useState)(null);
 	const [isDraggingOver, setIsDraggingOver] = (0, import_react.useState)(false);
 	const [toast, setToast] = (0, import_react.useState)(null);
+	const [vaultLockProgress, setVaultLockProgress] = (0, import_react.useState)(null);
 	const fileInputRef = (0, import_react.useRef)(null);
+	const autoHydrateAttemptedRef = (0, import_react.useRef)(false);
+	const artworkSyncAttemptedRef = (0, import_react.useRef)(false);
 	const notify = (0, import_react.useCallback)((message, tone = "info") => {
 		const id = Date.now();
 		setToast({
@@ -32711,7 +36608,10 @@ function App() {
 	}, []);
 	(0, import_react.useEffect)(() => {
 		initAndroidChrome();
-		refreshLibrary();
+		(async () => {
+			await gameRepository.deduplicateGames().catch(() => 0);
+			await refreshLibrary();
+		})();
 	}, [refreshLibrary]);
 	const handleChangeBindings = (0, import_react.useCallback)((next) => {
 		setControllerState((prev) => {
@@ -32788,46 +36688,134 @@ function App() {
 		}
 	}, [notify, refreshLibrary]);
 	const handleImportRemoteFile = (0, import_react.useCallback)(async (file, options) => {
-		const imported = await handleImportFiles([file], options);
-		if (imported.length > 0) return imported[0];
-		const latest = await gameRepository.listGames();
-		const targetTitle = options?.customTitle?.trim().toLowerCase();
-		const targetName = file.name.trim().toLowerCase();
-		return latest.find((g) => (options?.systemOverride ? g.systemId === options.systemOverride : true) && (g.fileName.trim().toLowerCase() === targetName || targetTitle && g.title.trim().toLowerCase() === targetTitle)) ?? null;
-	}, [handleImportFiles]);
-	const handleCreateHomebrewSample = (0, import_react.useCallback)(async (systemId) => {
 		try {
-			const created = await gameRepository.createSampleHomebrewRom(systemId);
+			const report = await gameRepository.importFiles([file], options);
 			await refreshLibrary();
-			setActiveSystemId(systemId);
-			if (activeTab !== "systems") {
-				setSelectedSystemFilter(systemId);
-				setActiveTab("library");
-			}
-			notify(`Placed "${created.title}" (${SYSTEM_BY_ID[systemId].shortName}) on the shelf.`, "success");
+			if (report.imported.length > 0) return report.imported[0];
+			const latest = await gameRepository.listGames();
+			const targetTitleKey = normalizeGameTitleKey(options?.customTitle?.trim() || file.name);
+			const targetName = file.name.trim().toLowerCase();
+			return latest.find((g) => (options?.systemOverride ? g.systemId === options.systemOverride : true) && (g.fileName.trim().toLowerCase() === targetName || targetTitleKey !== "" && normalizeGameTitleKey(g.title || g.fileName) === targetTitleKey)) ?? null;
 		} catch {
-			notify("Could not write sample homebrew file to local storage.", "warning");
-		}
-	}, [
-		activeTab,
-		notify,
-		refreshLibrary
-	]);
-	const handleStockSampleShelf = (0, import_react.useCallback)(async () => {
-		try {
-			await gameRepository.stockSampleHomebrewShelf();
-			await refreshLibrary();
-			setSelectedSystemFilter("ALL");
-			setActiveTab("library");
-			notify("Stocked 6 public-domain homebrew boxes across NES, SNES, Genesis, Game Boy, PlayStation, and Arcade.", "success");
-		} catch {
-			notify("Could not stock sample shelf in local storage.", "warning");
+			notify("Unable to connect and prepare game for playback.", "warning");
+			return null;
 		}
 	}, [notify, refreshLibrary]);
 	const handleUpdateGame = (0, import_react.useCallback)(async (id, patch) => {
 		await gameRepository.updateGame(id, patch);
 		await refreshLibrary();
 	}, [refreshLibrary]);
+	const handleLockAllOfflineVault = (0, import_react.useCallback)(async () => {
+		if (vaultLockProgress) return;
+		try {
+			const items = (await fetchEmuDeckCatalog(false)).items;
+			const existing = await gameRepository.listGames();
+			const existingBySha = new Map(existing.map((g) => [g.sha256, g]));
+			const existingByKey = new Map(existing.map((g) => [`${g.systemId}::${g.fileName.trim().toLowerCase()}`, g]));
+			const totalSteps = items.length + UNIQUE_WASM_CORE_SLUGS.length;
+			let completed = 0;
+			let newlyInstalled = 0;
+			let lockedCount = 0;
+			for (let i = 0; i < items.length; i++) {
+				const item = items[i];
+				setVaultLockProgress({
+					done: completed,
+					total: totalSteps,
+					label: item.title
+				});
+				const match = (item.sha256 ? existingBySha.get(item.sha256) : void 0) ?? existingByKey.get(`${item.systemId}::${item.fileName.trim().toLowerCase()}`);
+				if (match) {
+					const needsCover = !match.customCoverDataUrl && Boolean(item.artworkPath || item.screenshotPath);
+					if (!match.lockedOffline || !match.licenseLabel || !match.sourceAttribution || needsCover) {
+						const coverDataUrl = needsCover ? await fetchEmuDeckArtworkDataUrl(item.artworkPath || item.screenshotPath) : null;
+						await gameRepository.updateGame(match.id, {
+							lockedOffline: true,
+							licenseLabel: item.license || match.licenseLabel,
+							sourceAttribution: item.sourceAttribution || match.sourceAttribution,
+							folderOrigin: item.folder || match.folderOrigin,
+							...coverDataUrl ? { customCoverDataUrl: coverDataUrl } : {}
+						});
+					}
+					lockedCount += 1;
+				} else try {
+					const { file, options } = await downloadEmuDeckItemForImport(item);
+					if ((await gameRepository.importFiles([file], options)).imported.length > 0) {
+						newlyInstalled += 1;
+						lockedCount += 1;
+					}
+				} catch {}
+				completed += 1;
+				if (completed % 18 === 0) await refreshLibrary();
+			}
+			try {
+				await precacheAllCoresOffline((coreDone, _coreTotal, slug) => {
+					setVaultLockProgress({
+						done: items.length + coreDone,
+						total: totalSteps,
+						label: `Core: ${slug}`
+					});
+				});
+			} catch {}
+			if (typeof window !== "undefined") window.localStorage.setItem("classic_arcade_vault_autolocked_v1", "1");
+			await refreshLibrary();
+			notify(newlyInstalled > 0 ? `Installed & locked ${newlyInstalled} offline ROMs (${lockedCount} total locked) and pre-cached all ${UNIQUE_WASM_CORE_SLUGS.length} WASM cores.` : `All ${lockedCount} offline vault ROMs and ${UNIQUE_WASM_CORE_SLUGS.length} WASM cores are locked for offline play.`, "success");
+		} catch {
+			notify("Could not complete offline vault lock while disconnected from the local server.", "warning");
+		} finally {
+			setVaultLockProgress(null);
+		}
+	}, [
+		notify,
+		refreshLibrary,
+		vaultLockProgress
+	]);
+	(0, import_react.useEffect)(() => {
+		if (loading || autoHydrateAttemptedRef.current || vaultLockProgress) return;
+		autoHydrateAttemptedRef.current = true;
+		if (!(typeof window !== "undefined" && window.localStorage.getItem("classic_arcade_vault_autolocked_v1") === "1") && games.length === 0) handleLockAllOfflineVault();
+	}, [
+		loading,
+		games.length,
+		vaultLockProgress,
+		handleLockAllOfflineVault
+	]);
+	(0, import_react.useEffect)(() => {
+		if (loading || artworkSyncAttemptedRef.current || games.length === 0) return;
+		const missingCoverGames = games.filter((g) => !g.customCoverDataUrl);
+		if (missingCoverGames.length === 0) {
+			artworkSyncAttemptedRef.current = true;
+			return;
+		}
+		artworkSyncAttemptedRef.current = true;
+		let cancelled = false;
+		(async () => {
+			try {
+				const catalog = await fetchEmuDeckCatalog(false);
+				const bySha = new Map(catalog.items.filter((i) => i.sha256).map((i) => [i.sha256, i]));
+				const byKey = new Map(catalog.items.map((i) => [`${i.systemId}::${i.fileName.trim().toLowerCase()}`, i]));
+				let updatedAny = false;
+				for (const game of missingCoverGames) {
+					if (cancelled) return;
+					const item = bySha.get(game.sha256) ?? byKey.get(`${game.systemId}::${game.fileName.trim().toLowerCase()}`);
+					const artPath = item?.artworkPath || item?.screenshotPath;
+					if (!artPath) continue;
+					const dataUrl = await fetchEmuDeckArtworkDataUrl(artPath);
+					if (dataUrl && !cancelled) {
+						await gameRepository.updateGame(game.id, { customCoverDataUrl: dataUrl });
+						updatedAny = true;
+					}
+				}
+				if (updatedAny && !cancelled) await refreshLibrary();
+			} catch {}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		loading,
+		games,
+		refreshLibrary
+	]);
 	const handleDeleteGame = (0, import_react.useCallback)(async (id) => {
 		await gameRepository.deleteGame(id);
 		await refreshLibrary();
@@ -32945,12 +36933,12 @@ function App() {
 	]);
 	const handleClearAllStorage = (0, import_react.useCallback)(async () => {
 		await gameRepository.clearAllStorage();
+		if (typeof window !== "undefined") window.localStorage.setItem("classic_arcade_vault_autolocked_v1", "1");
 		setInspectedGameId(null);
 		await refreshLibrary();
 		notify("Cleared all private offline ROMs, BIOS files, and save states.", "info");
 	}, [notify, refreshLibrary]);
 	const inspectedGame = (0, import_react.useMemo)(() => games.find((g) => g.id === inspectedGameId) ?? null, [games, inspectedGameId]);
-	const totalStorageBytes = (0, import_react.useMemo)(() => games.reduce((acc, g) => acc + g.sizeBytes, 0) + biosList.reduce((acc, b) => acc + b.sizeBytes, 0), [games, biosList]);
 	const triggerFilePicker = () => {
 		setInstallerOpen(true);
 	};
@@ -32999,117 +36987,64 @@ function App() {
 				onChange: (e) => void handleImportFiles(e.target.files),
 				className: "hidden"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-				className: "sticky top-0 z-30 bg-[#0A0F28]/74 backdrop-blur-md border-b border-amber-400/35 shadow-[0_4px_20px_rgba(4,6,18,0.55)]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "max-w-[1680px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-8",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+				className: "sticky top-0 z-30 bg-[#0A0F28]/92 backdrop-blur-md border-b-2 border-[#FACC15] shadow-[0_4px_20px_rgba(4,6,18,0.65)]",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "max-w-[460px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2",
 					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex items-center justify-start",
+							children: activeTab !== "library" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setActiveTab("library"),
+								className: "min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-3.5 h-3.5" }), "Home"]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true })
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => setActiveTab("library"),
-							className: "text-lg sm:text-xl font-bold tracking-wider text-amber-300 whitespace-nowrap shrink-0 hover:text-amber-200 transition-colors drop-shadow-[0_2px_0_rgba(9,13,34,0.95)]",
+							className: "text-center text-sm sm:text-base font-bold tracking-wider text-amber-300 whitespace-nowrap hover:text-amber-200 transition-colors drop-shadow-[0_2px_0_rgba(9,13,34,0.95)]",
 							style: { fontFamily: "var(--font-display)" },
 							children: "Classic Arcade"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-							"aria-label": "Primary navigation",
-							className: "hidden md:flex items-center gap-6 text-sm font-semibold",
-							children: [
-								["library", "Library"],
-								["systems", "Systems"],
-								["downloads", "Downloads"],
-								["controllers", "Controllers"],
-								["cores", "Cores & BIOS"]
-							].map(([key, label]) => {
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => {
-										if (key === "downloads") setDownloadsSubTab("emudeck");
-										setActiveTab(key);
-									},
-									className: `py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${activeTab === key ? "text-amber-300 border-amber-400" : "text-slate-100/85 border-transparent hover:text-amber-200"}`,
-									children: label
-								}, key);
-							})
-						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex items-center shrink-0",
+							className: "flex items-center justify-end",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: triggerFilePicker,
-								className: "retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderPlus, { className: "w-3.5 h-3.5" }), "Import ROMs"]
+								className: "min-h-[36px] retro-btn-gold inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-md whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderPlus, { className: "w-3.5 h-3.5" }), "Import"]
 							})
 						})
 					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-					"aria-label": "Mobile navigation",
-					className: "md:hidden border-t border-white/[0.12] px-2 py-1.5 grid grid-cols-5 gap-1",
-					children: [
-						["library", "Library"],
-						["systems", "Systems"],
-						["downloads", "Downloads"],
-						["controllers", "Controls"],
-						["cores", "Cores"]
-					].map(([key, label]) => {
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => {
-								if (key === "downloads") setDownloadsSubTab("emudeck");
-								setActiveTab(key);
-							},
-							className: `min-h-[38px] px-1.5 py-1 text-[11px] font-semibold rounded text-center truncate transition-colors ${activeTab === key ? "text-[#090D22] bg-amber-400 font-bold" : "text-slate-200 hover:text-amber-200"}`,
-							children: label
-						}, key);
-					})
-				})]
+				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-				className: "relative z-10 flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-8 py-4 sm:py-5",
+				className: "relative z-10 flex-1 max-w-[460px] w-full mx-auto px-3 pt-3.5 pb-24",
 				children: [
 					storageError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "mb-4 p-3 rounded-lg bg-rose-950/75 backdrop-blur-md border border-rose-500/40 text-xs text-rose-100",
+						className: "mb-3 p-3 rounded-xl bg-rose-950/85 backdrop-blur-md border-2 border-[#FACC15] text-xs text-center text-rose-100",
 						children: storageError
 					}),
 					activeTab === "library" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PocketCabinetShelf, {
 						games,
 						loading,
-						bindings,
-						selectedSystemFilter,
-						onChangeSystemFilter: setSelectedSystemFilter,
-						favoritesOnly,
-						onToggleFavoritesOnly: () => setFavoritesOnly((prev) => !prev),
-						searchQuery,
-						onChangeSearchQuery: setSearchQuery,
-						totalStorageBytes,
-						githubRepoLabel: `${githubConfig.owner}/${githubConfig.repo}`,
-						onOpenGithubTab: () => {
-							setDownloadsSubTab("github");
-							setActiveTab("downloads");
-						},
-						onOpenEmuDeckTab: () => {
-							setDownloadsSubTab("emudeck");
-							setActiveTab("downloads");
-						},
-						onImportFilesClick: triggerFilePicker,
-						onImportRemoteFile: handleImportRemoteFile,
-						onStockSampleShelf: handleStockSampleShelf,
-						onLaunchDiagnosticStandalone: () => setActiveLaunch({
-							open: true,
-							game: null
-						}),
-						onLaunchGame: handleLaunchGame,
-						onInspectGame: (id) => setInspectedGameId(id),
-						onToggleFavorite: (game) => handleUpdateGame(game.id, { favorite: !game.favorite }),
 						onOpenSystemPage: (systemId) => {
 							setActiveSystemId(systemId);
 							setActiveTab("systems");
+							window.scrollTo({
+								top: 0,
+								behavior: "smooth"
+							});
 						},
-						modalActive: Boolean(inspectedGame) || activeLaunch.open || installerOpen
+						onLockAllOfflineVault: handleLockAllOfflineVault,
+						vaultLockProgress
 					}),
 					activeTab === "systems" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SystemCatalogView, {
 						selectedSystemId: activeSystemId,
 						onSelectSystem: setActiveSystemId,
+						onBackToSystems: () => setActiveTab("library"),
 						games,
 						biosList,
 						onLaunchGame: handleLaunchGame,
@@ -33119,7 +37054,6 @@ function App() {
 						onImportBios: handleImportBios,
 						onDeleteBios: handleDeleteBios,
 						onImportRemoteFile: handleImportRemoteFile,
-						onCreateHomebrewSample: handleCreateHomebrewSample,
 						onLaunchDiagnosticCore: () => setActiveLaunch({
 							open: true,
 							game: null
@@ -33149,6 +37083,10 @@ function App() {
 						onOpenSystemPage: (systemId) => {
 							setActiveSystemId(systemId);
 							setActiveTab("systems");
+							window.scrollTo({
+								top: 0,
+								behavior: "smooth"
+							});
 						},
 						onExportManifest: handleExportManifest,
 						onRestoreBackup: handleRestoreBackup,
@@ -33162,24 +37100,64 @@ function App() {
 						onImportRemoteFile: handleImportRemoteFile,
 						onLaunchGame: handleLaunchGame,
 						onExportManifest: handleExportManifest,
+						onLockAllOfflineVault: handleLockAllOfflineVault,
+						vaultLockProgress,
 						onOpenSettings: () => setActiveTab("cores")
 					})
 				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", {
-				className: "relative z-10 border-t border-amber-400/20 bg-[#090D22]/62 backdrop-blur-md mt-4",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "max-w-[1680px] mx-auto px-4 sm:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-300",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "font-medium text-amber-200/90",
-							children: "Classic Arcade · Offline Retro Shelf"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "text-slate-300/85",
-						children: "No copyrighted ROMs, BIOS dumps, or third-party cores bundled."
-					})]
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+				"aria-label": "Primary navigation",
+				className: "fixed bottom-0 inset-x-0 z-30 bg-[#0A0F28]/96 backdrop-blur-md border-t-2 border-[#FACC15] shadow-[0_-6px_24px_rgba(4,6,18,0.8)]",
+				style: { paddingBottom: "env(safe-area-inset-bottom, 0px)" },
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "max-w-[460px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1",
+					children: [
+						[
+							"library",
+							"Systems",
+							LayoutGrid
+						],
+						[
+							"systems",
+							"Titles",
+							Library
+						],
+						[
+							"downloads",
+							"Vault",
+							Download
+						],
+						[
+							"controllers",
+							"Controls",
+							Gamepad2
+						],
+						[
+							"cores",
+							"Cores",
+							Cpu
+						]
+					].map(([key, label, Icon]) => {
+						const active = activeTab === key;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => {
+								if (key === "downloads") setDownloadsSubTab("emudeck");
+								setActiveTab(key);
+								window.scrollTo({
+									top: 0,
+									behavior: "smooth"
+								});
+							},
+							"aria-current": active ? "page" : void 0,
+							className: `min-h-[46px] px-1 py-1 rounded-lg flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors ${active ? "bg-[#FACC15] text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "leading-none truncate",
+								children: label
+							})]
+						}, key);
+					})
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(OfflineIndicator, {}),
@@ -33203,7 +37181,7 @@ function App() {
 			toast && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				role: "status",
 				"aria-live": "polite",
-				className: `fixed bottom-4 right-4 z-50 max-w-md px-4 py-2.5 rounded-lg border backdrop-blur-md text-xs font-medium shadow-xl ${toast.tone === "success" ? "bg-[#0C261D]/88 border-emerald-400/50 text-emerald-100" : toast.tone === "warning" ? "bg-[#2B1D0B]/88 border-amber-400/55 text-amber-100" : "bg-[#10193B]/88 border-sky-400/50 text-slate-100"}`,
+				className: `fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-[436px] px-4 py-2.5 rounded-xl border-2 border-[#FACC15] backdrop-blur-md text-xs font-medium text-center shadow-xl ${toast.tone === "success" ? "bg-[#0C261D]/95 text-emerald-100" : toast.tone === "warning" ? "bg-[#2B1D0B]/95 text-amber-100" : "bg-[#10193B]/95 text-slate-100"}`,
 				children: toast.message
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GameDetailDrawer, {

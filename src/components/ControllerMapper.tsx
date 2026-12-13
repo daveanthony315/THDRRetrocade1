@@ -97,30 +97,30 @@ export function ControllerMapper({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Condensed Header Row */}
-      <div className="retro-panel rounded-xl px-4 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Controller Input, Profiles &amp; Key Mapping
+    <div className="space-y-3.5">
+      {/* Condensed Symmetrical Header */}
+      <div className="retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5">
+        <div className="space-y-1">
+          <h1 className="text-lg font-bold tracking-tight text-white">
+            Controller &amp; Key Mapping
           </h1>
-          <p className="mt-0.5 text-xs text-slate-200 max-w-2xl">
-            Press buttons on a connected Bluetooth/USB gamepad or keyboard to test live routing across Web and Android KeyEvent codes.
+          <p className="text-xs text-slate-200 leading-relaxed">
+            Press any gamepad button or key to test live input routing.
           </p>
         </div>
         <button
           type="button"
           onClick={handleReset}
-          className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
+          className="min-h-[38px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-amber-200 rounded-lg transition-colors whitespace-nowrap"
         >
           <RotateCcw className="w-3.5 h-3.5 text-amber-300" />
           Reset Active Profile
         </button>
       </div>
 
-      {/* Multiple Controller Profiles Switcher */}
-      <div className="retro-panel rounded-xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+      {/* Symmetrical Controller Profiles Switcher */}
+      <div className="retro-panel rounded-xl px-3.5 py-3 space-y-2.5 text-center">
+        <div className="grid grid-cols-2 gap-2">
           {profiles.map((profile) => {
             const active = profile.id === activeProfileId;
             return (
@@ -128,10 +128,10 @@ export function ControllerMapper({
                 key={profile.id}
                 type="button"
                 onClick={() => onSelectProfile(profile.id)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[38px] px-2.5 py-1.5 text-xs font-bold rounded-lg transition-colors truncate border-2 border-[#FACC15] ${
                   active
-                    ? 'bg-amber-400 text-[#090D22]'
-                    : 'retro-panel-deep text-slate-200 hover:text-amber-200'
+                    ? 'bg-[#FACC15] text-[#090D22]'
+                    : 'bg-[#0A102B] text-slate-100 hover:text-amber-200'
                 }`}
               >
                 {profile.name}
@@ -140,22 +140,22 @@ export function ControllerMapper({
           })}
         </div>
 
-        <form onSubmit={handleAddProfile} className="flex items-center gap-2">
+        <form onSubmit={handleAddProfile} className="grid grid-cols-[1fr_auto] gap-2">
           <input
             type="text"
             value={newProfileName}
             onChange={(e) => setNewProfileName(e.target.value)}
-            placeholder="New profile (e.g. Backbone One)..."
+            placeholder="New profile name..."
             aria-label="New controller profile name"
-            className="w-52 px-3 py-1.5 text-xs text-white placeholder:text-slate-400 retro-panel-deep rounded-md focus:border-amber-400"
+            className="w-full min-h-[38px] px-3 py-1.5 text-xs text-center text-white placeholder:text-slate-400 retro-panel-deep rounded-lg focus:outline-none"
           />
           <button
             type="submit"
             disabled={!newProfileName.trim()}
-            className="retro-btn-gold inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-md disabled:opacity-50 whitespace-nowrap shrink-0"
+            className="min-h-[38px] retro-btn-gold inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
-            Save Profile
+            Save
           </button>
         </form>
       </div>

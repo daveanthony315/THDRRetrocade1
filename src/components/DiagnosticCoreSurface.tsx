@@ -29,6 +29,10 @@ import {
   getCoreForSystem,
 } from '../emulation/emulatorCore';
 import {
+  launchLibretroWasmSession,
+  LibretroSessionHandle,
+} from '../emulation/libretroWasmRunner';
+import {
   extractNesRom,
   NES_HEIGHT,
   NES_WIDTH,
@@ -176,28 +180,45 @@ export function DiagnosticCoreSurface({
   onOpenCoresAndBios,
   onClose,
 }: DiagnosticCoreSurfaceProps) {
-  // Determine execution mode: Real Phase 1 NES Core vs Vector Pulse Diagnostic vs Honest Preflight
+  // Determine execution mode: JSNES (NES) vs Libretro WASM (16 consoles/arcade) vs Vector Pulse Diagnostic vs Honest Preflight
+  const activeCore = game ? getCoreForSystem(game.systemId) : null;
   const isRealNesGame = Boolean(
-    game && game.systemId === SystemId.NES && !game.isDiagnosticHomebrew,
+    game &&
+      activeCore?.engineType === 'jsnes' &&
+      !game.isDiagnosticHomebrew,
+  );
+  const isRealLibretroGame = Boolean(
+    game &&
+      activeCore?.engineType === 'libretro_wasm' &&
+      activeCore?.libretroCoreSlug &&
+      !game.isDiagnosticHomebrew,
   );
   const isPlayableDiagnostic = !game || Boolean(game.isDiagnosticHomebrew);
   const [surfaceMode, setSurfaceMode] = useState<
-    'nes_core' | 'diagnostic' | 'preflight'
+    'nes_core' | 'libretro_wasm' | 'diagnostic' | 'preflight'
   >(
     isRealNesGame
       ? 'nes_core'
-      : isPlayableDiagnostic
-        ? 'diagnostic'
-        : 'preflight',
+      : isRealLibretroGame
+        ? 'libretro_wasm'
+        : isPlayableDiagnostic
+          ? 'diagnostic'
+          : 'preflight',
   );
 
   const sessionGameId = game ? game.id : 'builtin_diagnostic_vector_pulse';
   const [saveSlots, setSaveSlots] = useState<SaveStateSlot[]>([]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [nesPaused, setNesPaused] = useState(false);
-  const [nesLoading, setNesLoading] = useState(isRealNesGame);
+  const [nesLoading, setNesLoading] = useState(
+    isRealNesGame || isRealLibretroGame,
+  );
   const [nesError, setNesError] = useState<string | null>(null);
-  const [nesMetaLabel, setNesMetaLabel] = useState<string>('JSNES Phase 1 Core');
+  const [nesMetaLabel, setNesMetaLabel] = useState<string>(
+    activeCore
+      ? `${activeCore.displayName} · Offline Core`
+      : 'Vector Pulse Diagnostic Core',
+  );
   const [showTouchPad, setShowTouchPad] = useState<boolean>(() => {
     const cfg = loadBackendSettings();
     if (cfg.showTouchControls === 'always') return true;
@@ -218,7 +239,9 @@ export function DiagnosticCoreSurface({
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const nesCanvasRef = useRef<HTMLCanvasElement>(null);
+  const wasmCanvasRef = useRef<HTMLCanvasElement>(null);
   const nesSessionRef = useRef<NesCoreSession | null>(null);
+  const wasmSessionRef = useRef<LibretroSessionHandle | null>(null);
   const nesPausedRef = useRef(false);
   nesPausedRef.current = nesPaused;
 
@@ -231,8 +254,14 @@ export function DiagnosticCoreSurface({
   const initialPlaySecondsRef = useRef(game?.playTimeSeconds ?? 0);
 
   const isRunningCore =
-    surfaceMode === 'nes_core' || surfaceMode === 'diagnostic';
-  const { pressedControls } = useLiveControllerInput(bindings, isRunningCore);
+    surfaceMode === 'nes_core' ||
+    surfaceMode === 'libretro_wasm' ||
+    surfaceMode === 'diagnostic';
+  // RetroArch/Emscripten captures keyboard & gamepad natively; only run JS listener for NES & Diagnostic
+  const { pressedControls } = useLiveControllerInput(
+    bindings,
+    surfaceMode === 'nes_core' || surfaceMode === 'diagnostic',
+  );
   const pressedRef = useRef<Set<ArcadeControl>>(pressedControls);
   pressedRef.current = pressedControls;
 
@@ -246,14 +275,25 @@ export function DiagnosticCoreSurface({
     }, 2400);
   }, []);
 
-  const setTouchControl = useCallback((ctrl: ArcadeControl, down: boolean) => {
-    if (down) {
-      touchControlsRef.current.add(ctrl);
-      nesSessionRef.current?.unlockAudio();
-    } else {
-      touchControlsRef.current.delete(ctrl);
-    }
-  }, []);
+  const setTouchControl = useCallback(
+    (ctrl: ArcadeControl, down: boolean) => {
+      if (surfaceMode === 'libretro_wasm') {
+        if (down) {
+          wasmSessionRef.current?.pressDown(ctrl);
+        } else {
+          wasmSessionRef.current?.pressUp(ctrl);
+        }
+        return;
+      }
+      if (down) {
+        touchControlsRef.current.add(ctrl);
+        nesSessionRef.current?.unlockAudio();
+      } else {
+        touchControlsRef.current.delete(ctrl);
+      }
+    },
+    [surfaceMode],
+  );
 
   // Load persisted visual save states
   useEffect(() => {
@@ -280,7 +320,9 @@ export function DiagnosticCoreSurface({
       const active =
         surfaceMode === 'nes_core'
           ? !nesPausedRef.current && Boolean(nesSessionRef.current)
-          : machineRef.current.phase === 'PLAYING';
+          : surfaceMode === 'libretro_wasm'
+            ? !nesPausedRef.current && Boolean(wasmSessionRef.current)
+            : machineRef.current.phase === 'PLAYING';
       if (active) {
         sessionPlaySecondsRef.current += 1;
       }
@@ -388,6 +430,106 @@ export function DiagnosticCoreSurface({
     };
   }, [surfaceMode, game]);
 
+  // === REAL LIBRETRO WEBASSEMBLY MULTI-CORE LAUNCHER (SNES, GB, GBC, GBA, Genesis, Game Gear, MAME, FBNeo, CPS1/2/3, Lynx, NGPC, PC Engine, PSX) ===
+  useEffect(() => {
+    if (surfaceMode !== 'libretro_wasm' || !game) return;
+    const coreDef = getCoreForSystem(game.systemId);
+    const coreSlug = coreDef.libretroCoreSlug;
+    if (!coreSlug) return;
+
+    let cancelled = false;
+    let activeSession: LibretroSessionHandle | null = null;
+
+    setNesLoading(true);
+    setNesError(null);
+    setNesPaused(false);
+    setNesMetaLabel(
+      `${coreDef.displayName} (${coreSlug}) · Loading Offline WASM Core...`,
+    );
+
+    const bootWasmCore = async () => {
+      try {
+        const buffer = await gameRepository.getRomBuffer(game);
+        if (!buffer) {
+          throw new Error(
+            'ROM binary could not be loaded from offline storage. Try re-importing the file.',
+          );
+        }
+        if (cancelled) return;
+
+        const canvas = wasmCanvasRef.current;
+        if (!canvas) {
+          throw new Error('Emulator WebAssembly video surface was not mounted.');
+        }
+
+        // Attach verified local BIOS binaries when running PlayStation
+        const biosFiles: Array<{ fileName: string; bytes: ArrayBuffer }> = [];
+        if (game.systemId === SystemId.PLAYSTATION) {
+          const verifiedBios = biosList.filter(
+            (b) => b.systemId === SystemId.PLAYSTATION && b.status === 'verified',
+          );
+          for (const b of verifiedBios) {
+            const biosBuf = await gameRepository.getBiosBuffer(b);
+            if (biosBuf) {
+              biosFiles.push({ fileName: b.fileName, bytes: biosBuf });
+            }
+          }
+        }
+        if (cancelled) return;
+
+        const session = await launchLibretroWasmSession({
+          coreSlug,
+          romFileName: game.fileName,
+          romBytes: buffer,
+          canvas,
+          bindings,
+          audioEnabled: displayPrefsRef.current.audioEnabled,
+          audioVolume: displayPrefsRef.current.audioVolume,
+          biosFiles: biosFiles.length > 0 ? biosFiles : undefined,
+        });
+
+        if (cancelled) {
+          await session.exit();
+          return;
+        }
+
+        activeSession = session;
+        wasmSessionRef.current = session;
+        const biosNote =
+          game.systemId === SystemId.PLAYSTATION
+            ? biosFiles.length > 0
+              ? ' · Verified BIOS Attached'
+              : ' · HLE BIOS Fallback'
+            : '';
+        setNesMetaLabel(
+          `${coreDef.displayName} (${coreSlug}) · Offline WASM Ready${biosNote}`,
+        );
+        setNesLoading(false);
+      } catch (err) {
+        if (!cancelled) {
+          setNesLoading(false);
+          setNesError(
+            err instanceof Error
+              ? err.message
+              : `Failed to boot ${game.title} in ${coreDef.displayName}.`,
+          );
+        }
+      }
+    };
+
+    void bootWasmCore();
+
+    return () => {
+      cancelled = true;
+      if (activeSession) {
+        void activeSession.exit();
+      }
+      if (wasmSessionRef.current === activeSession) {
+        wasmSessionRef.current = null;
+      }
+    };
+  }, [surfaceMode, game, biosList, bindings]);
+
   // === BUILT-IN VECTOR PULSE DIAGNOSTIC CORE ===
   const playTone = useCallback(
     (freq: number, durationMs: number, type: OscillatorType = 'square') => {
@@ -456,6 +598,18 @@ export function DiagnosticCoreSurface({
       setNesPaused((p) => !p);
       return;
     }
+    if (surfaceMode === 'libretro_wasm') {
+      setNesPaused((prev) => {
+        const next = !prev;
+        if (next) {
+          wasmSessionRef.current?.pause();
+        } else {
+          wasmSessionRef.current?.resume();
+        }
+        return next;
+      });
+      return;
+    }
     const m = machineRef.current;
     if (m.phase === 'PLAYING') {
       m.phase = 'PAUSED';
@@ -475,6 +629,12 @@ export function DiagnosticCoreSurface({
       flashStatus('NES console reset');
       return;
     }
+    if (surfaceMode === 'libretro_wasm') {
+      wasmSessionRef.current?.restart();
+      setNesPaused(false);
+      flashStatus('Core reset');
+      return;
+    }
     machineRef.current = createInitialMachineState(1, 0, 3, 'PLAYING');
     machineRef.current.ballAttached = false;
     playTone(480, 90, 'triangle');
@@ -483,21 +643,40 @@ export function DiagnosticCoreSurface({
   }, [surfaceMode, playTone, syncHud, flashStatus]);
 
   const handleSaveSlot = async (slotIndex: number) => {
-    const activeCanvas =
-      surfaceMode === 'nes_core' ? nesCanvasRef.current : canvasRef.current;
-    const thumbnailDataUrl = captureCanvasThumbnail(activeCanvas);
-
+    let thumbnailDataUrl: string | null = null;
     let payloadJson: string;
     let previewMeta: string;
 
     if (surfaceMode === 'nes_core') {
       if (!nesSessionRef.current) return;
+      thumbnailDataUrl = captureCanvasThumbnail(nesCanvasRef.current);
       payloadJson = nesSessionRef.current.serializeState();
       previewMeta = `NES State · ${new Date().toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
       })}`;
+    } else if (surfaceMode === 'libretro_wasm') {
+      if (!wasmSessionRef.current) return;
+      try {
+        const res = await wasmSessionRef.current.saveState();
+        thumbnailDataUrl =
+          res.thumbnailDataUrl || captureCanvasThumbnail(wasmCanvasRef.current);
+        payloadJson = JSON.stringify({
+          format: 'libretro_wasm_v1',
+          coreSlug: wasmSessionRef.current.coreSlug,
+          stateBase64: res.stateBase64,
+        });
+        const sysShort = game ? SYSTEM_BY_ID[game.systemId].shortName : 'WASM';
+        previewMeta = `${sysShort} State · ${new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        })}`;
+      } catch {
+        flashStatus('This core does not support save states for this ROM');
+        return;
+      }
     } else {
+      thumbnailDataUrl = captureCanvasThumbnail(canvasRef.current);
       const m = machineRef.current;
       payloadJson = JSON.stringify({ ...m, phase: 'PLAYING' });
       previewMeta = `Level ${m.level} · Score ${m.score} · ${m.lives} Lives`;
@@ -531,13 +710,28 @@ export function DiagnosticCoreSurface({
     flashStatus(`Saved state to Slot ${slotIndex}`);
   };
 
-  const handleLoadSlot = (slot: SaveStateSlot) => {
+  const handleLoadSlot = async (slot: SaveStateSlot) => {
     try {
       if (surfaceMode === 'nes_core') {
         if (!nesSessionRef.current) return;
         nesSessionRef.current.loadState(slot.payloadJson);
         setNesPaused(false);
         flashStatus(`Loaded NES Slot ${slot.slotIndex}`);
+        return;
+      }
+      if (surfaceMode === 'libretro_wasm') {
+        if (!wasmSessionRef.current) return;
+        const parsed = JSON.parse(slot.payloadJson) as {
+          format?: string;
+          stateBase64?: string;
+        };
+        if (parsed.format !== 'libretro_wasm_v1' || !parsed.stateBase64) {
+          throw new Error('Incompatible save slot');
+        }
+        await wasmSessionRef.current.loadState(parsed.stateBase64);
+        wasmSessionRef.current.resume();
+        setNesPaused(false);
+        flashStatus(`Loaded Slot ${slot.slotIndex}`);
         return;
       }
       const parsed = JSON.parse(slot.payloadJson) as CoreMachineState;
@@ -896,12 +1090,12 @@ export function DiagnosticCoreSurface({
                     Emulation Core ({core.targetLibretroCore})
                   </div>
                   <div className="mt-1 text-xs text-slate-400 leading-relaxed">
-                    Not installed yet in Beta 0.1 ({core.phase}). Right now, NES titles run natively inside the active JSNES (Apache-2.0) core, and Vector Pulse runs on the built-in Diagnostic Core. {system.shortName} execution requires attaching a verified {core.license} core module.
+                    {core.notes} Your {system.shortName} ROM is verified and stored offline with full folder auto-routing and SHA-256 cataloging.
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 whitespace-nowrap shrink-0">
                   <Cpu className="w-4 h-4" />
-                  Not Installed
+                  Catalog Only
                 </span>
               </div>
             </div>
@@ -933,7 +1127,9 @@ export function DiagnosticCoreSurface({
   }
 
   const isPaused =
-    surfaceMode === 'nes_core' ? nesPaused : hudSnapshot.phase === 'PAUSED';
+    surfaceMode === 'nes_core' || surfaceMode === 'libretro_wasm'
+      ? nesPaused
+      : hudSnapshot.phase === 'PAUSED';
 
   return (
     <div
@@ -953,12 +1149,14 @@ export function DiagnosticCoreSurface({
             >
               {surfaceMode === 'nes_core' && game
                 ? `${game.title} — NES Core`
-                : game
-                  ? `${game.title} — Diagnostic Core`
-                  : 'Vector Pulse — Diagnostic Core'}
+                : surfaceMode === 'libretro_wasm' && game
+                  ? `${game.title} — ${SYSTEM_BY_ID[game.systemId].shortName}`
+                  : game
+                    ? `${game.title} — Diagnostic Core`
+                    : 'Vector Pulse — Diagnostic Core'}
             </h2>
             <div className="text-xs text-amber-300/90 font-mono tabular-nums truncate">
-              {surfaceMode === 'nes_core'
+              {surfaceMode === 'nes_core' || surfaceMode === 'libretro_wasm'
                 ? nesMetaLabel
                 : `60Hz CRT Surface · Score ${hudSnapshot.score} · Level ${hudSnapshot.level}`}
             </div>
@@ -1101,6 +1299,44 @@ export function DiagnosticCoreSurface({
                       <AlertTriangle className="w-8 h-8 text-amber-400" />
                       <div className="text-base font-bold text-white">
                         NES Core Launch Error
+                      </div>
+                      <p className="text-xs text-slate-200 max-w-md leading-relaxed">
+                        {nesError}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSurfaceMode('diagnostic')}
+                        className="retro-btn-gold px-4 py-2 text-xs font-bold rounded-md"
+                      >
+                        Run Vector Pulse Diagnostic Instead
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : surfaceMode === 'libretro_wasm' ? (
+                <>
+                  <canvas
+                    ref={wasmCanvasRef}
+                    width={CANVAS_W}
+                    height={CANVAS_H}
+                    className="w-full h-full block pixel-art cursor-pointer"
+                  />
+                  {nesLoading && (
+                    <div className="absolute inset-0 bg-[#050814]/92 flex flex-col items-center justify-center text-center p-6 space-y-2">
+                      <Cpu className="w-7 h-7 text-amber-300 animate-spin" />
+                      <div className="text-sm font-bold text-white">
+                        Booting {activeCore?.displayName || 'Libretro WASM Core'}...
+                      </div>
+                      <div className="text-xs text-slate-300 max-w-sm">
+                        Caching WebAssembly engine locally so future launches run 100% offline.
+                      </div>
+                    </div>
+                  )}
+                  {nesError && (
+                    <div className="absolute inset-0 bg-[#090D22]/95 flex flex-col items-center justify-center text-center p-6 space-y-3">
+                      <AlertTriangle className="w-8 h-8 text-amber-400" />
+                      <div className="text-base font-bold text-white">
+                        WebAssembly Core Launch Error
                       </div>
                       <p className="text-xs text-slate-200 max-w-md leading-relaxed">
                         {nesError}
@@ -1357,17 +1593,21 @@ export function DiagnosticCoreSurface({
                 Snapshots save the live emulator state and capture the current CRT frame directly onto the back of the game&apos;s box.
               </p>
 
-              <div className="grid grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
                 {SAVE_SLOT_INDICES.map((slotIdx) => {
                   const existing = saveSlots.find(
                     (s) => s.slotIndex === slotIdx,
                   );
+                  const disableSaveLoad =
+                    (surfaceMode === 'nes_core' ||
+                      surfaceMode === 'libretro_wasm') &&
+                    (Boolean(nesError) || nesLoading);
                   return (
                     <div
                       key={slotIdx}
                       className="rounded-lg bg-[#080C1F] border border-white/[0.1] overflow-hidden flex flex-col justify-between"
                     >
-                      <div className="relative aspect-[4/3] bg-[#050814] border-b border-white/[0.08] flex items-center justify-center overflow-hidden">
+                      <div className="relative aspect-[16/10] bg-[#050814] border-b border-white/[0.08] flex items-center justify-center overflow-hidden">
                         {existing?.thumbnailDataUrl ? (
                           <img
                             src={existing.thumbnailDataUrl}
@@ -1376,22 +1616,22 @@ export function DiagnosticCoreSurface({
                           />
                         ) : (
                           <span className="text-[10px] font-mono text-slate-500">
-                            EMPTY SLOT {slotIdx}
+                            SLOT {slotIdx}
                           </span>
                         )}
-                        <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-slate-200 tabular-nums">
+                        <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-slate-200 tabular-nums">
                           #{slotIdx}
                         </span>
                       </div>
 
-                      <div className="p-2 space-y-2">
+                      <div className="p-1.5 space-y-1.5">
                         <div className="text-[10px] font-mono text-slate-300 truncate tabular-nums">
-                          {existing ? existing.previewMeta : 'Ready to save'}
+                          {existing ? existing.previewMeta : 'Empty'}
                         </div>
-                        <div className="grid grid-cols-2 gap-1.5">
+                        <div className="grid grid-cols-2 gap-1">
                           <button
                             type="button"
-                            disabled={surfaceMode === 'nes_core' && Boolean(nesError)}
+                            disabled={disableSaveLoad}
                             onClick={() => void handleSaveSlot(slotIdx)}
                             className="inline-flex items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-100 bg-[#172145] hover:bg-[#223163] disabled:opacity-35 rounded transition-colors whitespace-nowrap"
                           >
@@ -1400,8 +1640,8 @@ export function DiagnosticCoreSurface({
                           </button>
                           <button
                             type="button"
-                            disabled={!existing || (surfaceMode === 'nes_core' && Boolean(nesError))}
-                            onClick={() => existing && handleLoadSlot(existing)}
+                            disabled={!existing || disableSaveLoad}
+                            onClick={() => existing && void handleLoadSlot(existing)}
                             className="inline-flex items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-100 bg-[#172145] hover:bg-[#223163] disabled:opacity-35 disabled:cursor-not-allowed rounded transition-colors whitespace-nowrap"
                           >
                             <Upload className="w-3 h-3 text-emerald-400" />

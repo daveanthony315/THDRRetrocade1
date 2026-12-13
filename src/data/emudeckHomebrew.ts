@@ -13,6 +13,9 @@ export interface EmuDeckHomebrewItem {
   romPath: string;
   artworkPath: string | null;
   screenshotPath: string | null;
+  sha256?: string;
+  license?: string;
+  sourceAttribution?: string;
 }
 
 export interface EmuDeckCatalogResponse {
@@ -62,6 +65,23 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+export async function fetchEmuDeckArtworkDataUrl(
+  repoPath: string,
+): Promise<string | null> {
+  try {
+    const artUrl = resolveApiUrl(
+      `/api/emudeck/file?path=${encodeURIComponent(repoPath)}`,
+    );
+    const artRes = await fetch(artUrl);
+    if (!artRes.ok) return null;
+    const artBlob = await artRes.blob();
+    if (artBlob.size === 0 || artBlob.size > 3 * 1024 * 1024) return null;
+    return await blobToDataUrl(artBlob);
+  } catch {
+    return null;
+  }
+}
+
 export async function downloadEmuDeckItemForImport(
   item: EmuDeckHomebrewItem,
 ): Promise<{ file: File; options: ImportOptions }> {
@@ -104,13 +124,24 @@ export async function downloadEmuDeckItemForImport(
     }
   }
 
+  const licenseLabel =
+    item.license || 'Public Domain / Open-Source Homebrew';
+  const sourceAttribution =
+    item.sourceAttribution ||
+    `Offline Vault (${item.folderLabel} pack · github.com/EmuDeck/emudeck-homebrew)`;
+
   return {
     file,
     options: {
       systemOverride: item.systemId,
       customTitle: item.title,
-      customNotes: `Public-domain & freeware homebrew from EmuDeck (${item.folderLabel} pack · github.com/EmuDeck/emudeck-homebrew).`,
+      customNotes: `${licenseLabel} — ${sourceAttribution}.`,
       customCoverDataUrl,
+      sourcePath: item.romPath,
+      lockedOffline: true,
+      licenseLabel,
+      sourceAttribution,
+      folderOrigin: item.folder,
     },
   };
 }

@@ -17,8 +17,7 @@ interface PhysicalGameBoxProps {
   onToggleOpen: () => void;
 }
 
-const ARCADE_MURAL_PATH =
-  '/assets/aistudio/Gemini_Generated_Image_kbbz5ekbbz5ekbbz_3226272a.jpeg';
+const GOLDEN_STRIPE = '#FACC15';
 
 interface PackagingGeometry {
   boxClass: string;
@@ -58,14 +57,70 @@ function getPackagingGeometry(systemId: SystemId): PackagingGeometry {
         mediaKind: 'cartridge',
         muralPosition: '82% 16%',
       };
-    case SystemId.GAMEBOY:
+    case SystemId.GAMEGEAR:
+      return {
+        boxClass: 'w-[204px] h-[228px] sm:w-[222px] sm:h-[246px] rounded-[6px]',
+        caseLabel: 'Color Portable Box',
+        stripeColor: '#FB923C',
+        serialPrefix: 'GG-USA',
+        mediaKind: 'cartridge',
+        muralPosition: '82% 16%',
+      };
+    case SystemId.GB:
+    case SystemId.GBC:
+    case SystemId.GBA:
+    case SystemId.ATARILYNX:
+    case SystemId.NGPC:
       return {
         boxClass: 'w-[214px] h-[214px] sm:w-[232px] sm:h-[232px] rounded-[6px]',
         caseLabel: 'Handheld Cartridge Box',
-        stripeColor: '#22C55E',
-        serialPrefix: 'DMG-USA',
+        stripeColor: SYSTEM_BY_ID[systemId]?.accentHex || '#22C55E',
+        serialPrefix:
+          systemId === SystemId.GBA
+            ? 'AGB-USA'
+            : systemId === SystemId.GBC
+              ? 'CGB-USA'
+              : systemId === SystemId.ATARILYNX
+                ? 'LNX-USA'
+                : systemId === SystemId.NGPC
+                  ? 'NGP-USA'
+                  : 'DMG-USA',
         mediaKind: 'cartridge',
         muralPosition: '44% 16%',
+      };
+    case SystemId.ATARI2600:
+    case SystemId.ATARI5200:
+    case SystemId.ATARI7800:
+      return {
+        boxClass: 'w-[188px] h-[250px] sm:w-[202px] sm:h-[268px] rounded-[6px]',
+        caseLabel: 'Classic Atari Box',
+        stripeColor: SYSTEM_BY_ID[systemId]?.accentHex || '#F59E0B',
+        serialPrefix:
+          systemId === SystemId.ATARI2600
+            ? 'CX-2600'
+            : systemId === SystemId.ATARI5200
+              ? 'CX-5200'
+              : 'CX-7800',
+        mediaKind: 'cartridge',
+        muralPosition: '48% 82%',
+      };
+    case SystemId.AMSTRADCPC:
+      return {
+        boxClass: 'w-[210px] h-[224px] sm:w-[228px] sm:h-[242px] rounded-[6px]',
+        caseLabel: '3" Diskette / Tape Box',
+        stripeColor: '#34D399',
+        serialPrefix: 'CPC-464',
+        mediaKind: 'cartridge',
+        muralPosition: '15% 54%',
+      };
+    case SystemId.PCENGINE:
+      return {
+        boxClass: 'w-[218px] h-[218px] sm:w-[236px] sm:h-[236px] rounded-[5px]',
+        caseLabel: 'HuCard Jewel Case',
+        stripeColor: '#EC4899',
+        serialPrefix: 'TGX-16',
+        mediaKind: 'cartridge',
+        muralPosition: '82% 84%',
       };
     case SystemId.PLAYSTATION:
       return {
@@ -77,12 +132,26 @@ function getPackagingGeometry(systemId: SystemId): PackagingGeometry {
         muralPosition: '15% 54%',
       };
     case SystemId.ARCADE:
+    case SystemId.MAME:
+    case SystemId.FBNEO:
+    case SystemId.CPS1:
+    case SystemId.CPS2:
+    case SystemId.CPS3:
     default:
       return {
         boxClass: 'w-[254px] h-[196px] sm:w-[280px] sm:h-[214px] rounded-[6px]',
         caseLabel: 'Coin-Op Board Sleeve',
-        stripeColor: '#F97316',
-        serialPrefix: 'ARC-PCB',
+        stripeColor: SYSTEM_BY_ID[systemId]?.accentHex || '#F97316',
+        serialPrefix:
+          systemId === SystemId.MAME
+            ? 'MAME-03'
+            : systemId === SystemId.CPS1
+              ? 'CPS1-JP'
+              : systemId === SystemId.CPS2
+                ? 'CPS2-JP'
+                : systemId === SystemId.CPS3
+                  ? 'CPS3-JP'
+                  : 'ARC-PCB',
         mediaKind: 'cartridge',
         muralPosition: '88% 46%',
       };
@@ -91,13 +160,9 @@ function getPackagingGeometry(systemId: SystemId): PackagingGeometry {
 
 function TactileMediaInside({
   game,
-  stripeColor,
-  muralPosition,
   clickingIn,
 }: {
   game: GameEntry;
-  stripeColor: string;
-  muralPosition: string;
   clickingIn: boolean;
 }) {
   const sys = SYSTEM_BY_ID[game.systemId];
@@ -118,19 +183,14 @@ function TactileMediaInside({
               'conic-gradient(from 40deg, #1b2448, #38bdf8, #1e295b, #facc15, #1f2947, #60a5fa, #1b2448)',
           }}
         >
-          <img
-            src={game.customCoverDataUrl || ARCADE_MURAL_PATH}
-            alt=""
-            referrerPolicy="no-referrer"
-            style={
-              game.customCoverDataUrl
-                ? undefined
-                : { objectPosition: muralPosition }
-            }
-            className={`absolute inset-0 w-full h-full object-cover opacity-45 mix-blend-luminosity ${
-              game.customCoverDataUrl ? '' : 'pixel-art'
-            }`}
-          />
+          {game.customCoverDataUrl && (
+            <img
+              src={game.customCoverDataUrl}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover opacity-50 mix-blend-luminosity"
+            />
+          )}
           <div className="absolute inset-2 rounded-full border border-white/20" />
           <div className="relative z-10 flex flex-col items-center justify-between h-full py-4 px-5 text-center">
             <span className="text-[9px] font-mono tracking-wider text-amber-200 uppercase">
@@ -149,12 +209,18 @@ function TactileMediaInside({
   }
 
   const isGenesis = game.systemId === SystemId.GENESIS;
-  const isGameBoy = game.systemId === SystemId.GAMEBOY;
+  const isHandheld =
+    game.systemId === SystemId.GB ||
+    game.systemId === SystemId.GBC ||
+    game.systemId === SystemId.GBA ||
+    game.systemId === SystemId.GAMEGEAR ||
+    game.systemId === SystemId.ATARILYNX ||
+    game.systemId === SystemId.NGPC;
   const isSnes = game.systemId === SystemId.SNES;
 
   const shellSize = isSnes
     ? 'w-44 h-32 rounded-t-xl rounded-b-md'
-    : isGameBoy
+    : isHandheld
       ? 'w-32 h-36 rounded-t-md rounded-b-md'
       : isGenesis
         ? 'w-36 h-36 rounded-t-2xl rounded-b-md'
@@ -184,23 +250,18 @@ function TactileMediaInside({
 
       {/* Printed Cartridge Sticker Label */}
       <div className="relative flex-1 my-1.5 rounded-sm overflow-hidden bg-[#0D132B] border border-white/20 flex flex-col justify-end p-2">
-        <img
-          src={game.customCoverDataUrl || ARCADE_MURAL_PATH}
-          alt=""
-          referrerPolicy="no-referrer"
-          style={
-            game.customCoverDataUrl
-              ? undefined
-              : { objectPosition: muralPosition }
-          }
-          className={`absolute inset-0 w-full h-full object-cover opacity-90 ${
-            game.customCoverDataUrl ? '' : 'pixel-art'
-          }`}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090D22]/95 via-[#090D22]/45 to-transparent" />
+        {game.customCoverDataUrl && (
+          <img
+            src={game.customCoverDataUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-contain bg-[#070B1E] p-1"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#090D22]/95 via-[#090D22]/35 to-transparent" />
         <div
           className="absolute top-0 left-0 right-0 h-1"
-          style={{ backgroundColor: stripeColor }}
+          style={{ backgroundColor: GOLDEN_STRIPE }}
         />
         <div className="relative z-10">
           <div className="text-[10px] font-bold text-white leading-tight line-clamp-2">
@@ -253,8 +314,6 @@ export function PhysicalGameBox({
           <div className="pointer-events-none absolute inset-2 rounded-[4px] border border-white/[0.08] bg-gradient-to-br from-[#131C42] to-[#080C1F]" />
           <TactileMediaInside
             game={game}
-            stripeColor={geo.stripeColor}
-            muralPosition={geo.muralPosition}
             clickingIn={clickingIn}
           />
         </div>
@@ -288,31 +347,26 @@ export function PhysicalGameBox({
         >
           {/* Front Cover Full Artwork Face */}
           <div
-            className={`box-face absolute inset-0 ${geo.boxClass} overflow-hidden bg-[#0E1430] border-2 border-amber-300/45 flex flex-col justify-between`}
+            className={`box-face absolute inset-0 ${geo.boxClass} overflow-hidden bg-[#0E1430] border-2 border-[#FACC15] flex flex-col justify-between`}
           >
-            <img
-              src={game.customCoverDataUrl || ARCADE_MURAL_PATH}
-              alt={`${game.title} box cover`}
-              referrerPolicy="no-referrer"
-              style={
-                game.customCoverDataUrl
-                  ? undefined
-                  : { objectPosition: geo.muralPosition }
-              }
-              className={`absolute inset-0 w-full h-full object-cover opacity-95 ${
-                game.customCoverDataUrl ? '' : 'pixel-art'
-              }`}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#080C20]/96 via-[#090D22]/30 to-[#090D22]/50" />
+            {game.customCoverDataUrl && (
+              <img
+                src={game.customCoverDataUrl}
+                alt={`${game.title} box cover`}
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-contain bg-[#070B1E] p-3"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#080C20]/96 via-[#090D22]/25 to-[#090D22]/45" />
 
             {/* Left Spine Binding Strip */}
             <div
-              className="absolute inset-y-0 left-0 w-4 bg-[#090D22]/90 border-r border-amber-400/25 flex flex-col items-center justify-between py-2.5"
+              className="absolute inset-y-0 left-0 w-4 bg-[#090D22]/90 border-r border-[#FACC15]/40 flex flex-col items-center justify-between py-2.5"
               aria-hidden="true"
             >
               <div
                 className="w-1.5 h-7 rounded-full"
-                style={{ backgroundColor: geo.stripeColor }}
+                style={{ backgroundColor: GOLDEN_STRIPE }}
               />
               <span className="text-[8px] font-mono text-amber-200 [writing-mode:vertical-rl] rotate-180 tracking-widest">
                 {sys.shortName}

@@ -134,15 +134,23 @@ await check('Recursive ZIP unpacker (nested ZIPs, BIOS, Arcade guard & dedup)', 
       'epr-1001.ic1': new Uint8Array(4096).fill(0x11),
       'epr-1002.ic2': new Uint8Array(4096).fill(0x22),
     });
+    const innerCps2Zip = zipSync({
+      'cps2-prog.03': new Uint8Array(4096).fill(0x33),
+      'cps2-gfx.13': new Uint8Array(4096).fill(0x44),
+    });
 
     const outerPack = zipSync({
       'NES/homebrew_nested.zip': innerNesZip,
-      'NES/vector_dup.nes': nesRom, // duplicate of nested NES ROM
+      'nesh/vector_dup.nes': nesRom, // duplicate of nested NES ROM via nesh alias
       'GB/pocket_demo.gb': gbRom,
+      'megadrive/demo.md': new Uint8Array(65536).fill(0x20),
+      'arari7800/asteroids_hb.a78': new Uint8Array(32768).fill(0x10),
+      'cps2/sf_homebrew.zip': innerCps2Zip,
       'BIOS/SCPH1001.BIN': ps1Bios,
       'Arcade/coinop_set.zip': innerArcadeZip,
       '__MACOSX/._vector_dup.nes': new Uint8Array([1, 2, 3]),
       'README.txt': new TextEncoder().encode('Pack notes'),
+      'README.md': new TextEncoder().encode('# Markdown documentation'),
     });
 
     const packFile = new File([outerPack], 'RetroPack.zip', { type: 'application/zip' });
@@ -152,13 +160,19 @@ await check('Recursive ZIP unpacker (nested ZIPs, BIOS, Arcade guard & dedup)', 
     const readyBios = res.candidates.filter((c) => c.targetKind === 'bios' && c.status === 'ready');
     const dups = res.candidates.filter((c) => c.status === 'duplicate');
     const arcadeIntact = readyRoms.find((c) => c.fileName === 'coinop_set.zip' && c.detectedSystemId === 'ARCADE');
+    const cps2Intact = readyRoms.find((c) => c.fileName === 'sf_homebrew.zip' && c.detectedSystemId === 'CPS2');
+    const megaDriveRouted = readyRoms.find((c) => c.fileName === 'demo.md' && c.detectedSystemId === 'GENESIS');
+    const atari7800Routed = readyRoms.find((c) => c.fileName === 'asteroids_hb.a78' && c.detectedSystemId === 'ATARI7800');
 
-    assert.equal(readyRoms.length, 3, 'Expected 3 ready ROMs (nested NES, GB, intact Arcade ZIP), got ' + readyRoms.length);
+    assert.equal(readyRoms.length, 6, 'Expected 6 ready ROMs (nested NES, GB, Genesis .md, Atari 7800, intact Arcade & CPS2 ZIPs), got ' + readyRoms.length);
     assert.ok(arcadeIntact, 'Expected Arcade MAME romset ZIP to stay intact as ARCADE');
+    assert.ok(cps2Intact, 'Expected CPS2 romset ZIP to stay intact as CPS2');
+    assert.ok(megaDriveRouted, 'Expected megadrive/demo.md to route to GENESIS (not skipped as markdown)');
+    assert.ok(atari7800Routed, 'Expected arari7800/ typo alias to route to ATARI7800');
     assert.equal(readyBios.length, 1, 'Expected 1 verified 512 KB BIOS candidate, got ' + readyBios.length);
     assert.equal(dups.length, 1, 'Expected 1 duplicate NES ROM blocked, got ' + dups.length);
     assert.equal(res.unpackedZipCount, 2, 'Expected 2 unpacked ZIPs (outer + nested NES), got ' + res.unpackedZipCount);
-    assert.equal(res.skippedEntries.length, 1, 'Expected 1 skipped non-game file (README.txt), got ' + res.skippedEntries.length);
+    assert.equal(res.skippedEntries.length, 2, 'Expected 2 skipped non-game files (README.txt + README.md), got ' + res.skippedEntries.length);
 
     console.log(JSON.stringify({
       readyRoms: readyRoms.length,
@@ -175,7 +189,42 @@ await check('Recursive ZIP unpacker (nested ZIPs, BIOS, Arcade guard & dedup)', 
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
   const parsed = JSON.parse(out.split('\n').pop());
-  return `${parsed.unpackedZips} ZIPs unpacked, ${parsed.readyRoms} ROMs (incl. intact Arcade), ${parsed.readyBios} BIOS, ${parsed.duplicates} dup blocked, ${parsed.skipped} non-game logged`;
+  return `${parsed.unpackedZips} ZIPs unpacked, ${parsed.readyRoms} ROMs (incl. intact Arcade/CPS2 + Genesis .md + arari7800 alias), ${parsed.readyBios} BIOS, ${parsed.duplicates} dup blocked, ${parsed.skipped} docs skipped`;
+});
+
+// 3b. Offline Homebrew Vault (107 legal ROMs) & 12 Verified Libretro WASM Cores Audit
+await check('Offline legal ROM vault & 12 Libretro WASM cores on disk', () => {
+  const vaultManifestPath = path.join(root, 'homebrew-vault/manifest.json');
+  assert.ok(fs.existsSync(vaultManifestPath), 'homebrew-vault/manifest.json missing');
+  const vault = JSON.parse(fs.readFileSync(vaultManifestPath, 'utf8'));
+  assert.ok(Array.isArray(vault.items) && vault.items.length >= 100, `Expected >=100 legal offline ROMs, got ${vault.items?.length}`);
+
+  const coresDir = path.join(root, 'cores-vault');
+  const expectedCores = [
+    'snes9x',
+    'genesis_plus_gx',
+    'gambatte',
+    'mgba',
+    'handy',
+    'mednafen_ngp',
+    'mednafen_pce_fast',
+    'fbalpha2012_cps1',
+    'fbalpha2012_cps2',
+    'fbneo',
+    'mame2003_plus',
+    'pcsx_rearmed',
+  ];
+  for (const slug of expectedCores) {
+    assert.ok(
+      fs.existsSync(path.join(coresDir, `${slug}_libretro.js`)),
+      `Missing ${slug}_libretro.js in cores-vault`,
+    );
+    assert.ok(
+      fs.existsSync(path.join(coresDir, `${slug}_libretro.wasm`)),
+      `Missing ${slug}_libretro.wasm in cores-vault`,
+    );
+  }
+  return `${vault.items.length} legal offline ROMs + ${expectedCores.length} Libretro WASM cores verified on disk`;
 });
 
 // 4. Android Capacitor, Gradle Java 21 Alignment, Manifest & Kotlin Plugins Audit
@@ -287,7 +336,30 @@ await check(`Backend API & security guards (${apiBase})`, async () => {
     `Expected 400/403/404 for traversal on /api/emudeck/file, got ${travRes.status}`,
   );
 
-  return `health=200, SSRF blocked (${ssrfRes.status}), traversal blocked (${travRes.status})`;
+  // Verify offline vault catalog endpoint + WASM core serving + core allowlist guard
+  const catRes = await fetch(`${apiBase}/api/emudeck/catalog`, {
+    signal: AbortSignal.timeout(2500),
+  });
+  assert.equal(catRes.status, 200, `/api/emudeck/catalog returned ${catRes.status}`);
+  const catJson = await catRes.json();
+  assert.ok(catJson.count >= 100, `Expected >=100 offline catalog items, got ${catJson.count}`);
+
+  const coreRes = await fetch(`${apiBase}/api/cores/snes9x_libretro.wasm`, {
+    method: 'HEAD',
+    signal: AbortSignal.timeout(2500),
+  });
+  assert.equal(coreRes.status, 200, `/api/cores/snes9x_libretro.wasm returned ${coreRes.status}`);
+
+  const badCoreRes = await fetch(
+    `${apiBase}/api/cores/${encodeURIComponent('../../etc/passwd')}`,
+    { signal: AbortSignal.timeout(2500) },
+  );
+  assert.ok(
+    badCoreRes.status === 400 || badCoreRes.status === 403 || badCoreRes.status === 404,
+    `Expected 400/403/404 for disallowed core path, got ${badCoreRes.status}`,
+  );
+
+  return `health=200, catalog=${catJson.count} ROMs, snes9x.wasm=200, SSRF (${ssrfRes.status}) & traversal (${travRes.status}) blocked`;
 });
 
 const failed = results.filter((r) => !r.ok);

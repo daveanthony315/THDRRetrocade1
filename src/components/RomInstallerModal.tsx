@@ -29,6 +29,7 @@ import {
   SystemId,
 } from '../domain/game';
 import { gameRepository } from '../data/gameRepository';
+import { getCoreForSystem, isCoreRunnable } from '../emulation/emulatorCore';
 import {
   extractFilesFromDataTransfer,
   getEffectiveSystemId,
@@ -695,6 +696,8 @@ export function RomInstallerModal({
           customTitle: item.title,
           customNotes: noteParts.join(' · ') || undefined,
           nativeStoragePath: item.nativeStoragePath,
+          sourcePath: item.sourcePath,
+          folderOrigin: item.folderGroup,
         });
 
         if (report.imported.length > 0) {
@@ -732,7 +735,7 @@ export function RomInstallerModal({
   };
 
   const firstPlayableInstalled = useMemo(
-    () => installedGames.find((g) => g.systemId === SystemId.NES) ?? null,
+    () => installedGames.find((g) => isCoreRunnable(g.systemId)) ?? null,
     [installedGames],
   );
 
@@ -1071,24 +1074,28 @@ export function RomInstallerModal({
               <div className="pt-3 border-t border-white/15 space-y-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="text-xs font-bold text-amber-200">
-                    Supported Systems &amp; BIOS Vault
+                    Supported Systems &amp; Folder Auto-Routing (21 Systems)
                   </h3>
                   <span className="text-[11px] text-slate-300">
-                    NES playable now · PlayStation 512 KB BIOS validated offline
+                    17 systems playable offline · Subfolder names route automatically
                   </span>
                 </div>
 
                 <div className="divide-y divide-white/10 rounded-lg bg-[#0A102B] border-2 border-slate-300/30 text-xs">
                   {SYSTEM_CATALOG.map((sys) => {
-                    const playable = sys.id === SystemId.NES;
+                    const playable = isCoreRunnable(sys.id);
+                    const core = getCoreForSystem(sys.id);
                     return (
                       <div
                         key={sys.id}
                         className="px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 min-w-0">
                           <span className="font-semibold text-white">
                             {sys.shortName}
+                          </span>
+                          <span className="font-mono text-[11px] text-amber-200/85">
+                            /{sys.folderAliases.slice(0, 3).join(', /')}
                           </span>
                           <span className="font-mono text-[11px] text-slate-300 truncate">
                             {sys.extensions.join(', ')}
@@ -1102,12 +1109,12 @@ export function RomInstallerModal({
                           {playable ? (
                             <>
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              Ready to Play (Phase 1 Core)
+                              Ready ({core.displayName})
                             </>
                           ) : (
                             <>
                               <Cpu className="w-3.5 h-3.5 text-amber-300" />
-                              Catalog Only (Core Planned)
+                              Catalog &amp; Routing Only
                             </>
                           )}
                         </span>
@@ -1522,7 +1529,7 @@ export function RomInstallerModal({
                           {formatBytes(game.sizeBytes)}
                         </div>
                       </div>
-                      {game.systemId === SystemId.NES ? (
+                      {isCoreRunnable(game.systemId) ? (
                         <button
                           type="button"
                           onClick={() => {
