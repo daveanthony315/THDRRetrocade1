@@ -6,14 +6,43 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
+/* THDR RetroCade — Modern 3D Purple + Teal Dimensional Theme (pulled & refined from design/purple-teal-theme) */
+:root {
+  color-scheme: dark;
+  --rc-bg: #080914;
+  --rc-surface: #12122a;
+  --rc-surface-raised: #1a1636;
+  --rc-purple: #9b5cff;
+  --rc-purple-bright: #c084fc;
+  --rc-purple-deep: #5d2eaa;
+  --rc-teal: #20e6d2;
+  --rc-teal-bright: #72fff0;
+  --rc-text: #f8f7ff;
+  --rc-muted: #c2bed8;
+}
+
 @layer base {
   html {
-    background-color: #090d22;
-    color: #f8fafc;
+    background-color: var(--rc-bg);
+    color: var(--rc-text);
     font-family: var(--font-sans);
     letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     scrollbar-width: none;
     -ms-overflow-style: none;
+  }
+
+  body,
+  #root {
+    min-height: 100%;
+    background:
+      radial-gradient(ellipse 90% 45% at 50% -8%, rgba(139, 76, 232, 0.22), transparent 58%),
+      radial-gradient(ellipse 60% 35% at 85% 18%, rgba(32, 230, 210, 0.08), transparent 60%),
+      linear-gradient(160deg, #070812 0%, #0e0e22 50%, #070a15 100%);
+    background-attachment: fixed;
+    color: var(--rc-text);
   }
 
   * {
@@ -33,6 +62,11 @@
   h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: 0.015em;
+  }
+
+  img {
+    image-rendering: -webkit-optimize-contrast;
   }
 
   button,
@@ -40,11 +74,11 @@
   input,
   select,
   textarea {
-    outline-color: #facc15;
+    outline-color: var(--rc-teal);
   }
 
   :focus-visible {
-    outline: 2px solid #facc15;
+    outline: 2px solid var(--rc-teal);
     outline-offset: 2px;
   }
 }
@@ -54,107 +88,226 @@
     to bottom,
     rgba(255, 255, 255, 0) 0px,
     rgba(255, 255, 255, 0) 2px,
-    rgba(4, 7, 22, 0.32) 3px,
-    rgba(4, 7, 22, 0.32) 4px
+    rgba(4, 7, 22, 0.26) 3px,
+    rgba(4, 7, 22, 0.26) 4px
   );
 }
 
 .pixel-art {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  image-rendering: auto;
 }
 
-/* Uniform Golden-Yellow Outlined Cards & Panels Across the Entire App */
-.retro-panel {
-  background-color: rgba(9, 13, 34, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 2px solid #facc15;
+/* Crisp 3D Dimensional Panels & Elevated Cards */
+.retro-panel,
+.arcade-surface {
+  background: linear-gradient(
+    155deg,
+    rgba(30, 26, 58, 0.96) 0%,
+    rgba(16, 17, 38, 0.98) 58%,
+    rgba(10, 12, 27, 0.99) 100%
+  );
+  border: 1.5px solid rgba(32, 230, 210, 0.78);
+  border-radius: 16px;
   box-shadow:
-    inset 0 1px 0 rgba(254, 240, 138, 0.14),
-    0 10px 24px rgba(3, 5, 18, 0.72);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -3px 0 rgba(4, 5, 14, 0.85),
+    0 0 0 1px rgba(155, 92, 255, 0.22),
+    0 14px 30px -6px rgba(0, 0, 0, 0.65),
+    0 0 20px rgba(32, 230, 210, 0.08);
 }
 
-.retro-panel-deep {
-  background-color: rgba(7, 10, 28, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 2px solid #facc15;
-  box-shadow: inset 0 2px 8px rgba(3, 5, 16, 0.65);
+.retro-panel-deep,
+.arcade-surface-deep {
+  background: linear-gradient(160deg, #121129 0%, #090b1a 100%);
+  border: 1.5px solid rgba(155, 92, 255, 0.65);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.72),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
 .retro-card-glass {
-  background-color: rgba(10, 15, 38, 0.72);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 2px solid #facc15;
+  background: linear-gradient(
+    160deg,
+    rgba(31, 27, 60, 0.95) 0%,
+    rgba(15, 17, 38, 0.98) 60%,
+    rgba(10, 12, 26, 0.99) 100%
+  );
+  border: 1.5px solid rgba(32, 230, 210, 0.75);
+  border-radius: 15px;
   box-shadow:
-    0 0 0 1px rgba(5, 8, 22, 0.75),
-    0 10px 22px rgba(3, 5, 18, 0.68);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -3px 0 rgba(4, 5, 14, 0.9),
+    0 10px 22px -4px rgba(0, 0, 0, 0.62),
+    0 0 14px rgba(155, 92, 255, 0.12);
+  transform: translateZ(0);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .retro-card-glass:hover {
-  border-color: #fde047;
+  border-color: var(--rc-teal-bright);
   box-shadow:
-    0 0 0 1px rgba(250, 204, 21, 0.55),
-    0 12px 28px rgba(250, 204, 21, 0.18);
-  transform: translateY(-1px);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 0 rgba(4, 5, 14, 0.9),
+    0 16px 30px -6px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(32, 230, 210, 0.24);
+  transform: translateY(-2px);
 }
 
-/* Tactile 16-Bit Coin-Op Button Bevels */
-.retro-btn-gold {
-  background: linear-gradient(180deg, #fde047 0%, #facc15 55%, #eab308 100%);
-  color: #090d22;
-  border: 1.5px solid rgba(254, 240, 138, 0.9);
+.retro-card-glass:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* Recessed 3D Artwork Stage for Razor-Sharp Box Art & Hardware Renders */
+.artwork-stage-3d {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(40, 34, 78, 0.55) 0%,
+    rgba(10, 12, 28, 0.96) 72%,
+    #070815 100%
+  );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 2px 0 #854d0e,
-    0 6px 14px rgba(250, 204, 21, 0.22);
+    inset 0 2px 10px rgba(0, 0, 0, 0.72),
+    inset 0 -1px 0 rgba(32, 230, 210, 0.18);
+}
+
+.artwork-sharp {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+  transform: translateZ(0);
+}
+
+/* Tactile 3D Dimensional Buttons */
+.retro-btn-gold {
+  background: linear-gradient(180deg, #b77aff 0%, #8746dc 52%, #5d2eaa 100%);
+  color: #ffffff;
+  border: 1px solid #d8b8ff;
+  border-radius: 10px;
+  text-shadow: 0 1px 2px rgba(24, 8, 48, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 3px 0 #34165e,
+    0 8px 18px rgba(115, 58, 190, 0.32);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .retro-btn-gold:hover {
-  background: linear-gradient(180deg, #fef08a 0%, #fde047 55%, #facc15 100%);
+  background: linear-gradient(180deg, #c692ff 0%, #9b5cff 52%, #6e38c2 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 3px 0 #34165e,
+    0 10px 22px rgba(155, 92, 255, 0.4);
+}
+
+.retro-btn-gold:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 0 #34165e,
+    0 4px 10px rgba(115, 58, 190, 0.28);
 }
 
 .retro-btn-cobalt {
-  background-color: rgba(18, 28, 68, 0.92);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1.5px solid rgba(250, 204, 21, 0.75);
+  background: linear-gradient(160deg, #241e47 0%, #11142d 100%);
+  border: 1px solid rgba(32, 230, 210, 0.72);
+  color: #f0edff;
+  border-radius: 10px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 2px 0 rgba(6, 10, 26, 0.85);
+    0 3px 0 #060712,
+    0 7px 16px rgba(0, 0, 0, 0.46);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 140ms ease,
+    background 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .retro-btn-cobalt:hover {
-  background-color: rgba(29, 45, 104, 0.96);
-  border-color: #fde047;
-}
-
-/* Legacy class aliases mapped to uniform golden-yellow outlined surfaces */
-.arcade-surface {
-  background-color: rgba(9, 13, 34, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 2px solid #facc15;
+  background: linear-gradient(160deg, #32265f 0%, #151a38 100%);
+  border-color: var(--rc-teal-bright);
   box-shadow:
-    inset 0 1px 0 rgba(254, 240, 138, 0.14),
-    0 10px 24px rgba(3, 5, 18, 0.72);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 3px 0 #060712,
+    0 8px 18px rgba(32, 230, 210, 0.18);
 }
 
-.arcade-surface-deep {
-  background-color: rgba(7, 10, 28, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 2px solid #facc15;
-  box-shadow: inset 0 2px 8px rgba(3, 5, 16, 0.65);
+.retro-btn-cobalt:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 0 #060712,
+    0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Segmented Active / Inactive 3D Tabs */
+.tab-3d-active {
+  background: linear-gradient(180deg, #b77aff 0%, #8746dc 52%, #5d2eaa 100%);
+  color: #ffffff;
+  border: 1.5px solid #d8b8ff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 3px 0 #34165e,
+    0 8px 18px rgba(155, 92, 255, 0.32);
+}
+
+.tab-3d-idle {
+  background: linear-gradient(160deg, #1b1838 0%, #0d1024 100%);
+  color: #e4e0fa;
+  border: 1.5px solid rgba(32, 230, 210, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 0 #060712;
+}
+
+.tab-3d-idle:hover {
+  border-color: var(--rc-teal-bright);
+  color: #ffffff;
+}
+
+/* Cleanly map remaining legacy amber/gold utility accents in secondary views to the cohesive Purple + Teal palette */
+[class*="border-[#FACC15]"] {
+  border-color: rgba(32, 230, 210, 0.78);
+}
+
+[class*="text-amber-"] {
+  color: var(--rc-teal-bright);
+}
+
+[class*="border-amber-"] {
+  border-color: rgba(32, 230, 210, 0.75);
+}
+
+[class*="bg-amber-400"] {
+  background: linear-gradient(180deg, #b77aff 0%, #8746dc 52%, #5d2eaa 100%);
+  color: #ffffff;
+}
+
+/* Sticky 3D Chrome Bars */
+header,
+nav[aria-label="Primary navigation"] {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 15, 36, 0.96) 0%,
+    rgba(9, 10, 24, 0.98) 100%
+  );
+  border-color: rgba(32, 230, 210, 0.78);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.58),
+    0 0 18px rgba(155, 92, 255, 0.14);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clickable Expandable Retro Card Motion */
+/* Clickable Expandable 3D Card Motion */
 .expand-card {
   transition:
     transform 180ms cubic-bezier(0.16, 1, 0.3, 1),

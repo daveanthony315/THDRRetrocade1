@@ -192,18 +192,18 @@ function EmuDeckSwimlane({
                   key={item.id}
                   className="expand-card col-span-2 retro-card-glass rounded-xl overflow-hidden text-center flex flex-col"
                 >
-                  <div className="relative h-[160px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden">
+                  <div className="relative h-[164px] w-full artwork-stage-3d flex items-center justify-center p-3 overflow-hidden">
                     {artSrc ? (
                       <img
                         src={artSrc}
                         alt={`${item.title} cover artwork`}
                         loading="lazy"
                         referrerPolicy="no-referrer"
-                        className="max-h-full max-w-full object-contain"
+                        className="max-h-full max-w-full object-contain artwork-sharp"
                       />
                     ) : (
                       <div className="px-4 text-center space-y-1">
-                        <div className="text-[11px] font-mono uppercase text-amber-300">
+                        <div className="text-[11px] font-mono uppercase text-[#72FFF0]">
                           {item.folderLabel}
                         </div>
                         <div className="text-sm font-bold text-white">
@@ -214,13 +214,13 @@ function EmuDeckSwimlane({
                     <button
                       type="button"
                       onClick={() => onSelectExpand(item.id)}
-                      className="absolute top-2.5 right-2.5 min-h-[32px] retro-btn-cobalt px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md"
+                      className="absolute top-2.5 right-2.5 min-h-[32px] retro-btn-cobalt px-2.5 py-1 text-[11px] font-bold text-[#72FFF0] rounded-lg"
                     >
                       Close
                     </button>
                   </div>
 
-                  <div className="p-3 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 space-y-2.5">
+                  <div className="p-3 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 space-y-2.5">
                     <div className="space-y-0.5">
                       <h3 className="text-sm font-bold text-white leading-snug">
                         {item.title}
@@ -294,7 +294,7 @@ function EmuDeckSwimlane({
                   type="button"
                   onClick={() => onSelectExpand(item.id)}
                   aria-label={`Expand ${item.title} (${item.folderLabel})`}
-                  className="relative h-[112px] w-full bg-[#070B1E]/75 overflow-hidden flex items-center justify-center p-2 cursor-pointer"
+                  className="relative h-[116px] w-full artwork-stage-3d overflow-hidden flex items-center justify-center p-2.5 cursor-pointer"
                 >
                   {artSrc ? (
                     <img
@@ -302,11 +302,11 @@ function EmuDeckSwimlane({
                       alt={`${item.title} box art`}
                       loading="lazy"
                       referrerPolicy="no-referrer"
-                      className="max-h-full max-w-full object-contain group-hover:scale-[1.04] transition-transform duration-200"
+                      className="max-h-full max-w-full object-contain artwork-sharp group-hover:scale-[1.05] transition-transform duration-200"
                     />
                   ) : (
                     <div className="px-2 text-center space-y-1">
-                      <div className="text-[10px] font-mono text-amber-300 uppercase">
+                      <div className="text-[10px] font-mono text-[#72FFF0] uppercase">
                         {item.folderLabel}
                       </div>
                       <div className="text-xs font-bold text-white line-clamp-2">
@@ -316,7 +316,7 @@ function EmuDeckSwimlane({
                   )}
                 </button>
 
-                <div className="flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2">
+                <div className="flex-1 p-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => onSelectExpand(item.id)}
@@ -676,10 +676,8 @@ export function DownloadsHubView({
               role="tab"
               aria-selected={active}
               onClick={() => setSubTab(key)}
-              className={`min-h-[40px] px-2.5 py-1.5 text-xs font-bold rounded-lg text-center transition-colors border-2 border-[#FACC15] ${
-                active
-                  ? 'bg-[#FACC15] text-[#090D22]'
-                  : 'bg-[#0A102B]/90 text-slate-100 hover:text-amber-200'
+              className={`min-h-[40px] px-2.5 py-1.5 text-xs font-bold rounded-xl text-center transition-all ${
+                active ? 'tab-3d-active' : 'tab-3d-idle'
               }`}
             >
               {label}
@@ -865,18 +863,18 @@ export function DownloadsHubView({
                     key={item.id}
                     className="retro-card-glass rounded-xl overflow-hidden text-center flex flex-col"
                   >
-                    <div className="relative h-[112px] bg-[#070B1E]/75 flex items-center justify-center p-2 overflow-hidden">
+                    <div className="relative h-[116px] artwork-stage-3d flex items-center justify-center p-2.5 overflow-hidden">
                       {artSrc ? (
                         <img
                           src={artSrc}
                           alt={`${item.title} cover art`}
                           loading="lazy"
                           referrerPolicy="no-referrer"
-                          className="max-h-full max-w-full object-contain"
+                          className="max-h-full max-w-full object-contain artwork-sharp"
                         />
                       ) : (
                         <div className="px-2 text-center space-y-1">
-                          <div className="text-[10px] font-mono text-amber-300 uppercase">
+                          <div className="text-[10px] font-mono text-[#72FFF0] uppercase">
                             {item.folderLabel}
                           </div>
                           <div className="text-xs font-bold text-white line-clamp-2">
@@ -885,7 +883,7 @@ export function DownloadsHubView({
                         </div>
                       )}
                     </div>
-                    <div className="flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2">
+                    <div className="flex-1 p-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-2">
                       <div className="w-full space-y-0.5">
                         <h3 className="text-xs font-bold text-white leading-snug line-clamp-2 min-h-[32px] flex items-center justify-center">
                           {item.title}

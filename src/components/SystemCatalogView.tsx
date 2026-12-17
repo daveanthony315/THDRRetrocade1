@@ -525,7 +525,7 @@ export function SystemCatalogView({
       <section className="retro-panel rounded-xl p-4 text-center space-y-3">
         <div className="flex flex-col items-center gap-2">
           {!systemImgFailed && (
-            <div className="h-[74px] w-[136px] rounded-lg bg-[#070B1E]/75 border-2 border-[#FACC15]/45 flex items-center justify-center p-2">
+            <div className="h-[78px] w-[144px] rounded-xl artwork-stage-3d border border-[#20E6D2]/50 flex items-center justify-center p-2.5">
               <img
                 src={system.imagePath}
                 alt={system.fullName}
@@ -534,7 +534,7 @@ export function SystemCatalogView({
                     new Set(prev).add(`sys_${system.id}`),
                   )
                 }
-                className="max-h-full max-w-full object-contain"
+                className="max-h-full max-w-full object-contain artwork-sharp"
               />
             </div>
           )}
@@ -707,10 +707,10 @@ export function SystemCatalogView({
       {selectedMode === null ? (
         <section aria-label="Choose Offline or Online" className="space-y-3">
           <div className="text-center space-y-0.5">
-            <h2 className="text-base font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]">
+            <h2 className="text-base font-bold text-white">
               Choose Mode
             </h2>
-            <p className="text-xs text-amber-200 drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]">
+            <p className="text-xs text-[#72FFF0]">
               Select Offline or Online titles for {system.shortName}
             </p>
           </div>
@@ -726,23 +726,23 @@ export function SystemCatalogView({
               }}
               className="group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform"
             >
-              <div className="h-[104px] w-full bg-[#070B1E]/75 flex flex-col items-center justify-center gap-2 p-3">
-                <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border-2 border-[#FACC15] flex items-center justify-center text-emerald-300 group-hover:scale-105 transition-transform">
+              <div className="h-[108px] w-full artwork-stage-3d flex flex-col items-center justify-center gap-2 p-3">
+                <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-[#20E6D2] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_14px_rgba(0,0,0,0.5)] flex items-center justify-center text-emerald-300 group-hover:scale-105 transition-transform">
                   <HardDrive className="w-6 h-6" />
                 </div>
                 <span className="text-sm font-bold text-white">Offline</span>
               </div>
-              <div className="flex-1 w-full p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2">
+              <div className="flex-1 w-full p-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <div className="text-xs font-mono font-bold text-emerald-300 tabular-nums">
                     {offlineTitles.length}{' '}
                     {offlineTitles.length === 1 ? 'Title' : 'Titles'}
                   </div>
-                  <div className="text-[10px] text-slate-300">
+                  <div className="text-[10px] text-[#C2BED8]">
                     Saved on Device
                   </div>
                 </div>
-                <span className="min-h-[34px] w-full retro-btn-gold inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold rounded-md">
+                <span className="min-h-[34px] w-full retro-btn-gold inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold rounded-lg">
                   <Play className="w-3 h-3 fill-current" />
                   Offline
                 </span>
@@ -759,25 +759,25 @@ export function SystemCatalogView({
               }}
               className="group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform"
             >
-              <div className="h-[104px] w-full bg-[#070B1E]/75 flex flex-col items-center justify-center gap-2 p-3">
-                <div className="w-12 h-12 rounded-xl bg-sky-500/15 border-2 border-[#FACC15] flex items-center justify-center text-sky-300 group-hover:scale-105 transition-transform">
+              <div className="h-[108px] w-full artwork-stage-3d flex flex-col items-center justify-center gap-2 p-3">
+                <div className="w-12 h-12 rounded-xl bg-[#20E6D2]/15 border border-[#20E6D2] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_14px_rgba(0,0,0,0.5)] flex items-center justify-center text-[#72FFF0] group-hover:scale-105 transition-transform">
                   <Globe className="w-6 h-6" />
                 </div>
                 <span className="text-sm font-bold text-white">Online</span>
               </div>
-              <div className="flex-1 w-full p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2">
+              <div className="flex-1 w-full p-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-2">
                 <div className="space-y-0.5">
-                  <div className="text-xs font-mono font-bold text-sky-300 tabular-nums">
+                  <div className="text-xs font-mono font-bold text-[#72FFF0] tabular-nums">
                     {onlineLoading
                       ? 'Loading...'
                       : `${onlineTitles.length} ${onlineTitles.length === 1 ? 'Title' : 'Titles'}`}
                   </div>
-                  <div className="text-[10px] text-slate-300">
+                  <div className="text-[10px] text-[#C2BED8]">
                     Connect &amp; Play
                   </div>
                 </div>
-                <span className="min-h-[34px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold text-sky-200 rounded-md">
-                  <Globe className="w-3 h-3 text-sky-300" />
+                <span className="min-h-[34px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold text-[#72FFF0] rounded-lg">
+                  <Globe className="w-3 h-3 text-[#72FFF0]" />
                   Online
                 </span>
               </div>
@@ -803,10 +803,8 @@ export function SystemCatalogView({
                 setExpandedKey(null);
                 setOnlineError(null);
               }}
-              className={`min-h-[42px] px-2.5 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 border-2 border-[#FACC15] transition-colors tabular-nums ${
-                selectedMode === 'offline'
-                  ? 'bg-[#FACC15] text-[#090D22]'
-                  : 'bg-[#0A102B]/80 text-emerald-300 hover:text-amber-200'
+              className={`min-h-[42px] px-2.5 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all tabular-nums ${
+                selectedMode === 'offline' ? 'tab-3d-active' : 'tab-3d-idle'
               }`}
             >
               <HardDrive className="w-3.5 h-3.5 shrink-0" />
@@ -823,10 +821,8 @@ export function SystemCatalogView({
                 setExpandedKey(null);
                 setOnlineError(null);
               }}
-              className={`min-h-[42px] px-2.5 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 border-2 border-[#FACC15] transition-colors tabular-nums ${
-                selectedMode === 'online'
-                  ? 'bg-[#FACC15] text-[#090D22]'
-                  : 'bg-[#0A102B]/80 text-sky-300 hover:text-amber-200'
+              className={`min-h-[42px] px-2.5 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all tabular-nums ${
+                selectedMode === 'online' ? 'tab-3d-active' : 'tab-3d-idle'
               }`}
             >
               <Globe className="w-3.5 h-3.5 shrink-0" />
@@ -835,20 +831,20 @@ export function SystemCatalogView({
           </div>
 
           <div className="text-center space-y-2">
-            <h2 className="text-base font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]">
+            <h2 className="text-base font-bold text-white">
               {system.shortName}{' '}
               {selectedMode === 'offline' ? 'Offline Titles' : 'Online Titles'}
             </h2>
 
             {activeList.length > 6 && (
               <label className="relative block w-full">
-                <Search className="w-3.5 h-3.5 text-amber-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#72FFF0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={`Search ${system.shortName} ${selectedMode} titles...`}
-                  className="w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs text-center text-white bg-[#090D22]/85 border-2 border-[#FACC15] rounded-lg focus:outline-none"
+                  className="w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs text-center text-white retro-panel-deep rounded-xl focus:outline-none"
                 />
               </label>
             )}
@@ -916,7 +912,7 @@ export function SystemCatalogView({
                       className="expand-card col-span-2 retro-card-glass rounded-xl overflow-hidden text-center flex flex-col"
                     >
                       {/* Original Artwork Showcase */}
-                      <div className="relative h-[168px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden">
+                      <div className="relative h-[172px] w-full artwork-stage-3d flex items-center justify-center p-3 overflow-hidden">
                         {hasOriginalArt ? (
                           <img
                             src={entry.originalArtUrl!}
@@ -927,7 +923,7 @@ export function SystemCatalogView({
                                 new Set(prev).add(entry.key),
                               )
                             }
-                            className="max-h-full max-w-full object-contain"
+                            className="max-h-full max-w-full object-contain artwork-sharp"
                           />
                         ) : (
                           <div className="px-4 text-center space-y-1">
@@ -973,7 +969,7 @@ export function SystemCatalogView({
                       </div>
 
                       {/* Symmetrical Centered Expanded Details & Actions */}
-                      <div className="p-3.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 space-y-2.5">
+                      <div className="p-3.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 space-y-2.5">
                         <div className="space-y-1">
                           <h3 className="text-base font-bold text-white leading-snug">
                             {entry.title}
@@ -1059,7 +1055,7 @@ export function SystemCatalogView({
                       type="button"
                       onClick={() => setExpandedKey(entry.key)}
                       aria-label={`Inspect ${entry.title}`}
-                      className="relative h-[112px] w-full bg-[#070B1E]/75 flex items-center justify-center p-2 overflow-hidden cursor-pointer"
+                      className="relative h-[116px] w-full artwork-stage-3d flex items-center justify-center p-2.5 overflow-hidden cursor-pointer"
                     >
                       {hasOriginalArt ? (
                         <img
@@ -1072,11 +1068,11 @@ export function SystemCatalogView({
                               new Set(prev).add(entry.key),
                             )
                           }
-                          className="max-h-full max-w-full object-contain group-hover:scale-[1.04] transition-transform duration-200"
+                          className="max-h-full max-w-full object-contain artwork-sharp group-hover:scale-[1.05] transition-transform duration-200"
                         />
                       ) : (
                         <div className="px-2 text-center space-y-1">
-                          <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">
+                          <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#72FFF0]">
                             {system.shortName} · {entry.extensionLabel}
                           </div>
                           <div className="text-xs font-bold text-white line-clamp-2 leading-snug">
@@ -1086,12 +1082,12 @@ export function SystemCatalogView({
                       )}
 
                       {entry.installedGame?.favorite && (
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 absolute top-2 right-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]" />
+                        <Star className="w-3.5 h-3.5 fill-[#72FFF0] text-[#72FFF0] absolute top-2 right-2" />
                       )}
                     </button>
 
                     {/* Symmetrical Centered Card Body */}
-                    <div className="flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2">
+                    <div className="flex-1 p-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => setExpandedKey(entry.key)}

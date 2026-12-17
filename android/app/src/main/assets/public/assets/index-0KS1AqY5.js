@@ -14665,7 +14665,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/network/dist/esm/index.js
-var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web-7sQ5zvve.js").then((m) => new m.NetworkWeb()), []) });
+var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web--SiuK-SL.js").then((m) => new m.NetworkWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -33220,17 +33220,17 @@ function EmuDeckSwimlane({ title, items, expandedId, busyId, findInstalledGame, 
 				if (isExpanded) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 					className: "expand-card col-span-2 retro-card-glass rounded-xl overflow-hidden text-center flex flex-col",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative h-[160px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden",
+						className: "relative h-[164px] w-full artwork-stage-3d flex items-center justify-center p-3 overflow-hidden",
 						children: [artSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							src: artSrc,
 							alt: `${item.title} cover artwork`,
 							loading: "lazy",
 							referrerPolicy: "no-referrer",
-							className: "max-h-full max-w-full object-contain"
+							className: "max-h-full max-w-full object-contain artwork-sharp"
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "px-4 text-center space-y-1",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-[11px] font-mono uppercase text-amber-300",
+								className: "text-[11px] font-mono uppercase text-[#72FFF0]",
 								children: item.folderLabel
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "text-sm font-bold text-white",
@@ -33239,11 +33239,11 @@ function EmuDeckSwimlane({ title, items, expandedId, busyId, findInstalledGame, 
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => onSelectExpand(item.id),
-							className: "absolute top-2.5 right-2.5 min-h-[32px] retro-btn-cobalt px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md",
+							className: "absolute top-2.5 right-2.5 min-h-[32px] retro-btn-cobalt px-2.5 py-1 text-[11px] font-bold text-[#72FFF0] rounded-lg",
 							children: "Close"
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-3 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 space-y-2.5",
+						className: "p-3 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 space-y-2.5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "space-y-0.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
@@ -33297,17 +33297,17 @@ function EmuDeckSwimlane({ title, items, expandedId, busyId, findInstalledGame, 
 						type: "button",
 						onClick: () => onSelectExpand(item.id),
 						"aria-label": `Expand ${item.title} (${item.folderLabel})`,
-						className: "relative h-[112px] w-full bg-[#070B1E]/75 overflow-hidden flex items-center justify-center p-2 cursor-pointer",
+						className: "relative h-[116px] w-full artwork-stage-3d overflow-hidden flex items-center justify-center p-2.5 cursor-pointer",
 						children: artSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							src: artSrc,
 							alt: `${item.title} box art`,
 							loading: "lazy",
 							referrerPolicy: "no-referrer",
-							className: "max-h-full max-w-full object-contain group-hover:scale-[1.04] transition-transform duration-200"
+							className: "max-h-full max-w-full object-contain artwork-sharp group-hover:scale-[1.05] transition-transform duration-200"
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "px-2 text-center space-y-1",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-[10px] font-mono text-amber-300 uppercase",
+								className: "text-[10px] font-mono text-[#72FFF0] uppercase",
 								children: item.folderLabel
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "text-xs font-bold text-white line-clamp-2",
@@ -33315,7 +33315,7 @@ function EmuDeckSwimlane({ title, items, expandedId, busyId, findInstalledGame, 
 							})]
 						})
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2",
+						className: "flex-1 p-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => onSelectExpand(item.id),
@@ -33538,7 +33538,7 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 						role: "tab",
 						"aria-selected": active,
 						onClick: () => setSubTab(key),
-						className: `min-h-[40px] px-2.5 py-1.5 text-xs font-bold rounded-lg text-center transition-colors border-2 border-[#FACC15] ${active ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B]/90 text-slate-100 hover:text-amber-200"}`,
+						className: `min-h-[40px] px-2.5 py-1.5 text-xs font-bold rounded-xl text-center transition-all ${active ? "tab-3d-active" : "tab-3d-idle"}`,
 						children: label
 					}, key);
 				})
@@ -33677,17 +33677,17 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 								className: "retro-card-glass rounded-xl overflow-hidden text-center flex flex-col",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "relative h-[112px] bg-[#070B1E]/75 flex items-center justify-center p-2 overflow-hidden",
+									className: "relative h-[116px] artwork-stage-3d flex items-center justify-center p-2.5 overflow-hidden",
 									children: artSrc ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 										src: artSrc,
 										alt: `${item.title} cover art`,
 										loading: "lazy",
 										referrerPolicy: "no-referrer",
-										className: "max-h-full max-w-full object-contain"
+										className: "max-h-full max-w-full object-contain artwork-sharp"
 									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "px-2 text-center space-y-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[10px] font-mono text-amber-300 uppercase",
+											className: "text-[10px] font-mono text-[#72FFF0] uppercase",
 											children: item.folderLabel
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "text-xs font-bold text-white line-clamp-2",
@@ -33695,7 +33695,7 @@ function DownloadsHubView({ initialSubTab = "emudeck", games, githubConfig, onCh
 										})]
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2",
+									className: "flex-1 p-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "w-full space-y-0.5",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
@@ -34473,7 +34473,7 @@ function PocketCabinetShelf({ games, loading, onOpenSystemPage, onLockAllOffline
 					role: "tab",
 					"aria-selected": selectedFamily === "ALL",
 					onClick: () => setSelectedFamily("ALL"),
-					className: `min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold text-center transition-colors border-2 border-[#FACC15] ${selectedFamily === "ALL" ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B]/90 text-slate-100 hover:text-amber-200"}`,
+					className: `min-h-[40px] px-2 py-1.5 rounded-xl text-xs font-bold text-center transition-all ${selectedFamily === "ALL" ? "tab-3d-active" : "tab-3d-idle"}`,
 					children: [
 						"All (",
 						availableSystems.length,
@@ -34487,7 +34487,7 @@ function PocketCabinetShelf({ games, loading, onOpenSystemPage, onLockAllOffline
 						role: "tab",
 						"aria-selected": active,
 						onClick: () => setSelectedFamily(family.id),
-						className: `min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold text-center transition-colors border-2 border-[#FACC15] truncate ${active ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B]/90 text-slate-100 hover:text-amber-200"}`,
+						className: `min-h-[40px] px-2 py-1.5 rounded-xl text-xs font-bold text-center transition-all truncate ${active ? "tab-3d-active" : "tab-3d-idle"}`,
 						children: [
 							family.label,
 							" (",
@@ -34514,26 +34514,26 @@ function PocketCabinetShelf({ games, loading, onOpenSystemPage, onLockAllOffline
 							"aria-label": `Open ${sys.fullName} (${counts.total} titles)`,
 							className: "group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "relative h-[108px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden",
+								className: "relative h-[112px] w-full artwork-stage-3d flex items-center justify-center p-3 overflow-hidden",
 								children: !imgFailed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 									src: sys.imagePath,
 									alt: sys.fullName,
 									loading: "lazy",
 									onError: () => setFailedSystemImages((prev) => new Set(prev).add(sys.id)),
-									className: "max-h-full max-w-full object-contain group-hover:scale-[1.06] transition-transform duration-200"
+									className: "max-h-full max-w-full object-contain artwork-sharp group-hover:scale-[1.06] transition-transform duration-200"
 								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-sm font-bold text-amber-300 px-2",
+									className: "text-sm font-bold text-[#72FFF0] px-2",
 									children: sys.shortName
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "w-full px-2.5 py-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-1 flex-1",
+								className: "w-full px-2.5 py-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-1 flex-1",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-sm font-bold text-white group-hover:text-amber-200 leading-tight line-clamp-1 w-full",
+										className: "text-sm font-bold text-white group-hover:text-[#72FFF0] leading-tight line-clamp-1 w-full",
 										children: sys.shortName
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] font-mono text-amber-300 font-semibold tabular-nums",
+										className: "text-[11px] font-mono text-[#72FFF0] font-semibold tabular-nums",
 										children: [
 											counts.total,
 											" ",
@@ -36065,12 +36065,12 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-col items-center gap-2",
 						children: [!systemImgFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "h-[74px] w-[136px] rounded-lg bg-[#070B1E]/75 border-2 border-[#FACC15]/45 flex items-center justify-center p-2",
+							className: "h-[78px] w-[144px] rounded-xl artwork-stage-3d border border-[#20E6D2]/50 flex items-center justify-center p-2.5",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 								src: system.imagePath,
 								alt: system.fullName,
 								onError: () => setFailedImages((prev) => new Set(prev).add(`sys_${system.id}`)),
-								className: "max-h-full max-w-full object-contain"
+								className: "max-h-full max-w-full object-contain artwork-sharp"
 							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "space-y-0.5",
@@ -36225,10 +36225,10 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "text-center space-y-0.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "text-base font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
+						className: "text-base font-bold text-white",
 						children: "Choose Mode"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "text-xs text-amber-200 drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]",
+						className: "text-xs text-[#72FFF0]",
 						children: ["Select Offline or Online titles for ", system.shortName]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -36242,16 +36242,16 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 						},
 						className: "group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "h-[104px] w-full bg-[#070B1E]/75 flex flex-col items-center justify-center gap-2 p-3",
+							className: "h-[108px] w-full artwork-stage-3d flex flex-col items-center justify-center gap-2 p-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-12 h-12 rounded-xl bg-emerald-500/15 border-2 border-[#FACC15] flex items-center justify-center text-emerald-300 group-hover:scale-105 transition-transform",
+								className: "w-12 h-12 rounded-xl bg-emerald-500/15 border border-[#20E6D2] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_14px_rgba(0,0,0,0.5)] flex items-center justify-center text-emerald-300 group-hover:scale-105 transition-transform",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-6 h-6" })
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "text-sm font-bold text-white",
 								children: "Offline"
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex-1 w-full p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2",
+							className: "flex-1 w-full p-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-0.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -36262,11 +36262,11 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 										offlineTitles.length === 1 ? "Title" : "Titles"
 									]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[10px] text-slate-300",
+									className: "text-[10px] text-[#C2BED8]",
 									children: "Saved on Device"
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "min-h-[34px] w-full retro-btn-gold inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold rounded-md",
+								className: "min-h-[34px] w-full retro-btn-gold inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold rounded-lg",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-3 h-3 fill-current" }), "Offline"]
 							})]
 						})]
@@ -36279,28 +36279,28 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 						},
 						className: "group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "h-[104px] w-full bg-[#070B1E]/75 flex flex-col items-center justify-center gap-2 p-3",
+							className: "h-[108px] w-full artwork-stage-3d flex flex-col items-center justify-center gap-2 p-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-12 h-12 rounded-xl bg-sky-500/15 border-2 border-[#FACC15] flex items-center justify-center text-sky-300 group-hover:scale-105 transition-transform",
+								className: "w-12 h-12 rounded-xl bg-[#20E6D2]/15 border border-[#20E6D2] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_14px_rgba(0,0,0,0.5)] flex items-center justify-center text-[#72FFF0] group-hover:scale-105 transition-transform",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-6 h-6" })
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "text-sm font-bold text-white",
 								children: "Online"
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex-1 w-full p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2",
+							className: "flex-1 w-full p-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-0.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-xs font-mono font-bold text-sky-300 tabular-nums",
+									className: "text-xs font-mono font-bold text-[#72FFF0] tabular-nums",
 									children: onlineLoading ? "Loading..." : `${onlineTitles.length} ${onlineTitles.length === 1 ? "Title" : "Titles"}`
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "text-[10px] text-slate-300",
+									className: "text-[10px] text-[#C2BED8]",
 									children: "Connect & Play"
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "min-h-[34px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold text-sky-200 rounded-md",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-sky-300" }), "Online"]
+								className: "min-h-[34px] w-full retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2 py-1 text-xs font-bold text-[#72FFF0] rounded-lg",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3 h-3 text-[#72FFF0]" }), "Online"]
 							})]
 						})]
 					})]
@@ -36322,7 +36322,7 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 								setExpandedKey(null);
 								setOnlineError(null);
 							},
-							className: `min-h-[42px] px-2.5 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 border-2 border-[#FACC15] transition-colors tabular-nums ${selectedMode === "offline" ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B]/80 text-emerald-300 hover:text-amber-200"}`,
+							className: `min-h-[42px] px-2.5 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all tabular-nums ${selectedMode === "offline" ? "tab-3d-active" : "tab-3d-idle"}`,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-3.5 h-3.5 shrink-0" }),
 								"Offline (",
@@ -36339,7 +36339,7 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 								setExpandedKey(null);
 								setOnlineError(null);
 							},
-							className: `min-h-[42px] px-2.5 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 border-2 border-[#FACC15] transition-colors tabular-nums ${selectedMode === "online" ? "bg-[#FACC15] text-[#090D22]" : "bg-[#0A102B]/80 text-sky-300 hover:text-amber-200"}`,
+							className: `min-h-[42px] px-2.5 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all tabular-nums ${selectedMode === "online" ? "tab-3d-active" : "tab-3d-idle"}`,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, { className: "w-3.5 h-3.5 shrink-0" }),
 								"Online (",
@@ -36351,7 +36351,7 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "text-center space-y-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-							className: "text-base font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.92)]",
+							className: "text-base font-bold text-white",
 							children: [
 								system.shortName,
 								" ",
@@ -36359,12 +36359,12 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 							]
 						}), activeList.length > 6 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 							className: "relative block w-full",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-3.5 h-3.5 text-amber-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-3.5 h-3.5 text-[#72FFF0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 								type: "search",
 								value: searchQuery,
 								onChange: (e) => setSearchQuery(e.target.value),
 								placeholder: `Search ${system.shortName} ${selectedMode} titles...`,
-								className: "w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs text-center text-white bg-[#090D22]/85 border-2 border-[#FACC15] rounded-lg focus:outline-none"
+								className: "w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs text-center text-white retro-panel-deep rounded-xl focus:outline-none"
 							})]
 						})]
 					}),
@@ -36405,14 +36405,14 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 							if (isExpanded) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 								className: "expand-card col-span-2 retro-card-glass rounded-xl overflow-hidden text-center flex flex-col",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "relative h-[168px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden",
+									className: "relative h-[172px] w-full artwork-stage-3d flex items-center justify-center p-3 overflow-hidden",
 									children: [
 										hasOriginalArt ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 											src: entry.originalArtUrl,
 											alt: entry.title,
 											referrerPolicy: "no-referrer",
 											onError: () => setFailedImages((prev) => new Set(prev).add(entry.key)),
-											className: "max-h-full max-w-full object-contain"
+											className: "max-h-full max-w-full object-contain artwork-sharp"
 										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "px-4 text-center space-y-1",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -36442,7 +36442,7 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 										})
 									]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "p-3.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 space-y-2.5",
+									className: "p-3.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 space-y-2.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1",
 										children: [
@@ -36499,18 +36499,18 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 									type: "button",
 									onClick: () => setExpandedKey(entry.key),
 									"aria-label": `Inspect ${entry.title}`,
-									className: "relative h-[112px] w-full bg-[#070B1E]/75 flex items-center justify-center p-2 overflow-hidden cursor-pointer",
+									className: "relative h-[116px] w-full artwork-stage-3d flex items-center justify-center p-2.5 overflow-hidden cursor-pointer",
 									children: [hasOriginalArt ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 										src: entry.originalArtUrl,
 										alt: entry.title,
 										loading: "lazy",
 										referrerPolicy: "no-referrer",
 										onError: () => setFailedImages((prev) => new Set(prev).add(entry.key)),
-										className: "max-h-full max-w-full object-contain group-hover:scale-[1.04] transition-transform duration-200"
+										className: "max-h-full max-w-full object-contain artwork-sharp group-hover:scale-[1.05] transition-transform duration-200"
 									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "px-2 text-center space-y-1",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300",
+											className: "text-[10px] font-mono font-bold uppercase tracking-wider text-[#72FFF0]",
 											children: [
 												system.shortName,
 												" · ",
@@ -36520,9 +36520,9 @@ function SystemCatalogView({ selectedSystemId, onSelectSystem, onBackToSystems, 
 											className: "text-xs font-bold text-white line-clamp-2 leading-snug",
 											children: entry.title
 										})]
-									}), entry.installedGame?.favorite && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "w-3.5 h-3.5 fill-amber-400 text-amber-400 absolute top-2 right-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]" })]
+									}), entry.installedGame?.favorite && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "w-3.5 h-3.5 fill-[#72FFF0] text-[#72FFF0] absolute top-2 right-2" })]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex-1 p-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-2",
+									className: "flex-1 p-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => setExpandedKey(entry.key),
@@ -36943,7 +36943,7 @@ function App() {
 		setInstallerOpen(true);
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "relative min-h-screen flex flex-col bg-[#090D22] text-[#F8FAFC] overflow-x-clip",
+		className: "relative min-h-screen flex flex-col bg-transparent text-[#F8F7FF] overflow-x-clip",
 		onDragOver: (e) => {
 			e.preventDefault();
 			if (!installerOpen && !isDraggingOver) setIsDraggingOver(true);
@@ -36963,22 +36963,6 @@ function App() {
 			});
 		},
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "pointer-events-none fixed inset-0 z-0 overflow-hidden",
-				"aria-hidden": "true",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: "/assets/aistudio/Gemini_Generated_Image_kbbz5ekbbz5ekbbz_3226272a.jpeg",
-						alt: "",
-						className: "w-full h-full object-cover opacity-80 pixel-art"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "absolute inset-0",
-						style: { background: "radial-gradient(ellipse at 50% 42%, rgba(9, 13, 34, 0.24) 0%, rgba(9, 13, 34, 0.56) 72%, rgba(7, 10, 26, 0.8) 100%)" }
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 crt-scanlines opacity-20" })
-				]
-			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 				ref: fileInputRef,
 				type: "file",
@@ -36988,7 +36972,7 @@ function App() {
 				className: "hidden"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-				className: "sticky top-0 z-30 bg-[#0A0F28]/92 backdrop-blur-md border-b-2 border-[#FACC15] shadow-[0_4px_20px_rgba(4,6,18,0.65)]",
+				className: "sticky top-0 z-30 backdrop-blur-md border-b",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "max-w-[460px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2",
 					children: [
@@ -36997,14 +36981,14 @@ function App() {
 							children: activeTab !== "library" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: () => setActiveTab("library"),
-								className: "min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md whitespace-nowrap",
+								className: "min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#72FFF0] rounded-lg whitespace-nowrap",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "w-3.5 h-3.5" }), "Home"]
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true })
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => setActiveTab("library"),
-							className: "text-center text-sm sm:text-base font-bold tracking-wider text-amber-300 whitespace-nowrap hover:text-amber-200 transition-colors drop-shadow-[0_2px_0_rgba(9,13,34,0.95)]",
+							className: "text-center text-sm sm:text-base font-bold tracking-wider text-white whitespace-nowrap hover:text-[#72FFF0] transition-colors",
 							style: { fontFamily: "var(--font-display)" },
 							children: "Classic Arcade"
 						}),
@@ -37013,7 +36997,7 @@ function App() {
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: triggerFilePicker,
-								className: "min-h-[36px] retro-btn-gold inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-md whitespace-nowrap",
+								className: "min-h-[36px] retro-btn-gold inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg whitespace-nowrap",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderPlus, { className: "w-3.5 h-3.5" }), "Import"]
 							})
 						})
@@ -37108,10 +37092,10 @@ function App() {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 				"aria-label": "Primary navigation",
-				className: "fixed bottom-0 inset-x-0 z-30 bg-[#0A0F28]/96 backdrop-blur-md border-t-2 border-[#FACC15] shadow-[0_-6px_24px_rgba(4,6,18,0.8)]",
+				className: "fixed bottom-0 inset-x-0 z-30 backdrop-blur-md border-t",
 				style: { paddingBottom: "env(safe-area-inset-bottom, 0px)" },
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "max-w-[460px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1",
+					className: "max-w-[460px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1.5",
 					children: [
 						[
 							"library",
@@ -37151,7 +37135,7 @@ function App() {
 								});
 							},
 							"aria-current": active ? "page" : void 0,
-							className: `min-h-[46px] px-1 py-1 rounded-lg flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors ${active ? "bg-[#FACC15] text-[#090D22]" : "text-slate-200 hover:text-amber-200"}`,
+							className: `min-h-[46px] px-1 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-all ${active ? "tab-3d-active" : "text-[#C2BED8] hover:text-[#72FFF0]"}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "leading-none truncate",
 								children: label

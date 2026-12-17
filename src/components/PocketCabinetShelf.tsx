@@ -217,10 +217,8 @@ export function PocketCabinetShelf({
             role="tab"
             aria-selected={selectedFamily === 'ALL'}
             onClick={() => setSelectedFamily('ALL')}
-            className={`min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold text-center transition-colors border-2 border-[#FACC15] ${
-              selectedFamily === 'ALL'
-                ? 'bg-[#FACC15] text-[#090D22]'
-                : 'bg-[#0A102B]/90 text-slate-100 hover:text-amber-200'
+            className={`min-h-[40px] px-2 py-1.5 rounded-xl text-xs font-bold text-center transition-all ${
+              selectedFamily === 'ALL' ? 'tab-3d-active' : 'tab-3d-idle'
             }`}
           >
             All ({availableSystems.length})
@@ -238,10 +236,8 @@ export function PocketCabinetShelf({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedFamily(family.id)}
-                className={`min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold text-center transition-colors border-2 border-[#FACC15] truncate ${
-                  active
-                    ? 'bg-[#FACC15] text-[#090D22]'
-                    : 'bg-[#0A102B]/90 text-slate-100 hover:text-amber-200'
+                className={`min-h-[40px] px-2 py-1.5 rounded-xl text-xs font-bold text-center transition-all truncate ${
+                  active ? 'tab-3d-active' : 'tab-3d-idle'
                 }`}
               >
                 {family.label} ({count})
@@ -271,8 +267,8 @@ export function PocketCabinetShelf({
                 aria-label={`Open ${sys.fullName} (${counts.total} titles)`}
                 className="group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform"
               >
-                {/* Uniform Original Hardware Artwork Stage */}
-                <div className="relative h-[108px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden">
+                {/* Uniform Recessed 3D Hardware Artwork Stage */}
+                <div className="relative h-[112px] w-full artwork-stage-3d flex items-center justify-center p-3 overflow-hidden">
                   {!imgFailed ? (
                     <img
                       src={sys.imagePath}
@@ -283,21 +279,21 @@ export function PocketCabinetShelf({
                           new Set(prev).add(sys.id),
                         )
                       }
-                      className="max-h-full max-w-full object-contain group-hover:scale-[1.06] transition-transform duration-200"
+                      className="max-h-full max-w-full object-contain artwork-sharp group-hover:scale-[1.06] transition-transform duration-200"
                     />
                   ) : (
-                    <span className="text-sm font-bold text-amber-300 px-2">
+                    <span className="text-sm font-bold text-[#72FFF0] px-2">
                       {sys.shortName}
                     </span>
                   )}
                 </div>
 
                 {/* Symmetrical Centered Metadata Footer */}
-                <div className="w-full px-2.5 py-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-1 flex-1">
-                  <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-tight line-clamp-1 w-full">
+                <div className="w-full px-2.5 py-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-1 flex-1">
+                  <div className="text-sm font-bold text-white group-hover:text-[#72FFF0] leading-tight line-clamp-1 w-full">
                     {sys.shortName}
                   </div>
-                  <div className="text-[11px] font-mono text-amber-300 font-semibold tabular-nums">
+                  <div className="text-[11px] font-mono text-[#72FFF0] font-semibold tabular-nums">
                     {counts.total} {counts.total === 1 ? 'Title' : 'Titles'}
                   </div>
                   <div className="inline-flex items-center justify-center gap-1 text-[10px] font-bold">

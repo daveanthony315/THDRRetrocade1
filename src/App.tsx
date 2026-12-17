@@ -732,7 +732,7 @@ export default function App() {
 
   return (
     <div
-      className="relative min-h-screen flex flex-col bg-[#090D22] text-[#F8FAFC] overflow-x-clip"
+      className="relative min-h-screen flex flex-col bg-transparent text-[#F8F7FF] overflow-x-clip"
       onDragOver={(e) => {
         e.preventDefault();
         if (!installerOpen && !isDraggingOver) setIsDraggingOver(true);
@@ -752,26 +752,6 @@ export default function App() {
         });
       }}
     >
-      {/* Full-Artwork 16-Bit Pixel-Art Arcade Mural Backdrop — Vivid Through Transparent Card Gaps */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-        aria-hidden="true"
-      >
-        <img
-          src="/assets/aistudio/Gemini_Generated_Image_kbbz5ekbbz5ekbbz_3226272a.jpeg"
-          alt=""
-          className="w-full h-full object-cover opacity-80 pixel-art"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse at 50% 42%, rgba(9, 13, 34, 0.24) 0%, rgba(9, 13, 34, 0.56) 72%, rgba(7, 10, 26, 0.8) 100%)',
-          }}
-        />
-        <div className="absolute inset-0 crt-scanlines opacity-20" />
-      </div>
-
       {/* Hidden Multi-File ROM Picker */}
       <input
         ref={fileInputRef}
@@ -782,15 +762,15 @@ export default function App() {
         className="hidden"
       />
 
-      {/* Compact Mobile-Scaled Sticky Header (3-Column Symmetrical Bar) */}
-      <header className="sticky top-0 z-30 bg-[#0A0F28]/92 backdrop-blur-md border-b-2 border-[#FACC15] shadow-[0_4px_20px_rgba(4,6,18,0.65)]">
+      {/* Compact Mobile-Scaled Sticky 3D Header (3-Column Symmetrical Bar) */}
+      <header className="sticky top-0 z-30 backdrop-blur-md border-b">
         <div className="max-w-[460px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2">
           <div className="flex items-center justify-start">
             {activeTab !== 'library' ? (
               <button
                 type="button"
                 onClick={() => setActiveTab('library')}
-                className="min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold text-amber-200 rounded-md whitespace-nowrap"
+                className="min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#72FFF0] rounded-lg whitespace-nowrap"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Home
@@ -803,7 +783,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('library')}
-            className="text-center text-sm sm:text-base font-bold tracking-wider text-amber-300 whitespace-nowrap hover:text-amber-200 transition-colors drop-shadow-[0_2px_0_rgba(9,13,34,0.95)]"
+            className="text-center text-sm sm:text-base font-bold tracking-wider text-white whitespace-nowrap hover:text-[#72FFF0] transition-colors"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Classic Arcade
@@ -813,7 +793,7 @@ export default function App() {
             <button
               type="button"
               onClick={triggerFilePicker}
-              className="min-h-[36px] retro-btn-gold inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-md whitespace-nowrap"
+              className="min-h-[36px] retro-btn-gold inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg whitespace-nowrap"
             >
               <FolderPlus className="w-3.5 h-3.5" />
               Import
@@ -919,13 +899,13 @@ export default function App() {
         )}
       </main>
 
-      {/* Fixed Mobile Bottom Tab Navigation Bar — Tap-Only Navigation */}
+      {/* Fixed Mobile Bottom Tab Navigation Bar — Crisp 3D Tap Navigation */}
       <nav
         aria-label="Primary navigation"
-        className="fixed bottom-0 inset-x-0 z-30 bg-[#0A0F28]/96 backdrop-blur-md border-t-2 border-[#FACC15] shadow-[0_-6px_24px_rgba(4,6,18,0.8)]"
+        className="fixed bottom-0 inset-x-0 z-30 backdrop-blur-md border-t"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="max-w-[460px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1">
+        <div className="max-w-[460px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1.5">
           {(
             [
               ['library', 'Systems', LayoutGrid],
@@ -946,10 +926,10 @@ export default function App() {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`min-h-[46px] px-1 py-1 rounded-lg flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors ${
+                className={`min-h-[46px] px-1 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-all ${
                   active
-                    ? 'bg-[#FACC15] text-[#090D22]'
-                    : 'text-slate-200 hover:text-amber-200'
+                    ? 'tab-3d-active'
+                    : 'text-[#C2BED8] hover:text-[#72FFF0]'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
