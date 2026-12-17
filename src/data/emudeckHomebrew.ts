@@ -83,7 +83,7 @@ async function parseCatalogJson(res: Response): Promise<BundledVaultManifest | n
   };
 }
 
-async function loadBundledVaultManifest(): Promise<EmuDeckCatalogResponse | null> {
+export async function loadBundledVaultManifest(): Promise<EmuDeckCatalogResponse | null> {
   if (!bundledCatalogPromise) {
     bundledCatalogPromise = (async () => {
       try {

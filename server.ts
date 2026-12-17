@@ -1034,6 +1034,15 @@ async function startServer() {
     }
   });
 
+  // Serve the local read-only legal homebrew-vault in dev & production so
+  // preinstalled bundled ROMs and cover artwork resolve uniformly across Web and APK.
+  if (fs.existsSync(HOMEBREW_VAULT_ROOT)) {
+    app.use('/homebrew-vault', express.static(HOMEBREW_VAULT_ROOT, { maxAge: '1h' }));
+    app.use('/homebrew-vault', (_req, res) => {
+      res.status(404).json({ error: 'Bundled homebrew asset not found.' });
+    });
+  }
+
   const httpServer = http.createServer(app);
 
   if (process.env.NODE_ENV === 'production') {

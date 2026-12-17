@@ -93,6 +93,7 @@ export interface GameEntry {
   notes: string;
   isDiagnosticHomebrew?: boolean;
   nativeStoragePath?: string;
+  bundledAssetPath?: string;
   lockedOffline?: boolean;
   sourceAttribution?: string;
   licenseLabel?: string;
