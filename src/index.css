@@ -237,3 +237,112 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* THDR RetroCade — Purple + Teal dimensional theme */
+:root {
+  color-scheme: dark;
+  --rc-bg: #080914;
+  --rc-surface: #111126;
+  --rc-surface-raised: #19152f;
+  --rc-purple: #9b5cff;
+  --rc-purple-bright: #c084fc;
+  --rc-teal: #20e6d2;
+  --rc-teal-bright: #72fff0;
+  --rc-text: #f5f3ff;
+  --rc-muted: #b8b4cc;
+}
+html, body, #root {
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(116, 55, 180, .24), transparent 48%),
+    linear-gradient(155deg, #090914 0%, #101025 52%, #080b17 100%) !important;
+  color: var(--rc-text);
+}
+#root > div > div[aria-hidden="true"] {
+  display: none !important;
+}
+/* Recolor existing Tailwind utility tokens without changing app behavior. */
+[class*="FACC15"], [class*="FDE047"], [class*="FEF08A"] {
+  border-color: var(--rc-teal) !important;
+  outline-color: var(--rc-teal) !important;
+}
+[class*="bg-[#090D22]"], [class*="bg-[#0A0F28]"], [class*="bg-[#10193B]"] {
+  background-color: rgba(12, 12, 29, .96) !important;
+}
+[class*="text-amber-"], [class*="text-yellow-"] {
+  color: var(--rc-teal-bright) !important;
+}
+[class*="border-amber-"], [class*="border-yellow-"] {
+  border-color: var(--rc-teal) !important;
+}
+[class*="bg-amber-"], [class*="bg-yellow-"] {
+  background-color: var(--rc-purple) !important;
+  color: #080914 !important;
+}
+:focus-visible {
+  outline-color: var(--rc-teal) !important;
+}
+/* Raised glass panels: sharp bevels, restrained glow, no illustrated wallpaper. */
+.retro-panel, .arcade-surface {
+  background: linear-gradient(145deg, rgba(26, 22, 48, .98), rgba(10, 12, 28, .98)) !important;
+  border: 1px solid rgba(32, 230, 210, .88) !important;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -2px 0 rgba(5,5,16,.9),
+    0 0 0 1px rgba(155,92,255,.28),
+    0 12px 28px rgba(0,0,0,.55),
+    0 0 18px rgba(32,230,210,.10) !important;
+}
+.retro-panel-deep, .arcade-surface-deep {
+  background: linear-gradient(150deg, #17142d, #090b1b) !important;
+  border: 1px solid rgba(155,92,255,.82) !important;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.65), 0 8px 22px rgba(0,0,0,.42) !important;
+}
+.retro-card-glass {
+  background: linear-gradient(145deg, rgba(28,24,52,.96), rgba(10,13,29,.98)) !important;
+  border: 1px solid rgba(32,230,210,.72) !important;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 7px 18px rgba(0,0,0,.48), 0 0 12px rgba(155,92,255,.12) !important;
+}
+.retro-card-glass:hover {
+  border-color: var(--rc-teal-bright) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 12px 24px rgba(0,0,0,.55), 0 0 20px rgba(32,230,210,.22) !important;
+  transform: translateY(-2px);
+}
+.retro-btn-gold {
+  background: linear-gradient(180deg, #b77aff 0%, #8746dc 52%, #5d2eaa 100%) !important;
+  color: #fff !important;
+  border: 1px solid #d6b4ff !important;
+  border-radius: 11px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 #35175f, 0 8px 18px rgba(115,58,190,.30) !important;
+}
+.retro-btn-gold:hover {
+  background: linear-gradient(180deg, #c99aff 0%, #a56af0 52%, #713ec2 100%) !important;
+}
+.retro-btn-cobalt {
+  background: linear-gradient(145deg, #201a3d, #0d1023) !important;
+  border: 1px solid rgba(32,230,210,.72) !important;
+  color: #e9e5ff !important;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 3px 0 #050610, 0 7px 16px rgba(0,0,0,.42) !important;
+}
+.retro-btn-cobalt:hover {
+  background: linear-gradient(145deg, #302052, #11152c) !important;
+  border-color: var(--rc-teal-bright) !important;
+}
+header, nav[aria-label="Primary navigation"] {
+  background: rgba(9, 10, 24, .96) !important;
+  border-color: rgba(32,230,210,.72) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.5), 0 0 16px rgba(155,92,255,.12) !important;
+}
+header button, nav button {
+  text-shadow: 0 1px 2px rgba(0,0,0,.55);
+}
+nav button[aria-current="page"] {
+  background: linear-gradient(145deg, #b77aff, #713ac2) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 #35175f, 0 0 16px rgba(155,92,255,.25) !important;
+}
+.pixel-art { image-rendering: auto; }
