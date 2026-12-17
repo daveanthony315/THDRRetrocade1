@@ -192,22 +192,20 @@ await check('Recursive ZIP unpacker (nested ZIPs, BIOS, Arcade guard & dedup)', 
   return `${parsed.unpackedZips} ZIPs unpacked, ${parsed.readyRoms} ROMs (incl. intact Arcade/CPS2 + Genesis .md + arari7800 alias), ${parsed.readyBios} BIOS, ${parsed.duplicates} dup blocked, ${parsed.skipped} docs skipped`;
 });
 
-// 3b. Offline Homebrew Vault & Libretro WASM Core Registry Audit (CI-safe when cores-vault is gitignored)
-await check('Offline homebrew vault & Libretro WASM core registry', () => {
+// 3b. Offline Homebrew Vault & truthful emulator-core availability audit
+await check('Offline homebrew catalog & truthful emulator-core availability', () => {
   const vaultManifestPath = path.join(root, 'homebrew-vault/manifest.json');
   assert.ok(fs.existsSync(vaultManifestPath), 'homebrew-vault/manifest.json missing');
   const vault = JSON.parse(fs.readFileSync(vaultManifestPath, 'utf8'));
-  assert.ok(
-    Array.isArray(vault.items) && vault.items.length >= 100,
-    `Expected >=100 legal offline ROMs, got ${vault.items?.length}`,
-  );
+  assert.ok(Array.isArray(vault.items) && vault.items.length >= 100, `Expected >=100 indexed homebrew archive entries, got ${vault.items?.length}`);
 
   const registryPath = path.join(root, 'src/emulation/emulatorCore.ts');
   const registry = fs.readFileSync(registryPath, 'utf8');
-  assert.ok(
-    registry.includes("engineType: 'jsnes'") && registry.includes("status: 'installed_active'"),
-    'Bundled JSNES NES core must remain active',
-  );
+  const wasmEntries = registry.match(/engineType: 'libretro_wasm',[\s\S]*?status: 'not_installed',/g) || [];
+  const falselyActiveWasm = registry.match(/engineType: 'libretro_wasm',[\s\S]*?status: 'installed_active',/g) || [];
+  assert.ok(wasmEntries.length >= 10, `Expected unbundled WASM cores to be marked not_installed, got ${wasmEntries.length}`);
+  assert.equal(falselyActiveWasm.length, 0, `Found ${falselyActiveWasm.length} WASM core entries incorrectly marked installed_active`);
+  assert.ok(registry.includes("engineType: 'jsnes'") && registry.includes("status: 'installed_active'"), 'Bundled JSNES NES core must remain marked active');
 
   const expectedCores = [
     'snes9x',
@@ -237,7 +235,7 @@ await check('Offline homebrew vault & Libretro WASM core registry', () => {
       fs.existsSync(path.join(coresDir, `${slug}_libretro.wasm`)),
   ).length;
 
-  return `${vault.items.length} legal offline ROMs + ${expectedCores.length} Libretro WASM cores registered (${cachedOnDisk}/${expectedCores.length} cached on disk)`;
+  return `${vault.items.length} indexed homebrew entries; ${wasmEntries.length} WASM entries marked not installed; ${expectedCores.length} cores registered (${cachedOnDisk} cached on disk); bundled NES core remains active`;
 });
 
 // 3c. Browser PWA Bundled Core Cache Storage Verification
