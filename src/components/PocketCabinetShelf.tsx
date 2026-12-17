@@ -166,33 +166,40 @@ export function PocketCabinetShelf({
 
   return (
     <div className="space-y-3.5">
-      {/* Compact Symmetrical Mobile Hero Card */}
-      <section className="retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5">
-        <div className="space-y-1">
-          <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-300 tabular-nums">
-            {availableSystems.length} Systems · {totalUniqueTitles} Titles
-          </div>
-          <h1 className="text-xl font-bold tracking-tight text-white">
-            Gaming Systems
-          </h1>
-          <p className="text-xs text-slate-200 leading-snug">
-            Tap any system to choose Offline or Online play.
+      {/* THDR RetroCade brand hero — live library totals, no fabricated catalog data */}
+      <section className="rc-hero text-left space-y-3">
+        <div className="relative z-10 space-y-2">
+          <div className="rc-eyebrow">Classic gaming · modern experience</div>
+          <h1 className="rc-wordmark">THDR <span>RETROCADE</span></h1>
+          <p className="max-w-[290px] text-xs sm:text-sm text-slate-100/90 leading-relaxed">
+            Your classic game collection, organized in one offline-ready arcade.
           </p>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="rounded-full border border-cyan-300/40 bg-black/25 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-100">
+              {availableSystems.length} systems
+            </span>
+            <span className="rounded-full border border-violet-300/40 bg-black/25 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-violet-100">
+              {totalUniqueTitles} titles
+            </span>
+            <span className="rounded-full border border-orange-300/35 bg-black/25 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-orange-200">
+              {totalOfflineInstalled} offline
+            </span>
+          </div>
         </div>
 
         {onLockAllOfflineVault && !allVaultLocked && emuItems.length > 0 && (
-          <div className="pt-0.5 flex justify-center">
+          <div className="relative z-10 pt-1 flex justify-start">
             <button
               type="button"
               disabled={Boolean(vaultLockProgress)}
               onClick={() => void onLockAllOfflineVault()}
-              className="min-h-[40px] w-full retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg disabled:opacity-70 tabular-nums"
+              className="min-h-[40px] retro-btn-gold inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg disabled:opacity-70 tabular-nums"
             >
               <Lock className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">
+              <span>
                 {vaultLockProgress
-                  ? `Locking ${vaultLockProgress.done}/${vaultLockProgress.total}...`
-                  : `Sync All ${emuItems.length} Titles Offline`}
+                  ? `Syncing ${vaultLockProgress.done}/${vaultLockProgress.total}...`
+                  : `Sync ${emuItems.length} Titles Offline`}
               </span>
             </button>
           </div>
@@ -217,7 +224,7 @@ export function PocketCabinetShelf({
             role="tab"
             aria-selected={selectedFamily === 'ALL'}
             onClick={() => setSelectedFamily('ALL')}
-            className={`min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold text-center transition-colors border-2 border-[#FACC15] ${
+            className={`rc-tab min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold text-center transition-colors ${
               selectedFamily === 'ALL'
                 ? 'bg-[#FACC15] text-[#090D22]'
                 : 'bg-[#0A102B]/90 text-slate-100 hover:text-amber-200'
@@ -238,7 +245,7 @@ export function PocketCabinetShelf({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedFamily(family.id)}
-                className={`min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold text-center transition-colors border-2 border-[#FACC15] truncate ${
+                className={`rc-tab min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-bold text-center transition-colors truncate ${
                   active
                     ? 'bg-[#FACC15] text-[#090D22]'
                     : 'bg-[#0A102B]/90 text-slate-100 hover:text-amber-200'
@@ -272,7 +279,7 @@ export function PocketCabinetShelf({
                 className="group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform"
               >
                 {/* Uniform Original Hardware Artwork Stage */}
-                <div className="relative h-[108px] w-full bg-[#070B1E]/75 flex items-center justify-center p-3 overflow-hidden">
+                <div className="rc-system-card-stage relative h-[108px] w-full flex items-center justify-center p-3 overflow-hidden">
                   {!imgFailed ? (
                     <img
                       src={sys.imagePath}
@@ -293,7 +300,7 @@ export function PocketCabinetShelf({
                 </div>
 
                 {/* Symmetrical Centered Metadata Footer */}
-                <div className="w-full px-2.5 py-2.5 bg-[#0A102B]/80 border-t-2 border-[#FACC15]/45 flex flex-col items-center justify-between gap-1 flex-1">
+                <div className="rc-system-card-footer w-full px-2.5 py-2.5 border-t flex flex-col items-center justify-between gap-1 flex-1">
                   <div className="text-sm font-bold text-white group-hover:text-amber-200 leading-tight line-clamp-1 w-full">
                     {sys.shortName}
                   </div>
