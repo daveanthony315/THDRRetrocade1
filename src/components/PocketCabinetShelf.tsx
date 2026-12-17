@@ -152,7 +152,7 @@ export function PocketCabinetShelf({
     return (
       <div className="space-y-3">
         <div className="h-24 rounded-xl retro-panel animate-pulse" />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <div
               key={n}
