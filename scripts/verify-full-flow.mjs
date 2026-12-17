@@ -192,39 +192,21 @@ await check('Recursive ZIP unpacker (nested ZIPs, BIOS, Arcade guard & dedup)', 
   return `${parsed.unpackedZips} ZIPs unpacked, ${parsed.readyRoms} ROMs (incl. intact Arcade/CPS2 + Genesis .md + arari7800 alias), ${parsed.readyBios} BIOS, ${parsed.duplicates} dup blocked, ${parsed.skipped} docs skipped`;
 });
 
-// 3b. Offline Homebrew Vault (107 legal ROMs) & 12 Verified Libretro WASM Cores Audit
-await check('Offline legal ROM vault & 12 Libretro WASM cores on disk', () => {
+// 3b. Offline Homebrew Vault & truthful emulator-core availability audit
+await check('Offline homebrew catalog & truthful emulator-core availability', () => {
   const vaultManifestPath = path.join(root, 'homebrew-vault/manifest.json');
   assert.ok(fs.existsSync(vaultManifestPath), 'homebrew-vault/manifest.json missing');
   const vault = JSON.parse(fs.readFileSync(vaultManifestPath, 'utf8'));
-  assert.ok(Array.isArray(vault.items) && vault.items.length >= 100, `Expected >=100 legal offline ROMs, got ${vault.items?.length}`);
+  assert.ok(Array.isArray(vault.items) && vault.items.length >= 100, `Expected >=100 indexed homebrew archive entries, got ${vault.items?.length}`);
 
-  const coresDir = path.join(root, 'cores-vault');
-  const expectedCores = [
-    'snes9x',
-    'genesis_plus_gx',
-    'gambatte',
-    'mgba',
-    'handy',
-    'mednafen_ngp',
-    'mednafen_pce_fast',
-    'fbalpha2012_cps1',
-    'fbalpha2012_cps2',
-    'fbneo',
-    'mame2003_plus',
-    'pcsx_rearmed',
-  ];
-  for (const slug of expectedCores) {
-    assert.ok(
-      fs.existsSync(path.join(coresDir, `${slug}_libretro.js`)),
-      `Missing ${slug}_libretro.js in cores-vault`,
-    );
-    assert.ok(
-      fs.existsSync(path.join(coresDir, `${slug}_libretro.wasm`)),
-      `Missing ${slug}_libretro.wasm in cores-vault`,
-    );
-  }
-  return `${vault.items.length} legal offline ROMs + ${expectedCores.length} Libretro WASM cores verified on disk`;
+  const registryPath = path.join(root, 'src/emulation/emulatorCore.ts');
+  const registry = fs.readFileSync(registryPath, 'utf8');
+  const wasmEntries = registry.match(/engineType: 'libretro_wasm',[\\s\\S]*?status: 'not_installed',/g) || [];
+  const falselyActiveWasm = registry.match(/engineType: 'libretro_wasm',[\\s\\S]*?status: 'installed_active',/g) || [];
+  assert.ok(wasmEntries.length >= 10, `Expected unbundled WASM cores to be marked not_installed, got ${wasmEntries.length}`);
+  assert.equal(falselyActiveWasm.length, 0, `Found ${falselyActiveWasm.length} WASM core entries incorrectly marked installed_active`);
+  assert.ok(registry.includes("engineType: 'jsnes'") && registry.includes("status: 'installed_active'"), 'Bundled JSNES NES core must remain marked active');
+  return `${vault.items.length} indexed homebrew entries; ${wasmEntries.length} unbundled WASM entries correctly marked not installed; bundled NES core remains active`;
 });
 
 // 4. Android Capacitor, Gradle Java 21 Alignment, Manifest & Kotlin Plugins Audit
