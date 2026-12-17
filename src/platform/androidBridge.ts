@@ -284,7 +284,7 @@ export async function initAndroidChrome(): Promise<void> {
   if (!isNativeAndroid()) return;
   try {
     await StatusBar.setStyle({ style: Style.Dark });
-    await StatusBar.setBackgroundColor({ color: '#090D22' });
+    await StatusBar.setBackgroundColor({ color: '#100A20' });
   } catch {
     // Ignore on unsupported Android WebView configurations
   }
