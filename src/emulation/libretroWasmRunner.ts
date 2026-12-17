@@ -1,6 +1,6 @@
 import { Nostalgist } from 'nostalgist';
 import { ArcadeControl, ControlBinding } from '../input/controllerInput';
-import { resolveApiUrl } from '../platform/androidBridge';
+import { isNativePlatform, resolveApiUrl } from '../platform/androidBridge';
 import { UNIQUE_WASM_CORE_SLUGS } from './emulatorCore';
 
 const CORE_CACHE_NAME = 'classic-arcade-libretro-wasm-v1';
@@ -31,6 +31,17 @@ export function getBundledCoreUrls(coreSlug: string): {
   };
 }
 
+async function parseManifestResponse(res: Response): Promise<Set<string> | null> {
+  if (!res.ok) return null;
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('text/html')) return null;
+  const data = (await res.json()) as { bundledSlugs?: unknown };
+  if (!Array.isArray(data.bundledSlugs)) return null;
+  return new Set<string>(
+    data.bundledSlugs.filter((s): s is string => typeof s === 'string'),
+  );
+}
+
 export async function getBundledCoreSlugs(): Promise<Set<string>> {
   if (!bundledCoreSlugsPromise) {
     bundledCoreSlugsPromise = (async () => {
@@ -38,33 +49,53 @@ export async function getBundledCoreSlugs(): Promise<Set<string>> {
         const res = await fetch(BUNDLED_CORES_MANIFEST_URL, {
           cache: 'no-cache',
         });
-        if (!res.ok) return new Set<string>();
-        const contentType = (res.headers.get('content-type') || '').toLowerCase();
-        if (contentType.includes('text/html')) return new Set<string>();
-        const data = (await res.json()) as { bundledSlugs?: unknown };
-        if (!Array.isArray(data.bundledSlugs)) return new Set<string>();
-        return new Set<string>(
-          data.bundledSlugs.filter((s): s is string => typeof s === 'string'),
-        );
+        const clone = !isNativePlatform() ? res.clone() : null;
+        const slugs = await parseManifestResponse(res);
+        if (slugs) {
+          if (clone && typeof caches !== 'undefined') {
+            try {
+              const cache = await caches.open(CORE_CACHE_NAME);
+              await cache.put(BUNDLED_CORES_MANIFEST_URL, clone);
+            } catch {
+              // Ignore Cache Storage write errors
+            }
+          }
+          return slugs;
+        }
       } catch {
-        return new Set<string>();
+        // Offline or network error: try cached manifest for browser PWA below
       }
+
+      if (!isNativePlatform() && typeof caches !== 'undefined') {
+        try {
+          const cache = await caches.open(CORE_CACHE_NAME);
+          const cached = await cache.match(BUNDLED_CORES_MANIFEST_URL);
+          if (cached) {
+            const slugs = await parseManifestResponse(cached);
+            if (slugs) return slugs;
+          }
+        } catch {
+          // Ignore Cache Storage read errors
+        }
+      }
+
+      return new Set<string>();
     })();
   }
   return bundledCoreSlugsPromise;
 }
 
-async function fetchBundledCoreBlob(
+async function validateCoreResponseToBlob(
+  res: Response,
   url: string,
   mimeType: 'application/javascript' | 'application/wasm',
 ): Promise<Blob> {
-  const res = await fetch(url);
   if (!res.ok) {
-    throw new Error(`Bundled core asset failed (${res.status}) for ${url}`);
+    throw new Error(`Core asset request failed (${res.status}) for ${url}`);
   }
   const contentType = (res.headers.get('content-type') || '').toLowerCase();
   if (contentType.includes('text/html')) {
-    throw new Error(`Bundled core asset resolved to HTML fallback for ${url}`);
+    throw new Error(`Core asset resolved to HTML fallback for ${url}`);
   }
   const buf = await res.arrayBuffer();
   if (mimeType === 'application/wasm') {
@@ -76,10 +107,18 @@ async function fetchBundledCoreBlob(
       header[2] !== 0x73 ||
       header[3] !== 0x6d
     ) {
-      throw new Error(`Bundled WASM binary header invalid for ${url}`);
+      throw new Error(`WASM binary header invalid for ${url}`);
     }
   }
   return new Blob([buf], { type: mimeType });
+}
+
+async function fetchBundledCoreBlob(
+  url: string,
+  mimeType: 'application/javascript' | 'application/wasm',
+): Promise<Blob> {
+  const res = await fetch(url);
+  return validateCoreResponseToBlob(res, url, mimeType);
 }
 
 export function getLocalCoreUrls(coreSlug: string): {
@@ -96,48 +135,46 @@ export function getLocalCoreUrls(coreSlug: string): {
  * Fetches a Libretro core asset (.js or .wasm) through browser Cache Storage first
  * so previously cached cores boot 100% offline in airplane mode without network access.
  */
-async function fetchCachedCoreBlob(url: string, mimeType: string): Promise<Blob> {
+async function fetchCachedCoreBlob(
+  url: string,
+  mimeType: 'application/javascript' | 'application/wasm',
+): Promise<Blob> {
+  let cache: Cache | null = null;
   if (typeof caches !== 'undefined') {
     try {
-      const cache = await caches.open(CORE_CACHE_NAME);
+      cache = await caches.open(CORE_CACHE_NAME);
       const cached = await cache.match(url);
       if (cached && cached.ok) {
-        const buf = await cached.arrayBuffer();
-        return new Blob([buf], { type: mimeType });
+        try {
+          return await validateCoreResponseToBlob(cached, url, mimeType);
+        } catch {
+          // Ignore corrupt cached entry and re-fetch from network
+        }
       }
-      const network = await fetch(url);
-      if (!network.ok) {
-        throw new Error(`Core download failed (${network.status}) for ${url}`);
-      }
-      const clone = network.clone();
-      await cache.put(url, clone);
-      const buf = await network.arrayBuffer();
-      return new Blob([buf], { type: mimeType });
-    } catch (err) {
-      // Fall back to direct network fetch if Cache API is restricted
-      const res = await fetch(url).catch(() => null);
-      if (!res || !res.ok) {
-        throw err instanceof Error
-          ? err
-          : new Error('Unable to load offline WebAssembly core.');
-      }
-      const buf = await res.arrayBuffer();
-      return new Blob([buf], { type: mimeType });
+    } catch {
+      cache = null;
     }
   }
 
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Core asset request failed (${res.status}).`);
+  const network = await fetch(url);
+  const clone = cache ? network.clone() : null;
+  const blob = await validateCoreResponseToBlob(network, url, mimeType);
+  if (cache && clone) {
+    try {
+      await cache.put(url, clone);
+    } catch {
+      // Ignore storage quota errors after validating the downloaded core
+    }
   }
-  const buf = await res.arrayBuffer();
-  return new Blob([buf], { type: mimeType });
+  return blob;
 }
 
 export async function isCoreCachedOffline(coreSlug: string): Promise<boolean> {
   try {
     const bundled = await getBundledCoreSlugs();
-    if (bundled.has(coreSlug)) return true;
+    // On Capacitor native builds, /cores/* is packaged inside the on-device APK assets.
+    // On browser PWAs, /cores/* is excluded from Workbox precache and must be in Cache Storage.
+    if (bundled.has(coreSlug) && isNativePlatform()) return true;
   } catch {
     // Ignore bundled manifest errors and fall back to Cache Storage check
   }
@@ -145,6 +182,16 @@ export async function isCoreCachedOffline(coreSlug: string): Promise<boolean> {
   if (typeof caches === 'undefined') return false;
   try {
     const cache = await caches.open(CORE_CACHE_NAME);
+
+    const bundledUrls = getBundledCoreUrls(coreSlug);
+    const [bundledJsHit, bundledWasmHit] = await Promise.all([
+      cache.match(bundledUrls.jsUrl),
+      cache.match(bundledUrls.wasmUrl),
+    ]);
+    if (bundledJsHit?.ok && bundledWasmHit?.ok) {
+      return true;
+    }
+
     const { jsUrl, wasmUrl } = getLocalCoreUrls(coreSlug);
     const [jsHit, wasmHit] = await Promise.all([
       cache.match(jsUrl),
@@ -170,7 +217,20 @@ export async function listCachedOfflineCores(): Promise<Set<string>> {
 
 export async function precacheCoreOffline(coreSlug: string): Promise<void> {
   const bundled = await getBundledCoreSlugs();
-  if (bundled.has(coreSlug)) return;
+  if (bundled.has(coreSlug)) {
+    if (isNativePlatform()) return;
+
+    const bundledUrls = getBundledCoreUrls(coreSlug);
+    try {
+      await Promise.all([
+        fetchCachedCoreBlob(bundledUrls.jsUrl, 'application/javascript'),
+        fetchCachedCoreBlob(bundledUrls.wasmUrl, 'application/wasm'),
+      ]);
+      return;
+    } catch {
+      // Fall through to backend API /api/cores/* cache path
+    }
+  }
 
   const { jsUrl, wasmUrl } = getLocalCoreUrls(coreSlug);
   await Promise.all([
@@ -343,10 +403,13 @@ export async function launchLibretroWasmSession(options: {
   const bundledSlugs = await getBundledCoreSlugs();
   if (bundledSlugs.has(options.coreSlug)) {
     const bundledUrls = getBundledCoreUrls(options.coreSlug);
+    const loadBundled = isNativePlatform()
+      ? fetchBundledCoreBlob
+      : fetchCachedCoreBlob;
     try {
       [jsBlob, wasmBlob] = await Promise.all([
-        fetchBundledCoreBlob(bundledUrls.jsUrl, 'application/javascript'),
-        fetchBundledCoreBlob(bundledUrls.wasmUrl, 'application/wasm'),
+        loadBundled(bundledUrls.jsUrl, 'application/javascript'),
+        loadBundled(bundledUrls.wasmUrl, 'application/wasm'),
       ]);
     } catch {
       const { jsUrl, wasmUrl } = getLocalCoreUrls(options.coreSlug);
