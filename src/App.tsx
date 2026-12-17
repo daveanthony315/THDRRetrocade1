@@ -753,7 +753,7 @@ export default function App() {
 
       {/* Compact Mobile-Scaled Sticky 3D Header (3-Column Symmetrical Bar) */}
       <header className="sticky top-0 z-30 backdrop-blur-md border-b">
-        <div className="max-w-[460px] min-[700px]:max-w-[760px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2">
+        <div className="max-w-[1320px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2">
           <div className="flex items-center justify-start">
             {activeTab !== 'library' ? (
               <button
@@ -792,7 +792,7 @@ export default function App() {
       </header>
 
       {/* Mobile-Scaled Centered Content Viewport (scales smoothly up to 760px on tablets/desktops) */}
-      <main className="relative z-10 flex-1 max-w-[460px] min-[700px]:max-w-[760px] w-full mx-auto px-3 pt-3.5 pb-24">
+      <main className="relative z-10 flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-28">
         {storageError && (
           <div className="mb-3 p-3 rounded-xl bg-rose-950/85 backdrop-blur-md border-2 border-[#FACC15] text-xs text-center text-rose-100">
             {storageError}
@@ -894,7 +894,7 @@ export default function App() {
         className="fixed bottom-0 inset-x-0 z-30 backdrop-blur-md border-t"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="max-w-[460px] min-[700px]:max-w-[760px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1.5">
+        <div className="max-w-[1320px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1.5">
           {(
             [
               ['library', 'Systems', LayoutGrid],
