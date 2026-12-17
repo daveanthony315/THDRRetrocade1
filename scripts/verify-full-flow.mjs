@@ -201,8 +201,8 @@ await check('Offline homebrew catalog & truthful emulator-core availability', ()
 
   const registryPath = path.join(root, 'src/emulation/emulatorCore.ts');
   const registry = fs.readFileSync(registryPath, 'utf8');
-  const wasmEntries = registry.match(/engineType: 'libretro_wasm',[\\s\\S]*?status: 'not_installed',/g) || [];
-  const falselyActiveWasm = registry.match(/engineType: 'libretro_wasm',[\\s\\S]*?status: 'installed_active',/g) || [];
+  const wasmEntries = registry.match(/engineType: 'libretro_wasm',[\s\S]*?status: 'not_installed',/g) || [];
+  const falselyActiveWasm = registry.match(/engineType: 'libretro_wasm',[\s\S]*?status: 'installed_active',/g) || [];
   assert.ok(wasmEntries.length >= 10, `Expected unbundled WASM cores to be marked not_installed, got ${wasmEntries.length}`);
   assert.equal(falselyActiveWasm.length, 0, `Found ${falselyActiveWasm.length} WASM core entries incorrectly marked installed_active`);
   assert.ok(registry.includes("engineType: 'jsnes'") && registry.includes("status: 'installed_active'"), 'Bundled JSNES NES core must remain marked active');
