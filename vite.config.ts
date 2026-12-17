@@ -21,12 +21,12 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Classic Arcade',
-          short_name: 'Arcade',
+          name: 'THDR RetroCade',
+          short_name: 'RetroCade',
           description:
-            'Personal offline retro-game shelf, 3D box viewer, controller remapper, PlayStation BIOS validator, and homebrew archive.',
-          theme_color: '#090D22',
-          background_color: '#090D22',
+            'Your personal retro-gaming library for organizing and playing your own collection offline.',
+          theme_color: '#100A20',
+          background_color: '#100A20',
           display: 'standalone',
           start_url: '/',
           scope: '/',
