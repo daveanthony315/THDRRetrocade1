@@ -65,7 +65,7 @@ await check('Production dist & PWA offline assets', () => {
   }
   const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
   assert.ok(
-    indexHtml.toLowerCase().includes('classic arcade'),
+    indexHtml.toLowerCase().includes('thdr retrocade'),
     'dist/index.html missing app title',
   );
   assert.ok(!indexHtml.includes('registerDevSW'), 'dev service worker leaked into prod build');
@@ -77,7 +77,7 @@ await check('Production dist & PWA offline assets', () => {
 
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   assert.ok(
-    typeof manifest.name === 'string' && manifest.name.toLowerCase().includes('classic arcade'),
+    typeof manifest.name === 'string' && manifest.name.toLowerCase().includes('thdr retrocade'),
     `Unexpected manifest name: ${manifest.name}`,
   );
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2, 'manifest icons missing');
