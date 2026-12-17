@@ -4,6 +4,9 @@ import { resolveApiUrl } from '../platform/androidBridge';
 import { UNIQUE_WASM_CORE_SLUGS } from './emulatorCore';
 
 const CORE_CACHE_NAME = 'classic-arcade-libretro-wasm-v1';
+const BUNDLED_CORES_MANIFEST_URL = '/cores/manifest.json';
+
+let bundledCoreSlugsPromise: Promise<Set<string>> | null = null;
 
 export interface LibretroSessionHandle {
   coreSlug: string;
@@ -15,6 +18,68 @@ export interface LibretroSessionHandle {
   pressDown: (control: ArcadeControl) => void;
   pressUp: (control: ArcadeControl) => void;
   exit: () => Promise<void>;
+}
+
+export function getBundledCoreUrls(coreSlug: string): {
+  jsUrl: string;
+  wasmUrl: string;
+} {
+  const safe = encodeURIComponent(coreSlug);
+  return {
+    jsUrl: `/cores/${safe}_libretro.js`,
+    wasmUrl: `/cores/${safe}_libretro.wasm`,
+  };
+}
+
+export async function getBundledCoreSlugs(): Promise<Set<string>> {
+  if (!bundledCoreSlugsPromise) {
+    bundledCoreSlugsPromise = (async () => {
+      try {
+        const res = await fetch(BUNDLED_CORES_MANIFEST_URL, {
+          cache: 'no-cache',
+        });
+        if (!res.ok) return new Set<string>();
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (contentType.includes('text/html')) return new Set<string>();
+        const data = (await res.json()) as { bundledSlugs?: unknown };
+        if (!Array.isArray(data.bundledSlugs)) return new Set<string>();
+        return new Set<string>(
+          data.bundledSlugs.filter((s): s is string => typeof s === 'string'),
+        );
+      } catch {
+        return new Set<string>();
+      }
+    })();
+  }
+  return bundledCoreSlugsPromise;
+}
+
+async function fetchBundledCoreBlob(
+  url: string,
+  mimeType: 'application/javascript' | 'application/wasm',
+): Promise<Blob> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Bundled core asset failed (${res.status}) for ${url}`);
+  }
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('text/html')) {
+    throw new Error(`Bundled core asset resolved to HTML fallback for ${url}`);
+  }
+  const buf = await res.arrayBuffer();
+  if (mimeType === 'application/wasm') {
+    const header = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+    if (
+      header.length < 4 ||
+      header[0] !== 0x00 ||
+      header[1] !== 0x61 ||
+      header[2] !== 0x73 ||
+      header[3] !== 0x6d
+    ) {
+      throw new Error(`Bundled WASM binary header invalid for ${url}`);
+    }
+  }
+  return new Blob([buf], { type: mimeType });
 }
 
 export function getLocalCoreUrls(coreSlug: string): {
@@ -70,6 +135,13 @@ async function fetchCachedCoreBlob(url: string, mimeType: string): Promise<Blob>
 }
 
 export async function isCoreCachedOffline(coreSlug: string): Promise<boolean> {
+  try {
+    const bundled = await getBundledCoreSlugs();
+    if (bundled.has(coreSlug)) return true;
+  } catch {
+    // Ignore bundled manifest errors and fall back to Cache Storage check
+  }
+
   if (typeof caches === 'undefined') return false;
   try {
     const cache = await caches.open(CORE_CACHE_NAME);
@@ -97,6 +169,9 @@ export async function listCachedOfflineCores(): Promise<Set<string>> {
 }
 
 export async function precacheCoreOffline(coreSlug: string): Promise<void> {
+  const bundled = await getBundledCoreSlugs();
+  if (bundled.has(coreSlug)) return;
+
   const { jsUrl, wasmUrl } = getLocalCoreUrls(coreSlug);
   await Promise.all([
     fetchCachedCoreBlob(jsUrl, 'application/javascript'),
@@ -262,13 +337,33 @@ export async function launchLibretroWasmSession(options: {
   audioVolume: number;
   biosFiles?: Array<{ fileName: string; bytes: ArrayBuffer }>;
 }): Promise<LibretroSessionHandle> {
-  const { jsUrl, wasmUrl } = getLocalCoreUrls(options.coreSlug);
+  let jsBlob: Blob;
+  let wasmBlob: Blob;
 
-  // Pull core .js and .wasm from local Cache Storage (or local Express server + store offline)
-  const [jsBlob, wasmBlob] = await Promise.all([
-    fetchCachedCoreBlob(jsUrl, 'application/javascript'),
-    fetchCachedCoreBlob(wasmUrl, 'application/wasm'),
-  ]);
+  const bundledSlugs = await getBundledCoreSlugs();
+  if (bundledSlugs.has(options.coreSlug)) {
+    const bundledUrls = getBundledCoreUrls(options.coreSlug);
+    try {
+      [jsBlob, wasmBlob] = await Promise.all([
+        fetchBundledCoreBlob(bundledUrls.jsUrl, 'application/javascript'),
+        fetchBundledCoreBlob(bundledUrls.wasmUrl, 'application/wasm'),
+      ]);
+    } catch {
+      const { jsUrl, wasmUrl } = getLocalCoreUrls(options.coreSlug);
+      [jsBlob, wasmBlob] = await Promise.all([
+        fetchCachedCoreBlob(jsUrl, 'application/javascript'),
+        fetchCachedCoreBlob(wasmUrl, 'application/wasm'),
+      ]);
+    }
+  } else {
+    const { jsUrl, wasmUrl } = getLocalCoreUrls(options.coreSlug);
+
+    // Pull core .js and .wasm from local Cache Storage (or local Express server + store offline)
+    [jsBlob, wasmBlob] = await Promise.all([
+      fetchCachedCoreBlob(jsUrl, 'application/javascript'),
+      fetchCachedCoreBlob(wasmUrl, 'application/wasm'),
+    ]);
+  }
 
   const romFile = new File([options.romBytes], options.romFileName, {
     type: 'application/octet-stream',

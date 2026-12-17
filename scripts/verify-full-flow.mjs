@@ -206,7 +206,36 @@ await check('Offline homebrew catalog & truthful emulator-core availability', ()
   assert.ok(wasmEntries.length >= 10, `Expected unbundled WASM cores to be marked not_installed, got ${wasmEntries.length}`);
   assert.equal(falselyActiveWasm.length, 0, `Found ${falselyActiveWasm.length} WASM core entries incorrectly marked installed_active`);
   assert.ok(registry.includes("engineType: 'jsnes'") && registry.includes("status: 'installed_active'"), 'Bundled JSNES NES core must remain marked active');
-  return `${vault.items.length} indexed homebrew entries; ${wasmEntries.length} unbundled WASM entries correctly marked not installed; bundled NES core remains active`;
+
+  const expectedCores = [
+    'snes9x',
+    'genesis_plus_gx',
+    'gambatte',
+    'mgba',
+    'handy',
+    'mednafen_ngp',
+    'mednafen_pce_fast',
+    'fbalpha2012_cps1',
+    'fbalpha2012_cps2',
+    'fbneo',
+    'mame2003_plus',
+    'pcsx_rearmed',
+  ];
+  for (const slug of expectedCores) {
+    assert.ok(
+      registry.includes(`libretroCoreSlug: '${slug}'`),
+      `Missing Libretro WASM core slug ${slug} in emulatorCore.ts`,
+    );
+  }
+
+  const coresDir = path.join(root, 'cores-vault');
+  const cachedOnDisk = expectedCores.filter(
+    (slug) =>
+      fs.existsSync(path.join(coresDir, `${slug}_libretro.js`)) &&
+      fs.existsSync(path.join(coresDir, `${slug}_libretro.wasm`)),
+  ).length;
+
+  return `${vault.items.length} indexed homebrew entries; ${wasmEntries.length} WASM entries marked not installed; ${expectedCores.length} cores registered (${cachedOnDisk} cached on disk); bundled NES core remains active`;
 });
 
 // 4. Android Capacitor, Gradle Java 21 Alignment, Manifest & Kotlin Plugins Audit

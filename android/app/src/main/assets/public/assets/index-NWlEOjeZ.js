@@ -14665,7 +14665,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/network/dist/esm/index.js
-var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web-kxVFXGam.js").then((m) => new m.NetworkWeb()), []) });
+var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web-CWkvgepB.js").then((m) => new m.NetworkWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -14824,7 +14824,7 @@ async function initAndroidChrome() {
 	if (!isNativeAndroid()) return;
 	try {
 		await StatusBar.setStyle({ style: Style.Dark });
-		await StatusBar.setBackgroundColor({ color: "#090D22" });
+		await StatusBar.setBackgroundColor({ color: "#100A20" });
 	} catch {}
 }
 function arrayBufferToBase64(buffer) {
@@ -36590,7 +36590,6 @@ function App() {
 	const [toast, setToast] = (0, import_react.useState)(null);
 	const [vaultLockProgress, setVaultLockProgress] = (0, import_react.useState)(null);
 	const fileInputRef = (0, import_react.useRef)(null);
-	const autoHydrateAttemptedRef = (0, import_react.useRef)(false);
 	const artworkSyncAttemptedRef = (0, import_react.useRef)(false);
 	const notify = (0, import_react.useCallback)((message, tone = "info") => {
 		const id = Date.now();
@@ -36777,16 +36776,6 @@ function App() {
 		notify,
 		refreshLibrary,
 		vaultLockProgress
-	]);
-	(0, import_react.useEffect)(() => {
-		if (loading || autoHydrateAttemptedRef.current || vaultLockProgress) return;
-		autoHydrateAttemptedRef.current = true;
-		if (!(typeof window !== "undefined" && window.localStorage.getItem("classic_arcade_vault_autolocked_v1") === "1") && games.length === 0) handleLockAllOfflineVault();
-	}, [
-		loading,
-		games.length,
-		vaultLockProgress,
-		handleLockAllOfflineVault
 	]);
 	(0, import_react.useEffect)(() => {
 		if (loading || artworkSyncAttemptedRef.current || games.length === 0) return;

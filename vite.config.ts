@@ -54,7 +54,8 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/api\//],
+          globIgnores: ['cores/**'],
+          navigateFallbackDenylist: [/^\/api\//, /^\/cores\//],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -124,6 +125,61 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+        },
+      },
+      // Bundles pre-fetched Libretro WebAssembly cores from cores-vault/ into dist/cores/
+      // (with manifest.json) so Capacitor Android APKs boot all WASM cores 100% offline.
+      {
+        name: 'copy-offline-wasm-cores',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const coresVault = path.resolve(__dirname, 'cores-vault');
+          if (!fs.existsSync(distDir) || !fs.existsSync(coresVault)) {
+            return;
+          }
+          const entries = fs.readdirSync(coresVault);
+          const jsSlugs = new Set<string>();
+          const wasmSlugs = new Set<string>();
+          for (const name of entries) {
+            const m = name.match(/^([a-z0-9_]+)_libretro\.(js|wasm)$/);
+            if (!m) continue;
+            if (m[2] === 'js') jsSlugs.add(m[1]);
+            else wasmSlugs.add(m[1]);
+          }
+          const bundledSlugs = Array.from(jsSlugs)
+            .filter((slug) => wasmSlugs.has(slug))
+            .sort();
+          if (bundledSlugs.length === 0) {
+            return;
+          }
+          const distCores = path.resolve(distDir, 'cores');
+          fs.mkdirSync(distCores, {recursive: true});
+          for (const slug of bundledSlugs) {
+            fs.copyFileSync(
+              path.join(coresVault, `${slug}_libretro.js`),
+              path.join(distCores, `${slug}_libretro.js`),
+            );
+            fs.copyFileSync(
+              path.join(coresVault, `${slug}_libretro.wasm`),
+              path.join(distCores, `${slug}_libretro.wasm`),
+            );
+          }
+          fs.writeFileSync(
+            path.join(distCores, 'manifest.json'),
+            JSON.stringify(
+              {
+                bundledSlugs,
+                count: bundledSlugs.length,
+              },
+              null,
+              2,
+            ),
+            'utf8',
+          );
         },
       },
     ],

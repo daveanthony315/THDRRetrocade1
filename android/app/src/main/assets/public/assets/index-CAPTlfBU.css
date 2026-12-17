@@ -2051,10 +2051,6 @@
     background-color: oklab(18.5678% .000711553 -.0551645 / .9);
   }
 
-  .bg-\[\#0B0E1D\] {
-    background-color: #0b0e1d;
-  }
-
   .bg-\[\#0B1028\]\/90 {
     background-color: oklab(18.3794% .00162356 -.0492791 / .9);
   }
@@ -2185,6 +2181,10 @@
 
   .bg-\[\#090D22\]\/95 {
     background-color: oklab(16.8822% .00205521 -.0439552 / .95);
+  }
+
+  .bg-\[\#100A20\] {
+    background-color: #100a20;
   }
 
   .bg-\[\#131A29\] {
@@ -3371,32 +3371,32 @@
     }
   }
 
-  .selection\:bg-amber-400\/30 ::selection {
-    background-color: #fcbb004d;
+  .selection\:bg-cyan-400\/25 ::selection {
+    background-color: #00d2ef40;
   }
 
   @supports (color: color-mix(in lab, red, red)) {
-    .selection\:bg-amber-400\/30 ::selection {
-      background-color: color-mix(in oklab, var(--color-amber-400) 30%, transparent);
+    .selection\:bg-cyan-400\/25 ::selection {
+      background-color: color-mix(in oklab, var(--color-cyan-400) 25%, transparent);
     }
   }
 
-  .selection\:bg-amber-400\/30::selection {
-    background-color: #fcbb004d;
+  .selection\:bg-cyan-400\/25::selection {
+    background-color: #00d2ef40;
   }
 
   @supports (color: color-mix(in lab, red, red)) {
-    .selection\:bg-amber-400\/30::selection {
-      background-color: color-mix(in oklab, var(--color-amber-400) 30%, transparent);
+    .selection\:bg-cyan-400\/25::selection {
+      background-color: color-mix(in oklab, var(--color-cyan-400) 25%, transparent);
     }
   }
 
-  .selection\:text-amber-200 ::selection {
-    color: var(--color-amber-200);
+  .selection\:text-cyan-100 ::selection {
+    color: var(--color-cyan-100);
   }
 
-  .selection\:text-amber-200::selection {
-    color: var(--color-amber-200);
+  .selection\:text-cyan-100::selection {
+    color: var(--color-cyan-100);
   }
 
   .placeholder\:text-slate-300\/75::placeholder {
