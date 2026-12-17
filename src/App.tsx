@@ -806,7 +806,7 @@ export default function App() {
             className="text-center text-sm sm:text-base font-bold tracking-wider text-amber-300 whitespace-nowrap hover:text-amber-200 transition-colors drop-shadow-[0_2px_0_rgba(9,13,34,0.95)]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            Classic Arcade
+            THDR RETROCADE
           </button>
 
           <div className="flex items-center justify-end">
