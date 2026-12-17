@@ -86,12 +86,12 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /\/(src\/assets|assets)\/.*\.(png|jpg|jpeg|svg|webp)$/i,
+              urlPattern: /\/(src\/assets|assets|homebrew-vault\/media)\/.*\.(png|jpg|jpeg|svg|webp)$/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'arcade-artwork-cache',
                 expiration: {
-                  maxEntries: 40,
+                  maxEntries: 200,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {

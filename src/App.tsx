@@ -44,6 +44,7 @@ import {
   ClassicArcadeStorage,
   initAndroidChrome,
   isNativeAndroid,
+  isNativePlatform,
 } from './platform/androidBridge';
 import {
   extractFilesFromDataTransfer,
@@ -162,6 +163,7 @@ export default function App() {
   useEffect(() => {
     void initAndroidChrome();
     void (async () => {
+      await gameRepository.seedPreinstalledBundledGames().catch(() => 0);
       await gameRepository.deduplicateGames().catch(() => 0);
       await refreshLibrary();
     })();
@@ -345,6 +347,9 @@ export default function App() {
   const handleLockAllOfflineVault = useCallback(async () => {
     if (vaultLockProgress) return;
     try {
+      const restoredCount = await gameRepository
+        .seedPreinstalledBundledGames({ includePreviouslyDeleted: true })
+        .catch(() => 0);
       const catalog = await fetchEmuDeckCatalog(false);
       const items = catalog.items;
       const existing = await gameRepository.listGames();
@@ -358,7 +363,7 @@ export default function App() {
 
       const totalSteps = items.length + UNIQUE_WASM_CORE_SLUGS.length;
       let completed = 0;
-      let newlyInstalled = 0;
+      let newlyInstalled = restoredCount;
       let lockedCount = 0;
 
       for (let i = 0; i < items.length; i++) {
@@ -391,6 +396,11 @@ export default function App() {
               folderOrigin: item.folder || match.folderOrigin,
               ...(coverDataUrl ? { customCoverDataUrl: coverDataUrl } : {}),
             });
+          }
+          // On browser PWAs, hydrate bundled ROM blobs into IndexedDB for airplane mode;
+          // on Capacitor APKs the ROM already lives inside the on-device APK assets.
+          if (match.bundledAssetPath && !isNativePlatform()) {
+            await gameRepository.ensureBundledRomCachedInIdb(match).catch(() => false);
           }
           lockedCount += 1;
         } else {
@@ -444,7 +454,7 @@ export default function App() {
     }
   }, [notify, refreshLibrary, vaultLockProgress]);
 
-  // Offline vault synchronization is owner-triggered only. Never populate a new library automatically.
+  // Preinstalled bundled homebrew ROMs are automatically seeded on startup via seedPreinstalledBundledGames().
 
   // Silently backfill genuine original artwork onto any already-installed offline ROMs missing covers
   useEffect(() => {

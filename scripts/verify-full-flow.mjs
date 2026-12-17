@@ -418,6 +418,136 @@ await check('Bundled offline homebrew-vault/ dist assets & offline loader', () =
   return `${parsed.count} bundled offline games verified in dist/homebrew-vault/ (Fire Track.zip ${parsed.fireTrackBytes} bytes loaded offline)`;
 });
 
+// 3e. Preinstalled Bundled Games Seeding, ROM Buffer Loading & Delete/Restore Verification
+await check('Preinstalled bundled games auto-seed, ROM loading & delete/restore', () => {
+  const testScript = `
+    import assert from 'node:assert/strict';
+    import fs from 'node:fs';
+    import path from 'node:path';
+
+    // Minimal in-memory IndexedDB + localStorage shim for Node verification
+    const tables = {
+      games: new Map(),
+      romBlobs: new Map(),
+      biosFiles: new Map(),
+      biosBlobs: new Map(),
+      saveStates: new Map(),
+    };
+    const ls = new Map();
+    globalThis.localStorage = {
+      getItem: (k) => (ls.has(k) ? ls.get(k) : null),
+      setItem: (k, v) => { ls.set(k, String(v)); },
+      removeItem: (k) => { ls.delete(k); },
+    };
+    const makeReq = (value) => {
+      const req = { result: value, onsuccess: null, onerror: null };
+      queueMicrotask(() => req.onsuccess?.());
+      return req;
+    };
+    globalThis.indexedDB = {
+      open() {
+        const db = {
+          objectStoreNames: { contains: () => true },
+          close() {},
+          transaction(names) {
+            const tx = {
+              oncomplete: null,
+              onerror: null,
+              onabort: null,
+              objectStore(name) {
+                const map = tables[name];
+                return {
+                  getAll: () => makeReq(Array.from(map.values())),
+                  get: (id) => makeReq(map.get(id)),
+                  put: (val) => { map.set(val.id, val); return makeReq(val.id); },
+                  delete: (id) => { map.delete(id); return makeReq(undefined); },
+                  clear: () => { map.clear(); return makeReq(undefined); },
+                };
+              },
+            };
+            queueMicrotask(() => tx.oncomplete?.());
+            return tx;
+          },
+        };
+        const openReq = { result: db, onupgradeneeded: null, onsuccess: null, onerror: null };
+        queueMicrotask(() => openReq.onsuccess?.());
+        return openReq;
+      },
+    };
+
+    const distVault = path.resolve('dist/homebrew-vault');
+    const manifestJson = fs.readFileSync(path.join(distVault, 'manifest.json'), 'utf8');
+    let networkEnabled = true;
+
+    globalThis.fetch = async (input) => {
+      if (!networkEnabled) throw new Error('Simulated airplane mode');
+      const url = String(input);
+      if (url === '/homebrew-vault/manifest.json') {
+        return new Response(manifestJson, {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      if (url.startsWith('/homebrew-vault/')) {
+        const rel = url
+          .slice('/homebrew-vault/'.length)
+          .split('/')
+          .map((s) => decodeURIComponent(s))
+          .join('/');
+        const abs = path.join(distVault, rel);
+        if (!fs.existsSync(abs)) return new Response('Not Found', { status: 404 });
+        return new Response(fs.readFileSync(abs), {
+          status: 200,
+          headers: { 'content-type': 'application/octet-stream' },
+        });
+      }
+      return new Response('Not Found', { status: 404 });
+    };
+
+    const { gameRepository } = await import('./src/data/gameRepository.ts');
+
+    const seeded1 = await gameRepository.seedPreinstalledBundledGames();
+    assert.ok(seeded1 >= 100, 'Expected >=100 preinstalled games seeded, got ' + seeded1);
+    const seeded2 = await gameRepository.seedPreinstalledBundledGames();
+    assert.equal(seeded2, 0, 'Expected second seed call to insert 0 duplicates');
+
+    const games = await gameRepository.listGames();
+    assert.equal(games.length, seeded1, 'Expected listGames() to return all seeded titles');
+    const fireTrack = games.find((g) => g.bundledAssetPath === 'gamegear/Fire Track.zip');
+    assert.ok(fireTrack, 'Expected Fire Track preinstalled with bundledAssetPath');
+    assert.ok(fireTrack.customCoverDataUrl?.startsWith('/homebrew-vault/'), 'Expected bundled cover URL');
+
+    // Load ROM buffer from bundled asset (caches into IndexedDB on non-native web)
+    const bufOnline = await gameRepository.getRomBuffer(fireTrack);
+    assert.ok(bufOnline && bufOnline.byteLength === 22585, 'Expected 22585-byte Fire Track ROM');
+
+    // Simulated airplane mode must still return cached ROM from IndexedDB
+    networkEnabled = false;
+    const bufOffline = await gameRepository.getRomBuffer(fireTrack);
+    assert.ok(bufOffline && bufOffline.byteLength === 22585, 'Expected offline ROM buffer from IDB');
+
+    // Deleting a preinstalled game persists across restart seeding, but restore brings it back
+    networkEnabled = true;
+    await gameRepository.deleteGame(fireTrack.id);
+    assert.equal(await gameRepository.seedPreinstalledBundledGames(), 0, 'Deleted game must stay deleted');
+    assert.equal(
+      await gameRepository.seedPreinstalledBundledGames({ includePreviouslyDeleted: true }),
+      1,
+      'includePreviouslyDeleted should restore deleted bundled game',
+    );
+
+    console.log(JSON.stringify({ seeded: seeded1, fireTrackBytes: bufOffline.byteLength }));
+  `;
+
+  const out = execFileSync('npx', ['tsx', '--input-type=module', '-e', testScript], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+  const parsed = JSON.parse(out.split('\n').pop());
+  return `${parsed.seeded} games auto-preinstalled (idempotent, ROM ${parsed.fireTrackBytes}B offline-cached, delete/restore verified)`;
+});
+
 // 4. Android Capacitor, Gradle Java 21 Alignment, Manifest & Kotlin Plugins Audit
 await check('Android Capacitor, Java 21 Gradle alignment & Kotlin plugin audit', () => {
   const appGradle = fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8');
