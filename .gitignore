@@ -15,4 +15,5 @@ android/app/build/
 android/local.properties
 cores-vault/
 android/app/src/main/assets/public/cores/
+android/app/src/main/assets/public/homebrew-vault/
 

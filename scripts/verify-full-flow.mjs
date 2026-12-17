@@ -326,6 +326,100 @@ await check('Browser PWA bundled /cores/* Cache Storage & offline persistence', 
   return `PWA uncached=false -> precache -> offline=true (${parsed.cachedEntries} Cache Storage entries, HTML fallback rejected)`;
 });
 
+// 3d. Bundled Offline Homebrew Vault Build & Loader Verification
+await check('Bundled offline homebrew-vault/ dist assets & offline loader', () => {
+  const distVaultDir = path.join(root, 'dist/homebrew-vault');
+  const distManifestPath = path.join(distVaultDir, 'manifest.json');
+  assert.ok(fs.existsSync(distManifestPath), 'dist/homebrew-vault/manifest.json missing');
+  const distManifest = JSON.parse(fs.readFileSync(distManifestPath, 'utf8'));
+  assert.ok(
+    Array.isArray(distManifest.items) && distManifest.items.length >= 100,
+    `Expected >=100 bundled vault items in dist/homebrew-vault, got ${distManifest.items?.length}`,
+  );
+  // Spot-check a filename with spaces (Fire Track.zip) and its artwork exist in dist/homebrew-vault
+  const fireTrack = distManifest.items.find((i) => i.romPath === 'gamegear/Fire Track.zip');
+  assert.ok(fireTrack, 'Expected gamegear/Fire Track.zip in dist/homebrew-vault/manifest.json');
+  assert.ok(
+    fs.existsSync(path.join(distVaultDir, fireTrack.romPath)),
+    'Missing dist/homebrew-vault/gamegear/Fire Track.zip',
+  );
+  assert.ok(
+    fireTrack.artworkPath && fs.existsSync(path.join(distVaultDir, fireTrack.artworkPath)),
+    'Missing Fire Track artwork in dist/homebrew-vault',
+  );
+
+  const testScript = `
+    import assert from 'node:assert/strict';
+    import fs from 'node:fs';
+    import path from 'node:path';
+
+    const distVault = path.resolve('dist/homebrew-vault');
+    const manifestJson = fs.readFileSync(path.join(distVault, 'manifest.json'), 'utf8');
+
+    globalThis.fetch = async (input) => {
+      const url = String(input);
+      if (url.startsWith('/api/')) {
+        throw new Error('Offline: backend API unreachable');
+      }
+      if (url === '/homebrew-vault/manifest.json') {
+        return new Response(manifestJson, {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      if (url.startsWith('/homebrew-vault/')) {
+        const rel = url
+          .slice('/homebrew-vault/'.length)
+          .split('/')
+          .map((s) => decodeURIComponent(s))
+          .join('/');
+        const abs = path.join(distVault, rel);
+        if (!fs.existsSync(abs)) {
+          return new Response('Not Found', { status: 404 });
+        }
+        const buf = fs.readFileSync(abs);
+        const ct = rel.endsWith('.png') ? 'image/png' : 'application/octet-stream';
+        return new Response(buf, { status: 200, headers: { 'content-type': ct } });
+      }
+      return new Response('<!doctype html>', {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      });
+    };
+
+    const {
+      fetchEmuDeckCatalog,
+      getEmuDeckFileUrl,
+      downloadEmuDeckItemForImport,
+    } = await import('./src/data/emudeckHomebrew.ts');
+
+    const catalog = await fetchEmuDeckCatalog(false);
+    assert.ok(catalog.items.length >= 100, 'Expected >=100 items from bundled manifest');
+    const fireTrack = catalog.items.find((i) => i.romPath === 'gamegear/Fire Track.zip');
+    assert.ok(fireTrack, 'Missing Fire Track item');
+    assert.equal(
+      getEmuDeckFileUrl(fireTrack.romPath),
+      '/homebrew-vault/gamegear/Fire%20Track.zip',
+      'Expected per-segment encoded bundled URL',
+    );
+    const { file, options } = await downloadEmuDeckItemForImport(fireTrack);
+    assert.equal(file.name, 'Fire Track.zip');
+    assert.ok(file.size > 1000, 'Expected non-empty ROM zip blob');
+    assert.equal(options.systemOverride, 'GAMEGEAR');
+    assert.equal(options.lockedOffline, true);
+
+    console.log(JSON.stringify({ count: catalog.items.length, fireTrackBytes: file.size }));
+  `;
+
+  const out = execFileSync('npx', ['tsx', '--input-type=module', '-e', testScript], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+  const parsed = JSON.parse(out.split('\n').pop());
+  return `${parsed.count} bundled offline games verified in dist/homebrew-vault/ (Fire Track.zip ${parsed.fireTrackBytes} bytes loaded offline)`;
+});
+
 // 4. Android Capacitor, Gradle Java 21 Alignment, Manifest & Kotlin Plugins Audit
 await check('Android Capacitor, Java 21 Gradle alignment & Kotlin plugin audit', () => {
   const appGradle = fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8');

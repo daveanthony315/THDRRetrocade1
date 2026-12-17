@@ -54,8 +54,8 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}'],
-          globIgnores: ['cores/**'],
-          navigateFallbackDenylist: [/^\/api\//, /^\/cores\//],
+          globIgnores: ['cores/**', 'homebrew-vault/**'],
+          navigateFallbackDenylist: [/^\/api\//, /^\/cores\//, /^\/homebrew-vault\//],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -174,6 +174,129 @@ export default defineConfig(() => {
               {
                 bundledSlugs,
                 count: bundledSlugs.length,
+              },
+              null,
+              2,
+            ),
+            'utf8',
+          );
+        },
+      },
+      // Bundles verified legal homebrew ROMs & artwork from homebrew-vault/ into dist/homebrew-vault/
+      // so Capacitor Android APKs ship with all 106 playable games & covers 100% offline.
+      {
+        name: 'copy-offline-homebrew-vault',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const vaultRoot = path.resolve(__dirname, 'homebrew-vault');
+          const manifestPath = path.join(vaultRoot, 'manifest.json');
+          if (!fs.existsSync(distDir) || !fs.existsSync(manifestPath)) {
+            return;
+          }
+          const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+            sourceRepo?: string;
+            sourceBranch?: string;
+            items?: Array<{
+              id: string;
+              title: string;
+              fileName: string;
+              folder: string;
+              folderLabel: string;
+              systemId: string;
+              sizeBytes: number;
+              romPath: string;
+              artworkPath?: string | null;
+              screenshotPath?: string | null;
+              sha256?: string;
+              license?: string;
+              sourceAttribution?: string;
+            }>;
+          };
+          const distVault = path.resolve(distDir, 'homebrew-vault');
+          const verifiedItems: Array<Record<string, unknown>> = [];
+          const localPaths = new Set<string>();
+          const seenHashes = new Set<string>();
+          const seenKeys = new Set<string>();
+
+          const copyVerifiedRel = (relPath: string): boolean => {
+            if (
+              !relPath ||
+              relPath.startsWith('/') ||
+              relPath.includes('..') ||
+              relPath.includes('\\')
+            ) {
+              return false;
+            }
+            const srcAbs = path.resolve(vaultRoot, relPath);
+            if (!srcAbs.startsWith(vaultRoot + path.sep) || !fs.existsSync(srcAbs)) {
+              return false;
+            }
+            const dstAbs = path.resolve(distVault, relPath);
+            if (!dstAbs.startsWith(distVault + path.sep)) {
+              return false;
+            }
+            if (!localPaths.has(relPath)) {
+              fs.mkdirSync(path.dirname(dstAbs), {recursive: true});
+              fs.copyFileSync(srcAbs, dstAbs);
+              localPaths.add(relPath);
+            }
+            return true;
+          };
+
+          for (const item of parsed.items || []) {
+            const dedupKey = `${item.systemId}::${String(item.title || '')
+              .toLowerCase()
+              .replace(/\s*\([^)]*\)/g, ' ')
+              .replace(/[^a-z0-9]+/g, '')}`;
+            if (
+              (item.sha256 && seenHashes.has(item.sha256)) ||
+              seenKeys.has(dedupKey)
+            ) {
+              continue;
+            }
+            if (!copyVerifiedRel(item.romPath)) {
+              continue;
+            }
+            if (item.sha256) seenHashes.add(item.sha256);
+            seenKeys.add(dedupKey);
+
+            let artPath: string | null = null;
+            if (item.artworkPath && copyVerifiedRel(item.artworkPath)) {
+              artPath = item.artworkPath;
+            }
+            let shotPath: string | null = null;
+            if (item.screenshotPath && copyVerifiedRel(item.screenshotPath)) {
+              shotPath = item.screenshotPath;
+            } else {
+              shotPath = artPath;
+            }
+
+            verifiedItems.push({
+              ...item,
+              artworkPath: artPath,
+              screenshotPath: shotPath,
+            });
+          }
+
+          if (verifiedItems.length === 0) {
+            return;
+          }
+
+          fs.mkdirSync(distVault, {recursive: true});
+          fs.writeFileSync(
+            path.join(distVault, 'manifest.json'),
+            JSON.stringify(
+              {
+                repo: `${parsed.sourceRepo || 'daveanthony315/THDRRetrocade1'} (Bundled Offline Vault)`,
+                archiveUrl:
+                  'https://github.com/daveanthony315/THDRRetrocade1/tree/main/homebrew-vault',
+                count: verifiedItems.length,
+                items: verifiedItems,
+                localPaths: Array.from(localPaths).sort(),
               },
               null,
               2,
