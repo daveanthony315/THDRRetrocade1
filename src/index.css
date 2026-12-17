@@ -6,12 +6,12 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-/* THDR RetroCade — Neon Classic / Retro Fusion unified 3D theme (synced from design/purple-teal-theme) */
+/* THDR RetroCade — Neon Arcade Cabinet Fusion 3D Theme (mobile 2-column preserved) */
 :root {
   color-scheme: dark;
-  --rc-bg: #080711;
-  --rc-panel: #121020;
-  --rc-panel-raised: #1b1630;
+  --rc-bg: #080510;
+  --rc-panel: #100b1c;
+  --rc-panel-raised: #1a1029;
   --rc-purple: #8f4de8;
   --rc-purple-hot: #bd79ff;
   --rc-cyan: #22e6e0;
@@ -36,12 +36,12 @@
 
   body {
     min-height: 100%;
-    background-color: var(--rc-bg);
+    background-color: #080510;
     background-image:
-      radial-gradient(ellipse at 12% 4%, rgba(132, 44, 214, 0.28), transparent 34%),
-      radial-gradient(ellipse at 88% 14%, rgba(14, 205, 205, 0.17), transparent 32%),
-      radial-gradient(ellipse at 52% 92%, rgba(255, 91, 45, 0.09), transparent 28%),
-      linear-gradient(145deg, #090713 0%, #111020 48%, #080b14 100%);
+      radial-gradient(ellipse at 12% 0%, rgba(153, 35, 255, 0.34), transparent 34%),
+      radial-gradient(ellipse at 92% 8%, rgba(0, 231, 255, 0.2), transparent 31%),
+      radial-gradient(ellipse at 50% 100%, rgba(106, 26, 177, 0.2), transparent 42%),
+      linear-gradient(135deg, #080510 0%, #10091e 48%, #050912 100%);
     background-attachment: fixed;
     color: var(--rc-ink);
   }
@@ -59,11 +59,11 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: 0.24;
+    opacity: 0.32;
     background-image:
-      linear-gradient(rgba(147, 103, 218, 0.12) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(34, 230, 224, 0.09) 1px, transparent 1px);
-    background-size: 42px 42px;
+      linear-gradient(rgba(172, 94, 255, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 230, 224, 0.07) 1px, transparent 1px);
+    background-size: 34px 34px;
     mask-image: linear-gradient(to bottom, black, transparent 78%);
   }
 
@@ -120,24 +120,25 @@
   image-rendering: auto;
 }
 
-/* THDR RetroCade Branded Hero */
+/* THDR RetroCade Branded Neon Hero */
 .rc-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 174px;
+  min-height: 178px;
   padding: 22px 18px 18px;
-  border: 1px solid rgba(34, 230, 224, 0.72);
-  border-radius: 18px;
+  border: 1px solid rgba(208, 91, 255, 0.8);
+  border-radius: 20px;
   background:
-    radial-gradient(ellipse at 82% 16%, rgba(34, 230, 224, 0.24), transparent 35%),
-    radial-gradient(ellipse at 14% 90%, rgba(255, 100, 47, 0.15), transparent 34%),
-    linear-gradient(118deg, rgba(76, 35, 119, 0.96), rgba(20, 14, 39, 0.98) 52%, rgba(7, 17, 29, 0.98));
+    radial-gradient(ellipse at 82% 20%, rgba(0, 238, 255, 0.3), transparent 27%),
+    radial-gradient(ellipse at 15% 100%, rgba(185, 34, 255, 0.42), transparent 42%),
+    linear-gradient(112deg, rgba(53, 14, 87, 0.97), rgba(17, 10, 34, 0.98) 53%, rgba(5, 17, 30, 0.98));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.34),
-    0 14px 30px rgba(0, 0, 0, 0.48),
-    0 0 24px rgba(143, 77, 232, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.38),
+    0 0 0 1px rgba(34, 230, 224, 0.22),
+    0 16px 40px rgba(0, 0, 0, 0.56),
+    0 0 32px rgba(188, 64, 255, 0.25);
 }
 
 .rc-hero::before {
@@ -145,39 +146,44 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  opacity: 0.38;
-  background: repeating-linear-gradient(
-    135deg,
-    transparent 0 22px,
-    rgba(255, 255, 255, 0.06) 23px 24px,
-    transparent 25px 48px
-  );
+  opacity: 0.52;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 24px,
+      rgba(255, 255, 255, 0.075) 25px 26px,
+      transparent 27px 52px
+    ),
+    linear-gradient(115deg, transparent 35%, rgba(191, 70, 255, 0.16) 52%, transparent 70%);
 }
 
 .rc-hero::after {
   content: "✦";
   position: absolute;
-  right: 18px;
+  right: 16px;
   top: 4px;
   z-index: -1;
-  font-size: 118px;
+  font-size: clamp(112px, 24vw, 152px);
   line-height: 1;
-  color: rgba(34, 230, 224, 0.13);
-  text-shadow: 0 0 30px rgba(34, 230, 224, 0.2);
+  color: rgba(27, 231, 255, 0.14);
+  text-shadow:
+    0 0 36px rgba(0, 231, 255, 0.4),
+    0 0 70px rgba(190, 50, 255, 0.28);
 }
 
 .rc-wordmark {
   display: inline-block;
   font-family: var(--font-display);
-  font-size: clamp(25px, 7vw, 38px);
+  font-size: clamp(28px, 7.2vw, 40px);
   font-weight: 900;
   font-style: italic;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.06em;
   line-height: 0.98;
   color: #f7f2ff;
   text-shadow:
-    0 2px 0 #4d287c,
-    0 0 18px rgba(34, 230, 224, 0.26);
+    0 2px 0 #35115e,
+    0 0 12px rgba(198, 91, 255, 0.6),
+    0 0 26px rgba(34, 230, 224, 0.32);
 }
 
 .rc-wordmark span {
@@ -185,9 +191,9 @@
 }
 
 .rc-eyebrow {
-  color: #9bfff6;
+  color: #aafaff;
   letter-spacing: 0.22em;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -195,33 +201,33 @@
 /* Crisp 3D Dimensional Panels & Elevated Cards */
 .retro-panel,
 .arcade-surface {
-  background: linear-gradient(145deg, rgba(29, 22, 49, 0.97), rgba(10, 12, 25, 0.98));
-  border: 1px solid rgba(34, 230, 224, 0.68);
+  background: linear-gradient(145deg, rgba(28, 17, 46, 0.97), rgba(7, 9, 21, 0.99));
+  border: 1px solid rgba(173, 89, 255, 0.62);
   border-radius: 16px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -2px 0 rgba(0, 0, 0, 0.52),
-    0 0 0 1px rgba(143, 77, 232, 0.22),
-    0 12px 28px rgba(0, 0, 0, 0.48);
+    0 0 0 1px rgba(34, 230, 224, 0.12),
+    0 12px 28px rgba(0, 0, 0, 0.5);
 }
 
 .retro-panel-deep,
 .arcade-surface-deep {
-  background: linear-gradient(150deg, rgba(28, 20, 46, 0.98), rgba(8, 10, 21, 0.99));
-  border: 1px solid rgba(143, 77, 232, 0.78);
+  background: linear-gradient(150deg, rgba(26, 16, 44, 0.98), rgba(6, 8, 19, 0.99));
+  border: 1px solid rgba(173, 89, 255, 0.72);
   box-shadow:
-    inset 0 2px 9px rgba(0, 0, 0, 0.62),
-    0 8px 20px rgba(0, 0, 0, 0.38);
+    inset 0 2px 9px rgba(0, 0, 0, 0.66),
+    0 8px 20px rgba(0, 0, 0, 0.42);
 }
 
 .retro-card-glass {
-  background: linear-gradient(150deg, rgba(31, 24, 52, 0.97), rgba(10, 13, 26, 0.98));
-  border: 1px solid rgba(34, 230, 224, 0.65);
+  background: linear-gradient(145deg, rgba(28, 17, 46, 0.97), rgba(7, 9, 21, 0.99));
+  border: 1px solid rgba(173, 89, 255, 0.62);
   border-radius: 14px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 8px 20px rgba(0, 0, 0, 0.48),
-    0 0 14px rgba(143, 77, 232, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(34, 230, 224, 0.12),
+    0 12px 28px rgba(0, 0, 0, 0.5);
   transform: translateZ(0);
   transition:
     transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -230,11 +236,11 @@
 }
 
 .retro-card-glass:hover {
-  border-color: var(--rc-cyan-soft);
+  border-color: #7ffcff;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 24px rgba(0, 0, 0, 0.52),
-    0 0 18px rgba(34, 230, 224, 0.18);
+    0 0 0 1px rgba(34, 230, 224, 0.5),
+    0 0 24px rgba(34, 230, 224, 0.22),
+    0 14px 28px rgba(0, 0, 0, 0.55);
   transform: translateY(-2px);
 }
 
@@ -246,15 +252,15 @@
 .artwork-stage-3d,
 .rc-system-card-stage {
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(143, 77, 232, 0.18), transparent 68%),
-    linear-gradient(145deg, rgba(15, 14, 30, 0.94), rgba(6, 11, 20, 0.96));
+    radial-gradient(ellipse at 50% 45%, rgba(163, 55, 255, 0.3), transparent 66%),
+    linear-gradient(145deg, #171027, #070913);
   box-shadow:
     inset 0 2px 10px rgba(0, 0, 0, 0.68),
     inset 0 -1px 0 rgba(34, 230, 224, 0.18);
 }
 
 .rc-system-card-footer {
-  background: linear-gradient(145deg, rgba(25, 19, 43, 0.96), rgba(9, 13, 25, 0.98));
+  background: linear-gradient(145deg, rgba(28, 17, 46, 0.98), rgba(7, 10, 22, 0.99));
   border-color: rgba(34, 230, 224, 0.3);
 }
 
@@ -266,14 +272,14 @@
 /* Tactile 3D Dimensional Buttons */
 .retro-btn-gold {
   color: #ffffff;
-  background: linear-gradient(180deg, #a96af2 0%, #7d3dcc 56%, #54258f 100%);
-  border: 1px solid rgba(221, 190, 255, 0.92);
+  background: linear-gradient(180deg, #b85bff 0%, #812be0 55%, #4e168e 100%);
+  border: 1px solid rgba(235, 190, 255, 0.95);
   border-radius: 11px;
-  text-shadow: 0 1px 2px rgba(24, 8, 48, 0.6);
+  text-shadow: 0 1px 2px rgba(24, 8, 48, 0.65);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 3px 0 #321452,
-    0 8px 18px rgba(126, 61, 204, 0.25);
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 3px 0 #321052,
+    0 0 18px rgba(177, 66, 255, 0.28);
   transition:
     transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
     filter 140ms ease,
@@ -281,18 +287,18 @@
 }
 
 .retro-btn-gold:hover {
-  background: linear-gradient(180deg, #bd86ff, #9252df 58%, #6732a9);
+  background: linear-gradient(180deg, #d18aff, #9c45f0 58%, #6423a8);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    0 3px 0 #321452,
-    0 10px 22px rgba(143, 77, 232, 0.36);
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 3px 0 #321052,
+    0 0 22px rgba(177, 66, 255, 0.38);
 }
 
 .retro-btn-gold:active {
   transform: translateY(2px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 1px 0 #321452,
+    0 1px 0 #321052,
     0 4px 10px rgba(126, 61, 204, 0.25);
 }
 
@@ -333,17 +339,17 @@
 /* Segmented Active / Inactive 3D Retro Fusion Tabs */
 .rc-tab,
 .tab-3d-idle {
-  border: 1px solid rgba(34, 230, 224, 0.42);
-  background: linear-gradient(145deg, rgba(29, 22, 47, 0.96), rgba(10, 12, 24, 0.98));
+  border: 1px solid rgba(173, 89, 255, 0.5);
+  background: linear-gradient(145deg, rgba(28, 17, 46, 0.96), rgba(8, 10, 22, 0.98));
   color: #eae5f6;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 4px 10px rgba(0, 0, 0, 0.25);
+    0 4px 10px rgba(0, 0, 0, 0.28);
 }
 
 .rc-tab:hover,
 .tab-3d-idle:hover {
-  border-color: var(--rc-cyan-soft);
+  border-color: #7ffcff;
   color: #ffffff;
 }
 
@@ -355,7 +361,7 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     0 3px 0 #075b68,
-    0 0 14px rgba(34, 230, 224, 0.2);
+    0 0 14px rgba(34, 230, 224, 0.24);
 }
 
 .rc-tab[aria-selected="true"]:hover,
@@ -384,11 +390,11 @@
 
 /* Sticky 3D Chrome Bars */
 header {
-  background: rgba(10, 8, 22, 0.94);
-  border-color: rgba(34, 230, 224, 0.6);
+  background: rgba(8, 5, 17, 0.92);
+  border-color: rgba(177, 75, 255, 0.65);
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.44),
-    0 1px 0 rgba(143, 77, 232, 0.3);
+    0 8px 28px rgba(0, 0, 0, 0.52),
+    0 1px 0 rgba(34, 230, 224, 0.28);
 }
 
 header button[style*="font-family"] {
@@ -398,11 +404,11 @@ header button[style*="font-family"] {
 }
 
 nav[aria-label="Primary navigation"] {
-  background: rgba(9, 8, 20, 0.96);
-  border-color: rgba(34, 230, 224, 0.62);
+  background: rgba(8, 5, 17, 0.96);
+  border-color: rgba(177, 75, 255, 0.72);
   box-shadow:
-    0 -8px 24px rgba(0, 0, 0, 0.52),
-    0 0 16px rgba(143, 77, 232, 0.12);
+    0 -8px 28px rgba(0, 0, 0, 0.58),
+    0 0 22px rgba(176, 65, 255, 0.2);
 }
 
 nav[aria-label="Primary navigation"] button[aria-current="page"] {
@@ -412,13 +418,13 @@ nav[aria-label="Primary navigation"] button[aria-current="page"] {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.58),
     0 3px 0 #075b68,
-    0 0 16px rgba(34, 230, 224, 0.2);
+    0 0 16px rgba(34, 230, 224, 0.24);
 }
 
 @media (min-width: 700px) {
   .rc-hero {
-    min-height: 210px;
-    padding: 30px 28px 24px;
+    min-height: 215px;
+    padding: 28px 26px 22px;
   }
 }
 

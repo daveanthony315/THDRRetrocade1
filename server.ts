@@ -1056,9 +1056,24 @@ async function startServer() {
               enforce: 'post',
               transform(code, id) {
                 if (id.includes('vite/dist/client/client.mjs')) {
+                  return code
+                    .replace(
+                      'transport.connect(createHMRHandler(handleMessage));',
+                      '/* HMR disabled via DISABLE_HMR=true */',
+                    )
+                    .replace(
+                      'else throw new SendBeforeConnectError("send was called before connect");',
+                      'else return;',
+                    )
+                    .replace(
+                      'else throw new SendBeforeConnectError("invoke was called before connect");',
+                      'else return undefined;',
+                    );
+                }
+                if (id.includes('pwa-entry-point-loaded')) {
                   return code.replace(
-                    'transport.connect(createHMRHandler(handleMessage));',
-                    '/* HMR disabled via DISABLE_HMR=true */',
+                    "import.meta.hot.send('vite-pwa-plugin:dev-ready');",
+                    '/* PWA dev HMR send skipped while DISABLE_HMR=true */',
                   );
                 }
                 return null;
