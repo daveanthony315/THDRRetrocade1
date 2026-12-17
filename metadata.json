@@ -1,6 +1,6 @@
 {
-  "name": "Classic Arcade",
-  "description": "Personal retro-game library, offline ROM storage, physical controller remapper, PlayStation BIOS validator, and Libretro core registry.",
+  "name": "THDR RetroCade",
+  "description": "THDR RetroCade is your personal retro-gaming library for organizing and playing your own game collection offline.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

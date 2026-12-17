@@ -128,7 +128,6 @@ export default function App() {
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const autoHydrateAttemptedRef = useRef(false);
   const artworkSyncAttemptedRef = useRef(false);
 
   const notify = useCallback(
@@ -445,17 +444,7 @@ export default function App() {
     }
   }, [notify, refreshLibrary, vaultLockProgress]);
 
-  // First-visit offline vault hydration: auto-lock all legal offline ROMs & WASM cores when shelf starts empty
-  useEffect(() => {
-    if (loading || autoHydrateAttemptedRef.current || vaultLockProgress) return;
-    autoHydrateAttemptedRef.current = true;
-    const alreadyRan =
-      typeof window !== 'undefined' &&
-      window.localStorage.getItem('classic_arcade_vault_autolocked_v1') === '1';
-    if (!alreadyRan && games.length === 0) {
-      void handleLockAllOfflineVault();
-    }
-  }, [loading, games.length, vaultLockProgress, handleLockAllOfflineVault]);
+  // Offline vault synchronization is owner-triggered only. Never populate a new library automatically.
 
   // Silently backfill genuine original artwork onto any already-installed offline ROMs missing covers
   useEffect(() => {

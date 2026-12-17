@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">CLASSIC ARCADE</string>
-    <string name="title_activity_main">CLASSIC ARCADE</string>
+    <string name="app_name">THDR RetroCade</string>
+    <string name="title_activity_main">THDR RetroCade</string>
     <string name="package_name">com.classicarcade.retrocade</string>
     <string name="custom_url_scheme">com.classicarcade.retrocade</string>
 </resources>
