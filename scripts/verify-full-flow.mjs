@@ -201,10 +201,10 @@ await check('Offline homebrew catalog & truthful emulator-core availability', ()
 
   const registryPath = path.join(root, 'src/emulation/emulatorCore.ts');
   const registry = fs.readFileSync(registryPath, 'utf8');
-  const wasmEntries = registry.match(/engineType: 'libretro_wasm',[\s\S]*?status: 'not_installed',/g) || [];
-  const falselyActiveWasm = registry.match(/engineType: 'libretro_wasm',[\s\S]*?status: 'installed_active',/g) || [];
-  assert.ok(wasmEntries.length >= 10, `Expected unbundled WASM cores to be marked not_installed, got ${wasmEntries.length}`);
-  assert.equal(falselyActiveWasm.length, 0, `Found ${falselyActiveWasm.length} WASM core entries incorrectly marked installed_active`);
+  const activeWasmEntries = registry.match(/engineType: 'libretro_wasm',[\s\S]*?status: 'installed_active',/g) || [];
+  const catalogOnlyEntries = registry.match(/engineType: 'not_installed',[\s\S]*?status: 'not_installed',/g) || [];
+  assert.equal(activeWasmEntries.length, 16, `Expected 16 bundled Libretro WASM core entries marked installed_active, got ${activeWasmEntries.length}`);
+  assert.equal(catalogOnlyEntries.length, 4, `Expected 4 unbundled Catalog-Only systems marked not_installed, got ${catalogOnlyEntries.length}`);
   assert.ok(registry.includes("engineType: 'jsnes'") && registry.includes("status: 'installed_active'"), 'Bundled JSNES NES core must remain marked active');
 
   const expectedCores = [
@@ -235,7 +235,7 @@ await check('Offline homebrew catalog & truthful emulator-core availability', ()
       fs.existsSync(path.join(coresDir, `${slug}_libretro.wasm`)),
   ).length;
 
-  return `${vault.items.length} indexed homebrew entries; ${wasmEntries.length} WASM entries marked not installed; ${expectedCores.length} cores registered (${cachedOnDisk} cached on disk); bundled NES core remains active`;
+  return `${vault.items.length} indexed homebrew entries; ${activeWasmEntries.length} bundled WASM entries active (${expectedCores.length} cores registered, ${cachedOnDisk} cached on disk); ${catalogOnlyEntries.length} catalog-only systems honestly marked not_installed`;
 });
 
 // 3c. Browser PWA Bundled Core Cache Storage Verification
