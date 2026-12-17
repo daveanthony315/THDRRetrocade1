@@ -240,6 +240,92 @@ await check('Offline homebrew vault & Libretro WASM core registry', () => {
   return `${vault.items.length} legal offline ROMs + ${expectedCores.length} Libretro WASM cores registered (${cachedOnDisk}/${expectedCores.length} cached on disk)`;
 });
 
+// 3c. Browser PWA Bundled Core Cache Storage Verification
+await check('Browser PWA bundled /cores/* Cache Storage & offline persistence', () => {
+  const testScript = `
+    import assert from 'node:assert/strict';
+
+    const store = new Map();
+    const fakeCache = {
+      async match(key) {
+        const hit = store.get(String(key));
+        return hit ? hit.clone() : undefined;
+      },
+      async put(key, res) {
+        store.set(String(key), res.clone());
+      },
+    };
+    globalThis.caches = {
+      async open() {
+        return fakeCache;
+      },
+    };
+
+    let offline = false;
+    const validWasm = new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
+    globalThis.fetch = async (input) => {
+      const url = String(input);
+      if (offline) throw new Error('Simulated airplane mode');
+      if (url === '/cores/manifest.json') {
+        return new Response(JSON.stringify({ bundledSlugs: ['snes9x'] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      if (url === '/cores/snes9x_libretro.js') {
+        return new Response('console.log("snes9x");', {
+          status: 200,
+          headers: { 'content-type': 'application/javascript' },
+        });
+      }
+      if (url === '/cores/snes9x_libretro.wasm') {
+        return new Response(validWasm, {
+          status: 200,
+          headers: { 'content-type': 'application/wasm' },
+        });
+      }
+      return new Response('<!doctype html><html></html>', {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      });
+    };
+
+    const { isCoreCachedOffline, precacheCoreOffline } = await import('./src/emulation/libretroWasmRunner.ts');
+
+    // On browser PWA, manifest presence alone must NOT report core as cached before Cache Storage write
+    assert.equal(await isCoreCachedOffline('snes9x'), false, 'Expected uncached PWA core to report false');
+
+    // Precaching must populate Cache Storage for /cores/snes9x_libretro.{js,wasm}
+    await precacheCoreOffline('snes9x');
+    assert.ok(store.has('/cores/manifest.json'), 'Expected /cores/manifest.json to be cached');
+    assert.ok(store.has('/cores/snes9x_libretro.js'), 'Expected /cores/snes9x_libretro.js to be cached');
+    assert.ok(store.has('/cores/snes9x_libretro.wasm'), 'Expected /cores/snes9x_libretro.wasm to be cached');
+
+    // In simulated airplane mode, cached PWA core must still report offline ready
+    offline = true;
+    assert.equal(await isCoreCachedOffline('snes9x'), true, 'Expected cached PWA core to report true offline');
+
+    // HTML fallback must be rejected without poisoning Cache Storage
+    offline = false;
+    await assert.rejects(
+      () => precacheCoreOffline('mgba'),
+      /HTML fallback|Core asset/i,
+      'Expected HTML fallback response to be rejected',
+    );
+    assert.ok(!store.has('/api/cores/mgba_libretro.js'), 'Rejected HTML fallback must not be cached');
+
+    console.log(JSON.stringify({ cachedEntries: store.size }));
+  `;
+
+  const out = execFileSync('npx', ['tsx', '--input-type=module', '-e', testScript], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+  const parsed = JSON.parse(out.split('\n').pop());
+  return `PWA uncached=false -> precache -> offline=true (${parsed.cachedEntries} Cache Storage entries, HTML fallback rejected)`;
+});
+
 // 4. Android Capacitor, Gradle Java 21 Alignment, Manifest & Kotlin Plugins Audit
 await check('Android Capacitor, Java 21 Gradle alignment & Kotlin plugin audit', () => {
   const appGradle = fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8');
