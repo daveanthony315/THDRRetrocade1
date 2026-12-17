@@ -764,7 +764,7 @@ export default function App() {
 
       {/* Compact Mobile-Scaled Sticky 3D Header (3-Column Symmetrical Bar) */}
       <header className="sticky top-0 z-30 backdrop-blur-md border-b">
-        <div className="max-w-[460px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2">
+        <div className="max-w-[460px] min-[700px]:max-w-[760px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2">
           <div className="flex items-center justify-start">
             {activeTab !== 'library' ? (
               <button
@@ -783,10 +783,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('library')}
-            className="text-center text-sm sm:text-base font-bold tracking-wider text-white whitespace-nowrap hover:text-[#72FFF0] transition-colors"
+            className="text-center text-sm sm:text-base font-bold tracking-[0.12em] text-[#f6f0ff] whitespace-nowrap hover:text-[#8cfff5] transition-colors"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            Classic Arcade
+            THDR RETROCADE
           </button>
 
           <div className="flex items-center justify-end">
@@ -802,8 +802,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Mobile-Scaled Centered Content Viewport */}
-      <main className="relative z-10 flex-1 max-w-[460px] w-full mx-auto px-3 pt-3.5 pb-24">
+      {/* Mobile-Scaled Centered Content Viewport (scales smoothly up to 760px on tablets/desktops) */}
+      <main className="relative z-10 flex-1 max-w-[460px] min-[700px]:max-w-[760px] w-full mx-auto px-3 pt-3.5 pb-24">
         {storageError && (
           <div className="mb-3 p-3 rounded-xl bg-rose-950/85 backdrop-blur-md border-2 border-[#FACC15] text-xs text-center text-rose-100">
             {storageError}
@@ -905,7 +905,7 @@ export default function App() {
         className="fixed bottom-0 inset-x-0 z-30 backdrop-blur-md border-t"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="max-w-[460px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1.5">
+        <div className="max-w-[460px] min-[700px]:max-w-[760px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1.5">
           {(
             [
               ['library', 'Systems', LayoutGrid],

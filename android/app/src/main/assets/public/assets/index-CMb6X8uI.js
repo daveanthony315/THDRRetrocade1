@@ -14665,7 +14665,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 };
 registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // node_modules/@capacitor/network/dist/esm/index.js
-var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web--SiuK-SL.js").then((m) => new m.NetworkWeb()), []) });
+var Network = registerPlugin("Network", { web: () => __vitePreload(() => import("./web-kxVFXGam.js").then((m) => new m.NetworkWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -34428,39 +34428,48 @@ function PocketCabinetShelf({ games, loading, onOpenSystemPage, onLockAllOffline
 		className: "space-y-3.5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5",
+				className: "rc-hero text-left space-y-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-1",
+					className: "relative z-10 space-y-2",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-[11px] font-mono font-bold uppercase tracking-widest text-amber-300 tabular-nums",
-							children: [
-								availableSystems.length,
-								" Systems · ",
-								totalUniqueTitles,
-								" Titles"
-							]
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "rc-eyebrow",
+							children: "Classic gaming · modern experience"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-							className: "text-xl font-bold tracking-tight text-white",
-							children: "Gaming Systems"
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+							className: "rc-wordmark",
+							children: ["THDR ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "RETROCADE" })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-xs text-slate-200 leading-snug",
-							children: "Tap any system to choose Offline or Online play."
+							className: "max-w-[290px] text-xs sm:text-sm text-slate-100/90 leading-relaxed",
+							children: "Your classic game collection, organized in one offline-ready arcade."
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center gap-2 pt-1",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "rounded-full border border-cyan-300/40 bg-black/25 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-100 tabular-nums",
+									children: [availableSystems.length, " systems"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "rounded-full border border-violet-300/40 bg-black/25 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-violet-100 tabular-nums",
+									children: [totalUniqueTitles, " titles"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "rounded-full border border-orange-300/35 bg-black/25 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-orange-200 tabular-nums",
+									children: [totalOfflineInstalled, " offline"]
+								})
+							]
 						})
 					]
 				}), onLockAllOfflineVault && !allVaultLocked && emuItems.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "pt-0.5 flex justify-center",
+					className: "relative z-10 pt-1 flex justify-start",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						disabled: Boolean(vaultLockProgress),
 						onClick: () => void onLockAllOfflineVault(),
-						className: "min-h-[40px] w-full retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg disabled:opacity-70 tabular-nums",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "truncate",
-							children: vaultLockProgress ? `Locking ${vaultLockProgress.done}/${vaultLockProgress.total}...` : `Sync All ${emuItems.length} Titles Offline`
-						})]
+						className: "min-h-[40px] retro-btn-gold inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg disabled:opacity-70 tabular-nums",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: vaultLockProgress ? `Syncing ${vaultLockProgress.done}/${vaultLockProgress.total}...` : `Sync ${emuItems.length} Titles Offline` })]
 					})
 				})]
 			}),
@@ -34473,7 +34482,7 @@ function PocketCabinetShelf({ games, loading, onOpenSystemPage, onLockAllOffline
 					role: "tab",
 					"aria-selected": selectedFamily === "ALL",
 					onClick: () => setSelectedFamily("ALL"),
-					className: `min-h-[40px] px-2 py-1.5 rounded-xl text-xs font-bold text-center transition-all ${selectedFamily === "ALL" ? "tab-3d-active" : "tab-3d-idle"}`,
+					className: "rc-tab min-h-[40px] px-2 py-1.5 rounded-xl text-xs font-bold text-center transition-all",
 					children: [
 						"All (",
 						availableSystems.length,
@@ -34487,7 +34496,7 @@ function PocketCabinetShelf({ games, loading, onOpenSystemPage, onLockAllOffline
 						role: "tab",
 						"aria-selected": active,
 						onClick: () => setSelectedFamily(family.id),
-						className: `min-h-[40px] px-2 py-1.5 rounded-xl text-xs font-bold text-center transition-all truncate ${active ? "tab-3d-active" : "tab-3d-idle"}`,
+						className: "rc-tab min-h-[40px] px-2 py-1.5 rounded-xl text-xs font-bold text-center transition-all truncate",
 						children: [
 							family.label,
 							" (",
@@ -34514,7 +34523,7 @@ function PocketCabinetShelf({ games, loading, onOpenSystemPage, onLockAllOffline
 							"aria-label": `Open ${sys.fullName} (${counts.total} titles)`,
 							className: "group retro-card-glass rounded-xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "relative h-[112px] w-full artwork-stage-3d flex items-center justify-center p-3 overflow-hidden",
+								className: "rc-system-card-stage relative h-[112px] w-full flex items-center justify-center p-3 overflow-hidden",
 								children: !imgFailed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 									src: sys.imagePath,
 									alt: sys.fullName,
@@ -34522,18 +34531,18 @@ function PocketCabinetShelf({ games, loading, onOpenSystemPage, onLockAllOffline
 									onError: () => setFailedSystemImages((prev) => new Set(prev).add(sys.id)),
 									className: "max-h-full max-w-full object-contain artwork-sharp group-hover:scale-[1.06] transition-transform duration-200"
 								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-sm font-bold text-[#72FFF0] px-2",
+									className: "text-sm font-bold text-[#8cfff5] px-2",
 									children: sys.shortName
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "w-full px-2.5 py-2.5 bg-[#0C0E22]/95 border-t border-[#20E6D2]/30 flex flex-col items-center justify-between gap-1 flex-1",
+								className: "rc-system-card-footer w-full px-2.5 py-2.5 border-t flex flex-col items-center justify-between gap-1 flex-1",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-sm font-bold text-white group-hover:text-[#72FFF0] leading-tight line-clamp-1 w-full",
+										className: "text-sm font-bold text-white group-hover:text-[#8cfff5] leading-tight line-clamp-1 w-full",
 										children: sys.shortName
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "text-[11px] font-mono text-[#72FFF0] font-semibold tabular-nums",
+										className: "text-[11px] font-mono text-[#75f7ef] font-semibold tabular-nums",
 										children: [
 											counts.total,
 											" ",
@@ -36974,7 +36983,7 @@ function App() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
 				className: "sticky top-0 z-30 backdrop-blur-md border-b",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "max-w-[460px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2",
+					className: "max-w-[460px] min-[700px]:max-w-[760px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "flex items-center justify-start",
@@ -36988,9 +36997,9 @@ function App() {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => setActiveTab("library"),
-							className: "text-center text-sm sm:text-base font-bold tracking-wider text-white whitespace-nowrap hover:text-[#72FFF0] transition-colors",
+							className: "text-center text-sm sm:text-base font-bold tracking-[0.12em] text-[#f6f0ff] whitespace-nowrap hover:text-[#8cfff5] transition-colors",
 							style: { fontFamily: "var(--font-display)" },
-							children: "Classic Arcade"
+							children: "THDR RETROCADE"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "flex items-center justify-end",
@@ -37005,7 +37014,7 @@ function App() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-				className: "relative z-10 flex-1 max-w-[460px] w-full mx-auto px-3 pt-3.5 pb-24",
+				className: "relative z-10 flex-1 max-w-[460px] min-[700px]:max-w-[760px] w-full mx-auto px-3 pt-3.5 pb-24",
 				children: [
 					storageError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "mb-3 p-3 rounded-xl bg-rose-950/85 backdrop-blur-md border-2 border-[#FACC15] text-xs text-center text-rose-100",
@@ -37095,7 +37104,7 @@ function App() {
 				className: "fixed bottom-0 inset-x-0 z-30 backdrop-blur-md border-t",
 				style: { paddingBottom: "env(safe-area-inset-bottom, 0px)" },
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "max-w-[460px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1.5",
+					className: "max-w-[460px] min-[700px]:max-w-[760px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1.5",
 					children: [
 						[
 							"library",
