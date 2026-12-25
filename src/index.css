@@ -23,6 +23,7 @@
 
 @layer base {
   html {
+    height: 100%;
     background-color: var(--rc-bg);
     color: var(--rc-ink);
     font-family: var(--font-sans);
@@ -36,48 +37,14 @@
 
   body {
     min-height: 100%;
-    background-color: #080412;
+    background-color: var(--rc-bg);
     color: var(--rc-ink);
   }
 
   #root {
     min-height: 100%;
     background: transparent;
-    isolation: isolate;
     position: relative;
-  }
-
-  /* Full-bleed crisp retro pixel-art mural wallpaper behind the entire app */
-  #root::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    background-image: url('/assets/aistudio/Gemini_Generated_Image__1__3226272a.jpeg');
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    transform: translateZ(0);
-  }
-
-  /* Measured neon purple/midnight protective scrim so retro mural shines vividly while preserving WCAG AA contrast */
-  #root::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse at 16% 6%, rgba(180, 42, 255, 0.44), transparent 44%),
-      radial-gradient(ellipse at 86% 10%, rgba(0, 240, 255, 0.28), transparent 40%),
-      radial-gradient(ellipse at 50% 96%, rgba(145, 32, 240, 0.34), transparent 48%),
-      linear-gradient(
-        165deg,
-        rgba(10, 5, 24, 0.68) 0%,
-        rgba(14, 7, 30, 0.72) 48%,
-        rgba(6, 8, 22, 0.82) 100%
-      );
   }
 
   * {
@@ -134,6 +101,43 @@
   image-rendering: crisp-edges;
 }
 
+/* Full-bleed crisp retro pixel-art mural wallpaper behind the entire app (Web + Android WebView) */
+.rc-backdrop-root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--rc-bg);
+}
+
+.rc-backdrop-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Measured neon purple/cyan scrim: vibrant pixel-art visible everywhere while keeping WCAG AA contrast */
+.rc-backdrop-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 16% 6%, rgba(180, 42, 255, 0.34), transparent 46%),
+    radial-gradient(ellipse at 86% 10%, rgba(0, 240, 255, 0.24), transparent 42%),
+    radial-gradient(ellipse at 50% 96%, rgba(145, 32, 240, 0.28), transparent 48%),
+    linear-gradient(
+      165deg,
+      rgba(10, 5, 24, 0.36) 0%,
+      rgba(14, 7, 30, 0.46) 50%,
+      rgba(6, 8, 22, 0.58) 100%
+    );
+}
+
 /* THDR RetroCade Showcase Hero Container */
 .rc-hero {
   position: relative;
@@ -147,12 +151,12 @@
     radial-gradient(ellipse at 14% 88%, rgba(196, 48, 255, 0.34), transparent 44%),
     linear-gradient(
       145deg,
-      rgba(26, 11, 52, 0.80) 0%,
-      rgba(12, 8, 28, 0.86) 54%,
-      rgba(7, 15, 32, 0.86) 100%
+      rgba(26, 11, 52, 0.68) 0%,
+      rgba(12, 8, 28, 0.76) 54%,
+      rgba(7, 15, 32, 0.78) 100%
     );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -3px 0 rgba(0, 0, 0, 0.42),
@@ -258,11 +262,11 @@
 .arcade-surface {
   background: linear-gradient(
     148deg,
-    rgba(24, 12, 46, 0.84),
-    rgba(9, 8, 24, 0.90)
+    rgba(24, 12, 46, 0.74),
+    rgba(9, 8, 24, 0.82)
   );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(186, 86, 255, 0.66);
   border-radius: 16px;
   box-shadow:
@@ -276,8 +280,8 @@
 .arcade-surface-deep {
   background: linear-gradient(
     150deg,
-    rgba(19, 10, 38, 0.90),
-    rgba(6, 7, 18, 0.94)
+    rgba(19, 10, 38, 0.80),
+    rgba(6, 7, 18, 0.86)
   );
   border: 1px solid rgba(173, 89, 255, 0.68);
   box-shadow:
@@ -289,11 +293,11 @@
   position: relative;
   background: linear-gradient(
     152deg,
-    rgba(26, 13, 50, 0.82),
-    rgba(8, 8, 24, 0.90)
+    rgba(26, 13, 50, 0.72),
+    rgba(8, 8, 24, 0.82)
   );
-  backdrop-filter: blur(9px);
-  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
   border: 1.5px solid rgba(186, 86, 255, 0.66);
   border-radius: 16px;
   box-shadow:

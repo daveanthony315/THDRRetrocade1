@@ -130,6 +130,7 @@ function buildRetroArchInputConfig(
     audio_mute_enable: !audioEnabled,
     audio_volume: audioVolume <= 0.01 ? -40 : Math.round((audioVolume - 1) * 18),
     video_smooth: false,
+    suspend_screensaver_enable: false,
     menu_enable_widgets: false,
     notification_show_autoconfig: false,
     notification_show_remap_load: false,
@@ -319,6 +320,70 @@ export function prepareRomForCore(
   };
 }
 
+let wakeLockGuardInstalled = false;
+
+/**
+ * Prevents RetroArch Emscripten's `PlatformEmscriptenDoSetWakeLock` from emitting an
+ * unhandled `NotAllowedError` when running inside an iframe whose Permissions-Policy
+ * disallows `screen-wake-lock`. On top-level tabs / Android WebView where Wake Lock
+ * is permitted, the native request runs untouched.
+ */
+function installSafeWakeLockGuard(): void {
+  if (wakeLockGuardInstalled || typeof navigator === 'undefined') return;
+  wakeLockGuardInstalled = true;
+
+  try {
+    const wakeLock = (
+      navigator as Navigator & {
+        wakeLock?: { request?: (type?: 'screen') => Promise<unknown> };
+      }
+    ).wakeLock;
+    if (!wakeLock || typeof wakeLock.request !== 'function') return;
+
+    const proto = Object.getPrototypeOf(wakeLock) as {
+      request?: (type?: 'screen') => Promise<unknown>;
+    } | null;
+    const target =
+      proto && typeof proto.request === 'function' ? proto : wakeLock;
+    const originalRequest = target.request;
+    if (!originalRequest) return;
+
+    const makeNoopSentinel = () => ({
+      released: true,
+      type: 'screen' as const,
+      onrelease: null,
+      release: () => Promise.resolve(),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    });
+
+    const guardedRequest = function (
+      this: unknown,
+      type: 'screen' = 'screen',
+    ): Promise<unknown> {
+      try {
+        const result = originalRequest.call(this, type);
+        return Promise.resolve(result).catch(() => makeNoopSentinel());
+      } catch {
+        return Promise.resolve(makeNoopSentinel());
+      }
+    };
+
+    try {
+      Object.defineProperty(target, 'request', {
+        value: guardedRequest,
+        configurable: true,
+        writable: true,
+      });
+    } catch {
+      target.request = guardedRequest;
+    }
+  } catch {
+    // Ignore read-only WakeLock environments
+  }
+}
+
 export async function launchLibretroWasmSession(options: {
   coreSlug: string;
   romFileName: string;
@@ -381,6 +446,8 @@ export async function launchLibretroWasmSession(options: {
         );
       })
     : [];
+
+  installSafeWakeLockGuard();
 
   const nostalgist = await Nostalgist.launch({
     element: options.canvas,

@@ -11,7 +11,7 @@ const config: CapacitorConfig = {
     cleartext: false,
   },
   android: {
-    backgroundColor: '#090D22',
+    backgroundColor: '#080412',
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
@@ -20,7 +20,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 900,
       launchAutoHide: true,
-      backgroundColor: '#090D22',
+      backgroundColor: '#080412',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
       splashFullScreen: false,
@@ -28,7 +28,7 @@ const config: CapacitorConfig = {
     },
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#090D22',
+      backgroundColor: '#080412',
     },
   },
 };

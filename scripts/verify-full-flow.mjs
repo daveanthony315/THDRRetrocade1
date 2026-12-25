@@ -90,6 +90,13 @@ await check('Lightweight online production dist bundle (< 10 MB, no offline vaul
     );
   }
 
+  const distAssetsDir = path.join(distDir, 'assets');
+  const distAssetFiles = fs.existsSync(distAssetsDir) ? fs.readdirSync(distAssetsDir) : [];
+  assert.ok(
+    distAssetFiles.some((f) => f.startsWith('retro-mural-bg') && f.endsWith('.jpeg')),
+    'Bundled retro-mural-bg*.jpeg missing from dist/assets/',
+  );
+
   const distBytes = getDirSizeBytes(distDir);
   const distMb = distBytes / (1024 * 1024);
   assert.ok(
@@ -97,7 +104,7 @@ await check('Lightweight online production dist bundle (< 10 MB, no offline vaul
     `dist/ bundle too large for lightweight publishing: ${distMb.toFixed(2)} MB (limit 10 MB)`,
   );
 
-  return `dist/ = ${distMb.toFixed(2)} MB (no offline vaults, no SW)`;
+  return `dist/ = ${distMb.toFixed(2)} MB (retro mural bundled, no offline vaults, no SW)`;
 });
 
 // 2. Active Phase 1 NES Emulator Core (jsnes) Real Frame Render & Input Test
@@ -402,6 +409,12 @@ await check('Android Capacitor, Java 21 Gradle alignment & lightweight synced as
     fs.existsSync(path.join(androidPublicDir, 'index.html')),
     'Synced Android web assets missing (run npx cap sync android)',
   );
+  const androidAssetsDir = path.join(androidPublicDir, 'assets');
+  const androidAssetFiles = fs.existsSync(androidAssetsDir) ? fs.readdirSync(androidAssetsDir) : [];
+  assert.ok(
+    androidAssetFiles.some((f) => f.startsWith('retro-mural-bg') && f.endsWith('.jpeg')),
+    'Bundled retro-mural-bg*.jpeg missing from android/app/src/main/assets/public/assets/',
+  );
   for (const forbidden of ['cores', 'homebrew-vault', 'bios']) {
     assert.ok(
       !fs.existsSync(path.join(androidPublicDir, forbidden)),
@@ -411,7 +424,7 @@ await check('Android Capacitor, Java 21 Gradle alignment & lightweight synced as
   const androidMb = getDirSizeBytes(androidPublicDir) / (1024 * 1024);
   assert.ok(androidMb < 10, `Android web assets too large: ${androidMb.toFixed(2)} MB`);
 
-  return `Java/Kotlin 21 aligned, SDK 24..36, Android web assets = ${androidMb.toFixed(2)} MB`;
+  return `Java/Kotlin 21 aligned, SDK 24..36, Android web assets = ${androidMb.toFixed(2)} MB (retro mural synced)`;
 });
 
 // 5. GitHub CI Workflow Configuration Audit

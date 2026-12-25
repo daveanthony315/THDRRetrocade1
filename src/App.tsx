@@ -57,6 +57,7 @@ import {
   loadGitHubRepoConfig,
   saveGitHubRepoConfig,
 } from './data/githubRepo';
+import retroMuralBg from './assets/retro-mural-bg.jpeg';
 
 type NavTab = 'library' | 'systems' | 'downloads' | 'controllers' | 'cores';
 
@@ -549,27 +550,45 @@ export default function App() {
   };
 
   return (
-    <div
-      className="relative min-h-screen flex flex-col bg-transparent text-[#F8F7FF] overflow-x-clip"
-      onDragOver={(e) => {
-        e.preventDefault();
-        if (!installerOpen && !isDraggingOver) setIsDraggingOver(true);
-      }}
-      onDragLeave={(e) => {
-        if (e.currentTarget === e.target) setIsDraggingOver(false);
-      }}
-      onDrop={(e) => {
-        e.preventDefault();
-        setIsDraggingOver(false);
-        if (installerOpen) return;
-        void extractFilesFromDataTransfer(e.dataTransfer).then((items) => {
-          if (items.length > 0) {
-            setDroppedInstallerItems(items);
-            setInstallerOpen(true);
-          }
-        });
-      }}
-    >
+    <>
+      {/* Full-bleed crisp retro pixel-art mural backdrop (bundled via Vite + public fallback) */}
+      <div className="rc-backdrop-root" aria-hidden="true">
+        <img
+          src={retroMuralBg}
+          alt=""
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (!img.dataset.fallbackApplied) {
+              img.dataset.fallbackApplied = '1';
+              img.src = '/assets/aistudio/Gemini_Generated_Image__1__3226272a.jpeg';
+            }
+          }}
+          className="rc-backdrop-img"
+        />
+        <div className="rc-backdrop-scrim" />
+      </div>
+
+      <div
+        className="relative z-10 min-h-screen flex flex-col bg-transparent text-[#F8F7FF] overflow-x-clip"
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!installerOpen && !isDraggingOver) setIsDraggingOver(true);
+        }}
+        onDragLeave={(e) => {
+          if (e.currentTarget === e.target) setIsDraggingOver(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDraggingOver(false);
+          if (installerOpen) return;
+          void extractFilesFromDataTransfer(e.dataTransfer).then((items) => {
+            if (items.length > 0) {
+              setDroppedInstallerItems(items);
+              setInstallerOpen(true);
+            }
+          });
+        }}
+      >
       {/* Hidden Multi-File ROM Picker */}
       <input
         ref={fileInputRef}
@@ -849,6 +868,7 @@ export default function App() {
           }
         />
       )}
-    </div>
+      </div>
+    </>
   );
 }
