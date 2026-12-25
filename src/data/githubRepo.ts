@@ -1,9 +1,27 @@
-import { ALL_SUPPORTED_EXTENSIONS, getFileExtension } from '../domain/game';
+import {
+  ALL_SUPPORTED_EXTENSIONS,
+  deriveGameTitle,
+  GameEntry,
+  getFileExtension,
+  resolveSystemFromPath,
+  SystemId,
+} from '../domain/game';
+import { buildOnlineGameEntry } from './emudeckHomebrew';
 
 export interface GitHubRepoConfig {
   owner: string;
   repo: string;
   branch: string;
+}
+
+export interface GitHubRomCatalogItem {
+  id: string;
+  title: string;
+  fileName: string;
+  path: string;
+  sizeBytes: number;
+  systemId: SystemId;
+  artworkPath: string | null;
 }
 
 export interface GitHubRepoMeta {
@@ -69,6 +87,28 @@ export const DEFAULT_GITHUB_REPO: GitHubRepoConfig = {
 };
 
 const STORAGE_KEY = 'classic_arcade_github_repo_v1';
+const SESSION_TOKEN_KEY = 'classic_arcade_github_token_session';
+
+export function loadGitHubSessionToken(): string {
+  try {
+    return sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveGitHubSessionToken(token: string): void {
+  try {
+    const clean = token.trim();
+    if (!clean) {
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    } else {
+      sessionStorage.setItem(SESSION_TOKEN_KEY, clean);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export function loadGitHubRepoConfig(): GitHubRepoConfig {
   try {
@@ -162,19 +202,34 @@ export function isPreviewableTextFile(fileName: string): boolean {
   ].includes(ext);
 }
 
-async function githubFetchJson<T>(url: string): Promise<T> {
+function buildGitHubHeaders(
+  token?: string,
+  accept = 'application/vnd.github+json',
+): Record<string, string> {
+  const headers: Record<string, string> = { Accept: accept };
+  const clean = token?.trim();
+  if (clean) {
+    headers.Authorization = `Bearer ${clean}`;
+  }
+  return headers;
+}
+
+async function githubFetchJson<T>(url: string, token?: string): Promise<T> {
   const res = await fetch(url, {
-    headers: {
-      Accept: 'application/vnd.github+json',
-    },
+    headers: buildGitHubHeaders(token),
   });
 
+  if (res.status === 401) {
+    throw new Error('GitHub token was rejected (401). Check your token permissions.');
+  }
   if (res.status === 404) {
-    throw new Error('Repository or path not found (or repository is private).');
+    throw new Error(
+      'Repository or path not found. If this repo is private, add a GitHub Personal Access Token via Change Repo.',
+    );
   }
   if (res.status === 403) {
     throw new Error(
-      'GitHub API rate limit reached for this IP. Try again shortly.',
+      'GitHub API rate limit reached or access denied. Adding a GitHub token increases the rate limit.',
     );
   }
   if (!res.ok) {
@@ -186,6 +241,7 @@ async function githubFetchJson<T>(url: string): Promise<T> {
 export async function fetchGitHubRepoSnapshot(
   config: GitHubRepoConfig,
   path = '',
+  token?: string,
 ): Promise<{
   meta: GitHubRepoMeta;
   contents: GitHubContentItem[];
@@ -207,7 +263,7 @@ export async function fetchGitHubRepoSnapshot(
     forks_count: number;
     updated_at: string;
     pushed_at: string;
-  }>(base);
+  }>(base, token);
 
   const effectiveBranch = config.branch || rawMeta.default_branch || 'main';
   const encodedPath = path
@@ -233,6 +289,7 @@ export async function fetchGitHubRepoSnapshot(
         }>
       >(
         `${base}/contents${encodedPath}?ref=${encodeURIComponent(effectiveBranch)}`,
+        token,
       ).catch(() => []),
       githubFetchJson<
         Array<{
@@ -245,6 +302,7 @@ export async function fetchGitHubRepoSnapshot(
         }>
       >(
         `${base}/commits?sha=${encodeURIComponent(effectiveBranch)}&per_page=8`,
+        token,
       ).catch(() => []),
       githubFetchJson<
         Array<{
@@ -255,14 +313,14 @@ export async function fetchGitHubRepoSnapshot(
           html_url: string;
           assets: unknown[];
         }>
-      >(`${base}/releases?per_page=5`).catch(() => []),
+      >(`${base}/releases?per_page=5`, token).catch(() => []),
       githubFetchJson<
         Array<{
           name: string;
           protected: boolean;
           commit: { sha: string };
         }>
-      >(`${base}/branches?per_page=20`).catch(() => []),
+      >(`${base}/branches?per_page=20`, token).catch(() => []),
       githubFetchJson<{
         workflow_runs?: Array<{
           id: number;
@@ -273,7 +331,9 @@ export async function fetchGitHubRepoSnapshot(
           created_at: string;
           html_url: string;
         }>;
-      }>(`${base}/actions/runs?per_page=5`).catch(() => ({ workflow_runs: [] })),
+      }>(`${base}/actions/runs?per_page=5`, token).catch(() => ({
+        workflow_runs: [],
+      })),
     ]);
 
   const meta: GitHubRepoMeta = {
@@ -353,6 +413,206 @@ export async function fetchGitHubRepoSnapshot(
   return { meta, contents, commits, releases, branches, workflowRuns };
 }
 
+const EXTENSION_TO_SYSTEM_DIRECT: Record<string, SystemId> = {
+  '.nes': SystemId.NES,
+  '.unf': SystemId.NES,
+  '.fds': SystemId.NES,
+  '.sfc': SystemId.SNES,
+  '.smc': SystemId.SNES,
+  '.fig': SystemId.SNES,
+  '.swc': SystemId.SNES,
+  '.gb': SystemId.GB,
+  '.gbc': SystemId.GBC,
+  '.gba': SystemId.GBA,
+  '.md': SystemId.GENESIS,
+  '.gen': SystemId.GENESIS,
+  '.smd': SystemId.GENESIS,
+  '.sms': SystemId.GENESIS,
+  '.gg': SystemId.GAMEGEAR,
+  '.a26': SystemId.ATARI2600,
+  '.2600': SystemId.ATARI2600,
+  '.a52': SystemId.ATARI5200,
+  '.5200': SystemId.ATARI5200,
+  '.car': SystemId.ATARI5200,
+  '.a78': SystemId.ATARI7800,
+  '.7800': SystemId.ATARI7800,
+  '.lnx': SystemId.ATARILYNX,
+  '.lyx': SystemId.ATARILYNX,
+  '.o': SystemId.ATARILYNX,
+  '.dsk': SystemId.AMSTRADCPC,
+  '.cdt': SystemId.AMSTRADCPC,
+  '.sna': SystemId.AMSTRADCPC,
+  '.cpr': SystemId.AMSTRADCPC,
+  '.ngc': SystemId.NGPC,
+  '.ngp': SystemId.NGPC,
+  '.npc': SystemId.NGPC,
+  '.pce': SystemId.PCENGINE,
+  '.sgx': SystemId.PCENGINE,
+  '.pbp': SystemId.PLAYSTATION,
+  '.cue': SystemId.PLAYSTATION,
+  '.iso': SystemId.PLAYSTATION,
+  '.chd': SystemId.PLAYSTATION,
+};
+
+const IGNORED_REPO_PREFIXES = [
+  'node_modules/',
+  '.git/',
+  '.github/',
+  'dist/',
+  'android/',
+  'src/',
+  'public/',
+  'cores-vault/',
+];
+
+function normalizeStemKey(raw: string): string {
+  return raw
+    .replace(/\.[^.]+$/i, '')
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+export function getGitHubRawFileUrl(
+  config: GitHubRepoConfig,
+  repoPath: string,
+): string {
+  const encoded = repoPath
+    .split('/')
+    .filter(Boolean)
+    .map(encodeURIComponent)
+    .join('/');
+  return `https://raw.githubusercontent.com/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/${encodeURIComponent(config.branch || 'main')}/${encoded}`;
+}
+
+export async function fetchGitHubRepoRomCatalog(
+  config: GitHubRepoConfig,
+  token?: string,
+): Promise<GitHubRomCatalogItem[]> {
+  const base = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}`;
+  const branch = encodeURIComponent(config.branch || 'main');
+  const data = await githubFetchJson<{
+    tree?: Array<{ path: string; type: string; size?: number }>;
+  }>(`${base}/git/trees/${branch}?recursive=1`, token);
+
+  const blobs = Array.isArray(data.tree)
+    ? data.tree.filter((node) => node.type === 'blob')
+    : [];
+
+  const artworkByStem = new Map<string, string>();
+  for (const node of blobs) {
+    const lower = node.path.toLowerCase();
+    if (
+      IGNORED_REPO_PREFIXES.some((p) => lower.startsWith(p)) ||
+      !/\.(png|jpg|jpeg|webp)$/i.test(lower)
+    ) {
+      continue;
+    }
+    const baseName = node.path.split('/').pop() || '';
+    const stem = normalizeStemKey(baseName);
+    if (stem && !artworkByStem.has(stem)) {
+      artworkByStem.set(stem, node.path);
+    }
+  }
+
+  const roms: GitHubRomCatalogItem[] = [];
+  const seen = new Set<string>();
+
+  for (const node of blobs) {
+    const lower = node.path.toLowerCase();
+    if (IGNORED_REPO_PREFIXES.some((p) => lower.startsWith(p))) continue;
+
+    const fileName = node.path.split('/').pop() || '';
+    if (!isSupportedRomFileName(fileName)) continue;
+
+    const ext = getFileExtension(fileName);
+    const folderSystem = resolveSystemFromPath(node.path);
+    const extSystem = EXTENSION_TO_SYSTEM_DIRECT[ext];
+    // For generic .zip/.7z/.bin archives, require a console/arcade folder path
+    const systemId =
+      folderSystem ??
+      (ext !== '.zip' && ext !== '.7z' && ext !== '.bin' ? extSystem : undefined);
+    if (!systemId) continue;
+
+    const stem = normalizeStemKey(fileName);
+    const dedupKey = `${systemId}::${stem || lower}`;
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+
+    roms.push({
+      id: `${config.owner}/${config.repo}@${node.path}`,
+      title: deriveGameTitle(fileName),
+      fileName,
+      path: node.path,
+      sizeBytes: node.size ?? 0,
+      systemId,
+      artworkPath: stem ? (artworkByStem.get(stem) ?? null) : null,
+    });
+  }
+
+  roms.sort((a, b) => a.title.localeCompare(b.title));
+  return roms;
+}
+
+export async function streamGitHubFileBytes(
+  config: GitHubRepoConfig,
+  repoPath: string,
+  downloadUrl?: string | null,
+  token?: string,
+): Promise<ArrayBuffer> {
+  const cleanToken = token?.trim();
+  // When unauthenticated and downloadUrl exists, fetch raw directly; with token use GitHub Contents API raw accept
+  if (!cleanToken && downloadUrl) {
+    const directRes = await fetch(downloadUrl);
+    if (directRes.ok) {
+      return directRes.arrayBuffer();
+    }
+  }
+
+  const encodedPath = repoPath
+    .split('/')
+    .filter(Boolean)
+    .map(encodeURIComponent)
+    .join('/');
+  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(config.branch || 'main')}`;
+
+  const res = await fetch(apiUrl, {
+    headers: buildGitHubHeaders(cleanToken, 'application/vnd.github.raw+json'),
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to stream ${repoPath} from GitHub (${res.status}).`);
+  }
+  return res.arrayBuffer();
+}
+
+export async function streamGitHubRepoRom(
+  config: GitHubRepoConfig,
+  item: GitHubRomCatalogItem,
+  token?: string,
+): Promise<{ game: GameEntry; romBytes: ArrayBuffer }> {
+  const romBytes = await streamGitHubFileBytes(config, item.path, null, token);
+  if (romBytes.byteLength === 0) {
+    throw new Error(`GitHub returned an empty file for ${item.fileName}.`);
+  }
+
+  const coverUrl =
+    !token?.trim() && item.artworkPath
+      ? getGitHubRawFileUrl(config, item.artworkPath)
+      : null;
+
+  const game = buildOnlineGameEntry({
+    id: `online_gh_${item.systemId}_${item.path.replace(/[^a-zA-Z0-9_-]+/g, '_')}`,
+    title: item.title,
+    fileName: item.fileName,
+    systemId: item.systemId,
+    sizeBytes: romBytes.byteLength,
+    coverUrl,
+    notes: `Streamed online from github.com/${config.owner}/${config.repo} (${item.path})`,
+  });
+
+  return { game, romBytes };
+}
+
 export async function downloadGitHubFileAsBrowserFile(
   item: GitHubContentItem,
 ): Promise<File> {
@@ -368,15 +628,16 @@ export async function downloadGitHubFileAsBrowserFile(
 }
 
 export async function fetchGitHubFilePreviewText(
+  config: GitHubRepoConfig,
   item: GitHubContentItem,
+  token?: string,
 ): Promise<string> {
-  if (!item.downloadUrl) {
-    throw new Error('Preview unavailable for this file.');
-  }
-  const res = await fetch(item.downloadUrl);
-  if (!res.ok) {
-    throw new Error(`Unable to fetch ${item.name} (${res.status}).`);
-  }
-  const text = await res.text();
+  const buf = await streamGitHubFileBytes(
+    config,
+    item.path,
+    item.downloadUrl,
+    token,
+  );
+  const text = new TextDecoder().decode(buf);
   return text.length > 24000 ? text.slice(0, 24000) + '\n\n... (truncated)' : text;
 }

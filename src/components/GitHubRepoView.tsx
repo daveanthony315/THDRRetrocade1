@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Download,
@@ -9,16 +9,28 @@ import {
   GitBranch,
   GitCommitHorizontal,
   Globe,
+  KeyRound,
   Play,
   RefreshCw,
+  Search,
   Tag,
   X,
 } from 'lucide-react';
-import { formatBytes, GameEntry } from '../domain/game';
+import {
+  deriveGameTitle,
+  formatBytes,
+  GameEntry,
+  resolveSystemFromPath,
+  SYSTEM_BY_ID,
+  SystemId,
+} from '../domain/game';
+import { detectWithZipInspection } from '../data/gameRepository';
+import { buildOnlineGameEntry } from '../data/emudeckHomebrew';
 import {
   DEFAULT_GITHUB_REPO,
   downloadGitHubFileAsBrowserFile,
   fetchGitHubFilePreviewText,
+  fetchGitHubRepoRomCatalog,
   fetchGitHubRepoSnapshot,
   GitHubBranchItem,
   GitHubCommitItem,
@@ -26,18 +38,27 @@ import {
   GitHubReleaseItem,
   GitHubRepoConfig,
   GitHubRepoMeta,
+  GitHubRomCatalogItem,
   GitHubWorkflowRunItem,
   isPreviewableTextFile,
   isSupportedRomFileName,
   parseGitHubRepoInput,
+  streamGitHubFileBytes,
+  streamGitHubRepoRom,
 } from '../data/githubRepo';
+import { isCoreRunnable } from '../emulation/emulatorCore';
 
 interface GitHubRepoViewProps {
   config: GitHubRepoConfig;
+  githubToken?: string;
   games: GameEntry[];
+  repoRoms?: GitHubRomCatalogItem[];
   onChangeConfig: (next: GitHubRepoConfig) => void;
+  onChangeToken?: (token: string) => void;
+  onRepoRomsLoaded?: (items: GitHubRomCatalogItem[]) => void;
   onImportRemoteFile: (file: File) => Promise<GameEntry | null>;
   onLaunchGame: (game: GameEntry) => void;
+  onLaunchOnlineGame?: (game: GameEntry, romBytes: ArrayBuffer) => void;
   onExportManifest: () => void;
 }
 
@@ -53,10 +74,15 @@ function formatIsoDate(iso: string): string {
 
 export function GitHubRepoView({
   config,
+  githubToken,
   games,
+  repoRoms = [],
   onChangeConfig,
+  onChangeToken,
+  onRepoRomsLoaded,
   onImportRemoteFile,
   onLaunchGame,
+  onLaunchOnlineGame,
   onExportManifest,
 }: GitHubRepoViewProps) {
   const [currentPath, setCurrentPath] = useState('');
@@ -66,6 +92,7 @@ export function GitHubRepoView({
   const [releases, setReleases] = useState<GitHubReleaseItem[]>([]);
   const [branches, setBranches] = useState<GitHubBranchItem[]>([]);
   const [workflowRuns, setWorkflowRuns] = useState<GitHubWorkflowRunItem[]>([]);
+  const [localRepoRoms, setLocalRepoRoms] = useState<GitHubRomCatalogItem[]>(repoRoms);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,8 +101,11 @@ export function GitHubRepoView({
     `https://github.com/${config.owner}/${config.repo}`,
   );
   const [branchInput, setBranchInput] = useState(config.branch);
+  const [tokenInput, setTokenInput] = useState(githubToken ?? '');
   const [formError, setFormError] = useState<string | null>(null);
 
+  const [romSearch, setRomSearch] = useState('');
+  const [romSystemFilter, setRomSystemFilter] = useState<SystemId | 'ALL'>('ALL');
   const [busyPath, setBusyPath] = useState<string | null>(null);
   const [previewFile, setPreviewFile] = useState<{
     name: string;
@@ -84,19 +114,44 @@ export function GitHubRepoView({
   } | null>(null);
   const [expandPreview, setExpandPreview] = useState(false);
 
+  useEffect(() => {
+    setLocalRepoRoms(repoRoms);
+  }, [repoRoms]);
+
+  useEffect(() => {
+    setTokenInput(githubToken ?? '');
+  }, [githubToken]);
+
   const loadSnapshot = useCallback(
-    async (targetConfig: GitHubRepoConfig, path: string) => {
+    async (targetConfig: GitHubRepoConfig, path: string, token?: string) => {
       setLoading(true);
       setError(null);
       try {
-        const snapshot = await fetchGitHubRepoSnapshot(targetConfig, path);
+        const snapshot = await fetchGitHubRepoSnapshot(targetConfig, path, token);
         setMeta(snapshot.meta);
         setContents(snapshot.contents);
         setCommits(snapshot.commits);
         setReleases(snapshot.releases);
         setBranches(snapshot.branches);
         setWorkflowRuns(snapshot.workflowRuns);
+
+        // Recursively index all ROM files across every console/arcade folder
+        const effectiveConfig =
+          snapshot.meta.defaultBranch && !targetConfig.branch
+            ? { ...targetConfig, branch: snapshot.meta.defaultBranch }
+            : targetConfig;
+        void fetchGitHubRepoRomCatalog(effectiveConfig, token)
+          .then((items) => {
+            setLocalRepoRoms(items);
+            onRepoRomsLoaded?.(items);
+          })
+          .catch(() => {
+            setLocalRepoRoms([]);
+            onRepoRomsLoaded?.([]);
+          });
       } catch (err) {
+        setLocalRepoRoms([]);
+        onRepoRomsLoaded?.([]);
         setError(
           err instanceof Error
             ? err.message
@@ -106,12 +161,12 @@ export function GitHubRepoView({
         setLoading(false);
       }
     },
-    [],
+    [onRepoRomsLoaded],
   );
 
   useEffect(() => {
-    void loadSnapshot(config, currentPath);
-  }, [config, currentPath, loadSnapshot]);
+    void loadSnapshot(config, currentPath, githubToken);
+  }, [config, currentPath, githubToken, loadSnapshot]);
 
   const handleApplyRepo = (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,6 +178,7 @@ export function GitHubRepoView({
     setFormError(null);
     setCurrentPath('');
     setPreviewFile(null);
+    onChangeToken?.(tokenInput.trim());
     onChangeConfig(parsed);
     setEditingRepo(false);
   };
@@ -144,14 +200,80 @@ export function GitHubRepoView({
       (g) => g.fileName.trim().toLowerCase() === fileName.trim().toLowerCase(),
     ) ?? null;
 
+  const handlePlayIndexedRom = async (romItem: GitHubRomCatalogItem) => {
+    const existing = findLocalGame(romItem.fileName);
+    if (existing) {
+      onLaunchGame(existing);
+      return;
+    }
+    if (!onLaunchOnlineGame) return;
+
+    setBusyPath(romItem.path);
+    setError(null);
+    try {
+      const { game, romBytes } = await streamGitHubRepoRom(
+        config,
+        romItem,
+        githubToken,
+      );
+      onLaunchOnlineGame(game, romBytes);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : `Failed to stream ${romItem.title}.`,
+      );
+    } finally {
+      setBusyPath(null);
+    }
+  };
+
   const handlePlayItem = async (item: GitHubContentItem) => {
     const existing = findLocalGame(item.name);
     if (existing) {
       onLaunchGame(existing);
       return;
     }
+
     setBusyPath(item.path);
+    setError(null);
     try {
+      if (onLaunchOnlineGame) {
+        const indexedMatch = localRepoRoms.find((r) => r.path === item.path);
+        if (indexedMatch) {
+          const { game, romBytes } = await streamGitHubRepoRom(
+            config,
+            indexedMatch,
+            githubToken,
+          );
+          onLaunchOnlineGame(game, romBytes);
+          return;
+        }
+
+        const romBytes = await streamGitHubFileBytes(
+          config,
+          item.path,
+          item.downloadUrl,
+          githubToken,
+        );
+        const pathSystem = resolveSystemFromPath(item.path);
+        const inspected = pathSystem
+          ? null
+          : detectWithZipInspection(item.name, new Uint8Array(romBytes));
+        const systemId = pathSystem ?? inspected?.systemId ?? SystemId.NES;
+
+        const onlineGame = buildOnlineGameEntry({
+          id: `online_gh_${systemId}_${item.path.replace(/[^a-zA-Z0-9_-]+/g, '_')}`,
+          title: deriveGameTitle(item.name),
+          fileName: item.name,
+          systemId,
+          sizeBytes: romBytes.byteLength,
+          notes: `Streamed online from github.com/${config.owner}/${config.repo} (${item.path})`,
+        });
+        onLaunchOnlineGame(onlineGame, romBytes);
+        return;
+      }
+
       const file = await downloadGitHubFileAsBrowserFile(item);
       const imported = await onImportRemoteFile(file);
       if (imported) {
@@ -169,7 +291,7 @@ export function GitHubRepoView({
   const handlePreviewItem = async (item: GitHubContentItem) => {
     setBusyPath(item.path);
     try {
-      const content = await fetchGitHubFilePreviewText(item);
+      const content = await fetchGitHubFilePreviewText(config, item, githubToken);
       setPreviewFile({ name: item.name, path: item.path, content });
     } catch (err) {
       setError(
@@ -179,6 +301,40 @@ export function GitHubRepoView({
       setBusyPath(null);
     }
   };
+
+  const runnableRepoRoms = useMemo(
+    () => localRepoRoms.filter((r) => isCoreRunnable(r.systemId)),
+    [localRepoRoms],
+  );
+
+  const repoSystems = useMemo(() => {
+    const counts = new Map<SystemId, number>();
+    for (const r of runnableRepoRoms) {
+      counts.set(r.systemId, (counts.get(r.systemId) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([systemId, count]) => ({
+        systemId,
+        label: SYSTEM_BY_ID[systemId]?.shortName ?? systemId,
+        count,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [runnableRepoRoms]);
+
+  const filteredRepoRoms = useMemo(() => {
+    const q = romSearch.trim().toLowerCase();
+    return runnableRepoRoms.filter((item) => {
+      if (romSystemFilter !== 'ALL' && item.systemId !== romSystemFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.path.toLowerCase().includes(q) ||
+        (SYSTEM_BY_ID[item.systemId]?.shortName.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [runnableRepoRoms, romSearch, romSystemFilter]);
 
   const pathSegments = currentPath.split('/').filter(Boolean);
 
@@ -202,6 +358,14 @@ export function GitHubRepoView({
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>Updated {formatIsoDate(meta.pushedAt)}</span>
+                {runnableRepoRoms.length > 0 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#72FFF0] font-semibold tabular-nums">
+                      {runnableRepoRoms.length} ROMs Indexed
+                    </span>
+                  </>
+                )}
               </>
             ) : (
               <span>GitHub Repository Connection</span>
@@ -212,7 +376,7 @@ export function GitHubRepoView({
           </h1>
           <p className="text-xs text-slate-200 max-w-2xl">
             {meta?.description ||
-              'Browse files, inspect commits and releases, and import compatible homebrew ROMs directly from your GitHub repository.'}
+              'Connect any public or private GitHub repository to index console/arcade ROM folders and play games online.'}
           </p>
         </div>
 
@@ -242,7 +406,7 @@ export function GitHubRepoView({
           )}
           <button
             type="button"
-            onClick={() => void loadSnapshot(config, currentPath)}
+            onClick={() => void loadSnapshot(config, currentPath, githubToken)}
             disabled={loading}
             className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0"
           >
@@ -254,6 +418,7 @@ export function GitHubRepoView({
             onClick={() => {
               setRepoInput(`https://github.com/${config.owner}/${config.repo}`);
               setBranchInput(config.branch);
+              setTokenInput(githubToken ?? '');
               setEditingRepo((v) => !v);
             }}
             className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md transition-colors whitespace-nowrap shrink-0"
@@ -273,7 +438,7 @@ export function GitHubRepoView({
         </div>
       </div>
 
-      {/* Switch Repository Form */}
+      {/* Switch Repository & Optional Private Token Form */}
       {editingRepo && (
         <form
           onSubmit={handleApplyRepo}
@@ -314,6 +479,28 @@ export function GitHubRepoView({
             </div>
           </div>
 
+          <div className="space-y-1.5">
+            <label
+              htmlFor="github-session-token"
+              className="flex items-center gap-1.5 text-xs font-medium text-slate-300"
+            >
+              <KeyRound className="w-3.5 h-3.5 text-amber-300" />
+              GitHub Personal Access Token (Optional · Private Repos)
+            </label>
+            <input
+              id="github-session-token"
+              type="password"
+              autoComplete="off"
+              value={tokenInput}
+              onChange={(e) => setTokenInput(e.target.value)}
+              placeholder="ghp_... or github_pat_... (leave blank for public repos)"
+              className="w-full px-3 py-2 text-sm text-white bg-[#0D1119] border border-white/[0.1] rounded-lg focus:border-cyan-400 font-mono"
+            />
+            <p className="text-[11px] text-slate-400">
+              Kept only in your browser session storage and sent directly to api.github.com to read private ROM folders.
+            </p>
+          </div>
+
           {formError && <p className="text-xs text-rose-300">{formError}</p>}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -344,15 +531,123 @@ export function GitHubRepoView({
       )}
 
       {error && (
-        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200">
-          {error}
+        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setEditingRepo(true)}
+            className="retro-btn-cobalt px-3 py-1.5 text-xs font-bold text-amber-200 rounded-md whitespace-nowrap shrink-0"
+          >
+            Configure Repo / Token
+          </button>
         </div>
       )}
 
       {/* Main Grid: File Explorer + Commits & Releases */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left: Live File Browser */}
+        {/* Left: Indexed Repository ROMs + Live File Browser */}
         <section className="lg:col-span-8 space-y-3.5">
+          {runnableRepoRoms.length > 0 && (
+            <div className="retro-panel rounded-xl overflow-hidden">
+              <div className="px-4 py-3 border-b border-white/[0.1] bg-[#080C1F]/65 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <h2 className="text-xs font-bold text-amber-300">
+                    All Indexed Repository ROMs ({runnableRepoRoms.length})
+                  </h2>
+                  <p className="text-[11px] text-slate-300">
+                    Automatically scanned across all console folders and synced with Systems &amp; Titles.
+                  </p>
+                </div>
+
+                <div className="relative w-full sm:w-56">
+                  <Search className="w-3.5 h-3.5 text-[#72FFF0] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={romSearch}
+                    onChange={(e) => setRomSearch(e.target.value)}
+                    placeholder="Filter repo ROMs..."
+                    aria-label="Filter indexed repository ROMs"
+                    className="w-full pl-8 pr-2.5 py-1.5 text-xs text-white placeholder:text-slate-400 retro-panel-deep rounded-lg focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {repoSystems.length > 1 && (
+                <div className="px-4 py-2 border-b border-white/[0.06] flex flex-wrap items-center gap-1.5 bg-[#070B1E]/60">
+                  <button
+                    type="button"
+                    onClick={() => setRomSystemFilter('ALL')}
+                    className={`px-2 py-1 text-[11px] font-bold rounded transition-colors tabular-nums ${
+                      romSystemFilter === 'ALL'
+                        ? 'bg-amber-400 text-[#090D22]'
+                        : 'text-slate-200 hover:text-amber-200'
+                    }`}
+                  >
+                    All ({runnableRepoRoms.length})
+                  </button>
+                  {repoSystems.map((sys) => (
+                    <button
+                      key={sys.systemId}
+                      type="button"
+                      onClick={() => setRomSystemFilter(sys.systemId)}
+                      className={`px-2 py-1 text-[11px] font-bold rounded transition-colors tabular-nums ${
+                        romSystemFilter === sys.systemId
+                          ? 'bg-amber-400 text-[#090D22]'
+                          : 'text-slate-200 hover:text-amber-200'
+                      }`}
+                    >
+                      {sys.label} ({sys.count})
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="divide-y divide-white/[0.06] max-h-[340px] overflow-y-auto">
+                {filteredRepoRoms.length === 0 ? (
+                  <div className="p-5 text-center text-xs text-slate-300">
+                    No repository ROMs match your filter.
+                  </div>
+                ) : (
+                  filteredRepoRoms.map((rom) => {
+                    const busy = busyPath === rom.path;
+                    const sysLabel =
+                      SYSTEM_BY_ID[rom.systemId]?.shortName ?? rom.systemId;
+                    return (
+                      <div
+                        key={rom.id}
+                        className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-white/[0.03] transition-colors"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-[#0E1638] border border-cyan-400/35 text-[#72FFF0] shrink-0">
+                              {sysLabel}
+                            </span>
+                            <span className="text-xs font-bold text-white truncate">
+                              {rom.title}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 text-[11px] font-mono text-slate-400 truncate tabular-nums">
+                            {rom.path} · {formatBytes(rom.sizeBytes)}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handlePlayIndexedRom(rom)}
+                          className="min-h-[34px] rc-cta-cyan inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-60"
+                        >
+                          <Globe className="w-3.5 h-3.5" />
+                          {busy ? 'Streaming...' : 'Play Online'}
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2.5 retro-panel-deep rounded-lg px-3.5 py-2">
             <div className="flex items-center flex-wrap gap-1.5 text-xs">
               <button
@@ -478,16 +773,16 @@ export function GitHubRepoView({
                               className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition-colors whitespace-nowrap disabled:opacity-60 ${
                                 isOffline
                                   ? 'retro-btn-gold'
-                                  : 'retro-btn-cobalt text-sky-200'
+                                  : 'rc-cta-cyan'
                               }`}
                             >
                               {isOffline ? (
                                 <Play className="w-3.5 h-3.5 fill-current" />
                               ) : (
-                                <Globe className="w-3.5 h-3.5 text-sky-300" />
+                                <Globe className="w-3.5 h-3.5" />
                               )}
                               {busy
-                                ? 'Connecting...'
+                                ? 'Streaming...'
                                 : isOffline
                                   ? 'Play'
                                   : 'Play Online'}
@@ -573,14 +868,14 @@ export function GitHubRepoView({
           {/* Sync Guidance */}
           <div className="p-4 rounded-xl retro-panel space-y-1.5">
             <h2 className="text-xs font-bold text-amber-300">
-              Syncing Homebrew Files &amp; App Code
+              Connecting All Games from GitHub
             </h2>
             <p className="text-xs text-slate-200 leading-relaxed">
-              Supported homebrew ROMs pushed to{' '}
+              Organize ROMs inside console or arcade folders (such as <span className="font-mono text-[#72FFF0]">nes/</span>, <span className="font-mono text-[#72FFF0]">snes/</span>, <span className="font-mono text-[#72FFF0]">gba/</span>, <span className="font-mono text-[#72FFF0]">genesis/</span>, <span className="font-mono text-[#72FFF0]">psx/</span>, <span className="font-mono text-[#72FFF0]">mame/</span>, or <span className="font-mono text-[#72FFF0]">arcade/</span>) in{' '}
               <span className="font-mono text-amber-200">
                 {config.owner}/{config.repo}
-              </span>{' '}
-              appear above with one-tap <span className="text-white font-semibold">Play Online</span>. Use the GitHub sync button in the AI Studio toolbar to push this workspace&apos;s code.
+              </span>
+              . Every indexed game automatically populates <span className="text-white font-semibold">Systems</span> and <span className="text-white font-semibold">Titles</span> for one-tap online play.
             </p>
           </div>
         </section>

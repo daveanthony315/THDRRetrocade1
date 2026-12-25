@@ -53,9 +53,13 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { RomInstallerModal } from './components/RomInstallerModal';
 import { SystemCatalogView } from './components/SystemCatalogView';
 import {
+  fetchGitHubRepoRomCatalog,
   GitHubRepoConfig,
+  GitHubRomCatalogItem,
   loadGitHubRepoConfig,
+  loadGitHubSessionToken,
   saveGitHubRepoConfig,
+  saveGitHubSessionToken,
 } from './data/githubRepo';
 import retroMuralBg from './assets/retro-mural-bg.jpeg';
 
@@ -99,6 +103,12 @@ export default function App() {
   );
   const [githubConfig, setGithubConfig] = useState<GitHubRepoConfig>(() =>
     loadGitHubRepoConfig(),
+  );
+  const [githubToken, setGithubToken] = useState<string>(() =>
+    loadGitHubSessionToken(),
+  );
+  const [githubRomItems, setGithubRomItems] = useState<GitHubRomCatalogItem[]>(
+    [],
   );
 
   const [inspectedGameId, setInspectedGameId] = useState<string | null>(null);
@@ -221,6 +231,26 @@ export default function App() {
     },
     [notify],
   );
+
+  const handleChangeGithubToken = useCallback((nextToken: string) => {
+    const cleaned = nextToken.trim();
+    setGithubToken(cleaned);
+    saveGitHubSessionToken(cleaned);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void fetchGitHubRepoRomCatalog(githubConfig, githubToken)
+      .then((items) => {
+        if (active) setGithubRomItems(items);
+      })
+      .catch(() => {
+        if (active) setGithubRomItems([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [githubConfig, githubToken]);
 
   const handleImportFiles = useCallback(
     async (
@@ -650,6 +680,7 @@ export default function App() {
         {activeTab === 'library' && (
           <PocketCabinetShelf
             games={games}
+            githubItems={githubRomItems}
             loading={loading}
             onOpenSystemPage={(systemId) => {
               setActiveSystemId(systemId);
@@ -674,6 +705,9 @@ export default function App() {
             onBackToSystems={() => setActiveTab('library')}
             games={games}
             biosList={biosList}
+            githubConfig={githubConfig}
+            githubToken={githubToken}
+            githubItems={githubRomItems}
             onLaunchGame={handleLaunchGame}
             onLaunchOnlineGame={handleLaunchOnlineGame}
             onInspectGame={(id) => setInspectedGameId(id)}
@@ -731,7 +765,11 @@ export default function App() {
             initialSubTab={downloadsSubTab}
             games={games}
             githubConfig={githubConfig}
+            githubToken={githubToken}
+            githubRomItems={githubRomItems}
             onChangeGithubConfig={handleChangeGithubConfig}
+            onChangeGithubToken={handleChangeGithubToken}
+            onGithubRomsLoaded={setGithubRomItems}
             onImportRemoteFile={handleImportRemoteFile}
             onLaunchGame={handleLaunchGame}
             onLaunchOnlineGame={handleLaunchOnlineGame}

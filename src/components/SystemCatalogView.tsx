@@ -34,6 +34,13 @@ import {
   getEmuDeckFileUrl,
   streamEmuDeckItem,
 } from '../data/emudeckHomebrew';
+import {
+  DEFAULT_GITHUB_REPO,
+  getGitHubRawFileUrl,
+  GitHubRepoConfig,
+  GitHubRomCatalogItem,
+  streamGitHubRepoRom,
+} from '../data/githubRepo';
 import { getCoreForSystem, isCoreRunnable } from '../emulation/emulatorCore';
 import { resolveApiUrl } from '../platform/androidBridge';
 
@@ -43,6 +50,9 @@ interface SystemCatalogViewProps {
   onBackToSystems: () => void;
   games: GameEntry[];
   biosList: BiosEntry[];
+  githubConfig?: GitHubRepoConfig;
+  githubToken?: string;
+  githubItems?: GitHubRomCatalogItem[];
   onLaunchGame: (game: GameEntry) => void;
   onLaunchOnlineGame: (game: GameEntry, romBytes: ArrayBuffer) => void;
   onInspectGame: (gameId: string) => void;
@@ -68,6 +78,7 @@ interface SystemTitleItem {
   originalArtUrl: string | null;
   installedGame: GameEntry | null;
   vaultItem: EmuDeckHomebrewItem | null;
+  githubItem: GitHubRomCatalogItem | null;
   pdromsItem: PdromsFeedItem | null;
   notes: string;
 }
@@ -96,6 +107,9 @@ export function SystemCatalogView({
   onBackToSystems,
   games,
   biosList,
+  githubConfig = DEFAULT_GITHUB_REPO,
+  githubToken,
+  githubItems = [],
   onLaunchGame,
   onLaunchOnlineGame,
   onInspectGame,
@@ -141,12 +155,13 @@ export function SystemCatalogView({
       if (!isCoreRunnable(sys.id)) return false;
       const hasOwned = games.some((g) => g.systemId === sys.id);
       const hasVault = emuItems.some((item) => item.systemId === sys.id);
-      return hasOwned || hasVault;
+      const hasGithub = githubItems.some((item) => item.systemId === sys.id);
+      return hasOwned || hasVault || hasGithub;
     });
     return withTitles.length > 0
       ? withTitles
       : SYSTEM_CATALOG.filter((sys) => isCoreRunnable(sys.id));
-  }, [games, emuItems]);
+  }, [games, emuItems, githubItems]);
 
   const system = useMemo(() => {
     const found = activeSystems.find((s) => s.id === selectedSystemId);
@@ -226,11 +241,13 @@ export function SystemCatalogView({
   );
   const hasVerifiedBios = systemBios.some((b) => b.status === 'verified');
 
-  // Unified deduplicated list of online catalog titles + any user-imported local files for this system
+  // Unified deduplicated list of online catalog titles + GitHub repo ROMs + user-imported local files
   const allTitles = useMemo<SystemTitleItem[]>(() => {
     const vaultItems = emuItems.filter((item) => item.systemId === system.id);
+    const repoItems = githubItems.filter((item) => item.systemId === system.id);
     const list: SystemTitleItem[] = [];
     const seenNorm = new Set<string>();
+    const hasPrivateToken = Boolean(githubToken?.trim());
 
     // 1. User-imported local files first (if any)
     for (const game of systemGames) {
@@ -243,11 +260,18 @@ export function SystemCatalogView({
           (v) => normalizeGameTitleKey(v.title || v.fileName) === normKey,
         ) ?? null;
 
+      const matchedGithub =
+        repoItems.find(
+          (r) => normalizeGameTitleKey(r.title || r.fileName) === normKey,
+        ) ?? null;
+
       const originalArtUrl =
         game.customCoverDataUrl ||
         (matchedVault?.artworkPath
           ? getEmuDeckFileUrl(matchedVault.artworkPath)
-          : null);
+          : !hasPrivateToken && matchedGithub?.artworkPath
+            ? getGitHubRawFileUrl(githubConfig, matchedGithub.artworkPath)
+            : null);
 
       list.push({
         key: `local_${game.id}`,
@@ -257,6 +281,7 @@ export function SystemCatalogView({
         originalArtUrl,
         installedGame: game,
         vaultItem: matchedVault,
+        githubItem: matchedGithub,
         pdromsItem: null,
         notes: game.notes || game.headerInfo.details,
       });
@@ -279,6 +304,7 @@ export function SystemCatalogView({
           : null,
         installedGame: null,
         vaultItem: item,
+        githubItem: null,
         pdromsItem: null,
         notes: item.license
           ? `${item.license} · ${item.sourceAttribution ?? item.folderLabel}`
@@ -286,7 +312,31 @@ export function SystemCatalogView({
       });
     }
 
-    // 3. Live PDRoms online archive items
+    // 3. Connected GitHub Repository ROMs
+    for (const ghItem of repoItems) {
+      const normKey = normalizeGameTitleKey(ghItem.title || ghItem.fileName);
+      if (normKey && seenNorm.has(normKey)) continue;
+      if (normKey) seenNorm.add(normKey);
+
+      const extMatch = ghItem.fileName.match(/\.([a-z0-9]+)$/i);
+      list.push({
+        key: `online_gh_${ghItem.id}`,
+        title: ghItem.title,
+        extensionLabel: (extMatch?.[1] ?? 'ROM').toUpperCase(),
+        sizeBytes: ghItem.sizeBytes,
+        originalArtUrl:
+          !hasPrivateToken && ghItem.artworkPath
+            ? getGitHubRawFileUrl(githubConfig, ghItem.artworkPath)
+            : null,
+        installedGame: null,
+        vaultItem: null,
+        githubItem: ghItem,
+        pdromsItem: null,
+        notes: `GitHub · ${githubConfig.owner}/${githubConfig.repo} (${ghItem.path})`,
+      });
+    }
+
+    // 4. Live PDRoms online archive items
     for (const pItem of pdromsItems) {
       const cleanTitle = cleanOnlineFeedTitle(pItem.title);
       const normKey = normalizeGameTitleKey(cleanTitle);
@@ -301,6 +351,7 @@ export function SystemCatalogView({
         originalArtUrl: null,
         installedGame: null,
         vaultItem: null,
+        githubItem: null,
         pdromsItem: pItem,
         notes: pItem.description || `PDRoms Public-Domain Archive (${system.shortName})`,
       });
@@ -308,7 +359,16 @@ export function SystemCatalogView({
 
     list.sort((a, b) => a.title.localeCompare(b.title));
     return list;
-  }, [emuItems, pdromsItems, system.id, system.shortName, systemGames]);
+  }, [
+    emuItems,
+    githubConfig,
+    githubItems,
+    githubToken,
+    pdromsItems,
+    system.id,
+    system.shortName,
+    systemGames,
+  ]);
 
   const visibleTitles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -336,6 +396,16 @@ export function SystemCatalogView({
     try {
       if (entry.vaultItem) {
         const { game, romBytes } = await streamEmuDeckItem(entry.vaultItem);
+        onLaunchOnlineGame(game, romBytes);
+        return;
+      }
+
+      if (entry.githubItem) {
+        const { game, romBytes } = await streamGitHubRepoRom(
+          githubConfig,
+          entry.githubItem,
+          githubToken,
+        );
         onLaunchOnlineGame(game, romBytes);
         return;
       }

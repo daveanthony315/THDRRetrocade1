@@ -16,7 +16,7 @@ import {
   ImportOptions,
   normalizeGameTitleKey,
 } from '../data/gameRepository';
-import { GitHubRepoConfig } from '../data/githubRepo';
+import { GitHubRepoConfig, GitHubRomCatalogItem } from '../data/githubRepo';
 import {
   buildOnlineGameEntry,
   EmuDeckCatalogResponse,
@@ -51,7 +51,11 @@ interface DownloadsHubViewProps {
   initialSubTab?: DownloadsSubTab;
   games: GameEntry[];
   githubConfig: GitHubRepoConfig;
+  githubToken?: string;
+  githubRomItems?: GitHubRomCatalogItem[];
   onChangeGithubConfig: (next: GitHubRepoConfig) => void;
+  onChangeGithubToken?: (token: string) => void;
+  onGithubRomsLoaded?: (items: GitHubRomCatalogItem[]) => void;
   onImportRemoteFile: (file: File, options?: ImportOptions) => Promise<GameEntry | null>;
   onLaunchGame: (game: GameEntry) => void;
   onLaunchOnlineGame: (game: GameEntry, romBytes: ArrayBuffer) => void;
@@ -332,7 +336,11 @@ export function DownloadsHubView({
   initialSubTab = 'emudeck',
   games,
   githubConfig,
+  githubToken,
+  githubRomItems = [],
   onChangeGithubConfig,
+  onChangeGithubToken,
+  onGithubRomsLoaded,
   onImportRemoteFile,
   onLaunchGame,
   onLaunchOnlineGame,
@@ -1116,10 +1124,15 @@ export function DownloadsHubView({
       {subTab === 'github' && (
         <GitHubRepoView
           config={githubConfig}
+          githubToken={githubToken}
           games={games}
+          repoRoms={githubRomItems}
           onChangeConfig={onChangeGithubConfig}
+          onChangeToken={onChangeGithubToken}
+          onRepoRomsLoaded={onGithubRomsLoaded}
           onImportRemoteFile={onImportRemoteFile}
           onLaunchGame={onLaunchGame}
+          onLaunchOnlineGame={onLaunchOnlineGame}
           onExportManifest={onExportManifest}
         />
       )}

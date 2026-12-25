@@ -22,12 +22,14 @@ import {
   fetchEmuDeckCatalog,
 } from '../data/emudeckHomebrew';
 import { normalizeGameTitleKey } from '../data/gameRepository';
+import { GitHubRomCatalogItem } from '../data/githubRepo';
 import { isCoreRunnable } from '../emulation/emulatorCore';
 
 type ShelfMode = 'arcade' | 'favorites' | 'recent' | 'collections';
 
 interface PocketCabinetShelfProps {
   games: GameEntry[];
+  githubItems?: GitHubRomCatalogItem[];
   loading: boolean;
   onOpenSystemPage: (systemId: SystemId) => void;
   onLaunchGame?: (game: GameEntry) => void;
@@ -44,6 +46,7 @@ const SYSTEM_ACCENT_CLASSES = [
 
 export function PocketCabinetShelf({
   games,
+  githubItems = [],
   loading,
   onOpenSystemPage,
   onLaunchGame,
@@ -104,10 +107,18 @@ export function PocketCabinetShelf({
         total += 1;
       }
 
+      for (const ghItem of githubItems) {
+        if (ghItem.systemId !== sys.id) continue;
+        const tKey = normalizeGameTitleKey(ghItem.title || ghItem.fileName);
+        if (tKey && seenKeys.has(tKey)) continue;
+        if (tKey) seenKeys.add(tKey);
+        total += 1;
+      }
+
       counts[sys.id] = total;
     }
     return counts;
-  }, [games, emuItems]);
+  }, [games, emuItems, githubItems]);
 
   const availableSystems = useMemo(
     () =>
