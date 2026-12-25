@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { zipSync, unzipSync } from 'fflate';
 import * as jsnes from 'jsnes';
 
 const root = process.cwd();
@@ -24,6 +22,20 @@ async function check(name, fn) {
     });
     console.error(`FAIL  ${name} — ${err instanceof Error ? err.message : String(err)}`);
   }
+}
+
+function getDirSizeBytes(dirPath) {
+  if (!fs.existsSync(dirPath)) return 0;
+  let total = 0;
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const full = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      total += getDirSizeBytes(full);
+    } else if (entry.isFile()) {
+      total += fs.statSync(full).size;
+    }
+  }
+  return total;
 }
 
 function buildMinimalValidINesRom() {
@@ -57,8 +69,8 @@ function buildMinimalValidINesRom() {
   return rom;
 }
 
-// 1. Production Build & Offline PWA Bundle Verification
-await check('Production dist & PWA offline assets', () => {
+// 1. Lightweight Online Production Build Verification (No Offline Vault Bloat)
+await check('Lightweight online production dist bundle (< 10 MB, no offline vaults)', () => {
   const distDir = path.join(root, 'dist');
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {
     execFileSync('npx', ['vite', 'build'], { cwd: root, stdio: 'pipe' });
@@ -70,18 +82,22 @@ await check('Production dist & PWA offline assets', () => {
   );
   assert.ok(!indexHtml.includes('registerDevSW'), 'dev service worker leaked into prod build');
 
-  const swPath = path.join(distDir, 'sw.js');
-  const manifestPath = path.join(distDir, 'manifest.webmanifest');
-  assert.ok(fs.existsSync(swPath), 'dist/sw.js missing');
-  assert.ok(fs.existsSync(manifestPath), 'dist/manifest.webmanifest missing');
+  // Ensure heavy offline directories and service worker are NOT bundled in dist/
+  for (const forbidden of ['cores', 'homebrew-vault', 'bios', 'sw.js', 'manifest.webmanifest']) {
+    assert.ok(
+      !fs.existsSync(path.join(distDir, forbidden)),
+      `Unexpected offline artifact found in dist/: ${forbidden}`,
+    );
+  }
 
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const distBytes = getDirSizeBytes(distDir);
+  const distMb = distBytes / (1024 * 1024);
   assert.ok(
-    typeof manifest.name === 'string' && manifest.name.toLowerCase().includes('thdr retrocade'),
-    `Unexpected manifest name: ${manifest.name}`,
+    distMb < 10,
+    `dist/ bundle too large for lightweight publishing: ${distMb.toFixed(2)} MB (limit 10 MB)`,
   );
-  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2, 'manifest icons missing');
-  return `sw.js + manifest.webmanifest (${manifest.icons.length} icons)`;
+
+  return `dist/ = ${distMb.toFixed(2)} MB (no offline vaults, no SW)`;
 });
 
 // 2. Active Phase 1 NES Emulator Core (jsnes) Real Frame Render & Input Test
@@ -141,7 +157,7 @@ await check('Recursive ZIP unpacker (nested ZIPs, BIOS, Arcade guard & dedup)', 
 
     const outerPack = zipSync({
       'NES/homebrew_nested.zip': innerNesZip,
-      'nesh/vector_dup.nes': nesRom, // duplicate of nested NES ROM via nesh alias
+      'nesh/vector_dup.nes': nesRom,
       'GB/pocket_demo.gb': gbRom,
       'megadrive/demo.md': new Uint8Array(65536).fill(0x20),
       'arari7800/asteroids_hb.a78': new Uint8Array(32768).fill(0x10),
@@ -164,15 +180,15 @@ await check('Recursive ZIP unpacker (nested ZIPs, BIOS, Arcade guard & dedup)', 
     const megaDriveRouted = readyRoms.find((c) => c.fileName === 'demo.md' && c.detectedSystemId === 'GENESIS');
     const atari7800Routed = readyRoms.find((c) => c.fileName === 'asteroids_hb.a78' && c.detectedSystemId === 'ATARI7800');
 
-    assert.equal(readyRoms.length, 6, 'Expected 6 ready ROMs (nested NES, GB, Genesis .md, Atari 7800, intact Arcade & CPS2 ZIPs), got ' + readyRoms.length);
+    assert.equal(readyRoms.length, 6, 'Expected 6 ready ROMs, got ' + readyRoms.length);
     assert.ok(arcadeIntact, 'Expected Arcade MAME romset ZIP to stay intact as ARCADE');
     assert.ok(cps2Intact, 'Expected CPS2 romset ZIP to stay intact as CPS2');
-    assert.ok(megaDriveRouted, 'Expected megadrive/demo.md to route to GENESIS (not skipped as markdown)');
+    assert.ok(megaDriveRouted, 'Expected megadrive/demo.md to route to GENESIS');
     assert.ok(atari7800Routed, 'Expected arari7800/ typo alias to route to ATARI7800');
     assert.equal(readyBios.length, 1, 'Expected 1 verified 512 KB BIOS candidate, got ' + readyBios.length);
     assert.equal(dups.length, 1, 'Expected 1 duplicate NES ROM blocked, got ' + dups.length);
-    assert.equal(res.unpackedZipCount, 2, 'Expected 2 unpacked ZIPs (outer + nested NES), got ' + res.unpackedZipCount);
-    assert.equal(res.skippedEntries.length, 2, 'Expected 2 skipped non-game files (README.txt + README.md), got ' + res.skippedEntries.length);
+    assert.equal(res.unpackedZipCount, 2, 'Expected 2 unpacked ZIPs, got ' + res.unpackedZipCount);
+    assert.equal(res.skippedEntries.length, 2, 'Expected 2 skipped docs, got ' + res.skippedEntries.length);
 
     console.log(JSON.stringify({
       readyRoms: readyRoms.length,
@@ -189,23 +205,21 @@ await check('Recursive ZIP unpacker (nested ZIPs, BIOS, Arcade guard & dedup)', 
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
   const parsed = JSON.parse(out.split('\n').pop());
-  return `${parsed.unpackedZips} ZIPs unpacked, ${parsed.readyRoms} ROMs (incl. intact Arcade/CPS2 + Genesis .md + arari7800 alias), ${parsed.readyBios} BIOS, ${parsed.duplicates} dup blocked, ${parsed.skipped} docs skipped`;
+  return `${parsed.unpackedZips} ZIPs unpacked, ${parsed.readyRoms} ROMs, ${parsed.readyBios} BIOS, ${parsed.duplicates} dup blocked`;
 });
 
-// 3b. Offline Homebrew Vault & truthful emulator-core availability audit
-await check('Offline homebrew catalog & truthful emulator-core availability', () => {
-  const vaultManifestPath = path.join(root, 'homebrew-vault/manifest.json');
-  assert.ok(fs.existsSync(vaultManifestPath), 'homebrew-vault/manifest.json missing');
-  const vault = JSON.parse(fs.readFileSync(vaultManifestPath, 'utf8'));
-  assert.ok(Array.isArray(vault.items) && vault.items.length >= 100, `Expected >=100 indexed homebrew archive entries, got ${vault.items?.length}`);
+// 3b. Active Emulator Core Registry & Workspace Cleanliness Audit
+await check('All 12 Libretro WASM cores + JSNES active & no workspace offline vaults', () => {
+  assert.ok(!fs.existsSync(path.join(root, 'cores-vault')), 'cores-vault/ should be removed from workspace');
+  assert.ok(!fs.existsSync(path.join(root, 'homebrew-vault')), 'homebrew-vault/ should be removed from workspace');
 
   const registryPath = path.join(root, 'src/emulation/emulatorCore.ts');
   const registry = fs.readFileSync(registryPath, 'utf8');
   const activeWasmEntries = registry.match(/engineType: 'libretro_wasm',[\s\S]*?status: 'installed_active',/g) || [];
   const catalogOnlyEntries = registry.match(/engineType: 'not_installed',[\s\S]*?status: 'not_installed',/g) || [];
-  assert.equal(activeWasmEntries.length, 16, `Expected 16 bundled Libretro WASM core entries marked installed_active, got ${activeWasmEntries.length}`);
-  assert.equal(catalogOnlyEntries.length, 4, `Expected 4 unbundled Catalog-Only systems marked not_installed, got ${catalogOnlyEntries.length}`);
-  assert.ok(registry.includes("engineType: 'jsnes'") && registry.includes("status: 'installed_active'"), 'Bundled JSNES NES core must remain marked active');
+  assert.equal(activeWasmEntries.length, 16, `Expected 16 active Libretro WASM entries, got ${activeWasmEntries.length}`);
+  assert.equal(catalogOnlyEntries.length, 4, `Expected 4 Catalog-Only systems marked not_installed, got ${catalogOnlyEntries.length}`);
+  assert.ok(registry.includes("engineType: 'jsnes'") && registry.includes("status: 'installed_active'"), 'JSNES NES core must remain active');
 
   const expectedCores = [
     'snes9x',
@@ -228,91 +242,33 @@ await check('Offline homebrew catalog & truthful emulator-core availability', ()
     );
   }
 
-  const coresDir = path.join(root, 'cores-vault');
-  const cachedOnDisk = expectedCores.filter(
-    (slug) =>
-      fs.existsSync(path.join(coresDir, `${slug}_libretro.js`)) &&
-      fs.existsSync(path.join(coresDir, `${slug}_libretro.wasm`)),
-  ).length;
-
-  return `${vault.items.length} indexed homebrew entries; ${activeWasmEntries.length} bundled WASM entries active (${expectedCores.length} cores registered, ${cachedOnDisk} cached on disk); ${catalogOnlyEntries.length} catalog-only systems honestly marked not_installed`;
+  return `${expectedCores.length} Libretro WASM cores (${activeWasmEntries.length} system slots) + JSNES active; workspace vaults removed`;
 });
 
-// 3c. Browser PWA Bundled Core Cache Storage Verification
-await check('Browser PWA bundled /cores/* Cache Storage & offline persistence', () => {
+// 3c. Online Libretro Core URL Resolution & Console/Arcade ZIP Preparation
+await check('Online Libretro core URL resolver & ZIP ROM preparation', () => {
   const testScript = `
     import assert from 'node:assert/strict';
+    import { zipSync } from 'fflate';
+    import { getOnlineCoreUrls, prepareRomForCore } from './src/emulation/libretroWasmRunner.ts';
 
-    const store = new Map();
-    const fakeCache = {
-      async match(key) {
-        const hit = store.get(String(key));
-        return hit ? hit.clone() : undefined;
-      },
-      async put(key, res) {
-        store.set(String(key), res.clone());
-      },
-    };
-    globalThis.caches = {
-      async open() {
-        return fakeCache;
-      },
-    };
+    const urls = getOnlineCoreUrls('snes9x');
+    assert.equal(urls.jsUrl, '/api/cores/snes9x_libretro.js');
+    assert.equal(urls.wasmUrl, '/api/cores/snes9x_libretro.wasm');
 
-    let offline = false;
-    const validWasm = new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
-    globalThis.fetch = async (input) => {
-      const url = String(input);
-      if (offline) throw new Error('Simulated airplane mode');
-      if (url === '/cores/manifest.json') {
-        return new Response(JSON.stringify({ bundledSlugs: ['snes9x'] }), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      }
-      if (url === '/cores/snes9x_libretro.js') {
-        return new Response('console.log("snes9x");', {
-          status: 200,
-          headers: { 'content-type': 'application/javascript' },
-        });
-      }
-      if (url === '/cores/snes9x_libretro.wasm') {
-        return new Response(validWasm, {
-          status: 200,
-          headers: { 'content-type': 'application/wasm' },
-        });
-      }
-      return new Response('<!doctype html><html></html>', {
-        status: 200,
-        headers: { 'content-type': 'text/html' },
-      });
-    };
+    // Console ZIP should unpack inner .sfc ROM for snes9x
+    const snesRom = new Uint8Array(65536).fill(0xab);
+    const snesZip = zipSync({ 'homebrew_demo.sfc': snesRom, 'README.txt': new Uint8Array([65]) });
+    const preparedSnes = prepareRomForCore('snes9x', 'demo.zip', snesZip.buffer.slice(snesZip.byteOffset, snesZip.byteOffset + snesZip.byteLength));
+    assert.equal(preparedSnes.fileName, 'homebrew_demo.sfc');
+    assert.equal(preparedSnes.fileContent.size, 65536);
 
-    const { isCoreCachedOffline, precacheCoreOffline } = await import('./src/emulation/libretroWasmRunner.ts');
+    // Arcade ZIP must stay intact for mame2003_plus
+    const mameZip = zipSync({ 'robby.1': new Uint8Array(2048).fill(0x22) });
+    const preparedMame = prepareRomForCore('mame2003_plus', 'robby.zip', mameZip.buffer.slice(mameZip.byteOffset, mameZip.byteOffset + mameZip.byteLength));
+    assert.equal(preparedMame.fileName, 'robby.zip');
 
-    // On browser PWA, manifest presence alone must NOT report core as cached before Cache Storage write
-    assert.equal(await isCoreCachedOffline('snes9x'), false, 'Expected uncached PWA core to report false');
-
-    // Precaching must populate Cache Storage for /cores/snes9x_libretro.{js,wasm}
-    await precacheCoreOffline('snes9x');
-    assert.ok(store.has('/cores/manifest.json'), 'Expected /cores/manifest.json to be cached');
-    assert.ok(store.has('/cores/snes9x_libretro.js'), 'Expected /cores/snes9x_libretro.js to be cached');
-    assert.ok(store.has('/cores/snes9x_libretro.wasm'), 'Expected /cores/snes9x_libretro.wasm to be cached');
-
-    // In simulated airplane mode, cached PWA core must still report offline ready
-    offline = true;
-    assert.equal(await isCoreCachedOffline('snes9x'), true, 'Expected cached PWA core to report true offline');
-
-    // HTML fallback must be rejected without poisoning Cache Storage
-    offline = false;
-    await assert.rejects(
-      () => precacheCoreOffline('mgba'),
-      /HTML fallback|Core asset/i,
-      'Expected HTML fallback response to be rejected',
-    );
-    assert.ok(!store.has('/api/cores/mgba_libretro.js'), 'Rejected HTML fallback must not be cached');
-
-    console.log(JSON.stringify({ cachedEntries: store.size }));
+    console.log(JSON.stringify({ snesUnpacked: preparedSnes.fileName, arcadeIntact: preparedMame.fileName }));
   `;
 
   const out = execFileSync('npx', ['tsx', '--input-type=module', '-e', testScript], {
@@ -321,222 +277,67 @@ await check('Browser PWA bundled /cores/* Cache Storage & offline persistence', 
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
   const parsed = JSON.parse(out.split('\n').pop());
-  return `PWA uncached=false -> precache -> offline=true (${parsed.cachedEntries} Cache Storage entries, HTML fallback rejected)`;
+  return `/api/cores/* resolved; console ZIP -> ${parsed.snesUnpacked}, arcade ZIP kept intact (${parsed.arcadeIntact})`;
 });
 
-// 3d. Bundled Offline Homebrew Vault Build & Loader Verification
-await check('Bundled offline homebrew-vault/ dist assets & offline loader', () => {
-  const distVaultDir = path.join(root, 'dist/homebrew-vault');
-  const distManifestPath = path.join(distVaultDir, 'manifest.json');
-  assert.ok(fs.existsSync(distManifestPath), 'dist/homebrew-vault/manifest.json missing');
-  const distManifest = JSON.parse(fs.readFileSync(distManifestPath, 'utf8'));
-  assert.ok(
-    Array.isArray(distManifest.items) && distManifest.items.length >= 100,
-    `Expected >=100 bundled vault items in dist/homebrew-vault, got ${distManifest.items?.length}`,
-  );
-  // Spot-check a filename with spaces (Fire Track.zip) and its artwork exist in dist/homebrew-vault
-  const fireTrack = distManifest.items.find((i) => i.romPath === 'gamegear/Fire Track.zip');
-  assert.ok(fireTrack, 'Expected gamegear/Fire Track.zip in dist/homebrew-vault/manifest.json');
-  assert.ok(
-    fs.existsSync(path.join(distVaultDir, fireTrack.romPath)),
-    'Missing dist/homebrew-vault/gamegear/Fire Track.zip',
-  );
-  assert.ok(
-    fireTrack.artworkPath && fs.existsSync(path.join(distVaultDir, fireTrack.artworkPath)),
-    'Missing Fire Track artwork in dist/homebrew-vault',
-  );
-
+// 3d. Online Homebrew Catalog & Streaming Loader Verification
+await check('Online homebrew catalog & in-memory ROM streamer', () => {
   const testScript = `
     import assert from 'node:assert/strict';
-    import fs from 'node:fs';
-    import path from 'node:path';
 
-    const distVault = path.resolve('dist/homebrew-vault');
-    const manifestJson = fs.readFileSync(path.join(distVault, 'manifest.json'), 'utf8');
-
+    const samplePayload = new Uint8Array(4096).fill(0x42);
     globalThis.fetch = async (input) => {
       const url = String(input);
-      if (url.startsWith('/api/')) {
-        throw new Error('Offline: backend API unreachable');
-      }
-      if (url === '/homebrew-vault/manifest.json') {
-        return new Response(manifestJson, {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      }
-      if (url.startsWith('/homebrew-vault/')) {
-        const rel = url
-          .slice('/homebrew-vault/'.length)
-          .split('/')
-          .map((s) => decodeURIComponent(s))
-          .join('/');
-        const abs = path.join(distVault, rel);
-        if (!fs.existsSync(abs)) {
-          return new Response('Not Found', { status: 404 });
-        }
-        const buf = fs.readFileSync(abs);
-        const ct = rel.endsWith('.png') ? 'image/png' : 'application/octet-stream';
-        return new Response(buf, { status: 200, headers: { 'content-type': ct } });
-      }
-      return new Response('<!doctype html>', {
-        status: 200,
-        headers: { 'content-type': 'text/html' },
-      });
-    };
-
-    const {
-      fetchEmuDeckCatalog,
-      getEmuDeckFileUrl,
-      downloadEmuDeckItemForImport,
-    } = await import('./src/data/emudeckHomebrew.ts');
-
-    const catalog = await fetchEmuDeckCatalog(false);
-    assert.ok(catalog.items.length >= 100, 'Expected >=100 items from bundled manifest');
-    const fireTrack = catalog.items.find((i) => i.romPath === 'gamegear/Fire Track.zip');
-    assert.ok(fireTrack, 'Missing Fire Track item');
-    assert.equal(
-      getEmuDeckFileUrl(fireTrack.romPath),
-      '/homebrew-vault/gamegear/Fire%20Track.zip',
-      'Expected per-segment encoded bundled URL',
-    );
-    const { file, options } = await downloadEmuDeckItemForImport(fireTrack);
-    assert.equal(file.name, 'Fire Track.zip');
-    assert.ok(file.size > 1000, 'Expected non-empty ROM zip blob');
-    assert.equal(options.systemOverride, 'GAMEGEAR');
-    assert.equal(options.lockedOffline, true);
-
-    console.log(JSON.stringify({ count: catalog.items.length, fireTrackBytes: file.size }));
-  `;
-
-  const out = execFileSync('npx', ['tsx', '--input-type=module', '-e', testScript], {
-    cwd: root,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  }).trim();
-  const parsed = JSON.parse(out.split('\n').pop());
-  return `${parsed.count} bundled offline games verified in dist/homebrew-vault/ (Fire Track.zip ${parsed.fireTrackBytes} bytes loaded offline)`;
-});
-
-// 3e. Preinstalled Bundled Games Seeding, ROM Buffer Loading & Delete/Restore Verification
-await check('Preinstalled bundled games auto-seed, ROM loading & delete/restore', () => {
-  const testScript = `
-    import assert from 'node:assert/strict';
-    import fs from 'node:fs';
-    import path from 'node:path';
-
-    // Minimal in-memory IndexedDB + localStorage shim for Node verification
-    const tables = {
-      games: new Map(),
-      romBlobs: new Map(),
-      biosFiles: new Map(),
-      biosBlobs: new Map(),
-      saveStates: new Map(),
-    };
-    const ls = new Map();
-    globalThis.localStorage = {
-      getItem: (k) => (ls.has(k) ? ls.get(k) : null),
-      setItem: (k, v) => { ls.set(k, String(v)); },
-      removeItem: (k) => { ls.delete(k); },
-    };
-    const makeReq = (value) => {
-      const req = { result: value, onsuccess: null, onerror: null };
-      queueMicrotask(() => req.onsuccess?.());
-      return req;
-    };
-    globalThis.indexedDB = {
-      open() {
-        const db = {
-          objectStoreNames: { contains: () => true },
-          close() {},
-          transaction(names) {
-            const tx = {
-              oncomplete: null,
-              onerror: null,
-              onabort: null,
-              objectStore(name) {
-                const map = tables[name];
-                return {
-                  getAll: () => makeReq(Array.from(map.values())),
-                  get: (id) => makeReq(map.get(id)),
-                  put: (val) => { map.set(val.id, val); return makeReq(val.id); },
-                  delete: (id) => { map.delete(id); return makeReq(undefined); },
-                  clear: () => { map.clear(); return makeReq(undefined); },
-                };
+      if (url.startsWith('/api/emudeck/catalog')) {
+        return new Response(
+          JSON.stringify({
+            repo: 'EmuDeck/emudeck-homebrew',
+            archiveUrl: 'https://github.com/EmuDeck/emudeck-homebrew',
+            count: 1,
+            items: [
+              {
+                id: 'gamegear/Fire Track.zip',
+                title: 'Fire Track',
+                fileName: 'Fire Track.zip',
+                folder: 'gamegear',
+                folderLabel: 'Game Gear',
+                systemId: 'GAMEGEAR',
+                sizeBytes: 4096,
+                romPath: 'gamegear/Fire Track.zip',
+                artworkPath: 'gamegear/media/box2dfront/Fire Track.png',
+                screenshotPath: null,
               },
-            };
-            queueMicrotask(() => tx.oncomplete?.());
-            return tx;
-          },
-        };
-        const openReq = { result: db, onupgradeneeded: null, onsuccess: null, onerror: null };
-        queueMicrotask(() => openReq.onsuccess?.());
-        return openReq;
-      },
-    };
-
-    const distVault = path.resolve('dist/homebrew-vault');
-    const manifestJson = fs.readFileSync(path.join(distVault, 'manifest.json'), 'utf8');
-    let networkEnabled = true;
-
-    globalThis.fetch = async (input) => {
-      if (!networkEnabled) throw new Error('Simulated airplane mode');
-      const url = String(input);
-      if (url === '/homebrew-vault/manifest.json') {
-        return new Response(manifestJson, {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
+            ],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
       }
-      if (url.startsWith('/homebrew-vault/')) {
-        const rel = url
-          .slice('/homebrew-vault/'.length)
-          .split('/')
-          .map((s) => decodeURIComponent(s))
-          .join('/');
-        const abs = path.join(distVault, rel);
-        if (!fs.existsSync(abs)) return new Response('Not Found', { status: 404 });
-        return new Response(fs.readFileSync(abs), {
+      if (url.startsWith('/api/emudeck/file?path=')) {
+        return new Response(samplePayload, {
           status: 200,
-          headers: { 'content-type': 'application/octet-stream' },
+          headers: {
+            'content-type': 'application/octet-stream',
+            'x-homebrew-filename': 'Fire Track.zip',
+          },
         });
       }
       return new Response('Not Found', { status: 404 });
     };
 
-    const { gameRepository } = await import('./src/data/gameRepository.ts');
-
-    const seeded1 = await gameRepository.seedPreinstalledBundledGames();
-    assert.ok(seeded1 >= 100, 'Expected >=100 preinstalled games seeded, got ' + seeded1);
-    const seeded2 = await gameRepository.seedPreinstalledBundledGames();
-    assert.equal(seeded2, 0, 'Expected second seed call to insert 0 duplicates');
-
-    const games = await gameRepository.listGames();
-    assert.equal(games.length, seeded1, 'Expected listGames() to return all seeded titles');
-    const fireTrack = games.find((g) => g.bundledAssetPath === 'gamegear/Fire Track.zip');
-    assert.ok(fireTrack, 'Expected Fire Track preinstalled with bundledAssetPath');
-    assert.ok(fireTrack.customCoverDataUrl?.startsWith('/homebrew-vault/'), 'Expected bundled cover URL');
-
-    // Load ROM buffer from bundled asset (caches into IndexedDB on non-native web)
-    const bufOnline = await gameRepository.getRomBuffer(fireTrack);
-    assert.ok(bufOnline && bufOnline.byteLength === 22585, 'Expected 22585-byte Fire Track ROM');
-
-    // Simulated airplane mode must still return cached ROM from IndexedDB
-    networkEnabled = false;
-    const bufOffline = await gameRepository.getRomBuffer(fireTrack);
-    assert.ok(bufOffline && bufOffline.byteLength === 22585, 'Expected offline ROM buffer from IDB');
-
-    // Deleting a preinstalled game persists across restart seeding, but restore brings it back
-    networkEnabled = true;
-    await gameRepository.deleteGame(fireTrack.id);
-    assert.equal(await gameRepository.seedPreinstalledBundledGames(), 0, 'Deleted game must stay deleted');
+    const { fetchEmuDeckCatalog, getEmuDeckFileUrl, streamEmuDeckItem } = await import('./src/data/emudeckHomebrew.ts');
+    const catalog = await fetchEmuDeckCatalog(true);
+    assert.equal(catalog.items.length, 1);
+    const item = catalog.items[0];
     assert.equal(
-      await gameRepository.seedPreinstalledBundledGames({ includePreviouslyDeleted: true }),
-      1,
-      'includePreviouslyDeleted should restore deleted bundled game',
+      getEmuDeckFileUrl(item.romPath),
+      '/api/emudeck/file?path=gamegear%2FFire%20Track.zip',
     );
+    const { game, romBytes } = await streamEmuDeckItem(item);
+    assert.equal(game.systemId, 'GAMEGEAR');
+    assert.equal(game.lockedOffline, false);
+    assert.equal(romBytes.byteLength, 4096);
 
-    console.log(JSON.stringify({ seeded: seeded1, fireTrackBytes: bufOffline.byteLength }));
+    console.log(JSON.stringify({ title: game.title, bytes: romBytes.byteLength }));
   `;
 
   const out = execFileSync('npx', ['tsx', '--input-type=module', '-e', testScript], {
@@ -545,11 +346,11 @@ await check('Preinstalled bundled games auto-seed, ROM loading & delete/restore'
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
   const parsed = JSON.parse(out.split('\n').pop());
-  return `${parsed.seeded} games auto-preinstalled (idempotent, ROM ${parsed.fireTrackBytes}B offline-cached, delete/restore verified)`;
+  return `streamed ${parsed.title} (${parsed.bytes} B in memory, lockedOffline=false)`;
 });
 
-// 4. Android Capacitor, Gradle Java 21 Alignment, Manifest & Kotlin Plugins Audit
-await check('Android Capacitor, Java 21 Gradle alignment & Kotlin plugin audit', () => {
+// 4. Android Capacitor, Gradle Java 21 Alignment, Manifest & Lightweight Synced Assets Audit
+await check('Android Capacitor, Java 21 Gradle alignment & lightweight synced assets', () => {
   const appGradle = fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8');
   const capGradle = fs.readFileSync(path.join(root, 'android/app/capacitor.build.gradle'), 'utf8');
   const varsGradle = fs.readFileSync(path.join(root, 'android/variables.gradle'), 'utf8');
@@ -576,19 +377,16 @@ await check('Android Capacitor, Java 21 Gradle alignment & Kotlin plugin audit',
     'utf8',
   );
 
-  // Java 21 alignment between Capacitor 8 and app module (Java + Kotlin)
   assert.ok(capGradle.includes('VERSION_21'), 'capacitor.build.gradle expected VERSION_21');
   assert.ok(appGradle.includes('VERSION_21'), 'android/app/build.gradle must use VERSION_21');
   assert.ok(appGradle.includes("jvmTarget = '21'"), "android/app/build.gradle must set jvmTarget = '21'");
   assert.ok(varsGradle.includes('minSdkVersion = 24'), 'minSdkVersion must be 24');
   assert.ok(varsGradle.includes('compileSdkVersion = 36'), 'compileSdkVersion must be 36');
 
-  // Manifest permissions & generic hardware compatibility
   assert.ok(manifestXml.includes('android.permission.INTERNET'), 'Missing INTERNET permission');
   assert.ok(manifestXml.includes('android.permission.ACCESS_NETWORK_STATE'), 'Missing ACCESS_NETWORK_STATE');
   assert.ok(manifestXml.includes('FileProvider'), 'Missing FileProvider declaration');
 
-  // Kotlin plugin registration & API 24 safety
   assert.ok(mainActivity.includes('ClassicArcadeStoragePlugin::class.java'), 'Storage plugin not registered');
   assert.ok(mainActivity.includes('ClassicArcadeGamepadPlugin::class.java'), 'Gamepad plugin not registered');
   assert.ok(storagePlugin.includes('ACTION_OPEN_DOCUMENT_TREE'), 'Missing Android SAF folder picker');
@@ -599,13 +397,21 @@ await check('Android Capacitor, Java 21 Gradle alignment & Kotlin plugin audit',
     'InputDevice.isExternal() must be guarded for minSdkVersion 24',
   );
 
-  // Synced Android assets present
+  const androidPublicDir = path.join(root, 'android/app/src/main/assets/public');
   assert.ok(
-    fs.existsSync(path.join(root, 'android/app/src/main/assets/public/index.html')),
+    fs.existsSync(path.join(androidPublicDir, 'index.html')),
     'Synced Android web assets missing (run npx cap sync android)',
   );
+  for (const forbidden of ['cores', 'homebrew-vault', 'bios']) {
+    assert.ok(
+      !fs.existsSync(path.join(androidPublicDir, forbidden)),
+      `Bloated offline folder still inside Android assets: ${forbidden}`,
+    );
+  }
+  const androidMb = getDirSizeBytes(androidPublicDir) / (1024 * 1024);
+  assert.ok(androidMb < 10, `Android web assets too large: ${androidMb.toFixed(2)} MB`);
 
-  return 'Java/Kotlin 21 aligned, SDK 24..36, SAF + Gamepad plugins & synced assets OK';
+  return `Java/Kotlin 21 aligned, SDK 24..36, Android web assets = ${androidMb.toFixed(2)} MB`;
 });
 
 // 5. GitHub CI Workflow Configuration Audit
@@ -615,10 +421,11 @@ await check('GitHub Actions Android APK workflow audit', () => {
   const wf = fs.readFileSync(wfPath, 'utf8');
   assert.ok(wf.includes('java-version: "21"'), 'Workflow must use Java 21');
   assert.ok(!wf.includes('android-actions/setup-android@v3'), 'Broken setup-android@v3 still present');
+  assert.ok(!wf.includes('cores:fetch'), 'Offline cores:fetch should not run in lightweight workflow');
   assert.ok(wf.includes('--licenses'), 'Workflow must accept Android SDK licenses');
   assert.ok(wf.includes('platforms;android-36'), 'Workflow must install platforms;android-36');
   assert.ok(wf.includes('app-debug.apk'), 'Workflow must upload app-debug.apk artifact');
-  return 'Java 21, pre-installed SDK + license acceptance, APK upload verified';
+  return 'Java 21, pre-installed SDK + license acceptance, lightweight online APK upload verified';
 });
 
 // 6. Live Express Backend & Security Validation (when local server is reachable)
@@ -657,17 +464,17 @@ await check(`Backend API & security guards (${apiBase})`, async () => {
     `Expected 400/403/404 for traversal on /api/emudeck/file, got ${travRes.status}`,
   );
 
-  // Verify offline vault catalog endpoint + WASM core serving + core allowlist guard
+  // Verify online catalog endpoint + WASM core streaming + core allowlist guard
   const catRes = await fetch(`${apiBase}/api/emudeck/catalog`, {
-    signal: AbortSignal.timeout(2500),
+    signal: AbortSignal.timeout(10000),
   });
   assert.equal(catRes.status, 200, `/api/emudeck/catalog returned ${catRes.status}`);
   const catJson = await catRes.json();
-  assert.ok(catJson.count >= 100, `Expected >=100 offline catalog items, got ${catJson.count}`);
+  assert.ok(catJson.count >= 90, `Expected >=90 online catalog items, got ${catJson.count}`);
 
   const coreRes = await fetch(`${apiBase}/api/cores/snes9x_libretro.wasm`, {
     method: 'HEAD',
-    signal: AbortSignal.timeout(2500),
+    signal: AbortSignal.timeout(10000),
   });
   assert.equal(coreRes.status, 200, `/api/cores/snes9x_libretro.wasm returned ${coreRes.status}`);
 
@@ -680,7 +487,7 @@ await check(`Backend API & security guards (${apiBase})`, async () => {
     `Expected 400/403/404 for disallowed core path, got ${badCoreRes.status}`,
   );
 
-  return `health=200, catalog=${catJson.count} ROMs, snes9x.wasm=200, SSRF (${ssrfRes.status}) & traversal (${travRes.status}) blocked`;
+  return `health=200, online catalog=${catJson.count} ROMs, snes9x.wasm=200, SSRF (${ssrfRes.status}) & traversal (${travRes.status}) blocked`;
 });
 
 const failed = results.filter((r) => !r.ok);

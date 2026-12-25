@@ -116,11 +116,10 @@ export function getPlatformLabel(): string {
   return 'Web / PWA';
 }
 
-// === Configurable Backend URL & Offline-First Network Handling ===
+// === Configurable Online Backend URL Handling ===
 
 export interface BackendSettings {
   apiBaseUrl: string; // Empty string on web = same origin; on Android = user-configured HTTPS backend
-  offlineOnlyMode: boolean;
   preferSafImportOnAndroid: boolean;
   showTouchControls: 'auto' | 'always' | 'hidden';
 }
@@ -135,7 +134,6 @@ const ENV_API_BASE = (
 
 export const DEFAULT_BACKEND_SETTINGS: BackendSettings = {
   apiBaseUrl: ENV_API_BASE,
-  offlineOnlyMode: false,
   preferSafImportOnAndroid: true,
   showTouchControls: 'auto',
 };
@@ -146,7 +144,6 @@ export function normalizeBackendUrl(raw: string): string {
   try {
     const u = new URL(trimmed);
     if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
-    // Reject localhost on physical Android unless explicitly on local LAN IP
     return `${u.protocol}//${u.host}${u.pathname === '/' ? '' : u.pathname}`;
   } catch {
     return '';
@@ -181,15 +178,9 @@ export function saveBackendSettings(next: BackendSettings): void {
 
 /**
  * Resolves a backend API path (e.g. '/api/emudeck/catalog') safely for Web and Android.
- * Throws a clear user-facing error if Offline-Only Mode is active or if Android has no backend URL set.
  */
 export function resolveApiUrl(apiPath: string): string {
   const settings = loadBackendSettings();
-  if (settings.offlineOnlyMode) {
-    throw new Error(
-      'Offline-Only Mode is enabled. Disable it in Cores & Settings to access online catalogs.',
-    );
-  }
   const normalizedPath = apiPath.startsWith('/') ? apiPath : `/${apiPath}`;
 
   if (settings.apiBaseUrl) {
@@ -198,7 +189,7 @@ export function resolveApiUrl(apiPath: string): string {
 
   if (isNativePlatform()) {
     throw new Error(
-      'No Classic Arcade backend URL is configured for Android yet. Open Cores & Settings → Online Services to set your hosted HTTPS server URL, or continue using Classic Arcade offline.',
+      'No Classic Arcade backend URL is configured for Android yet. Open Settings to enter your hosted HTTPS server URL.',
     );
   }
 
@@ -226,7 +217,7 @@ export async function checkBackendHealth(
     } else if (isNativePlatform()) {
       return {
         reachable: false,
-        message: 'No backend URL configured. Running in Offline-First mode.',
+        message: 'No backend URL configured. Enter your hosted server URL to stream ROMs online.',
       };
     }
 
@@ -253,7 +244,7 @@ export async function checkBackendHealth(
   } catch {
     return {
       reachable: false,
-      message: 'Backend server unreachable. Offline features remain fully active.',
+      message: 'Backend server unreachable. Check your internet connection or server URL.',
     };
   }
 }

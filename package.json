@@ -15,9 +15,7 @@
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android",
     "android:test": "cd android && ./gradlew testDebugUnitTest",
-    "cores:fetch": "node scripts/fetch-wasm-cores.mjs",
-    "android:apk:debug": "vite build && npx cap sync android && cd android && ./gradlew assembleDebug",
-    "android:apk:offline": "node scripts/fetch-wasm-cores.mjs && vite build && npx cap sync android && cd android && ./gradlew assembleDebug"
+    "android:apk:debug": "vite build && npx cap sync android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",

@@ -79,10 +79,7 @@ jobs:
       - name: Run TypeScript check
         run: bun run lint
 
-      - name: Fetch offline Libretro WASM cores
-        run: bun run cores:fetch
-
-      - name: Run full-flow capability verification (Web, PWA, API, ROM Installer, NES Core, Android Config)
+      - name: Run full-flow capability verification (Web, API, ROM Installer, NES Core, Android Config)
         run: bun run test:full
 
       - name: Build debug APK & run Android unit tests
@@ -105,18 +102,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          cp android/app/build/outputs/apk/debug/app-debug.apk THDR-RetroCade-offline-debug.apk
-          SHA256="$(sha256sum THDR-RetroCade-offline-debug.apk | awk '{print $1}')"
+          cp android/app/build/outputs/apk/debug/app-debug.apk THDR-RetroCade-debug.apk
+          SHA256="$(sha256sum THDR-RetroCade-debug.apk | awk '{print $1}')"
           TAG="android-debug-latest"
-          NOTES="Latest all-in-one offline THDR RetroCade Android Debug APK with **106 legal Homebrew Vault games + cover art** and **all 12 Libretro WASM cores + built-in NES** bundled inside (built from \`${GITHUB_SHA}\`, run #${GITHUB_RUN_NUMBER}).\n\n**SHA-256:** \`${SHA256}\`"
+          NOTES="Latest lightweight THDR RetroCade Android Debug APK — streams legal Homebrew Catalog ROMs and all 12 Libretro WASM cores online on demand (built from \`${GITHUB_SHA}\`, run #${GITHUB_RUN_NUMBER}).\n\n**SHA-256:** \`${SHA256}\`"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" THDR-RetroCade-offline-debug.apk --clobber
-            gh release edit "$TAG" --target "$GITHUB_SHA" --title "THDR RetroCade Android APK (Offline All-in-One)" --notes "$(printf '%b' "$NOTES")"
+            gh release upload "$TAG" THDR-RetroCade-debug.apk --clobber
+            gh release edit "$TAG" --target "$GITHUB_SHA" --title "THDR RetroCade Android APK" --notes "$(printf '%b' "$NOTES")"
           else
-            gh release create "$TAG" THDR-RetroCade-offline-debug.apk \
+            gh release create "$TAG" THDR-RetroCade-debug.apk \
               --target "$GITHUB_SHA" \
               --prerelease \
-              --title "THDR RetroCade Android APK (Offline All-in-One)" \
+              --title "THDR RetroCade Android APK" \
               --notes "$(printf '%b' "$NOTES")"
           fi
 

@@ -17,51 +17,7 @@ import {
   base64ToArrayBuffer,
   ClassicArcadeStorage,
   isNativeAndroid,
-  isNativePlatform,
 } from '../platform/androidBridge';
-import {
-  getBundledHomebrewFileUrl,
-  loadBundledVaultManifest,
-} from './emudeckHomebrew';
-
-const DELETED_BUNDLED_STORAGE_KEY = 'classic_arcade_deleted_bundled_v1';
-
-function loadDeletedBundledIds(): Set<string> {
-  try {
-    if (typeof localStorage === 'undefined') return new Set();
-    const raw = localStorage.getItem(DELETED_BUNDLED_STORAGE_KEY);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return new Set();
-    return new Set(parsed.filter((s): s is string => typeof s === 'string'));
-  } catch {
-    return new Set();
-  }
-}
-
-function recordDeletedBundledId(id: string): void {
-  try {
-    if (typeof localStorage === 'undefined') return;
-    const set = loadDeletedBundledIds();
-    set.add(id);
-    localStorage.setItem(DELETED_BUNDLED_STORAGE_KEY, JSON.stringify(Array.from(set)));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
-function clearDeletedBundledIds(): void {
-  try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.removeItem(DELETED_BUNDLED_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-export function buildBundledGameId(itemId: string): string {
-  return `bundled_${itemId.replace(/[^a-zA-Z0-9_-]+/g, '_')}`;
-}
 
 const DB_NAME = 'classic_arcade_private_storage_v1';
 const DB_VERSION = 1;
@@ -399,114 +355,19 @@ export const gameRepository = {
   },
 
   /**
-   * Automatically preinstalls all verified bundled Homebrew Vault titles from
-   * `/homebrew-vault/manifest.json` directly into the user's library metadata in a
-   * single fast IndexedDB transaction. ROM binaries are read directly from the
-   * app's bundled assets on demand (zero duplicate APK storage on Android).
+   * Cleans up any legacy bundled offline vault metadata entries from prior versions
+   * so catalog titles stream cleanly online instead of referencing removed local bundles.
    */
-  async seedPreinstalledBundledGames(options?: {
-    includePreviouslyDeleted?: boolean;
-  }): Promise<number> {
-    const manifest = await loadBundledVaultManifest();
-    if (!manifest || manifest.items.length === 0) {
-      return 0;
-    }
-
-    if (options?.includePreviouslyDeleted) {
-      clearDeletedBundledIds();
-    }
-    const deletedIds = options?.includePreviouslyDeleted
-      ? new Set<string>()
-      : loadDeletedBundledIds();
-
-    const existing = await this.listGames();
-    const existingIds = new Set(existing.map((g) => g.id));
-    const existingHashes = new Set(existing.map((g) => g.sha256).filter(Boolean));
-    const existingTitleKeys = new Set(
-      existing
-        .map((g) => {
-          const k = normalizeGameTitleKey(g.title || g.fileName);
-          return k ? `${g.systemId}::${k}` : '';
-        })
-        .filter(Boolean),
+  async purgeLegacyBundledGames(): Promise<number> {
+    const all = await this.listGames();
+    const legacy = all.filter(
+      (g) => Boolean(g.bundledAssetPath) || g.id.startsWith('bundled_'),
     );
-
-    const toInsert: GameEntry[] = [];
-    const baseTime = Date.now();
-
-    for (let i = 0; i < manifest.items.length; i++) {
-      const item = manifest.items[i];
-      if (!item.romPath || !item.fileName) continue;
-
-      const id = buildBundledGameId(item.id || item.romPath);
-      const ext = getFileExtension(item.fileName);
-      const systemId = normalizeLegacySystemId(
-        String(item.systemId),
-        item.fileName,
-        ext,
-      );
-      const titleKey = normalizeGameTitleKey(item.title || item.fileName);
-      const sysTitleKey = titleKey ? `${systemId}::${titleKey}` : '';
-
-      if (
-        existingIds.has(id) ||
-        deletedIds.has(id) ||
-        (item.sha256 && existingHashes.has(item.sha256)) ||
-        (sysTitleKey && existingTitleKeys.has(sysTitleKey))
-      ) {
-        continue;
-      }
-
-      const artPath = item.artworkPath || item.screenshotPath;
-      const licenseLabel =
-        item.license || 'Public Domain / Open-Source Homebrew';
-      const sourceAttribution =
-        item.sourceAttribution ||
-        `Preinstalled Offline Vault (${item.folderLabel})`;
-
-      toInsert.push({
-        id,
-        title: item.title || deriveGameTitle(item.fileName),
-        fileName: item.fileName,
-        systemId,
-        extension: ext,
-        sizeBytes: item.sizeBytes,
-        sha256: item.sha256 || `bundled:${item.romPath}`,
-        headerInfo: {
-          formatLabel: `${(item.folderLabel || String(systemId)).toUpperCase()} Bundled ROM`,
-          details: `${item.folderLabel} · Preinstalled offline inside THDR RetroCade`,
-          validSignature: true,
-        },
-        importedAt: baseTime - i,
-        lastPlayedAt: null,
-        favorite: false,
-        notes: `${licenseLabel} — ${sourceAttribution}.`,
-        customCoverDataUrl: artPath ? getBundledHomebrewFileUrl(artPath) : null,
-        bundledAssetPath: item.romPath,
-        lockedOffline: true,
-        sourceAttribution,
-        licenseLabel,
-        folderOrigin: item.folder,
-      });
-
-      existingIds.add(id);
-      if (item.sha256) existingHashes.add(item.sha256);
-      if (sysTitleKey) existingTitleKeys.add(sysTitleKey);
+    if (legacy.length === 0) return 0;
+    for (const item of legacy) {
+      await this.deleteGame(item.id);
     }
-
-    if (toInsert.length === 0) {
-      return 0;
-    }
-
-    const db = await openDb();
-    const tx = db.transaction(STORE_GAMES, 'readwrite');
-    const store = tx.objectStore(STORE_GAMES);
-    for (const entry of toInsert) {
-      store.put(entry);
-    }
-    await idbTransactionDone(tx);
-    db.close();
-    return toInsert.length;
+    return legacy.length;
   },
 
   /**
@@ -562,11 +423,7 @@ export const gameRepository = {
   },
 
   /**
-   * Loads the raw ROM binary buffer for emulator execution.
-   * Order:
-   * 1. Native Android app-private vault (`filesDir/classic_arcade/roms`) for user-imported ROMs
-   * 2. Local IndexedDB blob cache (`STORE_BLOBS`)
-   * 3. App-bundled offline ROM assets (`/homebrew-vault/...`), caching into IndexedDB on browser PWAs
+   * Loads the raw ROM binary buffer for user-imported local files.
    */
   async getRomBuffer(game: GameEntry): Promise<ArrayBuffer | null> {
     if (isNativeAndroid() && game.nativeStoragePath) {
@@ -578,7 +435,7 @@ export const gameRepository = {
           return base64ToArrayBuffer(res.base64Data);
         }
       } catch {
-        // Fall back to IndexedDB or bundled asset copy if present
+        // Fall back to IndexedDB copy if present
       }
     }
 
@@ -588,54 +445,7 @@ export const gameRepository = {
       | { id: string; buffer: ArrayBuffer }
       | undefined;
     db.close();
-    if (record?.buffer) {
-      return record.buffer;
-    }
-
-    if (game.bundledAssetPath) {
-      try {
-        const url = getBundledHomebrewFileUrl(game.bundledAssetPath);
-        const res = await fetch(url);
-        if (res.ok) {
-          const ct = (res.headers.get('content-type') || '').toLowerCase();
-          if (!ct.includes('text/html')) {
-            const buf = await res.arrayBuffer();
-            if (buf.byteLength > 0) {
-              // On browser PWAs (non-native), persist into IndexedDB on first read
-              // so the bundled ROM stays playable offline in airplane mode.
-              if (!isNativePlatform()) {
-                try {
-                  const writeDb = await openDb();
-                  const writeTx = writeDb.transaction(STORE_BLOBS, 'readwrite');
-                  writeTx.objectStore(STORE_BLOBS).put({ id: game.id, buffer: buf });
-                  await idbTransactionDone(writeTx);
-                  writeDb.close();
-                } catch {
-                  // Best-effort offline cache on web
-                }
-              }
-              return buf;
-            }
-          }
-        }
-      } catch {
-        // Fall through to null if bundled asset is unreachable
-      }
-    }
-
-    return null;
-  },
-
-  /**
-   * Ensures a bundled preinstalled ROM's binary is persisted inside IndexedDB
-   * for offline browser PWA play. On native Capacitor APKs the asset already lives
-   * inside the on-device APK bundle so no duplicate copy is written.
-   */
-  async ensureBundledRomCachedInIdb(game: GameEntry): Promise<boolean> {
-    if (!game.bundledAssetPath) return false;
-    if (isNativePlatform()) return true;
-    const buf = await this.getRomBuffer(game);
-    return Boolean(buf && buf.byteLength > 0);
+    return record?.buffer ?? null;
   },
 
   async importFiles(
@@ -1004,10 +814,6 @@ export const gameRepository = {
     const existing = (await idbRequest(
       readTx.objectStore(STORE_GAMES).get(id),
     )) as GameEntry | undefined;
-
-    if (existing?.bundledAssetPath) {
-      recordDeletedBundledId(existing.id);
-    }
 
     if (isNativeAndroid() && existing?.nativeStoragePath) {
       await ClassicArcadeStorage.deletePrivateFile({

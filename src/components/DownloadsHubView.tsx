@@ -1,30 +1,31 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   ChevronUp,
   ExternalLink,
   Globe,
   Link2,
-  Lock,
-  Play,
   RefreshCw,
   Search,
 } from 'lucide-react';
 import { formatBytes, GameEntry, SYSTEM_CATALOG, SystemId } from '../domain/game';
-import { ImportOptions, normalizeGameTitleKey } from '../data/gameRepository';
+import {
+  detectWithZipInspection,
+  ImportOptions,
+  normalizeGameTitleKey,
+} from '../data/gameRepository';
 import { GitHubRepoConfig } from '../data/githubRepo';
 import {
-  downloadEmuDeckItemForImport,
+  buildOnlineGameEntry,
   EmuDeckCatalogResponse,
   EmuDeckHomebrewItem,
   fetchEmuDeckCatalog,
   getEmuDeckFileUrl,
+  streamEmuDeckItem,
 } from '../data/emudeckHomebrew';
-import { getCoreForSystem, isCoreRunnable } from '../emulation/emulatorCore';
-import { precacheCoreOffline } from '../emulation/libretroWasmRunner';
+import { isCoreRunnable } from '../emulation/emulatorCore';
 import { resolveApiUrl } from '../platform/androidBridge';
 import { GitHubRepoView } from './GitHubRepoView';
 
@@ -53,9 +54,8 @@ interface DownloadsHubViewProps {
   onChangeGithubConfig: (next: GitHubRepoConfig) => void;
   onImportRemoteFile: (file: File, options?: ImportOptions) => Promise<GameEntry | null>;
   onLaunchGame: (game: GameEntry) => void;
+  onLaunchOnlineGame: (game: GameEntry, romBytes: ArrayBuffer) => void;
   onExportManifest: () => void;
-  onLockAllOfflineVault?: () => Promise<void>;
-  vaultLockProgress?: { done: number; total: number; label: string } | null;
   onOpenSettings?: () => void;
 }
 
@@ -107,7 +107,6 @@ interface EmuDeckSwimlaneProps {
   items: EmuDeckHomebrewItem[];
   expandedId: string | null;
   busyId: string | null;
-  findInstalledGame: (item: EmuDeckHomebrewItem) => GameEntry | null;
   onSelectExpand: (id: string) => void;
   onPlayItem: (item: EmuDeckHomebrewItem) => void;
 }
@@ -117,7 +116,6 @@ function EmuDeckSwimlane({
   items,
   expandedId,
   busyId,
-  findInstalledGame,
   onSelectExpand,
   onPlayItem,
 }: EmuDeckSwimlaneProps) {
@@ -179,8 +177,6 @@ function EmuDeckSwimlane({
           {visibleItems.map((item, idx) => {
             const isExpanded = expandedId === item.id;
             const isBusy = busyId === item.id;
-            const installedGame = findInstalledGame(item);
-            const isOffline = Boolean(installedGame);
             const artSrc = item.artworkPath
               ? getEmuDeckFileUrl(item.artworkPath)
               : null;
@@ -232,13 +228,7 @@ function EmuDeckSwimlane({
                         <span aria-hidden="true" className="text-slate-500">
                           ·
                         </span>
-                        {isOffline ? (
-                          <span className="text-emerald-300 font-bold">
-                            Offline
-                          </span>
-                        ) : (
-                          <span className="text-sky-300 font-bold">Online</span>
-                        )}
+                        <span className="text-sky-300 font-bold">Online</span>
                       </div>
                     </div>
 
@@ -251,22 +241,10 @@ function EmuDeckSwimlane({
                         type="button"
                         disabled={isBusy}
                         onClick={() => onPlayItem(item)}
-                        className={`min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${
-                          isOffline
-                            ? 'retro-btn-gold'
-                            : 'retro-btn-cobalt text-sky-200'
-                        }`}
+                        className="min-h-[38px] rc-cta-cyan inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md disabled:opacity-60"
                       >
-                        {isOffline ? (
-                          <Play className="w-3.5 h-3.5 fill-current" />
-                        ) : (
-                          <Globe className="w-3.5 h-3.5 text-sky-300" />
-                        )}
-                        {isBusy
-                          ? 'Connecting...'
-                          : isOffline
-                            ? 'Play'
-                            : 'Play Online'}
+                        <Globe className="w-3.5 h-3.5" />
+                        {isBusy ? 'Streaming...' : 'Play Online'}
                       </button>
 
                       {visibleItems.length > 1 && (
@@ -326,17 +304,8 @@ function EmuDeckSwimlane({
                       {item.title}
                     </div>
                     <div className="text-[10px] font-mono font-bold tabular-nums flex items-center justify-center gap-1">
-                      {isOffline ? (
-                        <>
-                          <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
-                          <span className="text-emerald-300">Offline</span>
-                        </>
-                      ) : (
-                        <>
-                          <Globe className="w-3 h-3 text-sky-300 shrink-0" />
-                          <span className="text-sky-300">Online</span>
-                        </>
-                      )}
+                      <Globe className="w-3 h-3 text-sky-300 shrink-0" />
+                      <span className="text-sky-300">Online</span>
                     </div>
                   </button>
 
@@ -344,22 +313,10 @@ function EmuDeckSwimlane({
                     type="button"
                     disabled={isBusy}
                     onClick={() => onPlayItem(item)}
-                    className={`min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${
-                      isOffline
-                        ? 'retro-btn-gold'
-                        : 'retro-btn-cobalt text-sky-200'
-                    }`}
+                    className="min-h-[36px] w-full rc-cta-cyan inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md disabled:opacity-60"
                   >
-                    {isOffline ? (
-                      <Play className="w-3 h-3 fill-current" />
-                    ) : (
-                      <Globe className="w-3 h-3 text-sky-300" />
-                    )}
-                    {isBusy
-                      ? 'Connecting...'
-                      : isOffline
-                        ? 'Play'
-                        : 'Play Online'}
+                    <Globe className="w-3 h-3" />
+                    {isBusy ? 'Streaming...' : 'Play Online'}
                   </button>
                 </div>
               </article>
@@ -378,9 +335,8 @@ export function DownloadsHubView({
   onChangeGithubConfig,
   onImportRemoteFile,
   onLaunchGame,
+  onLaunchOnlineGame,
   onExportManifest,
-  onLockAllOfflineVault,
-  vaultLockProgress,
   onOpenSettings,
 }: DownloadsHubViewProps) {
   const [subTab, setSubTab] = useState<DownloadsSubTab>(initialSubTab);
@@ -405,7 +361,6 @@ export function DownloadsHubView({
   const [feedError, setFeedError] = useState<string | null>(null);
   const [feedSearch, setFeedSearch] = useState('');
   const [busyItemLink, setBusyItemLink] = useState<string | null>(null);
-  const [importedLinks, setImportedLinks] = useState<Set<string>>(new Set());
 
   // Direct-URL ROM Importer state
   const [directUrl, setDirectUrl] = useState('');
@@ -485,46 +440,19 @@ export function DownloadsHubView({
     });
   }, [emuCatalog, emuFolder, emuSearch]);
 
-  const findInstalledGame = useCallback(
-    (item: EmuDeckHomebrewItem): GameEntry | null => {
-      const targetNorm = normalizeGameTitleKey(item.title || item.fileName);
-      const targetFile = item.fileName.trim().toLowerCase();
-      return (
-        games.find(
-          (g) =>
-            g.systemId === item.systemId &&
-            (g.fileName.trim().toLowerCase() === targetFile ||
-              (targetNorm !== '' &&
-                normalizeGameTitleKey(g.title || g.fileName) === targetNorm)),
-        ) ?? null
-      );
-    },
-    [games],
-  );
-
   const handlePlayEmuItem = async (item: EmuDeckHomebrewItem) => {
-    const existing = findInstalledGame(item);
-    if (existing) {
-      onLaunchGame(existing);
-      return;
-    }
     setBusyEmuId(item.id);
     setEmuError(null);
     try {
-      const coreSlug = getCoreForSystem(item.systemId).libretroCoreSlug;
-      const [{ file, options }] = await Promise.all([
-        downloadEmuDeckItemForImport(item),
-        coreSlug ? precacheCoreOffline(coreSlug).catch(() => undefined) : Promise.resolve(),
-      ]);
-      const entry = await onImportRemoteFile(file, options);
-      if (entry && isCoreRunnable(item.systemId)) {
-        onLaunchGame(entry);
+      const { game, romBytes } = await streamEmuDeckItem(item);
+      if (isCoreRunnable(item.systemId)) {
+        onLaunchOnlineGame(game, romBytes);
       }
     } catch (err) {
       setEmuError(
         err instanceof Error
           ? err.message
-          : 'Failed to connect and launch game.',
+          : 'Failed to stream and launch game.',
       );
     } finally {
       setBusyEmuId(null);
@@ -547,15 +475,6 @@ export function DownloadsHubView({
     const cleanTitle = cleanPdromsTitle(item.title);
     const activeTabMeta = PDROMS_TABS.find((t) => t.key === feedKey);
     const targetSystemId = activeTabMeta?.systemId ?? SystemId.SNES;
-    const existing = games.find(
-      (g) =>
-        g.systemId === targetSystemId &&
-        g.title.trim().toLowerCase() === cleanTitle.toLowerCase(),
-    );
-    if (existing) {
-      onLaunchGame(existing);
-      return;
-    }
 
     setBusyItemLink(item.link);
     setFeedError(null);
@@ -568,33 +487,33 @@ export function DownloadsHubView({
           error?: string;
         };
         throw new Error(
-          errJson.error || `Download failed with status ${res.status}.`,
+          errJson.error || `Stream failed with status ${res.status}.`,
         );
       }
 
       const fileName =
         res.headers.get('x-pdroms-filename') ||
         `${cleanTitle.replace(/\s+/g, '_')}.zip`;
-      const blob = await res.blob();
-      const file = new File([blob], fileName, {
-        type: 'application/octet-stream',
-      });
-
-      const imported = await onImportRemoteFile(file, {
-        systemOverride: targetSystemId,
-        customTitle: cleanTitle,
-        customNotes: `${item.description}\n\nSource: PDRoms Public-Domain Archive (${item.link})`.trim(),
-      });
-
-      setImportedLinks((prev) => new Set(prev).add(item.link));
-      if (imported) {
-        onLaunchGame(imported);
+      const romBytes = await res.arrayBuffer();
+      if (romBytes.byteLength === 0) {
+        throw new Error('PDRoms returned an empty ROM archive.');
       }
+
+      const onlineGame = buildOnlineGameEntry({
+        id: `online_pdroms_${targetSystemId}_${normalizeGameTitleKey(cleanTitle).replace(/[^a-z0-9]+/g, '_')}`,
+        title: cleanTitle,
+        fileName,
+        systemId: targetSystemId,
+        sizeBytes: romBytes.byteLength,
+        notes: `${item.description}\n\nSource: PDRoms Online Archive (${item.link})`.trim(),
+      });
+
+      onLaunchOnlineGame(onlineGame, romBytes);
     } catch (err) {
       setFeedError(
         err instanceof Error
           ? err.message
-          : 'Failed to launch online homebrew from PDRoms.',
+          : 'Failed to stream online homebrew from PDRoms.',
       );
     } finally {
       setBusyItemLink(null);
@@ -625,22 +544,36 @@ export function DownloadsHubView({
       }
 
       const fileName = res.headers.get('x-pdroms-filename') || 'homebrew.zip';
-      const blob = await res.blob();
-      const file = new File([blob], fileName, {
-        type: 'application/octet-stream',
-      });
+      const romBytes = await res.arrayBuffer();
+      if (romBytes.byteLength === 0) {
+        throw new Error('Remote URL returned an empty file.');
+      }
 
-      const imported = await onImportRemoteFile(file, {
-        systemOverride: directSystem === 'AUTO' ? undefined : directSystem,
-        customTitle: directTitle.trim() || undefined,
-        customNotes: `Played online from ${trimmed}`,
+      const detected =
+        directSystem === 'AUTO'
+          ? detectWithZipInspection(fileName, new Uint8Array(romBytes))
+          : null;
+      const targetSystemId =
+        directSystem === 'AUTO'
+          ? detected?.systemId ?? SystemId.NES
+          : directSystem;
+      const resolvedTitle =
+        directTitle.trim() ||
+        fileName.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() ||
+        'Online Homebrew';
+
+      const onlineGame = buildOnlineGameEntry({
+        id: `online_url_${targetSystemId}_${Date.now()}`,
+        title: resolvedTitle,
+        fileName,
+        systemId: targetSystemId,
+        sizeBytes: romBytes.byteLength,
+        notes: `Streamed online from ${trimmed}`,
       });
 
       setDirectUrl('');
       setDirectTitle('');
-      if (imported) {
-        onLaunchGame(imported);
-      }
+      onLaunchOnlineGame(onlineGame, romBytes);
     } catch (err) {
       setDirectError(
         err instanceof Error ? err.message : 'Unable to connect to remote file.',
@@ -662,7 +595,7 @@ export function DownloadsHubView({
       >
         {(
           [
-            ['emudeck', 'Offline Vault'],
+            ['emudeck', 'Online Catalog'],
             ['pdroms', 'PDRoms RSS'],
             ['direct_url', 'Direct URL'],
             ['github', 'GitHub Repo'],
@@ -686,36 +619,20 @@ export function DownloadsHubView({
         })}
       </div>
 
-      {/* === SUBTAB 1: EMUDECK HOMEBREW PACK === */}
+      {/* === SUBTAB 1: ONLINE HOMEBREW CATALOG === */}
       {subTab === 'emudeck' && (
         <div className="space-y-3.5">
           <div className="retro-panel rounded-xl px-4 py-3.5 text-center space-y-2.5">
             <div className="space-y-1">
               <h1 className="text-lg font-bold tracking-tight text-white">
-                Offline Homebrew Vault
+                Online Homebrew Catalog
               </h1>
               <p className="text-xs text-slate-200 leading-relaxed">
-                Verified public-domain &amp; MAMEdev freeware ROMs with original artwork and SHA-256 verification.
+                Stream verified public-domain &amp; MAMEdev freeware ROMs and Libretro WASM cores directly online on demand.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {onLockAllOfflineVault && (
-                <button
-                  type="button"
-                  disabled={emuLoading || Boolean(vaultLockProgress)}
-                  onClick={() => void onLockAllOfflineVault()}
-                  className="min-h-[38px] w-full retro-btn-gold inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg disabled:opacity-60 transition-colors"
-                >
-                  <Lock className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">
-                    {vaultLockProgress
-                      ? `Syncing ${vaultLockProgress.done}/${vaultLockProgress.total}...`
-                      : `Sync All ${emuCatalog?.count ?? 107} Offline + 12 Cores`}
-                  </span>
-                </button>
-              )}
-
               <button
                 type="button"
                 disabled={emuLoading}
@@ -838,7 +755,6 @@ export function DownloadsHubView({
                     items={folderItems}
                     expandedId={expandedEmuId}
                     busyId={busyEmuId}
-                    findInstalledGame={findInstalledGame}
                     onSelectExpand={(id) =>
                       setExpandedEmuId((prev) => (prev === id ? null : id))
                     }
@@ -852,8 +768,6 @@ export function DownloadsHubView({
             <div className="grid grid-cols-2 gap-3 bg-transparent">
               {filteredEmuItems.map((item) => {
                 const isBusy = busyEmuId === item.id;
-                const installedGame = findInstalledGame(item);
-                const isOffline = Boolean(installedGame);
                 const artSrc = item.artworkPath
                   ? getEmuDeckFileUrl(item.artworkPath)
                   : null;
@@ -889,17 +803,8 @@ export function DownloadsHubView({
                           {item.title}
                         </h3>
                         <div className="text-[10px] font-mono font-bold tabular-nums flex items-center justify-center gap-1">
-                          {isOffline ? (
-                            <>
-                              <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
-                              <span className="text-emerald-300">Offline</span>
-                            </>
-                          ) : (
-                            <>
-                              <Globe className="w-3 h-3 text-sky-300 shrink-0" />
-                              <span className="text-sky-300">Online</span>
-                            </>
-                          )}
+                          <Globe className="w-3 h-3 text-sky-300 shrink-0" />
+                          <span className="text-sky-300">Online</span>
                         </div>
                       </div>
 
@@ -907,22 +812,10 @@ export function DownloadsHubView({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handlePlayEmuItem(item)}
-                        className={`min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md disabled:opacity-60 ${
-                          isOffline
-                            ? 'retro-btn-gold'
-                            : 'retro-btn-cobalt text-sky-200'
-                        }`}
+                        className="min-h-[36px] w-full rc-cta-cyan inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md disabled:opacity-60"
                       >
-                        {isOffline ? (
-                          <Play className="w-3 h-3 fill-current" />
-                        ) : (
-                          <Globe className="w-3 h-3 text-sky-300" />
-                        )}
-                        {isBusy
-                          ? 'Connecting...'
-                          : isOffline
-                            ? 'Play'
-                            : 'Play Online'}
+                        <Globe className="w-3 h-3" />
+                        {isBusy ? 'Streaming...' : 'Play Online'}
                       </button>
                     </div>
                   </article>
@@ -1039,15 +932,6 @@ export function DownloadsHubView({
               {filteredPdromsItems.map((item) => {
                 const displayTitle = cleanPdromsTitle(item.title);
                 const isBusy = busyItemLink === item.link;
-                const activeTabMeta = PDROMS_TABS.find((t) => t.key === feedKey);
-                const targetSysId = activeTabMeta?.systemId ?? SystemId.SNES;
-                const isOffline =
-                  importedLinks.has(item.link) ||
-                  games.some(
-                    (g) =>
-                      g.systemId === targetSysId &&
-                      g.title.trim().toLowerCase() === displayTitle.toLowerCase(),
-                  );
 
                 return (
                   <div
@@ -1062,17 +946,8 @@ export function DownloadsHubView({
                         {formatPubDate(item.pubDate)}
                       </div>
                       <div className="text-[10px] font-mono font-bold flex items-center justify-center gap-1">
-                        {isOffline ? (
-                          <>
-                            <CheckCircle2 className="w-3 h-3 text-emerald-300" />
-                            <span className="text-emerald-300">Offline</span>
-                          </>
-                        ) : (
-                          <>
-                            <Globe className="w-3 h-3 text-sky-300" />
-                            <span className="text-sky-300">Online</span>
-                          </>
-                        )}
+                        <Globe className="w-3 h-3 text-sky-300" />
+                        <span className="text-sky-300">Online</span>
                       </div>
                     </div>
 
@@ -1080,22 +955,10 @@ export function DownloadsHubView({
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handlePlayPdromsItem(item)}
-                      className={`min-h-[36px] w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md transition-colors disabled:opacity-60 ${
-                        isOffline
-                          ? 'retro-btn-gold'
-                          : 'retro-btn-cobalt text-sky-200'
-                      }`}
+                      className="min-h-[36px] w-full rc-cta-cyan inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-bold rounded-md transition-colors disabled:opacity-60"
                     >
-                      {isOffline ? (
-                        <Play className="w-3 h-3 fill-current" />
-                      ) : (
-                        <Globe className="w-3 h-3 text-sky-300" />
-                      )}
-                      {isBusy
-                        ? 'Connecting...'
-                        : isOffline
-                          ? 'Play'
-                          : 'Play Online'}
+                      <Globe className="w-3 h-3" />
+                      {isBusy ? 'Streaming...' : 'Play Online'}
                     </button>
                   </div>
                 );
@@ -1105,7 +968,7 @@ export function DownloadsHubView({
         </div>
       )}
 
-      {/* === SUBTAB 3: DIRECT-URL ROM IMPORTER === */}
+      {/* === SUBTAB 3: DIRECT-URL ROM STREAMER === */}
       {subTab === 'direct_url' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <form
@@ -1114,10 +977,10 @@ export function DownloadsHubView({
           >
             <div>
               <h1 className="text-xl font-bold tracking-tight text-white">
-                Direct-URL Homebrew Importer
+                Direct-URL Online Launcher
               </h1>
               <p className="mt-1 text-xs text-slate-200">
-                Paste a direct HTTPS link to a public-domain ROM or GitHub archive to pull it straight into offline storage.
+                Paste a direct HTTPS link to a public-domain ROM or GitHub archive to stream and play it online immediately.
               </p>
             </div>
 

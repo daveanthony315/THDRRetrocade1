@@ -57,6 +57,7 @@ import {
 
 interface DiagnosticCoreSurfaceProps {
   game: GameEntry | null; // null = standalone Built-in Vector Pulse Diagnostic Core
+  onlineRomBytes?: ArrayBuffer | null; // In-memory streamed ROM bytes for online catalog playback
   biosList: BiosEntry[];
   bindings: ControlBinding[];
   displayPrefs: DisplayPreferences;
@@ -178,6 +179,7 @@ function captureCanvasThumbnail(source: HTMLCanvasElement | null): string | null
 
 export function DiagnosticCoreSurface({
   game,
+  onlineRomBytes,
   biosList,
   bindings,
   displayPrefs,
@@ -224,7 +226,7 @@ export function DiagnosticCoreSurface({
   const [nesError, setNesError] = useState<string | null>(null);
   const [nesMetaLabel, setNesMetaLabel] = useState<string>(
     activeCore
-      ? `${activeCore.displayName} · Offline Core`
+      ? `${activeCore.displayName} · Online Core`
       : 'Vector Pulse Diagnostic Core',
   );
   const [showTouchPad, setShowTouchPad] = useState<boolean>(() => {
@@ -272,6 +274,8 @@ export function DiagnosticCoreSurface({
   // NEVER tear down or reboot an active emulator session mid-flight.
   const gameRef = useRef(game);
   gameRef.current = game;
+  const onlineRomBytesRef = useRef(onlineRomBytes ?? null);
+  onlineRomBytesRef.current = onlineRomBytes ?? null;
   const biosListRef = useRef(biosList);
   biosListRef.current = biosList;
   const bindingsRef = useRef(bindings);
@@ -592,10 +596,12 @@ export function DiagnosticCoreSurface({
 
     const bootNes = async () => {
       try {
-        const buffer = await gameRepository.getRomBuffer(activeGame);
+        const buffer =
+          onlineRomBytesRef.current ??
+          (await gameRepository.getRomBuffer(activeGame));
         if (!buffer) {
           throw new Error(
-            'ROM binary could not be loaded from offline storage. Try re-importing the file.',
+            'ROM binary could not be loaded. Please try launching the title again.',
           );
         }
 
@@ -699,15 +705,17 @@ export function DiagnosticCoreSurface({
     setNesError(null);
     setNesPaused(false);
     setNesMetaLabel(
-      `${coreLabel} (${coreSlug}) · Loading Offline WASM Core...`,
+      `${coreLabel} (${coreSlug}) · Streaming WASM Core...`,
     );
 
     const bootWasmCore = async () => {
       try {
-        const buffer = await gameRepository.getRomBuffer(activeGame);
+        const buffer =
+          onlineRomBytesRef.current ??
+          (await gameRepository.getRomBuffer(activeGame));
         if (!buffer) {
           throw new Error(
-            'ROM binary could not be loaded from offline storage. Try re-importing the file.',
+            'ROM binary could not be loaded. Please try launching the title again.',
           );
         }
         if (cancelled) return;
@@ -761,11 +769,11 @@ export function DiagnosticCoreSurface({
           ? biosFiles.length > 0
             ? ' · Verified BIOS Attached'
             : ' · HLE BIOS Fallback'
-          : coreSlug === 'fbneo' || coreSlug === 'mame2003_plus'
-            ? ' · Neo Geo & PGM BIOS Ready'
+          : biosFiles.length > 0
+            ? ' · BIOS Attached'
             : '';
         setNesMetaLabel(
-          `${coreLabel} (${coreSlug}) · Offline WASM Ready${biosNote}`,
+          `${coreLabel} (${coreSlug}) · Online WASM Ready${biosNote}`,
         );
         setNesLoading(false);
       } catch (err) {

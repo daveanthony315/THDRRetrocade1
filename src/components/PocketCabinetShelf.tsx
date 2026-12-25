@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  CheckCircle2,
   Clock,
   Globe,
   Heart,
@@ -34,8 +33,6 @@ interface PocketCabinetShelfProps {
   onLaunchGame?: (game: GameEntry) => void;
   onToggleFavorite?: (game: GameEntry) => Promise<void>;
   onOpenSettings?: () => void;
-  onLockAllOfflineVault?: () => Promise<void>;
-  vaultLockProgress?: { done: number; total: number; label: string } | null;
 }
 
 const SYSTEM_ACCENT_CLASSES = [
@@ -52,85 +49,75 @@ export function PocketCabinetShelf({
   onLaunchGame,
   onToggleFavorite,
   onOpenSettings,
-  onLockAllOfflineVault,
-  vaultLockProgress,
 }: PocketCabinetShelfProps) {
   const [shelfMode, setShelfMode] = useState<ShelfMode>('arcade');
   const [selectedFamily, setSelectedFamily] = useState<SystemFamilyId | 'ALL'>(
     'ALL',
   );
   const [emuItems, setEmuItems] = useState<EmuDeckHomebrewItem[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [failedSystemImages, setFailedSystemImages] = useState<Set<string>>(
     () => new Set(),
   );
 
   useEffect(() => {
     let active = true;
+    setCatalogLoading(true);
     void fetchEmuDeckCatalog(false)
       .then((res) => {
         if (active) setEmuItems(res.items);
       })
       .catch(() => {
-        // Offline — continue cleanly with local IndexedDB titles
+        // Network error — keep any user-imported titles visible
+      })
+      .finally(() => {
+        if (active) setCatalogLoading(false);
       });
     return () => {
       active = false;
     };
   }, []);
 
-  // Deduplicated count of unique playable titles (installed offline + online vault) per system
+  // Deduplicated count of unique playable titles per system (online catalog + user imports)
   const titleCountBySystem = useMemo(() => {
-    const counts: Record<SystemId, { total: number; installed: number }> =
-      {} as Record<SystemId, { total: number; installed: number }>;
+    const counts: Record<SystemId, number> = {} as Record<SystemId, number>;
 
     for (const sys of SYSTEM_CATALOG) {
-      const owned = games.filter((g) => g.systemId === sys.id);
       const seenKeys = new Set<string>();
       const seenHashes = new Set<string>();
-      let uniqueOwned = 0;
-      for (const g of owned) {
+      let total = 0;
+
+      for (const g of games) {
+        if (g.systemId !== sys.id) continue;
         const tKey = normalizeGameTitleKey(g.title || g.fileName);
-        if (seenHashes.has(g.sha256) || (tKey && seenKeys.has(tKey))) {
-          continue;
-        }
+        if (seenHashes.has(g.sha256) || (tKey && seenKeys.has(tKey))) continue;
         seenHashes.add(g.sha256);
         if (tKey) seenKeys.add(tKey);
-        uniqueOwned += 1;
+        total += 1;
       }
-      let extraVault = 0;
+
       for (const item of emuItems) {
         if (item.systemId !== sys.id) continue;
         const tKey = normalizeGameTitleKey(item.title || item.fileName);
-        if (
-          (item.sha256 && seenHashes.has(item.sha256)) ||
-          (tKey && seenKeys.has(tKey))
-        ) {
-          continue;
-        }
-        if (item.sha256) seenHashes.add(item.sha256);
+        if (tKey && seenKeys.has(tKey)) continue;
         if (tKey) seenKeys.add(tKey);
-        extraVault += 1;
+        total += 1;
       }
-      counts[sys.id] = {
-        installed: uniqueOwned,
-        total: uniqueOwned + extraVault,
-      };
+
+      counts[sys.id] = total;
     }
     return counts;
   }, [games, emuItems]);
 
-  // Remove absent systems: only show systems with an active playable core AND at least 1 available title
   const availableSystems = useMemo(
     () =>
       SYSTEM_CATALOG.filter(
         (sys) =>
-          isCoreRunnable(sys.id) &&
-          (titleCountBySystem[sys.id]?.total ?? 0) > 0,
+          isCoreRunnable(sys.id) && (titleCountBySystem[sys.id] ?? 0) > 0,
       ),
     [titleCountBySystem],
   );
 
-  // Only show family tabs that actually contain available systems
   const availableFamilies = useMemo(
     () =>
       SYSTEM_FAMILIES.filter((family) =>
@@ -139,7 +126,6 @@ export function PocketCabinetShelf({
     [availableSystems],
   );
 
-  // Reset selected family if it no longer has available systems
   useEffect(() => {
     if (
       selectedFamily !== 'ALL' &&
@@ -152,16 +138,7 @@ export function PocketCabinetShelf({
   const totalUniqueTitles = useMemo(
     () =>
       availableSystems.reduce(
-        (sum, sys) => sum + (titleCountBySystem[sys.id]?.total ?? 0),
-        0,
-      ),
-    [availableSystems, titleCountBySystem],
-  );
-
-  const totalOfflineInstalled = useMemo(
-    () =>
-      availableSystems.reduce(
-        (sum, sys) => sum + (titleCountBySystem[sys.id]?.installed ?? 0),
+        (sum, sys) => sum + (titleCountBySystem[sys.id] ?? 0),
         0,
       ),
     [availableSystems, titleCountBySystem],
@@ -194,10 +171,7 @@ export function PocketCabinetShelf({
     [games],
   );
 
-  const allVaultLocked =
-    emuItems.length > 0 && totalOfflineInstalled >= totalUniqueTitles;
-
-  if (loading) {
+  if (loading && catalogLoading) {
     return (
       <div className="space-y-4">
         <div className="h-56 rounded-2xl retro-panel animate-pulse" />
@@ -217,11 +191,7 @@ export function PocketCabinetShelf({
     sys: (typeof SYSTEM_CATALOG)[number],
     index: number,
   ) => {
-    const counts = titleCountBySystem[sys.id] ?? {
-      total: 0,
-      installed: 0,
-    };
-    const allOffline = counts.total > 0 && counts.installed >= counts.total;
+    const count = titleCountBySystem[sys.id] ?? 0;
     const imgFailed = failedSystemImages.has(sys.id);
     const accentClass =
       SYSTEM_ACCENT_CLASSES[index % SYSTEM_ACCENT_CLASSES.length];
@@ -231,7 +201,7 @@ export function PocketCabinetShelf({
         key={sys.id}
         type="button"
         onClick={() => onOpenSystemPage(sys.id)}
-        aria-label={`Open ${sys.fullName} (${counts.total} titles)`}
+        aria-label={`Open ${sys.fullName} (${count} titles)`}
         className={`group retro-card-glass ${accentClass} rounded-2xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform`}
       >
         {/* Recessed Neon Hardware Artwork Stage */}
@@ -259,27 +229,11 @@ export function PocketCabinetShelf({
             {sys.shortName}
           </div>
           <div className="text-[11px] font-mono text-[#75f7ef] font-semibold tabular-nums">
-            {counts.total} {counts.total === 1 ? 'Title' : 'Titles'}
+            {count} {count === 1 ? 'Title' : 'Titles'}
           </div>
           <div className="inline-flex items-center justify-center gap-1 text-[10px] font-bold">
-            {allOffline ? (
-              <>
-                <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
-                <span className="text-emerald-300">Offline Ready</span>
-              </>
-            ) : counts.installed > 0 ? (
-              <>
-                <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
-                <span className="text-emerald-300">
-                  {counts.installed} Offline · Online
-                </span>
-              </>
-            ) : (
-              <>
-                <Globe className="w-3 h-3 text-sky-300 shrink-0" />
-                <span className="text-sky-300">Play Online</span>
-              </>
-            )}
+            <Globe className="w-3 h-3 text-[#72FFF0] shrink-0" />
+            <span className="text-[#72FFF0]">Play Online</span>
           </div>
         </div>
       </button>
@@ -434,7 +388,7 @@ export function PocketCabinetShelf({
           {(
             [
               ['arcade', 'Classic Arcade', Home],
-              ['favorites', `Favorites`, Star],
+              ['favorites', 'Favorites', Star],
               ['recent', 'Recently Played', Clock],
               ['collections', 'Collections', Layers],
             ] as const
@@ -471,7 +425,7 @@ export function PocketCabinetShelf({
           )}
         </div>
 
-        {/* Centered Headline, Clean Unboxed Live Totals & Glowing Cyan Primary CTA */}
+        {/* Centered Headline & Clean Live Totals */}
         <div className="relative z-10 space-y-2 pt-1">
           <div className="rc-classic-title text-2xl sm:text-4xl uppercase leading-none">
             CLASSIC ARCADE
@@ -481,38 +435,12 @@ export function PocketCabinetShelf({
             {availableSystems.length}{' '}
             {availableSystems.length === 1 ? 'SYSTEM' : 'SYSTEMS'} ·{' '}
             {totalUniqueTitles}{' '}
-            {totalUniqueTitles === 1 ? 'TITLE' : 'TITLES'}
-            {totalOfflineInstalled > 0
-              ? ` · ${totalOfflineInstalled} OFFLINE`
-              : ''}
+            {totalUniqueTitles === 1 ? 'TITLE' : 'TITLES'} · ONLINE
           </div>
 
           <p className="text-xs sm:text-sm text-[#d6cff0] max-w-md mx-auto">
-            Play your favorite retro games offline or online.
+            Stream and play classic retro console and arcade games online.
           </p>
-
-          {onLockAllOfflineVault && !allVaultLocked && emuItems.length > 0 ? (
-            <div className="pt-1.5 flex justify-center">
-              <button
-                type="button"
-                disabled={Boolean(vaultLockProgress)}
-                onClick={() => void onLockAllOfflineVault()}
-                className="rc-cta-cyan min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 text-xs sm:text-sm font-bold rounded-full disabled:opacity-70 tabular-nums whitespace-nowrap"
-              >
-                <Play className="w-3.5 h-3.5 fill-current shrink-0" />
-                <span>
-                  {vaultLockProgress
-                    ? `Syncing ${vaultLockProgress.done}/${vaultLockProgress.total}...`
-                    : `Sync All ${emuItems.length} Titles Offline`}
-                </span>
-              </button>
-            </div>
-          ) : allVaultLocked ? (
-            <div className="pt-1 inline-flex items-center justify-center gap-1.5 text-xs font-mono font-bold text-[#75f7ef]">
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              <span>All {totalOfflineInstalled} Titles Ready Offline</span>
-            </div>
-          ) : null}
         </div>
       </section>
 
@@ -521,13 +449,13 @@ export function PocketCabinetShelf({
         renderShowcaseGameList(
           favoriteGames,
           'No Favorite Titles Yet',
-          'Tap the star on any game in your systems library to pin it here for instant one-tap launch.',
+          'Import a ROM and tap the heart to pin it here for instant launch.',
         )
       ) : shelfMode === 'recent' ? (
         renderShowcaseGameList(
           recentGames,
           'No Recently Played Titles',
-          'Launch any classic console or arcade title and your recent sessions will appear right here.',
+          'Launch any imported title and your recent sessions will appear right here.',
         )
       ) : shelfMode === 'collections' ? (
         <div className="space-y-5">
@@ -536,7 +464,7 @@ export function PocketCabinetShelf({
               (sys) => sys.family === family.id,
             );
             const familyTitles = familySystems.reduce(
-              (sum, sys) => sum + (titleCountBySystem[sys.id]?.total ?? 0),
+              (sum, sys) => sum + (titleCountBySystem[sys.id] ?? 0),
               0,
             );
             return (
@@ -604,9 +532,20 @@ export function PocketCabinetShelf({
 
           {/* System Hardware Cards — 2-Column Mobile, 4-Column Desktop */}
           <section aria-label="Gaming systems grid">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-              {visibleSystems.map((sys, idx) => renderSystemCard(sys, idx))}
-            </div>
+            {visibleSystems.length === 0 && catalogLoading ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                  <div
+                    key={n}
+                    className="h-[192px] rounded-2xl retro-panel animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                {visibleSystems.map((sys, idx) => renderSystemCard(sys, idx))}
+              </div>
+            )}
           </section>
         </>
       )}

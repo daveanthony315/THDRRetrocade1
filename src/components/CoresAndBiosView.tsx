@@ -8,7 +8,6 @@ import {
   Gamepad2,
   Globe,
   HardDrive,
-  Lock,
   Play,
   RefreshCw,
   ShieldAlert,
@@ -33,11 +32,6 @@ import {
   DisplayPreferences,
   UNIQUE_WASM_CORE_SLUGS,
 } from '../emulation/emulatorCore';
-import {
-  listCachedOfflineCores,
-  precacheAllCoresOffline,
-  precacheCoreOffline,
-} from '../emulation/libretroWasmRunner';
 import {
   ANDROID_MIN_SDK,
   APP_VERSION,
@@ -97,17 +91,8 @@ export function CoresAndBiosView({
   const [selectedFamily, setSelectedFamily] = useState<SystemFamilyId | 'ALL'>(
     'ALL',
   );
-  const [cachedCoreSlugs, setCachedCoreSlugs] = useState<Set<string>>(
-    () => new Set(),
-  );
-  const [busyCoreSlug, setBusyCoreSlug] = useState<string | null>(null);
-  const [precacheAllProgress, setPrecacheAllProgress] = useState<{
-    done: number;
-    total: number;
-    slug: string;
-  } | null>(null);
 
-  // Android & Online/Offline settings state
+  // Android & Online backend settings state
   const [backendSettings, setBackendSettings] = useState<BackendSettings>(() =>
     loadBackendSettings(),
   );
@@ -136,46 +121,6 @@ export function CoresAndBiosView({
       c.status === 'installed_active' || c.status === 'built_in_diagnostic',
   );
   const activeCoreCount = activeCores.length;
-
-  const refreshCachedCores = async () => {
-    try {
-      const slugs = await listCachedOfflineCores();
-      setCachedCoreSlugs(new Set(slugs));
-    } catch {
-      // Cache Storage unavailable
-    }
-  };
-
-  useEffect(() => {
-    void refreshCachedCores();
-  }, []);
-
-  const handleCacheSingleCore = async (slug: string) => {
-    setBusyCoreSlug(slug);
-    try {
-      await precacheCoreOffline(slug);
-      await refreshCachedCores();
-    } finally {
-      setBusyCoreSlug(null);
-    }
-  };
-
-  const handlePrecacheAllCores = async () => {
-    if (precacheAllProgress) return;
-    setPrecacheAllProgress({
-      done: 0,
-      total: UNIQUE_WASM_CORE_SLUGS.length,
-      slug: UNIQUE_WASM_CORE_SLUGS[0] ?? '',
-    });
-    try {
-      await precacheAllCoresOffline((done, total, slug) => {
-        setPrecacheAllProgress({ done, total, slug });
-      });
-      await refreshCachedCores();
-    } finally {
-      setPrecacheAllProgress(null);
-    }
-  };
 
   const visibleCores = activeCores.filter((core) => {
     if (selectedFamily === 'ALL') return true;
@@ -224,7 +169,7 @@ export function CoresAndBiosView({
       setHealthResult({
         reachable: !isNativeAndroid(),
         message: isNativeAndroid()
-          ? 'Cleared backend URL. Android will run in Offline-First mode.'
+          ? 'Cleared backend URL. Enter your hosted HTTPS server URL to stream online ROMs.'
           : 'Cleared custom URL. Web app will use same-origin backend.',
       });
       return;
@@ -299,7 +244,7 @@ export function CoresAndBiosView({
             Cores, Settings &amp; BIOS
           </h1>
           <p className="text-xs text-slate-200 leading-relaxed">
-            Emulator core registry, offline storage, and local BIOS validation.
+            On-demand online emulator cores, display preferences, and optional BIOS validation.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2">
@@ -315,17 +260,17 @@ export function CoresAndBiosView({
         </div>
       </div>
 
-      {/* Section 1: Android Beta 0.1 Status, Online/Offline Config & Import Settings */}
+      {/* Section 1: Runtime & Online Streaming Settings */}
       <section className="retro-panel rounded-xl p-4 space-y-3.5">
         <div className="flex flex-col items-center text-center gap-2 pb-3 border-b border-white/[0.12]">
           <div className="inline-flex items-center justify-center gap-2">
             <Smartphone className="w-4 h-4 text-amber-300 shrink-0" />
             <h2 className="text-sm font-bold text-amber-300">
-              Runtime &amp; Offline Settings
+              Runtime &amp; Online Settings
             </h2>
           </div>
           <p className="text-xs text-slate-300 leading-snug">
-            Plays offline without a server. Add a hosted HTTPS URL only for remote catalogs.
+            ROMs and Libretro WASM cores stream online on demand to keep the app fast and lightweight.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
@@ -334,17 +279,15 @@ export function CoresAndBiosView({
             </span>
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-2 border-[#FACC15] ${
-                backendSettings.offlineOnlyMode || !networkState.connected
+                !networkState.connected
                   ? 'bg-amber-950/70 text-amber-200'
                   : 'bg-emerald-950/60 text-emerald-200'
               }`}
             >
-              {backendSettings.offlineOnlyMode || !networkState.connected ? (
+              {!networkState.connected ? (
                 <>
                   <WifiOff className="w-3.5 h-3.5" />
-                  {backendSettings.offlineOnlyMode
-                    ? 'Offline-Only'
-                    : 'Offline'}
+                  Disconnected
                 </>
               ) : (
                 <>
@@ -375,10 +318,10 @@ export function CoresAndBiosView({
               Emulator Cores
             </div>
             <div className="text-xs font-bold text-emerald-300 tabular-nums">
-              {activeCoreCount} Active Offline
+              {activeCoreCount} Active Online
             </div>
             <div className="text-[10px] text-slate-300 tabular-nums">
-              {cachedCoreSlugs.size}/{UNIQUE_WASM_CORE_SLUGS.length} WASM Cached
+              {UNIQUE_WASM_CORE_SLUGS.length} On-Demand WASM Cores
             </div>
           </div>
 
@@ -479,25 +422,6 @@ export function CoresAndBiosView({
                 {healthResult.message}
               </div>
             )}
-
-            <label className="flex items-center justify-between gap-4 pt-1 cursor-pointer">
-              <div>
-                <div className="text-sm font-medium text-slate-100">
-                  Offline-Only Mode
-                </div>
-                <div className="text-xs text-slate-300">
-                  Block all remote catalog requests and operate strictly from local device storage.
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={backendSettings.offlineOnlyMode}
-                onChange={(e) =>
-                  updateBackendSettings({ offlineOnlyMode: e.target.checked })
-                }
-                className="w-4 h-4 accent-amber-400 rounded cursor-pointer"
-              />
-            </label>
           </div>
 
           <div className="lg:col-span-5 space-y-3 lg:border-l lg:border-white/[0.1] lg:pl-4">
@@ -564,27 +488,11 @@ export function CoresAndBiosView({
         <div className="px-4 py-3 border-b border-white/[0.12] bg-[#080C1F]/65 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-amber-300">
-              Active Offline Emulator Cores
+              Active Online Emulator Cores
             </h2>
             <div className="text-xs text-slate-300 tabular-nums mt-0.5">
-              {activeCoreCount} Active ({cachedCoreSlugs.size}/{UNIQUE_WASM_CORE_SLUGS.length} WASM cached offline)
+              {activeCoreCount} Active · {UNIQUE_WASM_CORE_SLUGS.length} Libretro WASM cores stream on demand
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={Boolean(precacheAllProgress)}
-              onClick={() => void handlePrecacheAllCores()}
-              className="min-h-[36px] retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0 disabled:opacity-70"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              {precacheAllProgress
-                ? `Caching ${precacheAllProgress.done}/${precacheAllProgress.total}: ${precacheAllProgress.slug}`
-                : cachedCoreSlugs.size >= UNIQUE_WASM_CORE_SLUGS.length
-                  ? `All ${UNIQUE_WASM_CORE_SLUGS.length} WASM Cores Locked Offline`
-                  : `Lock All ${UNIQUE_WASM_CORE_SLUGS.length} WASM Cores Offline`}
-            </button>
           </div>
         </div>
 
@@ -628,8 +536,6 @@ export function CoresAndBiosView({
             const isBuiltIn = core.status === 'built_in_diagnostic';
             const isActiveEmulator = core.status === 'installed_active';
             const isExpanded = expandedCoreId === core.id;
-            const wasmSlug = core.libretroCoreSlug;
-            const isWasmCached = Boolean(wasmSlug && cachedCoreSlugs.has(wasmSlug));
 
             return (
               <div
@@ -683,27 +589,12 @@ export function CoresAndBiosView({
                         Launch Test
                       </button>
                     ) : isActiveEmulator ? (
-                      <>
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 whitespace-nowrap">
-                          <CheckCircle2 className="w-4 h-4" />
-                          {core.engineType === 'jsnes'
-                            ? 'Active (Built-In)'
-                            : isWasmCached
-                              ? 'Locked Offline'
-                              : 'Active WASM'}
-                        </span>
-                        {wasmSlug && !isWasmCached && (
-                          <button
-                            type="button"
-                            disabled={busyCoreSlug === wasmSlug}
-                            onClick={() => void handleCacheSingleCore(wasmSlug)}
-                            className="min-h-[36px] retro-btn-cobalt inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-emerald-200 rounded-md whitespace-nowrap disabled:opacity-60"
-                          >
-                            <Lock className="w-3.5 h-3.5" />
-                            {busyCoreSlug === wasmSlug ? 'Caching...' : 'Lock Offline'}
-                          </button>
-                        )}
-                      </>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 whitespace-nowrap">
+                        <CheckCircle2 className="w-4 h-4" />
+                        {core.engineType === 'jsnes'
+                          ? 'Active (Built-In)'
+                          : 'Online WASM'}
+                      </span>
                     ) : null}
 
                     {onOpenSystemPage && core.systemId !== 'DIAGNOSTIC' && (
@@ -767,7 +658,7 @@ export function CoresAndBiosView({
                 System BIOS Local Vault
               </h2>
               <p className="mt-0.5 text-xs text-slate-200">
-                Add custom PlayStation (<span className="font-mono text-amber-200">SCPH-1001.bin</span>, 512 KB) or Arcade BIOS archives (<span className="font-mono text-amber-200">neogeo.zip</span>, <span className="font-mono text-amber-200">pgm.zip</span>). Neo Geo and PGM system BIOS sets are also bundled offline for FBNeo &amp; MAME.
+                Add optional PlayStation (<span className="font-mono text-amber-200">SCPH-1001.bin</span>, 512 KB) or Arcade BIOS archives (<span className="font-mono text-amber-200">neogeo.zip</span>, <span className="font-mono text-amber-200">pgm.zip</span>) locally when needed.
               </p>
             </div>
             <div>
@@ -792,7 +683,7 @@ export function CoresAndBiosView({
 
           {biosList.length === 0 ? (
             <div className="p-4 rounded-lg retro-panel-deep text-xs text-slate-200">
-              Bundled Neo Geo (<span className="font-mono text-amber-200">neogeo.zip</span>) and IGS PGM (<span className="font-mono text-amber-200">pgm.zip</span>) arcade BIOS sets load automatically. You can also import your own PlayStation 512 KB BIOS or replacement arcade BIOS archives here.
+              No BIOS files uploaded. Upload a PlayStation 512 KB BIOS or Arcade BIOS archive (<span className="font-mono text-amber-200">neogeo.zip</span>, <span className="font-mono text-amber-200">pgm.zip</span>) if your ROM requires one.
             </div>
           ) : (
             <div className="divide-y divide-white/[0.08] rounded-lg retro-panel-deep">
@@ -958,7 +849,7 @@ export function CoresAndBiosView({
             <div className="flex items-center justify-between text-sm">
               <span className="inline-flex items-center gap-2 font-medium text-slate-200">
                 <HardDrive className="w-4 h-4 text-amber-300" />
-                Private Offline Storage
+                Local Saves &amp; Imports
               </span>
               <span className="font-mono text-xs text-slate-300 tabular-nums">
                 {formatBytes(totalRomBytes + totalBiosBytes)}

@@ -32,20 +32,12 @@ import {
   DisplayPreferences,
   loadDisplayPreferences,
   saveDisplayPreferences,
-  UNIQUE_WASM_CORE_SLUGS,
 } from './emulation/emulatorCore';
-import { precacheAllCoresOffline } from './emulation/libretroWasmRunner';
-import {
-  downloadEmuDeckItemForImport,
-  fetchEmuDeckArtworkDataUrl,
-  fetchEmuDeckCatalog,
-} from './data/emudeckHomebrew';
 import {
   APP_VERSION,
   ClassicArcadeStorage,
   initAndroidChrome,
   isNativeAndroid,
-  isNativePlatform,
 } from './platform/androidBridge';
 import {
   extractFilesFromDataTransfer,
@@ -57,10 +49,7 @@ import { DiagnosticCoreSurface } from './components/DiagnosticCoreSurface';
 import { DownloadsHubView } from './components/DownloadsHubView';
 import { GameDetailDrawer } from './components/GameDetailDrawer';
 import { PocketCabinetShelf } from './components/PocketCabinetShelf';
-import {
-  OfflineIndicator,
-  PWAInstallButton,
-} from './components/PWAInstallButton';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { RomInstallerModal } from './components/RomInstallerModal';
 import { SystemCatalogView } from './components/SystemCatalogView';
 import {
@@ -115,7 +104,8 @@ export default function App() {
   const [activeLaunch, setActiveLaunch] = useState<{
     open: boolean;
     game: GameEntry | null;
-  }>({ open: false, game: null });
+    onlineRomBytes?: ArrayBuffer | null;
+  }>({ open: false, game: null, onlineRomBytes: null });
   const [installerOpen, setInstallerOpen] = useState(false);
   const [droppedInstallerItems, setDroppedInstallerItems] = useState<
     ScanSourceItem[] | null
@@ -123,14 +113,8 @@ export default function App() {
 
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [toast, setToast] = useState<ToastBanner | null>(null);
-  const [vaultLockProgress, setVaultLockProgress] = useState<{
-    done: number;
-    total: number;
-    label: string;
-  } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const artworkSyncAttemptedRef = useRef(false);
 
   const notify = useCallback(
     (message: string, tone: ToastBanner['tone'] = 'info') => {
@@ -154,7 +138,7 @@ export default function App() {
       setStorageError(null);
     } catch {
       setStorageError(
-        'Offline IndexedDB storage could not be accessed in this browser context.',
+        'Browser local storage could not be accessed in this context.',
       );
     } finally {
       setLoading(false);
@@ -164,7 +148,7 @@ export default function App() {
   useEffect(() => {
     void initAndroidChrome();
     void (async () => {
-      await gameRepository.seedPreinstalledBundledGames().catch(() => 0);
+      await gameRepository.purgeLegacyBundledGames().catch(() => 0);
       await gameRepository.deduplicateGames().catch(() => 0);
       await refreshLibrary();
     })();
@@ -249,9 +233,9 @@ export default function App() {
 
         if (report.imported.length > 0 && report.skipped.length === 0) {
           notify(
-            `Shelved ${report.imported.length} ${
+            `Added ${report.imported.length} ${
               report.imported.length === 1 ? 'title' : 'titles'
-            } in offline storage.`,
+            } to your library.`,
             'success',
           );
           if (!options?.systemOverride) {
@@ -273,7 +257,7 @@ export default function App() {
         }
         return report.imported;
       } catch {
-        notify('Failed to import files into offline storage.', 'warning');
+        notify('Failed to import files.', 'warning');
         return [];
       } finally {
         if (fileInputRef.current) {
@@ -295,7 +279,6 @@ export default function App() {
         if (report.imported.length > 0) {
           return report.imported[0];
         }
-        // If already installed offline (duplicate), resolve and return the existing GameEntry
         const latest = await gameRepository.listGames();
         const targetTitleKey = normalizeGameTitleKey(
           options?.customTitle?.trim() || file.name,
@@ -311,7 +294,7 @@ export default function App() {
           ) ?? null
         );
       } catch {
-        notify('Unable to connect and prepare game for playback.', 'warning');
+        notify('Unable to prepare game for playback.', 'warning');
         return null;
       }
     },
@@ -339,184 +322,18 @@ export default function App() {
         >
       >,
     ) => {
+      if (id.startsWith('online_')) return;
       await gameRepository.updateGame(id, patch);
       await refreshLibrary();
     },
     [refreshLibrary],
   );
 
-  const handleLockAllOfflineVault = useCallback(async () => {
-    if (vaultLockProgress) return;
-    try {
-      const restoredCount = await gameRepository
-        .seedPreinstalledBundledGames({ includePreviouslyDeleted: true })
-        .catch(() => 0);
-      const catalog = await fetchEmuDeckCatalog(false);
-      const items = catalog.items;
-      const existing = await gameRepository.listGames();
-      const existingBySha = new Map(existing.map((g) => [g.sha256, g]));
-      const existingByKey = new Map(
-        existing.map((g) => [
-          `${g.systemId}::${g.fileName.trim().toLowerCase()}`,
-          g,
-        ]),
-      );
-
-      const totalSteps = items.length + UNIQUE_WASM_CORE_SLUGS.length;
-      let completed = 0;
-      let newlyInstalled = restoredCount;
-      let lockedCount = 0;
-
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        setVaultLockProgress({
-          done: completed,
-          total: totalSteps,
-          label: item.title,
-        });
-
-        const match =
-          (item.sha256 ? existingBySha.get(item.sha256) : undefined) ??
-          existingByKey.get(
-            `${item.systemId}::${item.fileName.trim().toLowerCase()}`,
-          );
-
-        if (match) {
-          const needsCover = !match.customCoverDataUrl && Boolean(item.artworkPath || item.screenshotPath);
-          const needsMeta = !match.lockedOffline || !match.licenseLabel || !match.sourceAttribution;
-          if (needsMeta || needsCover) {
-            const coverDataUrl = needsCover
-              ? await fetchEmuDeckArtworkDataUrl(
-                  (item.artworkPath || item.screenshotPath)!,
-                )
-              : null;
-            await gameRepository.updateGame(match.id, {
-              lockedOffline: true,
-              licenseLabel: item.license || match.licenseLabel,
-              sourceAttribution: item.sourceAttribution || match.sourceAttribution,
-              folderOrigin: item.folder || match.folderOrigin,
-              ...(coverDataUrl ? { customCoverDataUrl: coverDataUrl } : {}),
-            });
-          }
-          // On browser PWAs, hydrate bundled ROM blobs into IndexedDB for airplane mode;
-          // on Capacitor APKs the ROM already lives inside the on-device APK assets.
-          if (match.bundledAssetPath && !isNativePlatform()) {
-            await gameRepository.ensureBundledRomCachedInIdb(match).catch(() => false);
-          }
-          lockedCount += 1;
-        } else {
-          try {
-            const { file, options } = await downloadEmuDeckItemForImport(item);
-            const report = await gameRepository.importFiles([file], options);
-            if (report.imported.length > 0) {
-              newlyInstalled += 1;
-              lockedCount += 1;
-            }
-          } catch {
-            // Continue remaining offline vault items
-          }
-        }
-
-        completed += 1;
-        if (completed % 18 === 0) {
-          await refreshLibrary();
-        }
-      }
-
-      try {
-        await precacheAllCoresOffline((coreDone, _coreTotal, slug) => {
-          setVaultLockProgress({
-            done: items.length + coreDone,
-            total: totalSteps,
-            label: `Core: ${slug}`,
-          });
-        });
-      } catch {
-        // Cache Storage may be restricted in private browsing; ROMs remain saved in IndexedDB
-      }
-
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem('classic_arcade_vault_autolocked_v1', '1');
-      }
-      await refreshLibrary();
-      notify(
-        newlyInstalled > 0
-          ? `Installed & locked ${newlyInstalled} offline ROMs (${lockedCount} total locked) and pre-cached all ${UNIQUE_WASM_CORE_SLUGS.length} WASM cores.`
-          : `All ${lockedCount} offline vault ROMs and ${UNIQUE_WASM_CORE_SLUGS.length} WASM cores are locked for offline play.`,
-        'success',
-      );
-    } catch {
-      notify(
-        'Could not complete offline vault lock while disconnected from the local server.',
-        'warning',
-      );
-    } finally {
-      setVaultLockProgress(null);
-    }
-  }, [notify, refreshLibrary, vaultLockProgress]);
-
-  // Preinstalled bundled homebrew ROMs are automatically seeded on startup via seedPreinstalledBundledGames().
-
-  // Silently backfill genuine original artwork onto any already-installed offline ROMs missing covers
-  useEffect(() => {
-    if (loading || artworkSyncAttemptedRef.current || games.length === 0) return;
-    const missingCoverGames = games.filter((g) => !g.customCoverDataUrl);
-    if (missingCoverGames.length === 0) {
-      artworkSyncAttemptedRef.current = true;
-      return;
-    }
-    artworkSyncAttemptedRef.current = true;
-
-    let cancelled = false;
-    void (async () => {
-      try {
-        const catalog = await fetchEmuDeckCatalog(false);
-        const bySha = new Map(
-          catalog.items
-            .filter((i) => i.sha256)
-            .map((i) => [i.sha256!, i]),
-        );
-        const byKey = new Map(
-          catalog.items.map((i) => [
-            `${i.systemId}::${i.fileName.trim().toLowerCase()}`,
-            i,
-          ]),
-        );
-
-        let updatedAny = false;
-        for (const game of missingCoverGames) {
-          if (cancelled) return;
-          const item =
-            bySha.get(game.sha256) ??
-            byKey.get(`${game.systemId}::${game.fileName.trim().toLowerCase()}`);
-          const artPath = item?.artworkPath || item?.screenshotPath;
-          if (!artPath) continue;
-          const dataUrl = await fetchEmuDeckArtworkDataUrl(artPath);
-          if (dataUrl && !cancelled) {
-            await gameRepository.updateGame(game.id, {
-              customCoverDataUrl: dataUrl,
-            });
-            updatedAny = true;
-          }
-        }
-        if (updatedAny && !cancelled) {
-          await refreshLibrary();
-        }
-      } catch {
-        // Offline — skip silent backfill gracefully
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [loading, games, refreshLibrary]);
-
   const handleDeleteGame = useCallback(
     async (id: string) => {
       await gameRepository.deleteGame(id);
       await refreshLibrary();
-      notify('Removed title from private offline storage.', 'info');
+      notify('Removed title from local library.', 'info');
     },
     [notify, refreshLibrary],
   );
@@ -545,13 +362,23 @@ export default function App() {
 
   const handleLaunchGame = useCallback(
     (game: GameEntry) => {
-      void gameRepository
-        .updateGame(game.id, { lastPlayedAt: Date.now() })
-        .then(refreshLibrary);
+      if (!game.id.startsWith('online_')) {
+        void gameRepository
+          .updateGame(game.id, { lastPlayedAt: Date.now() })
+          .then(refreshLibrary);
+      }
       setInspectedGameId(null);
-      setActiveLaunch({ open: true, game });
+      setActiveLaunch({ open: true, game, onlineRomBytes: null });
     },
     [refreshLibrary],
+  );
+
+  const handleLaunchOnlineGame = useCallback(
+    (game: GameEntry, romBytes: ArrayBuffer) => {
+      setInspectedGameId(null);
+      setActiveLaunch({ open: true, game, onlineRomBytes: romBytes });
+    },
+    [],
   );
 
   const handleExportManifest = useCallback(() => {
@@ -707,15 +534,9 @@ export default function App() {
 
   const handleClearAllStorage = useCallback(async () => {
     await gameRepository.clearAllStorage();
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem('classic_arcade_vault_autolocked_v1', '1');
-    }
     setInspectedGameId(null);
     await refreshLibrary();
-    notify(
-      'Cleared all private offline ROMs, BIOS files, and save states.',
-      'info',
-    );
+    notify('Cleared local imported ROMs, BIOS files, and save states.', 'info');
   }, [notify, refreshLibrary]);
 
   const inspectedGame = useMemo(
@@ -799,7 +620,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Mobile-Scaled Centered Content Viewport (scales smoothly up to 760px on tablets/desktops) */}
+      {/* Main Content Viewport */}
       <main className="relative z-10 flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-28">
         {storageError && (
           <div className="mb-3 p-3 rounded-xl bg-rose-950/85 backdrop-blur-md border-2 border-[#FACC15] text-xs text-center text-rose-100">
@@ -824,8 +645,6 @@ export default function App() {
               setActiveTab('cores');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            onLockAllOfflineVault={handleLockAllOfflineVault}
-            vaultLockProgress={vaultLockProgress}
           />
         )}
 
@@ -837,6 +656,7 @@ export default function App() {
             games={games}
             biosList={biosList}
             onLaunchGame={handleLaunchGame}
+            onLaunchOnlineGame={handleLaunchOnlineGame}
             onInspectGame={(id) => setInspectedGameId(id)}
             onToggleFavorite={(game) =>
               handleUpdateGame(game.id, { favorite: !game.favorite })
@@ -844,9 +664,8 @@ export default function App() {
             onImportForSystem={triggerFilePicker}
             onImportBios={handleImportBios}
             onDeleteBios={handleDeleteBios}
-            onImportRemoteFile={handleImportRemoteFile}
             onLaunchDiagnosticCore={() =>
-              setActiveLaunch({ open: true, game: null })
+              setActiveLaunch({ open: true, game: null, onlineRomBytes: null })
             }
           />
         )}
@@ -874,7 +693,7 @@ export default function App() {
             onImportBios={handleImportBios}
             onDeleteBios={handleDeleteBios}
             onLaunchDiagnosticCore={() =>
-              setActiveLaunch({ open: true, game: null })
+              setActiveLaunch({ open: true, game: null, onlineRomBytes: null })
             }
             onOpenControllers={() => setActiveTab('controllers')}
             onOpenSystemPage={(systemId) => {
@@ -896,9 +715,8 @@ export default function App() {
             onChangeGithubConfig={handleChangeGithubConfig}
             onImportRemoteFile={handleImportRemoteFile}
             onLaunchGame={handleLaunchGame}
+            onLaunchOnlineGame={handleLaunchOnlineGame}
             onExportManifest={handleExportManifest}
-            onLockAllOfflineVault={handleLockAllOfflineVault}
-            vaultLockProgress={vaultLockProgress}
             onOpenSettings={() => setActiveTab('cores')}
           />
         )}
@@ -915,7 +733,7 @@ export default function App() {
             [
               ['library', 'Systems', LayoutGrid],
               ['systems', 'Titles', Gamepad2],
-              ['downloads', 'Downloads', Download],
+              ['downloads', 'Catalog', Download],
               ['vault', 'Vault', Archive],
               ['controllers', 'Controls', SlidersHorizontal],
               ['cores', 'Settings', Settings],
@@ -953,9 +771,6 @@ export default function App() {
           })}
         </div>
       </nav>
-
-      {/* Offline Connectivity Banner */}
-      <OfflineIndicator />
 
       {/* Drag & Drop Full-Viewport Import Overlay */}
       {isDraggingOver && (
@@ -1017,18 +832,21 @@ export default function App() {
         onLaunchGame={handleLaunchGame}
       />
 
-      {/* Core Launch Preflight & Playable Diagnostic Surface */}
+      {/* Core Launch Preflight & Playable Emulator Surface */}
       {activeLaunch.open && (
         <DiagnosticCoreSurface
           key={activeLaunch.game?.id ?? 'diagnostic'}
           game={activeLaunch.game}
+          onlineRomBytes={activeLaunch.onlineRomBytes}
           biosList={biosList}
           bindings={bindings}
           displayPrefs={displayPrefs}
           onChangeDisplayPrefs={handleChangeDisplayPrefs}
           onSyncGameProgress={handleUpdateGame}
           onOpenCoresAndBios={() => setActiveTab('cores')}
-          onClose={() => setActiveLaunch({ open: false, game: null })}
+          onClose={() =>
+            setActiveLaunch({ open: false, game: null, onlineRomBytes: null })
+          }
         />
       )}
     </div>
