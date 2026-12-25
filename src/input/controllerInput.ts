@@ -325,6 +325,7 @@ export function useLiveControllerInput(
   bindings: ControlBinding[],
   enabled = true,
   onRawGamepadButtonPress?: (buttonIndex: number) => void,
+  preventDefaultKeys = false,
 ) {
   const [pressedControls, setPressedControls] = useState<Set<ArcadeControl>>(
     new Set(),
@@ -342,6 +343,8 @@ export function useLiveControllerInput(
   useEffect(() => {
     if (!enabled) return;
 
+    const boundCodes = new Set(bindings.map((b) => b.keyboardCode));
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLInputElement ||
@@ -350,10 +353,16 @@ export function useLiveControllerInput(
       ) {
         return;
       }
+      if (preventDefaultKeys && boundCodes.has(e.code)) {
+        e.preventDefault();
+      }
       pressedKeysRef.current.add(e.code);
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
+      if (preventDefaultKeys && boundCodes.has(e.code)) {
+        e.preventDefault();
+      }
       pressedKeysRef.current.delete(e.code);
     };
 

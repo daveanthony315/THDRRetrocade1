@@ -4,9 +4,13 @@ import {
   CheckCircle2,
   Cpu,
   Gamepad2,
+  Layers,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   RotateCcw,
+  RotateCw,
   Save,
   ShieldAlert,
   Tv,
@@ -16,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  ARCADE_SYSTEM_IDS,
   BiosEntry,
   formatBytes,
   GameEntry,
@@ -47,6 +52,7 @@ import {
 import {
   isNativeAndroid,
   loadBackendSettings,
+  setAndroidImmersiveFullscreen,
 } from '../platform/androidBridge';
 
 interface DiagnosticCoreSurfaceProps {
@@ -205,6 +211,8 @@ export function DiagnosticCoreSurface({
           ? 'diagnostic'
           : 'preflight',
   );
+  // Automatic FCEUmm WebAssembly fallback when an NES ROM uses a mapper unsupported by JSNES (e.g. Mapper 30)
+  const [wasmCoreOverride, setWasmCoreOverride] = useState<string | null>(null);
 
   const sessionGameId = game ? game.id : 'builtin_diagnostic_vector_pulse';
   const [saveSlots, setSaveSlots] = useState<SaveStateSlot[]>([]);
@@ -230,6 +238,20 @@ export function DiagnosticCoreSurface({
     );
   });
 
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [landscapeMode, setLandscapeMode] = useState(false);
+  const [showSaveDrawer, setShowSaveDrawer] = useState(false);
+  const [viewportMetrics, setViewportMetrics] = useState(() => ({
+    wide:
+      typeof window !== 'undefined'
+        ? window.innerWidth >= window.innerHeight
+        : true,
+    shortLandscape:
+      typeof window !== 'undefined'
+        ? window.innerWidth > window.innerHeight && window.innerHeight <= 620
+        : false,
+  }));
+
   const [hudSnapshot, setHudSnapshot] = useState({
     phase: 'TITLE_MENU' as CoreMachineState['phase'],
     score: 0,
@@ -237,6 +259,7 @@ export function DiagnosticCoreSurface({
     level: 1,
   });
 
+  const surfaceContainerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const nesCanvasRef = useRef<HTMLCanvasElement>(null);
   const wasmCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -244,6 +267,17 @@ export function DiagnosticCoreSurface({
   const wasmSessionRef = useRef<LibretroSessionHandle | null>(null);
   const nesPausedRef = useRef(false);
   nesPausedRef.current = nesPaused;
+
+  // Keep latest props in refs so background library refreshes (e.g., lastPlayedAt or save thumbnails)
+  // NEVER tear down or reboot an active emulator session mid-flight.
+  const gameRef = useRef(game);
+  gameRef.current = game;
+  const biosListRef = useRef(biosList);
+  biosListRef.current = biosList;
+  const bindingsRef = useRef(bindings);
+  bindingsRef.current = bindings;
+  const onSyncGameProgressRef = useRef(onSyncGameProgress);
+  onSyncGameProgressRef.current = onSyncGameProgress;
 
   const machineRef = useRef<CoreMachineState>(createInitialMachineState());
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -257,10 +291,12 @@ export function DiagnosticCoreSurface({
     surfaceMode === 'nes_core' ||
     surfaceMode === 'libretro_wasm' ||
     surfaceMode === 'diagnostic';
-  // RetroArch/Emscripten captures keyboard & gamepad natively; only run JS listener for NES & Diagnostic
+  // RetroArch/Emscripten captures keyboard & gamepad natively; run JS listener with scroll prevention for NES & Diagnostic
   const { pressedControls } = useLiveControllerInput(
     bindings,
     surfaceMode === 'nes_core' || surfaceMode === 'diagnostic',
+    undefined,
+    true,
   );
   const pressedRef = useRef<Set<ArcadeControl>>(pressedControls);
   pressedRef.current = pressedControls;
@@ -304,14 +340,218 @@ export function DiagnosticCoreSurface({
       .catch(() => {});
   }, [isRunningCore, sessionGameId]);
 
-  // Close on Escape
+  const focusActiveCanvas = useCallback(() => {
+    if (
+      typeof document !== 'undefined' &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      document.activeElement.blur();
+    }
+    const target =
+      surfaceMode === 'libretro_wasm'
+        ? wasmCanvasRef.current
+        : surfaceMode === 'nes_core'
+          ? nesCanvasRef.current
+          : canvasRef.current;
+    try {
+      target?.focus();
+    } catch {
+      // Ignore focus errors
+    }
+  }, [surfaceMode]);
+
+  // Transfer keyboard focus off the Play button onto the game canvas as soon as core is ready
+  useEffect(() => {
+    if (isRunningCore && !nesLoading && !nesError) {
+      focusActiveCanvas();
+    }
+  }, [isRunningCore, nesLoading, nesError, focusActiveCanvas]);
+
+  // Track viewport orientation & aspect dynamically for seamless phone rotation
+  useEffect(() => {
+    const updateViewport = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      setViewportMetrics({
+        wide: w >= h,
+        shortLandscape: w > h && h <= 620,
+      });
+    };
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+    window.addEventListener('orientationchange', updateViewport);
+    return () => {
+      window.removeEventListener('resize', updateViewport);
+      window.removeEventListener('orientationchange', updateViewport);
+    };
+  }, []);
+
+  // Sync native browser Fullscreen exit (e.g. Esc or OS gesture) back into state
+  useEffect(() => {
+    const onFsChange = () => {
+      const doc = document as Document & { webkitFullscreenElement?: Element | null };
+      const fsActive = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+      if (!fsActive) {
+        setIsFullScreen(false);
+        void setAndroidImmersiveFullscreen(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+    };
+  }, []);
+
+  // Ensure Android status bar and screen orientation unlock cleanly when closing emulator
+  useEffect(() => {
+    return () => {
+      const doc = document as Document & {
+        webkitExitFullscreen?: () => Promise<void> | void;
+        webkitFullscreenElement?: Element | null;
+      };
+      try {
+        if (doc.fullscreenElement && doc.exitFullscreen) {
+          void doc.exitFullscreen().catch(() => {});
+        } else if (doc.webkitFullscreenElement && doc.webkitExitFullscreen) {
+          void doc.webkitExitFullscreen();
+        }
+      } catch {
+        // Ignore fullscreen cleanup errors
+      }
+      try {
+        (
+          screen.orientation as ScreenOrientation & { unlock?: () => void }
+        )?.unlock?.();
+      } catch {
+        // Ignore orientation unlock errors
+      }
+      void setAndroidImmersiveFullscreen(false);
+    };
+  }, []);
+
+  const enterFullScreen = useCallback(async () => {
+    setIsFullScreen(true);
+    void setAndroidImmersiveFullscreen(true);
+    const el = surfaceContainerRef.current as
+      | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+    try {
+      if (el?.requestFullscreen) {
+        await el.requestFullscreen();
+      } else if (el?.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+      }
+    } catch {
+      // Fallback gracefully to edge-to-edge viewport fullscreen in iframes / iOS Safari
+    }
+  }, []);
+
+  const exitFullScreen = useCallback(async () => {
+    setIsFullScreen(false);
+    setLandscapeMode(false);
+    setShowSaveDrawer(false);
+    void setAndroidImmersiveFullscreen(false);
+    const doc = document as Document & {
+      webkitExitFullscreen?: () => Promise<void> | void;
+      webkitFullscreenElement?: Element | null;
+    };
+    try {
+      if (doc.fullscreenElement && doc.exitFullscreen) {
+        await doc.exitFullscreen();
+      } else if (doc.webkitFullscreenElement && doc.webkitExitFullscreen) {
+        await doc.webkitExitFullscreen();
+      }
+    } catch {
+      // Ignore fullscreen exit errors
+    }
+    try {
+      (
+        screen.orientation as ScreenOrientation & { unlock?: () => void }
+      )?.unlock?.();
+    } catch {
+      // Ignore orientation unlock errors
+    }
+  }, []);
+
+  const toggleFullScreen = useCallback(() => {
+    if (isFullScreen) {
+      void exitFullScreen();
+    } else {
+      void enterFullScreen();
+    }
+  }, [enterFullScreen, exitFullScreen, isFullScreen]);
+
+  const toggleLandscapeMode = useCallback(async () => {
+    if (landscapeMode) {
+      setLandscapeMode(false);
+      try {
+        (
+          screen.orientation as ScreenOrientation & { unlock?: () => void }
+        )?.unlock?.();
+      } catch {
+        // Ignore orientation unlock errors
+      }
+      return;
+    }
+
+    setLandscapeMode(true);
+    if (!isFullScreen) {
+      await enterFullScreen();
+    }
+    try {
+      const orientation = screen.orientation as ScreenOrientation & {
+        lock?: (mode: string) => Promise<void>;
+      };
+      if (orientation?.lock) {
+        await orientation.lock('landscape');
+      }
+    } catch {
+      // Desktop / iframe / iOS Safari fallback: immersive landscape cockpit layout activates immediately
+    }
+  }, [enterFullScreen, isFullScreen, landscapeMode]);
+
+  // Escape exits Save Drawer -> exits Fullscreen/Landscape -> closes Emulator; 'F' toggles Fullscreen
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (showSaveDrawer) {
+          setShowSaveDrawer(false);
+          return;
+        }
+        if (isFullScreen || landscapeMode) {
+          void exitFullScreen();
+          return;
+        }
+        onClose();
+        return;
+      }
+
+      if (
+        (e.key === 'f' || e.key === 'F') &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !(
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement
+        )
+      ) {
+        e.preventDefault();
+        toggleFullScreen();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [
+    exitFullScreen,
+    isFullScreen,
+    landscapeMode,
+    onClose,
+    showSaveDrawer,
+    toggleFullScreen,
+  ]);
 
   // Track play time and sync back on close
   useEffect(() => {
@@ -329,18 +569,21 @@ export function DiagnosticCoreSurface({
     }, 1000);
     return () => {
       window.clearInterval(timer);
-      if (game && onSyncGameProgress && sessionPlaySecondsRef.current > 0) {
-        void onSyncGameProgress(game.id, {
+      const currentGame = gameRef.current;
+      const syncFn = onSyncGameProgressRef.current;
+      if (currentGame && syncFn && sessionPlaySecondsRef.current > 0) {
+        void syncFn(currentGame.id, {
           playTimeSeconds:
             initialPlaySecondsRef.current + sessionPlaySecondsRef.current,
         });
       }
     };
-  }, [isRunningCore, surfaceMode, game, onSyncGameProgress]);
+  }, [isRunningCore, surfaceMode, game?.id]);
 
-  // === REAL PHASE 1 NES EMULATOR CORE LOOP (JSNES Apache-2.0) ===
+  // === REAL PHASE 1 NES EMULATOR CORE LOOP (JSNES Apache-2.0 with automatic FCEUmm WASM fallback) ===
   useEffect(() => {
-    if (surfaceMode !== 'nes_core' || !game) return;
+    const activeGame = gameRef.current;
+    if (surfaceMode !== 'nes_core' || !activeGame) return;
     let cancelled = false;
     let rafId = 0;
 
@@ -349,14 +592,14 @@ export function DiagnosticCoreSurface({
 
     const bootNes = async () => {
       try {
-        const buffer = await gameRepository.getRomBuffer(game);
+        const buffer = await gameRepository.getRomBuffer(activeGame);
         if (!buffer) {
           throw new Error(
             'ROM binary could not be loaded from offline storage. Try re-importing the file.',
           );
         }
 
-        const extracted = extractNesRom(buffer, game.fileName);
+        const extracted = extractNesRom(buffer, activeGame.fileName);
         if (cancelled) return;
 
         const canvas = nesCanvasRef.current;
@@ -410,12 +653,18 @@ export function DiagnosticCoreSurface({
         rafId = requestAnimationFrame(tick);
       } catch (err) {
         if (!cancelled) {
-          setNesLoading(false);
-          setNesError(
+          const message =
             err instanceof Error
               ? err.message
-              : 'Failed to launch NES ROM inside JSNES core.',
-          );
+              : 'Failed to launch NES ROM inside JSNES core.';
+          // Seamlessly hand off unsupported NES mappers (e.g. Mapper 30 UNROM-512) to FCEUmm WASM
+          if (/unsupported mapper/i.test(message)) {
+            setWasmCoreOverride('fceumm');
+            setSurfaceMode('libretro_wasm');
+            return;
+          }
+          setNesLoading(false);
+          setNesError(message);
         }
       }
     };
@@ -428,28 +677,34 @@ export function DiagnosticCoreSurface({
       nesSessionRef.current?.dispose();
       nesSessionRef.current = null;
     };
-  }, [surfaceMode, game]);
+  }, [surfaceMode, game?.id]);
 
-  // === REAL LIBRETRO WEBASSEMBLY MULTI-CORE LAUNCHER (SNES, GB, GBC, GBA, Genesis, Game Gear, MAME, FBNeo, CPS1/2/3, Lynx, NGPC, PC Engine, PSX) ===
+  // === REAL LIBRETRO WEBASSEMBLY MULTI-CORE LAUNCHER (SNES, GB, GBC, GBA, Genesis, Game Gear, MAME, FBNeo, CPS1/2/3, Lynx, NGPC, PC Engine, PSX, + FCEUmm NES fallback) ===
   useEffect(() => {
-    if (surfaceMode !== 'libretro_wasm' || !game) return;
-    const coreDef = getCoreForSystem(game.systemId);
-    const coreSlug = coreDef.libretroCoreSlug;
+    const activeGame = gameRef.current;
+    if (surfaceMode !== 'libretro_wasm' || !activeGame) return;
+    const coreDef = getCoreForSystem(activeGame.systemId);
+    const coreSlug = wasmCoreOverride || coreDef.libretroCoreSlug;
     if (!coreSlug) return;
 
+    const controller = new AbortController();
     let cancelled = false;
     let activeSession: LibretroSessionHandle | null = null;
+    const coreLabel =
+      wasmCoreOverride === 'fceumm'
+        ? 'FCEUmm NES (WebAssembly)'
+        : coreDef.displayName;
 
     setNesLoading(true);
     setNesError(null);
     setNesPaused(false);
     setNesMetaLabel(
-      `${coreDef.displayName} (${coreSlug}) · Loading Offline WASM Core...`,
+      `${coreLabel} (${coreSlug}) · Loading Offline WASM Core...`,
     );
 
     const bootWasmCore = async () => {
       try {
-        const buffer = await gameRepository.getRomBuffer(game);
+        const buffer = await gameRepository.getRomBuffer(activeGame);
         if (!buffer) {
           throw new Error(
             'ROM binary could not be loaded from offline storage. Try re-importing the file.',
@@ -462,11 +717,17 @@ export function DiagnosticCoreSurface({
           throw new Error('Emulator WebAssembly video surface was not mounted.');
         }
 
-        // Attach verified local BIOS binaries when running PlayStation
+        // Attach verified local BIOS archives (PlayStation SCPH-* & Arcade neogeo.zip / pgm.zip)
         const biosFiles: Array<{ fileName: string; bytes: ArrayBuffer }> = [];
-        if (game.systemId === SystemId.PLAYSTATION) {
-          const verifiedBios = biosList.filter(
-            (b) => b.systemId === SystemId.PLAYSTATION && b.status === 'verified',
+        const isPsxGame = activeGame.systemId === SystemId.PLAYSTATION;
+        const isArcadeGame = ARCADE_SYSTEM_IDS.has(activeGame.systemId);
+        if (isPsxGame || isArcadeGame) {
+          const verifiedBios = biosListRef.current.filter(
+            (b) =>
+              b.status === 'verified' &&
+              (isPsxGame
+                ? b.systemId === SystemId.PLAYSTATION
+                : ARCADE_SYSTEM_IDS.has(b.systemId)),
           );
           for (const b of verifiedBios) {
             const biosBuf = await gameRepository.getBiosBuffer(b);
@@ -479,13 +740,14 @@ export function DiagnosticCoreSurface({
 
         const session = await launchLibretroWasmSession({
           coreSlug,
-          romFileName: game.fileName,
+          romFileName: activeGame.fileName,
           romBytes: buffer,
           canvas,
-          bindings,
+          bindings: bindingsRef.current,
           audioEnabled: displayPrefsRef.current.audioEnabled,
           audioVolume: displayPrefsRef.current.audioVolume,
           biosFiles: biosFiles.length > 0 ? biosFiles : undefined,
+          signal: controller.signal,
         });
 
         if (cancelled) {
@@ -495,14 +757,15 @@ export function DiagnosticCoreSurface({
 
         activeSession = session;
         wasmSessionRef.current = session;
-        const biosNote =
-          game.systemId === SystemId.PLAYSTATION
-            ? biosFiles.length > 0
-              ? ' · Verified BIOS Attached'
-              : ' · HLE BIOS Fallback'
+        const biosNote = isPsxGame
+          ? biosFiles.length > 0
+            ? ' · Verified BIOS Attached'
+            : ' · HLE BIOS Fallback'
+          : coreSlug === 'fbneo' || coreSlug === 'mame2003_plus'
+            ? ' · Neo Geo & PGM BIOS Ready'
             : '';
         setNesMetaLabel(
-          `${coreDef.displayName} (${coreSlug}) · Offline WASM Ready${biosNote}`,
+          `${coreLabel} (${coreSlug}) · Offline WASM Ready${biosNote}`,
         );
         setNesLoading(false);
       } catch (err) {
@@ -511,7 +774,7 @@ export function DiagnosticCoreSurface({
           setNesError(
             err instanceof Error
               ? err.message
-              : `Failed to boot ${game.title} in ${coreDef.displayName}.`,
+              : `Failed to boot ${activeGame.title} in ${coreLabel}.`,
           );
         }
       }
@@ -521,6 +784,7 @@ export function DiagnosticCoreSurface({
 
     return () => {
       cancelled = true;
+      controller.abort();
       if (activeSession) {
         void activeSession.exit();
       }
@@ -528,7 +792,7 @@ export function DiagnosticCoreSurface({
         wasmSessionRef.current = null;
       }
     };
-  }, [surfaceMode, game, biosList, bindings]);
+  }, [surfaceMode, game?.id, wasmCoreOverride]);
 
   // === BUILT-IN VECTOR PULSE DIAGNOSTIC CORE ===
   const playTone = useCallback(
@@ -1131,21 +1395,256 @@ export function DiagnosticCoreSurface({
       ? nesPaused
       : hudSnapshot.phase === 'PAUSED';
 
+  const isImmersiveLayout =
+    isFullScreen || landscapeMode || viewportMetrics.shortLandscape;
+  const isLandscapeControls =
+    landscapeMode ||
+    viewportMetrics.shortLandscape ||
+    (isFullScreen && viewportMetrics.wide);
+
+  const renderSaveSlotsGrid = () => (
+    <div className="space-y-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="text-sm font-bold text-[#75f7ef]">
+          8 Visual Save Slots
+        </h3>
+        <span className="text-[11px] font-mono text-slate-300 tabular-nums">
+          {saveSlots.length}/8 Used
+        </span>
+      </div>
+      <p className="text-xs text-[#c4bdd8]">
+        Snapshots save the live emulator state and capture the current CRT frame directly onto the back of the game&apos;s box.
+      </p>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+        {SAVE_SLOT_INDICES.map((slotIdx) => {
+          const existing = saveSlots.find((s) => s.slotIndex === slotIdx);
+          const disableSaveLoad =
+            (surfaceMode === 'nes_core' || surfaceMode === 'libretro_wasm') &&
+            (Boolean(nesError) || nesLoading);
+          return (
+            <div
+              key={slotIdx}
+              className="rounded-xl bg-[#0a061b] border border-fuchsia-400/35 overflow-hidden flex flex-col justify-between"
+            >
+              <div className="relative aspect-[16/10] bg-[#04030c] border-b border-fuchsia-400/20 flex items-center justify-center overflow-hidden">
+                {existing?.thumbnailDataUrl ? (
+                  <img
+                    src={existing.thumbnailDataUrl}
+                    alt={`Save slot ${slotIdx} snapshot`}
+                    className="w-full h-full object-cover pixel-art"
+                  />
+                ) : (
+                  <span className="text-[10px] font-mono text-slate-500">
+                    SLOT {slotIdx}
+                  </span>
+                )}
+                <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-[#75f7ef] tabular-nums">
+                  #{slotIdx}
+                </span>
+              </div>
+
+              <div className="p-1.5 space-y-1.5">
+                <div className="text-[10px] font-mono text-slate-300 truncate tabular-nums">
+                  {existing ? existing.previewMeta : 'Empty'}
+                </div>
+                <div className="grid grid-cols-2 gap-1">
+                  <button
+                    type="button"
+                    disabled={disableSaveLoad}
+                    onClick={() => void handleSaveSlot(slotIdx)}
+                    className="inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-semibold text-slate-100 bg-[#231445] hover:bg-[#321d61] disabled:opacity-35 rounded-md transition-colors whitespace-nowrap"
+                  >
+                    <Save className="w-3 h-3 text-[#00f0ff]" />
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!existing || disableSaveLoad}
+                    onClick={() => existing && void handleLoadSlot(existing)}
+                    className="inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-semibold text-slate-100 bg-[#231445] hover:bg-[#321d61] disabled:opacity-35 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap"
+                  >
+                    <Upload className="w-3 h-3 text-emerald-400" />
+                    Load
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const renderDpad = (sizeClass: string) => (
+    <div className={`grid grid-cols-3 gap-1 shrink-0 ${sizeClass}`}>
+      <div />
+      <button
+        type="button"
+        onPointerDown={() => setTouchControl(ArcadeControl.DPAD_UP, true)}
+        onPointerUp={() => setTouchControl(ArcadeControl.DPAD_UP, false)}
+        onPointerCancel={() => setTouchControl(ArcadeControl.DPAD_UP, false)}
+        onPointerLeave={() => setTouchControl(ArcadeControl.DPAD_UP, false)}
+        aria-label="D-Pad Up"
+        className="rc-pad-dpad rounded-lg text-xs font-bold flex items-center justify-center"
+      >
+        ▲
+      </button>
+      <div />
+      <button
+        type="button"
+        onPointerDown={() => setTouchControl(ArcadeControl.DPAD_LEFT, true)}
+        onPointerUp={() => setTouchControl(ArcadeControl.DPAD_LEFT, false)}
+        onPointerCancel={() => setTouchControl(ArcadeControl.DPAD_LEFT, false)}
+        onPointerLeave={() => setTouchControl(ArcadeControl.DPAD_LEFT, false)}
+        aria-label="D-Pad Left"
+        className="rc-pad-dpad rounded-lg text-xs font-bold flex items-center justify-center"
+      >
+        ◀
+      </button>
+      <div className="rounded-md bg-[#120a26]/90 border border-fuchsia-400/25" />
+      <button
+        type="button"
+        onPointerDown={() => setTouchControl(ArcadeControl.DPAD_RIGHT, true)}
+        onPointerUp={() => setTouchControl(ArcadeControl.DPAD_RIGHT, false)}
+        onPointerCancel={() => setTouchControl(ArcadeControl.DPAD_RIGHT, false)}
+        onPointerLeave={() => setTouchControl(ArcadeControl.DPAD_RIGHT, false)}
+        aria-label="D-Pad Right"
+        className="rc-pad-dpad rounded-lg text-xs font-bold flex items-center justify-center"
+      >
+        ▶
+      </button>
+      <div />
+      <button
+        type="button"
+        onPointerDown={() => setTouchControl(ArcadeControl.DPAD_DOWN, true)}
+        onPointerUp={() => setTouchControl(ArcadeControl.DPAD_DOWN, false)}
+        onPointerCancel={() => setTouchControl(ArcadeControl.DPAD_DOWN, false)}
+        onPointerLeave={() => setTouchControl(ArcadeControl.DPAD_DOWN, false)}
+        aria-label="D-Pad Down"
+        className="rc-pad-dpad rounded-lg text-xs font-bold flex items-center justify-center"
+      >
+        ▼
+      </button>
+      <div />
+    </div>
+  );
+
+  const renderActionButtons = (compact = false) => {
+    const abSize = compact ? 'w-12 h-12 text-sm' : 'w-13 h-13 text-sm';
+    const xySize = compact ? 'w-10 h-10 text-xs' : 'w-11 h-11 text-xs';
+    return (
+      <div className="flex flex-col items-end gap-2 shrink-0">
+        {surfaceMode === 'libretro_wasm' && (
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onPointerDown={() => setTouchControl(ArcadeControl.BUTTON_Y, true)}
+              onPointerUp={() => setTouchControl(ArcadeControl.BUTTON_Y, false)}
+              onPointerCancel={() =>
+                setTouchControl(ArcadeControl.BUTTON_Y, false)
+              }
+              onPointerLeave={() =>
+                setTouchControl(ArcadeControl.BUTTON_Y, false)
+              }
+              className={`${xySize} rounded-full rc-pad-btn-y font-bold flex items-center justify-center`}
+            >
+              Y
+            </button>
+            <button
+              type="button"
+              onPointerDown={() => setTouchControl(ArcadeControl.BUTTON_X, true)}
+              onPointerUp={() => setTouchControl(ArcadeControl.BUTTON_X, false)}
+              onPointerCancel={() =>
+                setTouchControl(ArcadeControl.BUTTON_X, false)
+              }
+              onPointerLeave={() =>
+                setTouchControl(ArcadeControl.BUTTON_X, false)
+              }
+              className={`${xySize} rounded-full rc-pad-btn-x font-bold flex items-center justify-center -mt-3`}
+            >
+              X
+            </button>
+          </div>
+        )}
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onPointerDown={() => setTouchControl(ArcadeControl.BUTTON_B, true)}
+            onPointerUp={() => setTouchControl(ArcadeControl.BUTTON_B, false)}
+            onPointerCancel={() =>
+              setTouchControl(ArcadeControl.BUTTON_B, false)
+            }
+            onPointerLeave={() =>
+              setTouchControl(ArcadeControl.BUTTON_B, false)
+            }
+            className={`${abSize} rounded-full rc-pad-btn-b font-extrabold flex items-center justify-center`}
+          >
+            B
+          </button>
+          <button
+            type="button"
+            onPointerDown={() => setTouchControl(ArcadeControl.BUTTON_A, true)}
+            onPointerUp={() => setTouchControl(ArcadeControl.BUTTON_A, false)}
+            onPointerCancel={() =>
+              setTouchControl(ArcadeControl.BUTTON_A, false)
+            }
+            onPointerLeave={() =>
+              setTouchControl(ArcadeControl.BUTTON_A, false)
+            }
+            className={`${abSize} rounded-full rc-pad-btn-a font-extrabold flex items-center justify-center -mt-3`}
+          >
+            A
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/90 backdrop-blur-sm overflow-y-auto"
+      ref={surfaceContainerRef}
+      className={
+        isImmersiveLayout
+          ? 'fixed inset-0 z-50 w-screen h-dvh bg-[#05030D] flex flex-col overflow-hidden select-none'
+          : 'fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-[#060312]/90 backdrop-blur-md overflow-y-auto'
+      }
+      style={
+        isImmersiveLayout
+          ? {
+              paddingLeft: 'env(safe-area-inset-left, 0px)',
+              paddingRight: 'env(safe-area-inset-right, 0px)',
+              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+            }
+          : undefined
+      }
       role="dialog"
       aria-modal="true"
       aria-labelledby="core-surface-title"
-      onPointerDown={() => nesSessionRef.current?.unlockAudio()}
+      onPointerDown={() => {
+        nesSessionRef.current?.unlockAudio();
+        wasmSessionRef.current?.unlockAudio();
+      }}
     >
-      <div className="w-full max-w-6xl bg-[#0D132B] border border-amber-400/35 rounded-2xl overflow-hidden shadow-2xl my-auto">
+      <div
+        className={
+          isImmersiveLayout
+            ? 'w-full h-full flex flex-col bg-[#05030D] overflow-hidden'
+            : 'w-full max-w-6xl bg-[#0D0822]/95 border border-fuchsia-400/55 rounded-2xl overflow-hidden shadow-[0_0_40px_rgba(176,66,255,0.28)] my-auto'
+        }
+      >
         {/* Top Emulator Controls Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-5 py-3 border-b border-white/[0.1] bg-[#080C1F]">
-          <div className="min-w-0">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 border-b border-fuchsia-400/30 bg-[#09051A]/95 ${
+            isImmersiveLayout ? 'px-3 py-1.5 shrink-0' : 'px-4 sm:px-5 py-3'
+          }`}
+        >
+          <div className="min-w-0 flex-1">
             <h2
               id="core-surface-title"
-              className="text-base font-bold text-white truncate"
+              className={`font-bold text-white truncate ${
+                isImmersiveLayout ? 'text-xs sm:text-sm' : 'text-base'
+              }`}
             >
               {surfaceMode === 'nes_core' && game
                 ? `${game.title} — NES Core`
@@ -1155,11 +1654,13 @@ export function DiagnosticCoreSurface({
                     ? `${game.title} — Diagnostic Core`
                     : 'Vector Pulse — Diagnostic Core'}
             </h2>
-            <div className="text-xs text-amber-300/90 font-mono tabular-nums truncate">
-              {surfaceMode === 'nes_core' || surfaceMode === 'libretro_wasm'
-                ? nesMetaLabel
-                : `60Hz CRT Surface · Score ${hudSnapshot.score} · Level ${hudSnapshot.level}`}
-            </div>
+            {!isImmersiveLayout && (
+              <div className="text-xs text-[#75f7ef] font-mono tabular-nums truncate">
+                {surfaceMode === 'nes_core' || surfaceMode === 'libretro_wasm'
+                  ? nesMetaLabel
+                  : `60Hz CRT Surface · Score ${hudSnapshot.score} · Level ${hudSnapshot.level}`}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -1169,7 +1670,7 @@ export function DiagnosticCoreSurface({
               <button
                 type="button"
                 onClick={startOrServe}
-                className="retro-btn-gold inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md whitespace-nowrap shrink-0"
+                className="rc-cta-cyan inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 {hudSnapshot.phase === 'GAME_OVER' ? 'Play Again' : 'Start Game'}
@@ -1178,17 +1679,17 @@ export function DiagnosticCoreSurface({
               <button
                 type="button"
                 onClick={togglePause}
-                className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white rounded-md whitespace-nowrap shrink-0"
+                className="retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-white rounded-lg whitespace-nowrap shrink-0"
               >
                 {isPaused ? (
                   <>
-                    <Play className="w-3.5 h-3.5" />
-                    Resume
+                    <Play className="w-3.5 h-3.5 text-[#00f0ff]" />
+                    <span className="hidden sm:inline">Resume</span>
                   </>
                 ) : (
                   <>
-                    <Pause className="w-3.5 h-3.5" />
-                    Pause
+                    <Pause className="w-3.5 h-3.5 text-[#00f0ff]" />
+                    <span className="hidden sm:inline">Pause</span>
                   </>
                 )}
               </button>
@@ -1197,24 +1698,77 @@ export function DiagnosticCoreSurface({
             <button
               type="button"
               onClick={resetCore}
-              className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0"
+              aria-label="Reset game"
+              className="retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-lg whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Reset
+              <span className="hidden sm:inline">Reset</span>
             </button>
+
+            {isImmersiveLayout && (
+              <button
+                type="button"
+                onClick={() => setShowSaveDrawer((v) => !v)}
+                aria-pressed={showSaveDrawer}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border whitespace-nowrap shrink-0 ${
+                  showSaveDrawer
+                    ? 'tab-3d-active'
+                    : 'retro-btn-cobalt text-slate-100'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Saves ({saveSlots.length}/8)</span>
+              </button>
+            )}
 
             <button
               type="button"
               onClick={() => setShowTouchPad((v) => !v)}
               aria-pressed={showTouchPad}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border whitespace-nowrap shrink-0 ${
                 showTouchPad
-                  ? 'bg-amber-400/20 text-amber-200 border-amber-400/50'
+                  ? 'tab-3d-active'
                   : 'retro-btn-cobalt text-slate-200'
               }`}
             >
               <Gamepad2 className="w-3.5 h-3.5" />
-              Touch Pad
+              <span className="hidden md:inline">Touch Pad</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void toggleLandscapeMode()}
+              aria-pressed={landscapeMode || viewportMetrics.shortLandscape}
+              aria-label="Toggle landscape mode"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border whitespace-nowrap shrink-0 ${
+                landscapeMode || viewportMetrics.shortLandscape
+                  ? 'tab-3d-active'
+                  : 'retro-btn-cobalt text-slate-200'
+              }`}
+            >
+              <RotateCw className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Landscape</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleFullScreen}
+              aria-pressed={isFullScreen}
+              aria-label={isFullScreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border whitespace-nowrap shrink-0 ${
+                isFullScreen
+                  ? 'tab-3d-active'
+                  : 'retro-btn-cobalt text-slate-200'
+              }`}
+            >
+              {isFullScreen ? (
+                <Minimize2 className="w-3.5 h-3.5" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {isFullScreen ? 'Exit Full' : 'Fullscreen'}
+              </span>
             </button>
 
             <button
@@ -1226,14 +1780,14 @@ export function DiagnosticCoreSurface({
                 })
               }
               aria-label="Toggle CRT scanlines"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border whitespace-nowrap shrink-0 ${
                 displayPrefs.crtScanlines
-                  ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
+                  ? 'bg-[#00f0ff]/20 text-[#8cfff7] border-[#00f0ff]/60'
                   : 'retro-btn-cobalt text-slate-300'
               }`}
             >
               <Tv className="w-3.5 h-3.5" />
-              CRT
+              <span className="hidden md:inline">CRT</span>
             </button>
 
             <button
@@ -1246,10 +1800,10 @@ export function DiagnosticCoreSurface({
                 });
               }}
               aria-label="Toggle sound"
-              className="retro-btn-cobalt p-1.5 text-slate-200 rounded-md"
+              className="retro-btn-cobalt p-1.5 text-slate-200 rounded-lg"
             >
               {displayPrefs.audioEnabled ? (
-                <Volume2 className="w-4 h-4 text-amber-300" />
+                <Volume2 className="w-4 h-4 text-[#00f0ff]" />
               ) : (
                 <VolumeX className="w-4 h-4 text-slate-400" />
               )}
@@ -1259,23 +1813,46 @@ export function DiagnosticCoreSurface({
               type="button"
               onClick={onClose}
               aria-label="Back to shelf"
-              className="retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-100 rounded-md whitespace-nowrap shrink-0"
+              className="retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-100 rounded-lg whitespace-nowrap shrink-0"
             >
               <X className="w-3.5 h-3.5" />
-              Back to Shelf
+              <span className="hidden sm:inline">Close</span>
             </button>
           </div>
         </div>
 
-        {/* Video Surface + Android Touch Controls + 8 Visual Save Slots */}
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-7 bg-[#050814] p-3 sm:p-5 flex flex-col items-center justify-center gap-4">
+        {/* Video Surface + Showcase Touch Controls + 8 Visual Save Slots (SINGLE MOUNTED CANVAS TREE) */}
+        <div
+          className={
+            isImmersiveLayout
+              ? 'flex-1 min-h-0 flex flex-col relative overflow-hidden'
+              : 'grid grid-cols-1 lg:grid-cols-12'
+          }
+        >
+          <div
+            className={
+              isImmersiveLayout
+                ? 'flex-1 min-h-0 w-full bg-black relative flex flex-col items-center justify-center overflow-hidden p-1.5 sm:p-3 gap-2'
+                : 'lg:col-span-7 bg-[#060312] p-3 sm:p-5 flex flex-col items-center justify-center gap-4'
+            }
+          >
+            {/* Video Canvas Bezel — Never Unmounted Across Fullscreen / Landscape Transitions */}
             <div
-              className={`relative w-full overflow-hidden rounded-xl border-[5px] border-[#1A2650] bg-black ${
-                displayPrefs.aspectRatio === '16:9'
-                  ? 'aspect-video'
-                  : 'aspect-[4/3] max-w-[640px]'
-              }`}
+              style={{
+                aspectRatio:
+                  displayPrefs.aspectRatio === '16:9' ? '16 / 9' : '4 / 3',
+              }}
+              className={
+                isImmersiveLayout
+                  ? `relative overflow-hidden rounded-xl border-2 border-fuchsia-500/45 bg-black shadow-[0_0_32px_rgba(0,240,255,0.16)] max-w-full max-h-full ${
+                      viewportMetrics.wide ? 'h-full w-auto' : 'w-full h-auto'
+                    }`
+                  : `relative w-full overflow-hidden rounded-xl border-[4px] border-fuchsia-500/55 bg-black shadow-[0_0_28px_rgba(176,66,255,0.22)] ${
+                      displayPrefs.aspectRatio === '16:9'
+                        ? ''
+                        : 'max-w-[640px]'
+                    }`
+              }
             >
               {surfaceMode === 'nes_core' ? (
                 <>
@@ -1283,20 +1860,24 @@ export function DiagnosticCoreSurface({
                     ref={nesCanvasRef}
                     width={NES_WIDTH}
                     height={NES_HEIGHT}
-                    onClick={() => nesSessionRef.current?.unlockAudio()}
-                    className="w-full h-full block pixel-art cursor-pointer"
+                    tabIndex={0}
+                    onClick={() => {
+                      nesCanvasRef.current?.focus();
+                      nesSessionRef.current?.unlockAudio();
+                    }}
+                    className="w-full h-full block pixel-art cursor-pointer focus:outline-none"
                   />
                   {nesLoading && (
-                    <div className="absolute inset-0 bg-[#050814]/90 flex flex-col items-center justify-center text-center p-6 space-y-2">
-                      <Cpu className="w-7 h-7 text-amber-300 animate-spin" />
+                    <div className="absolute inset-0 bg-[#05030D]/90 flex flex-col items-center justify-center text-center p-6 space-y-2">
+                      <Cpu className="w-7 h-7 text-[#00f0ff] animate-spin" />
                       <div className="text-sm font-bold text-white">
                         Loading NES ROM into JSNES Core...
                       </div>
                     </div>
                   )}
                   {nesError && (
-                    <div className="absolute inset-0 bg-[#090D22]/95 flex flex-col items-center justify-center text-center p-6 space-y-3">
-                      <AlertTriangle className="w-8 h-8 text-amber-400" />
+                    <div className="absolute inset-0 bg-[#09051A]/95 flex flex-col items-center justify-center text-center p-6 space-y-3">
+                      <AlertTriangle className="w-8 h-8 text-[#00f0ff]" />
                       <div className="text-base font-bold text-white">
                         NES Core Launch Error
                       </div>
@@ -1306,7 +1887,7 @@ export function DiagnosticCoreSurface({
                       <button
                         type="button"
                         onClick={() => setSurfaceMode('diagnostic')}
-                        className="retro-btn-gold px-4 py-2 text-xs font-bold rounded-md"
+                        className="rc-cta-cyan px-4 py-2 text-xs font-bold rounded-full"
                       >
                         Run Vector Pulse Diagnostic Instead
                       </button>
@@ -1319,11 +1900,16 @@ export function DiagnosticCoreSurface({
                     ref={wasmCanvasRef}
                     width={CANVAS_W}
                     height={CANVAS_H}
-                    className="w-full h-full block pixel-art cursor-pointer"
+                    tabIndex={0}
+                    onClick={() => {
+                      wasmCanvasRef.current?.focus();
+                      wasmSessionRef.current?.unlockAudio();
+                    }}
+                    className="!w-full !h-full block pixel-art cursor-pointer focus:outline-none"
                   />
                   {nesLoading && (
-                    <div className="absolute inset-0 bg-[#050814]/92 flex flex-col items-center justify-center text-center p-6 space-y-2">
-                      <Cpu className="w-7 h-7 text-amber-300 animate-spin" />
+                    <div className="absolute inset-0 bg-[#05030D]/92 flex flex-col items-center justify-center text-center p-6 space-y-2">
+                      <Cpu className="w-7 h-7 text-[#00f0ff] animate-spin" />
                       <div className="text-sm font-bold text-white">
                         Booting {activeCore?.displayName || 'Libretro WASM Core'}...
                       </div>
@@ -1333,8 +1919,8 @@ export function DiagnosticCoreSurface({
                     </div>
                   )}
                   {nesError && (
-                    <div className="absolute inset-0 bg-[#090D22]/95 flex flex-col items-center justify-center text-center p-6 space-y-3">
-                      <AlertTriangle className="w-8 h-8 text-amber-400" />
+                    <div className="absolute inset-0 bg-[#09051A]/95 flex flex-col items-center justify-center text-center p-6 space-y-3">
+                      <AlertTriangle className="w-8 h-8 text-[#00f0ff]" />
                       <div className="text-base font-bold text-white">
                         WebAssembly Core Launch Error
                       </div>
@@ -1344,7 +1930,7 @@ export function DiagnosticCoreSurface({
                       <button
                         type="button"
                         onClick={() => setSurfaceMode('diagnostic')}
-                        className="retro-btn-gold px-4 py-2 text-xs font-bold rounded-md"
+                        className="rc-cta-cyan px-4 py-2 text-xs font-bold rounded-full"
                       >
                         Run Vector Pulse Diagnostic Instead
                       </button>
@@ -1367,23 +1953,23 @@ export function DiagnosticCoreSurface({
 
               {/* Unified Pause Overlay */}
               {isPaused && !nesError && (
-                <div className="absolute inset-0 bg-[#070B1E]/88 backdrop-blur-xs p-6 flex flex-col items-center justify-center text-center space-y-4">
+                <div className="absolute inset-0 bg-[#09051A]/88 backdrop-blur-xs p-6 flex flex-col items-center justify-center text-center space-y-4">
                   <div>
-                    <div className="text-xs font-mono text-amber-300">
+                    <div className="text-xs font-mono text-[#00f0ff] uppercase tracking-wider">
                       Paused
                     </div>
                     <h3 className="mt-1 text-2xl font-bold text-white">
                       {game ? game.title : 'Vector Pulse'}
                     </h3>
                     <p className="mt-1 text-xs text-slate-300">
-                      Save or load any of the 8 visual slots on the right, or resume playing.
+                      Save or load any of your 8 visual slots, or resume playing.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-2.5">
                     <button
                       type="button"
                       onClick={togglePause}
-                      className="retro-btn-gold inline-flex items-center gap-2 px-5 py-2 text-sm font-bold rounded-lg whitespace-nowrap"
+                      className="rc-cta-cyan inline-flex items-center gap-2 px-5 py-2 text-sm font-bold rounded-full whitespace-nowrap"
                     >
                       <Play className="w-4 h-4 fill-current" />
                       Resume
@@ -1391,9 +1977,9 @@ export function DiagnosticCoreSurface({
                     <button
                       type="button"
                       onClick={() => void handleSaveSlot(1)}
-                      className="retro-btn-cobalt inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white rounded-lg whitespace-nowrap"
+                      className="retro-btn-cobalt inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white rounded-full whitespace-nowrap"
                     >
-                      <Save className="w-4 h-4 text-amber-300" />
+                      <Save className="w-4 h-4 text-[#00f0ff]" />
                       Quick Save #1
                     </button>
                   </div>
@@ -1401,272 +1987,292 @@ export function DiagnosticCoreSurface({
               )}
 
               {statusMessage && (
-                <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-md bg-[#090D22]/92 border border-amber-400/45 text-xs font-mono text-amber-200 whitespace-nowrap">
+                <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-[#09051A]/92 border border-[#00f0ff]/60 text-xs font-mono text-[#8cfff7] whitespace-nowrap">
                   {statusMessage}
                 </div>
               )}
             </div>
 
-            {/* Responsive Android / Mobile On-Screen Touch Gamepad */}
-            {showTouchPad && (
-              <div className="w-full max-w-[640px] flex items-center justify-between gap-3 px-2 py-2 rounded-xl bg-[#0B1128]/85 border border-white/[0.1] select-none touch-none">
-                {/* D-Pad */}
-                <div className="grid grid-cols-3 gap-1 w-32 h-32 shrink-0">
-                  <div />
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.DPAD_UP, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.DPAD_UP, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.DPAD_UP, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.DPAD_UP, false)
-                    }
-                    aria-label="D-Pad Up"
-                    className="rounded-md bg-[#18234A] active:bg-amber-400 active:text-[#090D22] text-xs font-bold text-slate-100 border border-white/15"
-                  >
-                    ▲
-                  </button>
-                  <div />
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.DPAD_LEFT, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.DPAD_LEFT, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.DPAD_LEFT, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.DPAD_LEFT, false)
-                    }
-                    aria-label="D-Pad Left"
-                    className="rounded-md bg-[#18234A] active:bg-amber-400 active:text-[#090D22] text-xs font-bold text-slate-100 border border-white/15"
-                  >
-                    ◀
-                  </button>
-                  <div className="rounded bg-[#0F1736]" />
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.DPAD_RIGHT, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.DPAD_RIGHT, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.DPAD_RIGHT, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.DPAD_RIGHT, false)
-                    }
-                    aria-label="D-Pad Right"
-                    className="rounded-md bg-[#18234A] active:bg-amber-400 active:text-[#090D22] text-xs font-bold text-slate-100 border border-white/15"
-                  >
-                    ▶
-                  </button>
-                  <div />
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.DPAD_DOWN, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.DPAD_DOWN, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.DPAD_DOWN, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.DPAD_DOWN, false)
-                    }
-                    aria-label="D-Pad Down"
-                    className="rounded-md bg-[#18234A] active:bg-amber-400 active:text-[#090D22] text-xs font-bold text-slate-100 border border-white/15"
-                  >
-                    ▼
-                  </button>
-                  <div />
+            {/* Landscape Side-Flanked Handheld Cockpit Controls (Immersive Landscape / Fullscreen) */}
+            {showTouchPad && isLandscapeControls && (
+              <>
+                <div className="pointer-events-none absolute left-2 sm:left-4 inset-y-2 z-20 flex flex-col justify-between items-start touch-none select-none">
+                  <div className="pointer-events-auto">
+                    {surfaceMode === 'libretro_wasm' && (
+                      <button
+                        type="button"
+                        onPointerDown={() =>
+                          setTouchControl(ArcadeControl.L1, true)
+                        }
+                        onPointerUp={() =>
+                          setTouchControl(ArcadeControl.L1, false)
+                        }
+                        onPointerCancel={() =>
+                          setTouchControl(ArcadeControl.L1, false)
+                        }
+                        onPointerLeave={() =>
+                          setTouchControl(ArcadeControl.L1, false)
+                        }
+                        className="px-5 py-2 rounded-xl rc-pad-dpad text-xs font-mono font-bold opacity-85 active:opacity-100"
+                      >
+                        L
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="pointer-events-auto opacity-85 active:opacity-100">
+                    {renderDpad('w-28 h-28 sm:w-32 sm:h-32')}
+                  </div>
+
+                  <div className="pointer-events-auto">
+                    <button
+                      type="button"
+                      onPointerDown={() =>
+                        setTouchControl(ArcadeControl.SELECT, true)
+                      }
+                      onPointerUp={() =>
+                        setTouchControl(ArcadeControl.SELECT, false)
+                      }
+                      onPointerCancel={() =>
+                        setTouchControl(ArcadeControl.SELECT, false)
+                      }
+                      onPointerLeave={() =>
+                        setTouchControl(ArcadeControl.SELECT, false)
+                      }
+                      className="px-3.5 py-2 rounded-full rc-pad-dpad text-[11px] font-mono font-bold opacity-85 active:opacity-100 whitespace-nowrap"
+                    >
+                      SELECT
+                    </button>
+                  </div>
                 </div>
 
-                {/* Select / Start */}
-                <div className="flex flex-col sm:flex-row items-center gap-2">
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.SELECT, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.SELECT, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.SELECT, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.SELECT, false)
-                    }
-                    className="px-3 py-2 rounded-full bg-[#18234A] active:bg-amber-400 active:text-[#090D22] text-[11px] font-mono font-bold text-slate-200 border border-white/15 whitespace-nowrap"
-                  >
-                    SELECT
-                  </button>
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.START, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.START, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.START, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.START, false)
-                    }
-                    className="px-3 py-2 rounded-full bg-[#18234A] active:bg-emerald-400 active:text-[#090D22] text-[11px] font-mono font-bold text-slate-200 border border-white/15 whitespace-nowrap"
-                  >
-                    START
-                  </button>
-                </div>
+                <div className="pointer-events-none absolute right-2 sm:right-4 inset-y-2 z-20 flex flex-col justify-between items-end touch-none select-none">
+                  <div className="pointer-events-auto">
+                    {surfaceMode === 'libretro_wasm' && (
+                      <button
+                        type="button"
+                        onPointerDown={() =>
+                          setTouchControl(ArcadeControl.R1, true)
+                        }
+                        onPointerUp={() =>
+                          setTouchControl(ArcadeControl.R1, false)
+                        }
+                        onPointerCancel={() =>
+                          setTouchControl(ArcadeControl.R1, false)
+                        }
+                        onPointerLeave={() =>
+                          setTouchControl(ArcadeControl.R1, false)
+                        }
+                        className="px-5 py-2 rounded-xl rc-pad-dpad text-xs font-mono font-bold opacity-85 active:opacity-100"
+                      >
+                        R
+                      </button>
+                    )}
+                  </div>
 
-                {/* B / A Action Buttons */}
-                <div className="flex items-center gap-3 pr-1 shrink-0">
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.BUTTON_B, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.BUTTON_B, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.BUTTON_B, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.BUTTON_B, false)
-                    }
-                    className="w-12 h-12 rounded-full bg-rose-600/85 active:bg-rose-400 text-sm font-bold text-white border-2 border-rose-300/60 shadow-lg"
-                  >
-                    B
-                  </button>
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.BUTTON_A, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.BUTTON_A, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.BUTTON_A, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.BUTTON_A, false)
-                    }
-                    className="w-12 h-12 rounded-full bg-amber-400 active:bg-amber-200 text-sm font-bold text-[#090D22] border-2 border-amber-200 shadow-lg -mt-4"
-                  >
-                    A
-                  </button>
+                  <div className="pointer-events-auto opacity-90 active:opacity-100">
+                    {renderActionButtons(true)}
+                  </div>
+
+                  <div className="pointer-events-auto">
+                    <button
+                      type="button"
+                      onPointerDown={() =>
+                        setTouchControl(ArcadeControl.START, true)
+                      }
+                      onPointerUp={() =>
+                        setTouchControl(ArcadeControl.START, false)
+                      }
+                      onPointerCancel={() =>
+                        setTouchControl(ArcadeControl.START, false)
+                      }
+                      onPointerLeave={() =>
+                        setTouchControl(ArcadeControl.START, false)
+                      }
+                      className="px-3.5 py-2 rounded-full rc-pad-dpad text-[11px] font-mono font-bold opacity-85 active:opacity-100 whitespace-nowrap"
+                    >
+                      START
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Portrait / Standard Handheld Neon Touch Gamepad (Matches Showcase PNG) */}
+            {showTouchPad && !isLandscapeControls && (
+              <div className="w-full max-w-[640px] flex flex-col gap-2.5 px-3 py-3 rounded-2xl bg-[#100926]/90 border border-fuchsia-400/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] select-none touch-none">
+                {/* Shoulder L / R Row */}
+                {surfaceMode === 'libretro_wasm' && (
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onPointerDown={() =>
+                        setTouchControl(ArcadeControl.L1, true)
+                      }
+                      onPointerUp={() =>
+                        setTouchControl(ArcadeControl.L1, false)
+                      }
+                      onPointerCancel={() =>
+                        setTouchControl(ArcadeControl.L1, false)
+                      }
+                      onPointerLeave={() =>
+                        setTouchControl(ArcadeControl.L1, false)
+                      }
+                      className="px-5 py-1.5 rounded-lg rc-pad-dpad text-[11px] font-mono font-bold"
+                    >
+                      L
+                    </button>
+                    <button
+                      type="button"
+                      onPointerDown={() =>
+                        setTouchControl(ArcadeControl.R1, true)
+                      }
+                      onPointerUp={() =>
+                        setTouchControl(ArcadeControl.R1, false)
+                      }
+                      onPointerCancel={() =>
+                        setTouchControl(ArcadeControl.R1, false)
+                      }
+                      onPointerLeave={() =>
+                        setTouchControl(ArcadeControl.R1, false)
+                      }
+                      className="px-5 py-1.5 rounded-lg rc-pad-dpad text-[11px] font-mono font-bold"
+                    >
+                      R
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-3">
+                  {/* Neon Purple D-Pad */}
+                  {renderDpad('w-32 h-32')}
+
+                  {/* Center Select / Start & Showcase Quick Utility Cluster */}
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowSaveDrawer((v) => !v)}
+                        aria-label="Open Save Slots"
+                        className="w-9 h-9 rounded-lg rc-pad-dpad inline-flex items-center justify-center"
+                      >
+                        <Layers className="w-4 h-4 text-[#00f0ff]" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={togglePause}
+                        aria-label={isPaused ? 'Resume game' : 'Pause game'}
+                        className="w-9 h-9 rounded-lg rc-pad-dpad inline-flex items-center justify-center"
+                      >
+                        {isPaused ? (
+                          <Play className="w-4 h-4 text-[#00f0ff]" />
+                        ) : (
+                          <Pause className="w-4 h-4 text-[#00f0ff]" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleSaveSlot(1)}
+                        aria-label="Quick Save Slot 1"
+                        className="w-9 h-9 rounded-lg rc-pad-dpad inline-flex items-center justify-center"
+                      >
+                        <Save className="w-4 h-4 text-[#ff5722]" />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onPointerDown={() =>
+                          setTouchControl(ArcadeControl.SELECT, true)
+                        }
+                        onPointerUp={() =>
+                          setTouchControl(ArcadeControl.SELECT, false)
+                        }
+                        onPointerCancel={() =>
+                          setTouchControl(ArcadeControl.SELECT, false)
+                        }
+                        onPointerLeave={() =>
+                          setTouchControl(ArcadeControl.SELECT, false)
+                        }
+                        className="px-3 py-1.5 rounded-full rc-pad-dpad text-[10px] font-mono font-bold whitespace-nowrap"
+                      >
+                        SELECT
+                      </button>
+                      <button
+                        type="button"
+                        onPointerDown={() =>
+                          setTouchControl(ArcadeControl.START, true)
+                        }
+                        onPointerUp={() =>
+                          setTouchControl(ArcadeControl.START, false)
+                        }
+                        onPointerCancel={() =>
+                          setTouchControl(ArcadeControl.START, false)
+                        }
+                        onPointerLeave={() =>
+                          setTouchControl(ArcadeControl.START, false)
+                        }
+                        className="px-3 py-1.5 rounded-full rc-pad-dpad text-[10px] font-mono font-bold whitespace-nowrap"
+                      >
+                        START
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Cyan B & Cayenne Orange A Face Buttons (+ Y/X for Libretro) */}
+                  <div className="pr-1">{renderActionButtons(false)}</div>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Right Panel: 8 Visual Save-State Slots */}
-          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-white/[0.1] bg-[#0D132B] p-4 sm:p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-sm font-bold text-amber-300">
-                  8 Visual Save Slots
-                </h3>
-                <span className="text-[11px] font-mono text-slate-300 tabular-nums">
-                  {saveSlots.length}/8 Used
+          {/* Standard Mode: Right Panel with 8 Visual Save-State Slots */}
+          {!isImmersiveLayout && (
+            <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-fuchsia-400/25 bg-[#0D0822] p-4 sm:p-5 flex flex-col justify-between gap-4">
+              {renderSaveSlotsGrid()}
+
+              <div className="pt-3 border-t border-fuchsia-400/20 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#c4bdd8] font-mono">
+                <span>
+                  Move:{' '}
+                  {formatKeyboardCode(leftBinding?.keyboardCode ?? 'ArrowLeft')}/
+                  {formatKeyboardCode(
+                    rightBinding?.keyboardCode ?? 'ArrowRight',
+                  )}{' '}
+                  · A: {formatKeyboardCode(aBinding?.keyboardCode ?? 'KeyZ')} ·
+                  B: {formatKeyboardCode(bBinding?.keyboardCode ?? 'KeyX')}
+                </span>
+                <span>
+                  Start:{' '}
+                  {formatKeyboardCode(startBinding?.keyboardCode ?? 'Enter')} ·
+                  Full: F
                 </span>
               </div>
-              <p className="text-xs text-slate-300">
-                Snapshots save the live emulator state and capture the current CRT frame directly onto the back of the game&apos;s box.
-              </p>
+            </div>
+          )}
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
-                {SAVE_SLOT_INDICES.map((slotIdx) => {
-                  const existing = saveSlots.find(
-                    (s) => s.slotIndex === slotIdx,
-                  );
-                  const disableSaveLoad =
-                    (surfaceMode === 'nes_core' ||
-                      surfaceMode === 'libretro_wasm') &&
-                    (Boolean(nesError) || nesLoading);
-                  return (
-                    <div
-                      key={slotIdx}
-                      className="rounded-lg bg-[#080C1F] border border-white/[0.1] overflow-hidden flex flex-col justify-between"
+          {/* Slide-Over 8 Visual Save Slots Drawer (Fullscreen, Landscape & Portrait Pad Quick Button) */}
+          {showSaveDrawer && (
+            <div className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-xs">
+              <div className="w-full max-w-sm h-full bg-[#0D0822]/96 border-l border-fuchsia-400/50 p-4 overflow-y-auto flex flex-col justify-between gap-4 shadow-2xl">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-fuchsia-400/25">
+                    <span className="text-xs font-mono uppercase tracking-wider text-[#00f0ff]">
+                      Visual Save States
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowSaveDrawer(false)}
+                      className="retro-btn-cobalt px-2.5 py-1 text-xs font-semibold rounded-lg inline-flex items-center gap-1"
                     >
-                      <div className="relative aspect-[16/10] bg-[#050814] border-b border-white/[0.08] flex items-center justify-center overflow-hidden">
-                        {existing?.thumbnailDataUrl ? (
-                          <img
-                            src={existing.thumbnailDataUrl}
-                            alt={`Save slot ${slotIdx} snapshot`}
-                            className="w-full h-full object-cover pixel-art"
-                          />
-                        ) : (
-                          <span className="text-[10px] font-mono text-slate-500">
-                            SLOT {slotIdx}
-                          </span>
-                        )}
-                        <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-slate-200 tabular-nums">
-                          #{slotIdx}
-                        </span>
-                      </div>
-
-                      <div className="p-1.5 space-y-1.5">
-                        <div className="text-[10px] font-mono text-slate-300 truncate tabular-nums">
-                          {existing ? existing.previewMeta : 'Empty'}
-                        </div>
-                        <div className="grid grid-cols-2 gap-1">
-                          <button
-                            type="button"
-                            disabled={disableSaveLoad}
-                            onClick={() => void handleSaveSlot(slotIdx)}
-                            className="inline-flex items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-100 bg-[#172145] hover:bg-[#223163] disabled:opacity-35 rounded transition-colors whitespace-nowrap"
-                          >
-                            <Save className="w-3 h-3 text-amber-300" />
-                            Save
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!existing || disableSaveLoad}
-                            onClick={() => existing && void handleLoadSlot(existing)}
-                            className="inline-flex items-center justify-center gap-1 py-1 text-[11px] font-semibold text-slate-100 bg-[#172145] hover:bg-[#223163] disabled:opacity-35 disabled:cursor-not-allowed rounded transition-colors whitespace-nowrap"
-                          >
-                            <Upload className="w-3 h-3 text-emerald-400" />
-                            Load
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                      <X className="w-3.5 h-3.5" />
+                      Close
+                    </button>
+                  </div>
+                  {renderSaveSlotsGrid()}
+                </div>
               </div>
             </div>
-
-            <div className="pt-3 border-t border-white/[0.1] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 font-mono">
-              <span>
-                Move: {formatKeyboardCode(leftBinding?.keyboardCode ?? 'ArrowLeft')}/
-                {formatKeyboardCode(rightBinding?.keyboardCode ?? 'ArrowRight')} · A:{' '}
-                {formatKeyboardCode(aBinding?.keyboardCode ?? 'KeyZ')} · B:{' '}
-                {formatKeyboardCode(bBinding?.keyboardCode ?? 'KeyX')}
-              </span>
-              <span>
-                Start: {formatKeyboardCode(startBinding?.keyboardCode ?? 'Enter')}
-              </span>
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

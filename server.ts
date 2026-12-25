@@ -10,8 +10,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const HOMEBREW_VAULT_ROOT = path.resolve(__dirname, 'homebrew-vault');
 const CORES_VAULT_ROOT = path.resolve(__dirname, 'cores-vault');
+const BUNDLED_BIOS_FILES: Record<string, string> = {
+  'neogeo.zip': 'NEOGEO.ZIP',
+  'pgm.zip': 'PGM.ZIP',
+};
 
 const ALLOWED_WASM_CORES = new Set<string>([
+  'fceumm',
   'snes9x',
   'genesis_plus_gx',
   'gambatte',
@@ -25,6 +30,9 @@ const ALLOWED_WASM_CORES = new Set<string>([
   'mame2003_plus',
   'pcsx_rearmed',
 ]);
+
+// Deduplicate parallel .js + .wasm requests for the same core so atomic writes never collide
+const inFlightCoreDownloads = new Map<string, Promise<void>>();
 
 const PORT = Number(process.env.PORT || 3000);
 const BROWSER_UA =
@@ -248,30 +256,42 @@ async function startServer() {
     }
 
     // If core file is missing on disk, fetch & unpack the verified v1.22.2 Emscripten archive on demand
+    // Deduplicate concurrent .js + .wasm requests per slug and write atomically via temp file + rename
     if (!fs.existsSync(absPath)) {
-      try {
-        fs.mkdirSync(CORES_VAULT_ROOT, { recursive: true });
-        const zipUrl = `https://cdn.jsdelivr.net/gh/arianrhodsandlot/retroarch-emscripten-build@v1.22.2/retroarch/${slug}_libretro.zip`;
-        const upstream = await fetch(zipUrl, {
-          headers: { 'User-Agent': BROWSER_UA },
-          signal: AbortSignal.timeout(25000),
-        });
-        if (upstream.ok) {
-          const zipBytes = new Uint8Array(await upstream.arrayBuffer());
-          const unpacked = unzipSync(zipBytes);
-          for (const [entryName, data] of Object.entries(unpacked)) {
-            const base = entryName.split('/').pop() || '';
-            if (base === `${slug}_libretro.js` || base === `${slug}_libretro.wasm`) {
-              const target = path.resolve(CORES_VAULT_ROOT, base);
-              if (target.startsWith(CORES_VAULT_ROOT + path.sep)) {
-                fs.writeFileSync(target, Buffer.from(data));
+      let downloadPromise = inFlightCoreDownloads.get(slug);
+      if (!downloadPromise) {
+        downloadPromise = (async () => {
+          try {
+            fs.mkdirSync(CORES_VAULT_ROOT, { recursive: true });
+            const zipUrl = `https://cdn.jsdelivr.net/gh/arianrhodsandlot/retroarch-emscripten-build@v1.22.2/retroarch/${slug}_libretro.zip`;
+            const upstream = await fetch(zipUrl, {
+              headers: { 'User-Agent': BROWSER_UA },
+              signal: AbortSignal.timeout(25000),
+            });
+            if (upstream.ok) {
+              const zipBytes = new Uint8Array(await upstream.arrayBuffer());
+              const unpacked = unzipSync(zipBytes);
+              for (const [entryName, data] of Object.entries(unpacked)) {
+                const base = entryName.split('/').pop() || '';
+                if (base === `${slug}_libretro.js` || base === `${slug}_libretro.wasm`) {
+                  const target = path.resolve(CORES_VAULT_ROOT, base);
+                  if (target.startsWith(CORES_VAULT_ROOT + path.sep)) {
+                    const tmpPath = `${target}.tmp.${process.pid}.${Date.now()}`;
+                    fs.writeFileSync(tmpPath, Buffer.from(data));
+                    fs.renameSync(tmpPath, target);
+                  }
+                }
               }
             }
+          } catch {
+            // Fall through to 404 check below
+          } finally {
+            inFlightCoreDownloads.delete(slug);
           }
-        }
-      } catch {
-        // Fall through to 404 check below
+        })();
+        inFlightCoreDownloads.set(slug, downloadPromise);
       }
+      await downloadPromise;
     }
 
     if (!fs.existsSync(absPath)) {
@@ -1042,6 +1062,31 @@ async function startServer() {
       res.status(404).json({ error: 'Bundled homebrew asset not found.' });
     });
   }
+
+  // Serve bundled arcade system BIOS archives (normalized lowercase URL -> repo root file)
+  app.get('/bios/:fileName', (req, res) => {
+    const requested = String(req.params.fileName || '').trim().toLowerCase();
+    const mappedName = BUNDLED_BIOS_FILES[requested];
+    if (!mappedName) {
+      res.status(404).json({ error: 'Bundled BIOS archive not found.' });
+      return;
+    }
+    const candidateLower = path.resolve(__dirname, requested);
+    const candidateUpper = path.resolve(__dirname, mappedName);
+    const absPath = fs.existsSync(candidateLower)
+      ? candidateLower
+      : fs.existsSync(candidateUpper)
+        ? candidateUpper
+        : null;
+    if (!absPath) {
+      res.status(404).json({ error: 'Bundled BIOS archive not present on disk.' });
+      return;
+    }
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.sendFile(absPath);
+  });
 
   const httpServer = http.createServer(app);
 

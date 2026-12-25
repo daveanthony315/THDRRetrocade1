@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Archive,
   ArrowLeft,
-  Cpu,
   Download,
   FolderPlus,
   Gamepad2,
   LayoutGrid,
-  Library,
+  Settings,
+  SlidersHorizontal,
   Upload,
 } from 'lucide-react';
 import {
@@ -522,13 +523,10 @@ export default function App() {
 
   const handleImportBios = useCallback(
     async (file: File) => {
-      const entry = await gameRepository.importBiosFile(
-        file,
-        SystemId.PLAYSTATION,
-      );
+      const entry = await gameRepository.importBiosFile(file);
       await refreshLibrary();
       if (entry.status === 'verified') {
-        notify(`Validated PlayStation BIOS: ${entry.detectedModel}.`, 'success');
+        notify(`Validated BIOS: ${entry.detectedModel}.`, 'success');
       } else {
         notify(`Stored BIOS with warning: ${entry.detectedModel}.`, 'warning');
       }
@@ -782,10 +780,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('library')}
-            className="text-center text-sm sm:text-base font-bold tracking-[0.12em] text-[#f6f0ff] whitespace-nowrap hover:text-[#8cfff5] transition-colors"
+            className="text-center text-sm sm:text-base font-bold italic tracking-[0.12em] text-[#f6f0ff] whitespace-nowrap hover:text-[#8cfff5] transition-colors"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            THDR RETROCADE
+            THDR <span className="text-[#00F0FF]">RETROCADE</span>
           </button>
 
           <div className="flex items-center justify-end">
@@ -816,6 +814,14 @@ export default function App() {
             onOpenSystemPage={(systemId) => {
               setActiveSystemId(systemId);
               setActiveTab('systems');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onLaunchGame={handleLaunchGame}
+            onToggleFavorite={(game) =>
+              handleUpdateGame(game.id, { favorite: !game.favorite })
+            }
+            onOpenSettings={() => {
+              setActiveTab('cores');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onLockAllOfflineVault={handleLockAllOfflineVault}
@@ -898,34 +904,43 @@ export default function App() {
         )}
       </main>
 
-      {/* Fixed Mobile Bottom Tab Navigation Bar — Crisp 3D Tap Navigation */}
+      {/* Fixed Mobile Bottom 6-Slot Showcase Dock */}
       <nav
         aria-label="Primary navigation"
         className="fixed bottom-0 inset-x-0 z-30 backdrop-blur-md border-t"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="max-w-[1320px] mx-auto px-2 py-1.5 grid grid-cols-5 gap-1.5">
+        <div className="max-w-[1320px] mx-auto px-1.5 sm:px-3 py-1.5 grid grid-cols-6 gap-1 sm:gap-1.5">
           {(
             [
               ['library', 'Systems', LayoutGrid],
-              ['systems', 'Titles', Library],
-              ['downloads', 'Vault', Download],
-              ['controllers', 'Controls', Gamepad2],
-              ['cores', 'Cores', Cpu],
+              ['systems', 'Titles', Gamepad2],
+              ['downloads', 'Downloads', Download],
+              ['vault', 'Vault', Archive],
+              ['controllers', 'Controls', SlidersHorizontal],
+              ['cores', 'Settings', Settings],
             ] as const
           ).map(([key, label, Icon]) => {
-            const active = activeTab === key;
+            const active =
+              key === 'vault'
+                ? installerOpen
+                : !installerOpen && activeTab === key;
             return (
               <button
                 key={key}
                 type="button"
                 onClick={() => {
+                  if (key === 'vault') {
+                    setInstallerOpen(true);
+                    return;
+                  }
+                  setInstallerOpen(false);
                   if (key === 'downloads') setDownloadsSubTab('emudeck');
                   setActiveTab(key);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`min-h-[46px] px-1 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-all ${
+                className={`min-h-[48px] px-1 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-all ${
                   active
                     ? 'tab-3d-active'
                     : 'text-[#C2BED8] hover:text-[#72FFF0]'
@@ -1005,6 +1020,7 @@ export default function App() {
       {/* Core Launch Preflight & Playable Diagnostic Surface */}
       {activeLaunch.open && (
         <DiagnosticCoreSurface
+          key={activeLaunch.game?.id ?? 'diagnostic'}
           game={activeLaunch.game}
           biosList={biosList}
           bindings={bindings}

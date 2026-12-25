@@ -284,7 +284,22 @@ export async function initAndroidChrome(): Promise<void> {
   if (!isNativeAndroid()) return;
   try {
     await StatusBar.setStyle({ style: Style.Dark });
-    await StatusBar.setBackgroundColor({ color: '#100A20' });
+    await StatusBar.setBackgroundColor({ color: '#0B0518' });
+  } catch {
+    // Ignore on unsupported Android WebView configurations
+  }
+}
+
+export async function setAndroidImmersiveFullscreen(enabled: boolean): Promise<void> {
+  if (!isNativeAndroid()) return;
+  try {
+    if (enabled) {
+      await StatusBar.hide();
+    } else {
+      await StatusBar.show();
+      await StatusBar.setStyle({ style: Style.Dark });
+      await StatusBar.setBackgroundColor({ color: '#0B0518' });
+    }
   } catch {
     // Ignore on unsupported Android WebView configurations
   }

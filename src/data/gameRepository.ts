@@ -101,6 +101,22 @@ export const KNOWN_PS1_BIOS_HASHES: Record<
   },
 };
 
+export const ARCADE_BIOS_DEFINITIONS: Record<
+  string,
+  { systemId: SystemId; detectedModel: string; region: string }
+> = {
+  'neogeo.zip': {
+    systemId: SystemId.ARCADE,
+    detectedModel: 'Neo Geo MVS/AES System BIOS (neogeo.zip)',
+    region: 'Universe BIOS v3.1 + MVS/AES',
+  },
+  'pgm.zip': {
+    systemId: SystemId.ARCADE,
+    detectedModel: 'IGS PolyGame Master BIOS (pgm.zip)',
+    region: 'IGS PGM Arcade System',
+  },
+};
+
 export interface BiosClassificationResult {
   isBios: boolean;
   systemId: SystemId;
@@ -116,8 +132,20 @@ export function classifyBiosCandidate(
   sourcePath = '',
 ): BiosClassificationResult | null {
   const ext = getFileExtension(fileName);
-  const lowerName = fileName.toLowerCase();
+  const lowerName = fileName.trim().toLowerCase();
   const lowerPath = sourcePath.toLowerCase().replace(/\\/g, '/');
+
+  // Known Arcade system BIOS archives (neogeo.zip, pgm.zip)
+  const arcadeDef = ARCADE_BIOS_DEFINITIONS[lowerName];
+  if (arcadeDef && sizeBytes > 0) {
+    return {
+      isBios: true,
+      systemId: arcadeDef.systemId,
+      status: 'verified',
+      detectedModel: arcadeDef.detectedModel,
+      region: arcadeDef.region,
+    };
+  }
 
   // Direct known PlayStation BIOS SHA-256 fingerprint match
   if (KNOWN_PS1_BIOS_HASHES[sha256]) {
@@ -237,8 +265,12 @@ export function detectWithZipInspection(
   const ext = getFileExtension(fileName);
   const folderHintSystem = sourcePath ? resolveSystemFromPath(sourcePath) : null;
 
-  // Keep Arcade/MAME/FBNeo/CPS1-3 multi-chip ZIPs routed directly to their exact board
-  if (ext === '.zip' && folderHintSystem && ARCADE_SYSTEM_IDS.has(folderHintSystem)) {
+  // Keep Arcade BIOS archives (neogeo.zip, pgm.zip) and Arcade/MAME/FBNeo/CPS1-3 multi-chip ZIPs intact
+  if (
+    ext === '.zip' &&
+    (Boolean(ARCADE_BIOS_DEFINITIONS[fileName.trim().toLowerCase()]) ||
+      (folderHintSystem && ARCADE_SYSTEM_IDS.has(folderHintSystem)))
+  ) {
     return detectSystemAndHeader(fileName, bytes, sourcePath);
   }
 
@@ -1023,16 +1055,26 @@ export const gameRepository = {
 
   async importBiosFile(
     file: File,
-    systemId: SystemId = SystemId.PLAYSTATION,
+    systemId?: SystemId,
   ): Promise<BiosEntry> {
     const buffer = await file.arrayBuffer();
     const sha256 = await computeSha256Hex(buffer);
+    const lowerName = file.name.trim().toLowerCase();
+    const arcadeDef = ARCADE_BIOS_DEFINITIONS[lowerName];
 
+    let resolvedSystemId = systemId ?? arcadeDef?.systemId ?? SystemId.PLAYSTATION;
+    let normalizedFileName = arcadeDef ? lowerName : file.name;
     let status: BiosEntry['status'] = 'unrecognized';
     let detectedModel = 'User-supplied BIOS image';
     let region = 'Unverified region';
 
-    if (systemId === SystemId.PLAYSTATION) {
+    if (arcadeDef) {
+      resolvedSystemId = arcadeDef.systemId;
+      normalizedFileName = lowerName;
+      status = 'verified';
+      detectedModel = arcadeDef.detectedModel;
+      region = arcadeDef.region;
+    } else if (resolvedSystemId === SystemId.PLAYSTATION) {
       if (file.size !== PS1_BIOS_EXPECTED_SIZE) {
         status = 'invalid_size';
         detectedModel = `Unexpected size (${file.size.toLocaleString()} bytes, expected 524,288 bytes)`;
@@ -1056,7 +1098,7 @@ export const gameRepository = {
       try {
         const saved = await ClassicArcadeStorage.writePrivateFile({
           category: 'bios',
-          fileName: file.name,
+          fileName: normalizedFileName,
           base64Data: arrayBufferToBase64(buffer),
         });
         nativeStoragePath = saved.relativePath;
@@ -1068,8 +1110,8 @@ export const gameRepository = {
     const id = `bios_${crypto.randomUUID()}`;
     const entry: BiosEntry = {
       id,
-      systemId,
-      fileName: file.name,
+      systemId: resolvedSystemId,
+      fileName: normalizedFileName,
       sizeBytes: file.size,
       sha256,
       detectedModel,

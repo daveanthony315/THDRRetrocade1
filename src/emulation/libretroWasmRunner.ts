@@ -1,3 +1,4 @@
+import { unzipSync } from 'fflate';
 import { Nostalgist } from 'nostalgist';
 import { ArcadeControl, ControlBinding } from '../input/controllerInput';
 import { isNativePlatform, resolveApiUrl } from '../platform/androidBridge';
@@ -6,6 +7,57 @@ import { UNIQUE_WASM_CORE_SLUGS } from './emulatorCore';
 const CORE_CACHE_NAME = 'classic-arcade-libretro-wasm-v1';
 const BUNDLED_CORES_MANIFEST_URL = '/cores/manifest.json';
 
+const ARCADE_CORE_SLUGS = new Set<string>([
+  'mame2003_plus',
+  'fbneo',
+  'fbalpha2012_cps1',
+  'fbalpha2012_cps2',
+]);
+
+const ARCADE_BIOS_SYSTEM_CORE_SLUGS = new Set<string>([
+  'fbneo',
+  'mame2003_plus',
+]);
+
+const BUNDLED_ARCADE_BIOS_FILES: ReadonlyArray<{
+  fileName: string;
+  url: string;
+}> = [
+  { fileName: 'neogeo.zip', url: '/bios/neogeo.zip' },
+  { fileName: 'pgm.zip', url: '/bios/pgm.zip' },
+];
+
+const PREFERRED_ROM_EXTENSIONS_BY_CORE: Record<string, string[]> = {
+  fceumm: ['.nes', '.unf', '.fds'],
+  snes9x: ['.sfc', '.smc', '.fig', '.swc'],
+  gambatte: ['.gbc', '.gb', '.sgb'],
+  mgba: ['.gba', '.gbc', '.gb'],
+  genesis_plus_gx: ['.md', '.gen', '.smd', '.bin', '.gg', '.sms', '.sg'],
+  handy: ['.lnx', '.lyx', '.o'],
+  mednafen_ngp: ['.ngc', '.ngp', '.npc'],
+  mednafen_pce_fast: ['.pce', '.sgx'],
+  pcsx_rearmed: ['.pbp', '.chd', '.cue', '.iso', '.bin'],
+};
+
+const IGNORED_ARCHIVE_EXTENSIONS = new Set<string>([
+  '.txt',
+  '.nfo',
+  '.diz',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.gif',
+  '.webp',
+  '.pdf',
+  '.html',
+  '.htm',
+  '.url',
+  '.xml',
+  '.json',
+  '.srm',
+  '.sav',
+]);
+
 let bundledCoreSlugsPromise: Promise<Set<string>> | null = null;
 
 export interface LibretroSessionHandle {
@@ -13,6 +65,7 @@ export interface LibretroSessionHandle {
   pause: () => void;
   resume: () => void;
   restart: () => void;
+  unlockAudio: () => void;
   saveState: () => Promise<{ stateBase64: string; thumbnailDataUrl: string | null }>;
   loadState: (stateBase64: string) => Promise<void>;
   pressDown: (control: ArcadeControl) => void;
@@ -239,6 +292,70 @@ export async function precacheCoreOffline(coreSlug: string): Promise<void> {
   ]);
 }
 
+export async function fetchBundledArcadeBiosFiles(
+  signal?: AbortSignal,
+): Promise<Array<{ fileName: string; fileContent: Blob }>> {
+  const results: Array<{ fileName: string; fileContent: Blob }> = [];
+  let cache: Cache | null = null;
+  if (!isNativePlatform() && typeof caches !== 'undefined') {
+    try {
+      cache = await caches.open(CORE_CACHE_NAME);
+    } catch {
+      cache = null;
+    }
+  }
+
+  for (const item of BUNDLED_ARCADE_BIOS_FILES) {
+    if (signal?.aborted) {
+      throw new DOMException('Launch aborted', 'AbortError');
+    }
+    try {
+      if (cache) {
+        const cached = await cache.match(item.url);
+        if (cached && cached.ok) {
+          const contentType = (cached.headers.get('content-type') || '').toLowerCase();
+          if (!contentType.includes('text/html')) {
+            const buf = await cached.arrayBuffer();
+            if (isZipBytes(new Uint8Array(buf))) {
+              results.push({
+                fileName: item.fileName,
+                fileContent: new Blob([buf], { type: 'application/zip' }),
+              });
+              continue;
+            }
+          }
+        }
+      }
+
+      const res = await fetch(item.url, { signal });
+      if (!res.ok) continue;
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('text/html')) continue;
+      const clone = cache ? res.clone() : null;
+      const buf = await res.arrayBuffer();
+      if (!isZipBytes(new Uint8Array(buf))) continue;
+
+      if (cache && clone) {
+        try {
+          await cache.put(item.url, clone);
+        } catch {
+          // Ignore Cache Storage quota errors
+        }
+      }
+      results.push({
+        fileName: item.fileName,
+        fileContent: new Blob([buf], { type: 'application/zip' }),
+      });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw err;
+      }
+      // Gracefully skip if BIOS archive is unreachable while offline without cache
+    }
+  }
+  return results;
+}
+
 export async function precacheAllCoresOffline(
   onProgress?: (done: number, total: number, coreSlug: string) => void,
 ): Promise<{ cached: number; failed: string[] }> {
@@ -254,6 +371,7 @@ export async function precacheAllCoresOffline(
       failed.push(slug);
     }
   }
+  await fetchBundledArcadeBiosFiles().catch(() => []);
   onProgress?.(UNIQUE_WASM_CORE_SLUGS.length, UNIQUE_WASM_CORE_SLUGS.length, 'done');
   return { cached, failed };
 }
@@ -387,6 +505,99 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+function sanitizeVirtualFileName(rawName: string, fallbackExt = '.bin'): string {
+  const base = rawName.split(/[/\\]/).pop() || '';
+  const cleaned = base.replace(/["%*/:<>?\\|]/g, '_').trim();
+  if (cleaned && /\.[a-z0-9]+$/i.test(cleaned)) {
+    return cleaned;
+  }
+  const stem = cleaned || 'game';
+  return `${stem}${fallbackExt}`;
+}
+
+function isZipBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 4 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07) &&
+    (bytes[3] === 0x04 || bytes[3] === 0x06 || bytes[3] === 0x08)
+  );
+}
+
+/**
+ * Prepares a ROM payload for Nostalgist v0.23.0 using `{ fileName, fileContent }` so
+ * ResolvableFile preserves the exact filename & extension instead of renaming to `data1.zip`/`data1.bin`.
+ * Arcade cores keep `.zip` romsets intact; console/handheld cores unpack zipped ROMs and strip `__MACOSX` junk.
+ */
+export function prepareRomForCore(
+  coreSlug: string,
+  romFileName: string,
+  romBytes: ArrayBuffer,
+): { fileName: string; fileContent: Blob } {
+  const rawBytes = new Uint8Array(romBytes);
+  const keepZipIntact = ARCADE_CORE_SLUGS.has(coreSlug);
+
+  if (!keepZipIntact && isZipBytes(rawBytes)) {
+    try {
+      const entries = unzipSync(rawBytes);
+      const preferredExts = PREFERRED_ROM_EXTENSIONS_BY_CORE[coreSlug] ?? [];
+      const candidates: Array<{ name: string; data: Uint8Array; ext: string }> = [];
+
+      for (const [entryPath, data] of Object.entries(entries)) {
+        if (!data || data.byteLength === 0) continue;
+        if (entryPath.endsWith('/')) continue;
+        const normalized = entryPath.replace(/\\/g, '/');
+        if (
+          normalized.startsWith('__MACOSX/') ||
+          normalized.includes('/__MACOSX/')
+        ) {
+          continue;
+        }
+        const base = normalized.split('/').pop() || '';
+        if (!base || base.startsWith('._')) continue;
+
+        const extMatch = base.match(/\.[^.]+$/);
+        const ext = extMatch ? extMatch[0].toLowerCase() : '';
+        if (ext && IGNORED_ARCHIVE_EXTENSIONS.has(ext)) continue;
+
+        candidates.push({ name: base, data, ext });
+      }
+
+      if (candidates.length > 0) {
+        let chosen =
+          candidates.find((c) => preferredExts.includes(c.ext)) ?? null;
+        if (!chosen) {
+          // Pick largest non-documentation file in the archive
+          chosen = candidates.reduce((best, curr) =>
+            curr.data.byteLength > best.data.byteLength ? curr : best,
+          );
+        }
+        const cleanName = sanitizeVirtualFileName(
+          chosen.name,
+          preferredExts[0] ?? '.bin',
+        );
+        const copy = new Uint8Array(chosen.data.byteLength);
+        copy.set(chosen.data);
+        return {
+          fileName: cleanName,
+          fileContent: new Blob([copy.buffer], {
+            type: 'application/octet-stream',
+          }),
+        };
+      }
+    } catch {
+      // Fall through and hand the original bytes to RetroArch if ZIP parse fails
+    }
+  }
+
+  const fallbackExt = keepZipIntact || isZipBytes(rawBytes) ? '.zip' : '.bin';
+  return {
+    fileName: sanitizeVirtualFileName(romFileName, fallbackExt),
+    fileContent: new Blob([romBytes], { type: 'application/octet-stream' }),
+  };
+}
+
 export async function launchLibretroWasmSession(options: {
   coreSlug: string;
   romFileName: string;
@@ -396,11 +607,16 @@ export async function launchLibretroWasmSession(options: {
   audioEnabled: boolean;
   audioVolume: number;
   biosFiles?: Array<{ fileName: string; bytes: ArrayBuffer }>;
+  signal?: AbortSignal;
 }): Promise<LibretroSessionHandle> {
   let jsBlob: Blob;
   let wasmBlob: Blob;
 
   const bundledSlugs = await getBundledCoreSlugs();
+  if (options.signal?.aborted) {
+    throw new DOMException('Launch aborted', 'AbortError');
+  }
+
   if (bundledSlugs.has(options.coreSlug)) {
     const bundledUrls = getBundledCoreUrls(options.coreSlug);
     const loadBundled = isNativePlatform()
@@ -428,19 +644,62 @@ export async function launchLibretroWasmSession(options: {
     ]);
   }
 
-  const romFile = new File([options.romBytes], options.romFileName, {
-    type: 'application/octet-stream',
-  });
+  if (options.signal?.aborted) {
+    throw new DOMException('Launch aborted', 'AbortError');
+  }
 
-  const biosList =
-    options.biosFiles && options.biosFiles.length > 0
-      ? options.biosFiles.map(
-          (b) =>
-            new File([b.bytes], b.fileName, {
-              type: 'application/octet-stream',
-            }),
-        )
-      : undefined;
+  // Pass `{ fileName, fileContent }` so Nostalgist v0.23.0 preserves exact filenames & extensions
+  const preparedRom = prepareRomForCore(
+    options.coreSlug,
+    options.romFileName,
+    options.romBytes,
+  );
+
+  const biosEntries: Array<{ fileName: string; fileContent: Blob }> = [];
+  const seenBiosNames = new Set<string>();
+  const isArcadeBiosCore = ARCADE_BIOS_SYSTEM_CORE_SLUGS.has(options.coreSlug);
+
+  if (options.biosFiles && options.biosFiles.length > 0) {
+    for (const b of options.biosFiles) {
+      const sanitized = sanitizeVirtualFileName(b.fileName, '.bin');
+      const lower = sanitized.toLowerCase();
+      const virtualName =
+        lower === 'neogeo.zip' || lower === 'pgm.zip' ? lower : sanitized;
+      if (seenBiosNames.has(virtualName.toLowerCase())) continue;
+      seenBiosNames.add(virtualName.toLowerCase());
+      biosEntries.push({
+        fileName: virtualName,
+        fileContent: new Blob([b.bytes], {
+          type: 'application/octet-stream',
+        }),
+      });
+    }
+  }
+
+  if (isArcadeBiosCore) {
+    const bundledArcadeBios = await fetchBundledArcadeBiosFiles(options.signal);
+    for (const item of bundledArcadeBios) {
+      const key = item.fileName.toLowerCase();
+      if (seenBiosNames.has(key)) continue;
+      seenBiosNames.add(key);
+      biosEntries.push(item);
+    }
+  }
+
+  if (options.signal?.aborted) {
+    throw new DOMException('Launch aborted', 'AbortError');
+  }
+
+  // Mount arcade BIOS zips (neogeo.zip, pgm.zip) in BOTH system/ (bios) and content/ (alongside game zip)
+  // so fbneo and mame2003_plus find parent system ROMs cleanly.
+  const companionArcadeBios = isArcadeBiosCore
+    ? biosEntries.filter((entry) => {
+        const lower = entry.fileName.toLowerCase();
+        return (
+          lower.endsWith('.zip') && lower !== preparedRom.fileName.toLowerCase()
+        );
+      })
+    : [];
 
   const nostalgist = await Nostalgist.launch({
     element: options.canvas,
@@ -449,9 +708,18 @@ export async function launchLibretroWasmSession(options: {
       js: jsBlob,
       wasm: wasmBlob,
     },
-    rom: romFile,
-    bios: biosList,
+    rom:
+      companionArcadeBios.length > 0
+        ? [preparedRom, ...companionArcadeBios]
+        : preparedRom,
+    bios: biosEntries.length > 0 ? biosEntries : undefined,
+    signal: options.signal,
     size: { width: 640, height: 480 },
+    style: {
+      width: '100%',
+      height: '100%',
+      display: 'block',
+    },
     retroarchConfig: buildRetroArchInputConfig(
       options.bindings,
       options.audioVolume,
@@ -459,11 +727,50 @@ export async function launchLibretroWasmSession(options: {
     ),
   });
 
+  const unlockAudio = () => {
+    try {
+      const al = nostalgist.getEmscriptenAL() as
+        | { currentCtx?: { audioCtx?: AudioContext } }
+        | null
+        | undefined;
+      const ctx = al?.currentCtx?.audioCtx;
+      if (ctx && ctx.state === 'suspended') {
+        void ctx.resume();
+      }
+    } catch {
+      // Ignore if core uses SDL/OpenAL without currentCtx
+    }
+  };
+
+  // Attempt immediate WebAudio unlock & transfer keyboard focus off Play/toolbar buttons onto canvas
+  // (Nostalgist drops keyboard events when document.activeElement is an HTMLButtonElement)
+  unlockAudio();
+  try {
+    if (
+      typeof document !== 'undefined' &&
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== options.canvas
+    ) {
+      document.activeElement.blur();
+    }
+    options.canvas.tabIndex = 0;
+    options.canvas.focus();
+  } catch {
+    // Ignore focus restrictions
+  }
+
   return {
     coreSlug: options.coreSlug,
     pause: () => nostalgist.pause(),
-    resume: () => nostalgist.resume(),
-    restart: () => nostalgist.restart(),
+    resume: () => {
+      unlockAudio();
+      nostalgist.resume();
+    },
+    restart: () => {
+      unlockAudio();
+      nostalgist.restart();
+    },
+    unlockAudio,
     saveState: async () => {
       const result = await nostalgist.saveState();
       const stateBase64 = await blobToBase64(result.state);
@@ -482,6 +789,7 @@ export async function launchLibretroWasmSession(options: {
       await nostalgist.loadState(blob);
     },
     pressDown: (control: ArcadeControl) => {
+      unlockAudio();
       const btn = controlToNostalgistButton(control);
       if (btn) nostalgist.pressDown(btn);
     },

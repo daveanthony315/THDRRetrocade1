@@ -131,6 +131,7 @@ const CONSOLE_ROM_EXTENSIONS = new Set([
 ]);
 
 const BIOS_CANDIDATE_EXTENSIONS = new Set(['.bin', '.rom']);
+const ARCADE_BIOS_ARCHIVE_NAMES = new Set(['neogeo.zip', 'pgm.zip']);
 
 // Obvious artwork/docs/metadata files commonly found inside ROM folders (e.g., emudeck-homebrew-main)
 const NON_GAME_SKIP_EXTENSIONS = new Set([
@@ -221,10 +222,14 @@ function computeFolderGroup(sourcePath: string, archiveRoot?: string): string {
 
 function isLikelyBiosEntryMeta(entryPath: string, originalSize: number): boolean {
   const name = baseFileName(entryPath);
+  const lowerName = name.toLowerCase();
+  if (ARCADE_BIOS_ARCHIVE_NAMES.has(lowerName) && originalSize > 0) {
+    return true;
+  }
+
   const ext = getFileExtension(name);
   if (!BIOS_CANDIDATE_EXTENSIONS.has(ext)) return false;
 
-  const lowerName = name.toLowerCase();
   const lowerPath = entryPath.toLowerCase().replace(/\\/g, '/');
   const hasBiosFolder = /(^|\/)(bios|firmware|system)(\/|$)/i.test(lowerPath);
   const hasBiosName =
@@ -525,7 +530,7 @@ export function unpackZipArchiveRecursively(
     const ext = getFileExtension(cleanName);
     const fullBreadcrumb = `${breadcrumbPrefix} → ${innerPath}`;
 
-    if (ext === '.zip') {
+    if (ext === '.zip' && !ARCADE_BIOS_ARCHIVE_NAMES.has(cleanName.toLowerCase())) {
       if (depth < MAX_ZIP_NESTING_DEPTH) {
         const nestedResult = unpackZipArchiveRecursively(cleanName, data, {
           archiveRoot,
@@ -839,7 +844,11 @@ export async function scanFilesForInstall(
       item.sourcePath || file.webkitRelativePath || file.name;
     const ext = getFileExtension(file.name);
 
-    if (ext === '.zip') {
+    const isKnownArcadeBiosZip = ARCADE_BIOS_ARCHIVE_NAMES.has(
+      file.name.trim().toLowerCase(),
+    );
+
+    if (ext === '.zip' && !isKnownArcadeBiosZip) {
       onProgress?.({
         done: processed,
         total,

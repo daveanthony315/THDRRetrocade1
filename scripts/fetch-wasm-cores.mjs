@@ -9,6 +9,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const CORES_VAULT_ROOT = path.join(ROOT_DIR, 'cores-vault');
 
 export const WASM_CORE_SLUGS = [
+  'fceumm',
   'snes9x',
   'genesis_plus_gx',
   'gambatte',

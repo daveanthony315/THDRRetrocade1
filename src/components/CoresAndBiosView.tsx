@@ -759,24 +759,22 @@ export function CoresAndBiosView({
 
       {/* Section 3: PlayStation Local BIOS Validator + Display, Storage & Backup/Restore */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* PlayStation BIOS Vault */}
+        {/* PlayStation & Arcade Local BIOS Vault */}
         <section className="lg:col-span-7 retro-panel rounded-xl p-4 sm:p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-amber-300">
-                PlayStation BIOS Local Vault
+                System BIOS Local Vault
               </h2>
               <p className="mt-0.5 text-xs text-slate-200">
-                Select your own dumped PlayStation BIOS file (such as{' '}
-                <span className="font-mono text-amber-200">SCPH-1001.bin</span>
-                ). Validated locally for 512 KB exact length and SHA-256 fingerprint, stored in app-private storage on Android.
+                Add custom PlayStation (<span className="font-mono text-amber-200">SCPH-1001.bin</span>, 512 KB) or Arcade BIOS archives (<span className="font-mono text-amber-200">neogeo.zip</span>, <span className="font-mono text-amber-200">pgm.zip</span>). Neo Geo and PGM system BIOS sets are also bundled offline for FBNeo &amp; MAME.
               </p>
             </div>
             <div>
               <input
                 ref={biosInputRef}
                 type="file"
-                accept=".bin,.rom"
+                accept=".bin,.rom,.zip"
                 onChange={(e) => void handleBiosPick(e.target.files)}
                 className="hidden"
               />
@@ -794,7 +792,7 @@ export function CoresAndBiosView({
 
           {biosList.length === 0 ? (
             <div className="p-4 rounded-lg retro-panel-deep text-xs text-slate-200">
-              No PlayStation BIOS image configured. PlayStation titles can still be cataloged in your library and check this local vault before core launch.
+              Bundled Neo Geo (<span className="font-mono text-amber-200">neogeo.zip</span>) and IGS PGM (<span className="font-mono text-amber-200">pgm.zip</span>) arcade BIOS sets load automatically. You can also import your own PlayStation 512 KB BIOS or replacement arcade BIOS archives here.
             </div>
           ) : (
             <div className="divide-y divide-white/[0.08] rounded-lg retro-panel-deep">

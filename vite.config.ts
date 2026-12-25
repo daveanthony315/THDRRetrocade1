@@ -54,8 +54,8 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2}'],
-          globIgnores: ['cores/**', 'homebrew-vault/**'],
-          navigateFallbackDenylist: [/^\/api\//, /^\/cores\//, /^\/homebrew-vault\//],
+          globIgnores: ['cores/**', 'homebrew-vault/**', 'bios/**'],
+          navigateFallbackDenylist: [/^\/api\//, /^\/cores\//, /^\/homebrew-vault\//, /^\/bios\//],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -180,6 +180,38 @@ export default defineConfig(() => {
             ),
             'utf8',
           );
+        },
+      },
+      // Bundles root arcade system BIOS archives (NEOGEO.ZIP -> dist/bios/neogeo.zip, PGM.ZIP -> dist/bios/pgm.zip)
+      // so PWA Cache Storage and Capacitor Android APKs have Neo Geo & PGM BIOS support 100% offline.
+      {
+        name: 'copy-offline-bios',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          if (!fs.existsSync(distDir)) {
+            return;
+          }
+          const biosSources: Array<{target: string; candidates: string[]}> = [
+            {target: 'neogeo.zip', candidates: ['neogeo.zip', 'NEOGEO.ZIP']},
+            {target: 'pgm.zip', candidates: ['pgm.zip', 'PGM.ZIP']},
+          ];
+          const distBios = path.resolve(distDir, 'bios');
+          let copiedAny = false;
+          for (const entry of biosSources) {
+            const src = entry.candidates
+              .map((name) => path.resolve(__dirname, name))
+              .find((p) => fs.existsSync(p));
+            if (!src) continue;
+            if (!copiedAny) {
+              fs.mkdirSync(distBios, {recursive: true});
+              copiedAny = true;
+            }
+            fs.copyFileSync(src, path.join(distBios, entry.target));
+          }
         },
       },
       // Bundles verified legal homebrew ROMs & artwork from homebrew-vault/ into dist/homebrew-vault/
