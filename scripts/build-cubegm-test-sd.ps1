@@ -147,31 +147,33 @@ if (Test-Path -LiteralPath $logoPath) {
   } catch { }
 }
 
-$bmp = New-Object System.Drawing.Bitmap($logoW, $logoH, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+$bmp = New-Object System.Drawing.Bitmap([int]$logoW, [int]$logoH, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 try {
-  $rect = New-Object System.Drawing.Rectangle(0, 0, $logoW, $logoH)
+  $rect = New-Object System.Drawing.Rectangle([int]0, [int]0, [int]$logoW, [int]$logoH)
   $bgBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
     $rect,
     [System.Drawing.Color]::FromArgb(9, 13, 34),
     [System.Drawing.Color]::FromArgb(20, 32, 74),
-    90
+    [float]90
   )
   $g.FillRectangle($bgBrush, $rect)
-  $borderPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(250, 204, 21), [Math]::Max(4, [int]($logoH / 120)))
+  $borderPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(250, 204, 21), [float][Math]::Max(4, [int]($logoH / 120)))
   $pad = [int]([Math]::Min($logoW, $logoH) * 0.05)
-  $g.DrawRectangle($borderPen, $pad, $pad, $logoW - ($pad * 2), $logoH - ($pad * 2))
+  $g.DrawRectangle($borderPen, [int]$pad, [int]$pad, [int]($logoW - ($pad * 2)), [int]($logoH - ($pad * 2)))
 
-  $titleFont = New-Object System.Drawing.Font("Segoe UI", [Math]::Max(24, [int]($logoW / 18)), [System.Drawing.FontStyle]::Bold)
-  $subFont = New-Object System.Drawing.Font("Segoe UI", [Math]::Max(14, [int]($logoW / 42)), [System.Drawing.FontStyle]::Bold)
+  $titleFont = New-Object System.Drawing.Font("Segoe UI", [float][Math]::Max(24, [int]($logoW / 18)), [System.Drawing.FontStyle]::Bold)
+  $subFont = New-Object System.Drawing.Font("Segoe UI", [float][Math]::Max(14, [int]($logoW / 42)), [System.Drawing.FontStyle]::Bold)
   $sf = New-Object System.Drawing.StringFormat
   $sf.Alignment = [System.Drawing.StringAlignment]::Center
   $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
 
   $cyanBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(0, 240, 255))
   $goldBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(250, 204, 21))
-  $g.DrawString("THDR RETROCADE", $titleFont, $cyanBrush, (New-Object System.Drawing.RectangleF(0, $logoH * 0.30, $logoW, $logoH * 0.25)), $sf)
-  $g.DrawString("OFFLINE TV TEST EDITION", $subFont, $goldBrush, (New-Object System.Drawing.RectangleF(0, $logoH * 0.54, $logoW, $logoH * 0.16)), $sf)
+  $titleRect = New-Object System.Drawing.RectangleF([float]0, [float]($logoH * 0.30), [float]$logoW, [float]($logoH * 0.25))
+  $subRect = New-Object System.Drawing.RectangleF([float]0, [float]($logoH * 0.54), [float]$logoW, [float]($logoH * 0.16))
+  $g.DrawString("THDR RETROCADE", $titleFont, $cyanBrush, $titleRect, $sf)
+  $g.DrawString("OFFLINE TV TEST EDITION", $subFont, $goldBrush, $subRect, $sf)
 } finally {
   $g.Dispose()
   $bmp.Save($logoPath, [System.Drawing.Imaging.ImageFormat]::Bmp)
