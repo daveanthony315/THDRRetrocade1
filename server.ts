@@ -6,12 +6,19 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
+import {
+  isPathInsideAllowedRoots,
+  listMountedDrives,
+  scanDriveForRoms,
+} from './src/server/usbDriveScanner';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Keep on-demand WASM core cache strictly in OS temp storage so the project workspace stays lightweight
-const CORES_CACHE_ROOT = path.join(os.tmpdir(), 'thdr-retrocade-cores');
+// Keep on-demand WASM core cache in persistent AppData on Windows 11 desktop, or OS temp on web
+const CORES_CACHE_ROOT = process.env.THDR_CORES_DIR
+  ? path.resolve(process.env.THDR_CORES_DIR)
+  : path.join(os.tmpdir(), 'thdr-retrocade-cores');
 
 const ALLOWED_WASM_CORES = new Set<string>([
   'fceumm',
@@ -210,6 +217,9 @@ function parseRssItems(xml: string) {
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
+  app.use(express.json({ limit: '2mb' }));
+
+  const allowedDriveRoots = new Set<string>();
 
   const ALLOWED_ORIGINS = new Set<string>([
     'https://localhost',
@@ -231,11 +241,11 @@ async function startServer() {
     if (origin && ALLOWED_ORIGINS.has(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
       res.setHeader(
         'Access-Control-Expose-Headers',
-        'X-PDRoms-Filename, X-Homebrew-Filename',
+        'X-PDRoms-Filename, X-Homebrew-Filename, X-Drive-Filename',
       );
     }
     if (req.method === 'OPTIONS') {
@@ -250,10 +260,15 @@ async function startServer() {
     res.json({
       ok: true,
       app: 'CLASSIC ARCADE',
-      mode: 'online',
+      mode: process.env.THDR_DESKTOP === '1' ? 'desktop' : 'online',
+      platform: process.platform,
+      usbDriveSupport: true,
       version: '0.1.0-beta.1',
       endpoints: [
         '/api/health',
+        '/api/drives',
+        '/api/drives/scan',
+        '/api/drives/file',
         '/api/pdroms/feed',
         '/api/pdroms/download',
         '/api/homebrew/fetch-url',
@@ -262,6 +277,78 @@ async function startServer() {
         '/api/cores/:fileName',
       ],
     });
+  });
+
+  // 0a. Windows 11 / PC External USB Gaming Hard Drive enumeration, scanning, and direct streaming
+  app.get('/api/drives', async (_req, res) => {
+    try {
+      const drives = await listMountedDrives();
+      for (const d of drives) {
+        allowedDriveRoots.add(path.resolve(d.rootPath));
+      }
+      res.json({
+        platform: process.platform,
+        drives,
+      });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Unable to enumerate storage drives.',
+      });
+    }
+  });
+
+  app.post('/api/drives/scan', (req, res) => {
+    const rawRoot = String(req.body?.rootPath || '').trim();
+    const driveLabel = typeof req.body?.driveLabel === 'string' ? req.body.driveLabel.trim() : undefined;
+    const maxFiles = Math.min(Math.max(Number(req.body?.maxFiles) || 4000, 100), 10000);
+
+    if (!rawRoot) {
+      res.status(400).json({ error: 'Provide a drive root or ROM folder path to scan (e.g. E:\\ROMs).' });
+      return;
+    }
+
+    try {
+      const result = scanDriveForRoms(rawRoot, { driveLabel, maxFiles });
+      allowedDriveRoots.add(path.resolve(result.rootPath));
+      res.json(result);
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Unable to scan the requested drive folder.',
+      });
+    }
+  });
+
+  app.get('/api/drives/file', (req, res) => {
+    const rawPath = String(req.query.path || '').trim();
+    if (!rawPath) {
+      res.status(400).json({ error: 'Missing path parameter.' });
+      return;
+    }
+
+    const safePath = isPathInsideAllowedRoots(rawPath, allowedDriveRoots);
+    if (!safePath) {
+      res.status(403).json({
+        error: 'Path is outside scanned USB drive folders. Rescan your USB drive to authorize access.',
+      });
+      return;
+    }
+
+    try {
+      const stat = fs.statSync(safePath);
+      if (!stat.isFile()) {
+        res.status(404).json({ error: 'ROM file not found on USB drive.' });
+        return;
+      }
+      const fileName = sanitizeFilename(path.basename(safePath), 'rom.bin');
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('Content-Length', String(stat.size));
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('X-Drive-Filename', fileName);
+      res.setHeader('Cache-Control', 'no-store');
+      fs.createReadStream(safePath).pipe(res);
+    } catch {
+      res.status(404).json({ error: 'Unable to read ROM file from USB drive.' });
+    }
   });
 
   // 0b. On-demand Libretro WebAssembly Core Streamer (strictly allowlisted, cached only in OS /tmp)
@@ -967,7 +1054,9 @@ async function startServer() {
   const httpServer = http.createServer(app);
 
   if (process.env.NODE_ENV === 'production') {
-    const distPath = path.resolve(__dirname, 'dist');
+    const distPath = process.env.THDR_DIST_DIR
+      ? path.resolve(process.env.THDR_DIST_DIR)
+      : path.resolve(__dirname, 'dist');
     app.use(express.static(distPath));
     app.use((req, res, next) => {
       if (req.method !== 'GET' || req.path.startsWith('/api/')) {
@@ -1014,8 +1103,10 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Classic Arcade server running on http://0.0.0.0:${PORT}`);
+  const listenHost =
+    process.env.HOST || (process.env.THDR_DESKTOP === '1' ? '127.0.0.1' : '0.0.0.0');
+  httpServer.listen(PORT, listenHost, () => {
+    console.log(`Classic Arcade server running on http://${listenHost}:${PORT}`);
   });
 }
 

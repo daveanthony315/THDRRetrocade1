@@ -319,6 +319,67 @@ export interface ConnectedGamepadInfo {
   axesCount: number;
   mapping: string;
   source: 'web' | 'android_native';
+  protocolLabel?: string;
+}
+
+const PREFERRED_GAMEPAD_KEY = 'classic_arcade_preferred_gamepad_v1';
+
+export function loadPreferredGamepadIndex(): number | 'auto' {
+  try {
+    const raw = localStorage.getItem(PREFERRED_GAMEPAD_KEY);
+    if (!raw || raw === 'auto') return 'auto';
+    const parsed = Number(raw);
+    return Number.isInteger(parsed) && parsed >= 0 ? parsed : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
+export function savePreferredGamepadIndex(next: number | 'auto'): void {
+  try {
+    localStorage.setItem(PREFERRED_GAMEPAD_KEY, String(next));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/**
+ * Normalizes analog stick, DirectInput secondary D-pad axes (6/7), and Windows
+ * USB HID POV hat-switch (axis 9) into canonical ArcadeControl directions.
+ */
+export function extractGamepadDirections(axes: readonly number[]): ArcadeControl[] {
+  const dirs = new Set<ArcadeControl>();
+
+  // 1. Primary left stick (XInput / DirectInput axes 0 & 1)
+  if (axes.length >= 2) {
+    if (axes[0] < -0.45) dirs.add(ArcadeControl.DPAD_LEFT);
+    if (axes[0] > 0.45) dirs.add(ArcadeControl.DPAD_RIGHT);
+    if (axes[1] < -0.45) dirs.add(ArcadeControl.DPAD_UP);
+    if (axes[1] > 0.45) dirs.add(ArcadeControl.DPAD_DOWN);
+  }
+
+  // 2. DirectInput / USB arcade stick D-pad axes (axes 6 & 7)
+  if (axes.length >= 8) {
+    if (axes[6] < -0.5) dirs.add(ArcadeControl.DPAD_LEFT);
+    if (axes[6] > 0.5) dirs.add(ArcadeControl.DPAD_RIGHT);
+    if (axes[7] < -0.5) dirs.add(ArcadeControl.DPAD_UP);
+    if (axes[7] > 0.5) dirs.add(ArcadeControl.DPAD_DOWN);
+  }
+
+  // 3. Windows Chromium DirectInput POV HAT-switch on axis 9
+  // Standard values: -1.0 (N), -0.714 (NE), -0.429 (E), -0.143 (SE),
+  // 0.143 (S), 0.429 (SW), 0.714 (W), 1.0 (NW); neutral is ~3.2857 (> 1.05)
+  if (axes.length >= 10) {
+    const hat = axes[9];
+    if (Number.isFinite(hat) && hat >= -1.05 && hat <= 1.05) {
+      if (hat <= -0.6 || hat >= 0.85) dirs.add(ArcadeControl.DPAD_UP);
+      if (hat >= -0.85 && hat <= -0.05) dirs.add(ArcadeControl.DPAD_RIGHT);
+      if (hat >= -0.25 && hat <= 0.55) dirs.add(ArcadeControl.DPAD_DOWN);
+      if (hat >= 0.3 && hat <= 1.05) dirs.add(ArcadeControl.DPAD_LEFT);
+    }
+  }
+
+  return Array.from(dirs);
 }
 
 export function useLiveControllerInput(
@@ -326,6 +387,7 @@ export function useLiveControllerInput(
   enabled = true,
   onRawGamepadButtonPress?: (buttonIndex: number) => void,
   preventDefaultKeys = false,
+  preferredGamepadIndex: number | 'auto' = loadPreferredGamepadIndex(),
 ) {
   const [pressedControls, setPressedControls] = useState<Set<ArcadeControl>>(
     new Set(),
@@ -336,7 +398,7 @@ export function useLiveControllerInput(
   const pressedKeysRef = useRef<Set<string>>(new Set());
   const nativePressedKeyCodesRef = useRef<Set<number>>(new Set());
   const nativeAxisRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const prevGamepadButtonsRef = useRef<Map<number, boolean>>(new Map());
+  const prevGamepadButtonsRef = useRef<Map<string, boolean>>(new Map());
   const onRawPressRef = useRef(onRawGamepadButtonPress);
   onRawPressRef.current = onRawGamepadButtonPress;
 
@@ -381,6 +443,8 @@ export function useLiveControllerInput(
           (p): p is Gamepad => p !== null && p.connected,
         );
         for (const p of pads) {
+          const isStandard = p.mapping === 'standard';
+          const isXInput = /xinput|xbox/i.test(p.id);
           webPads.push({
             index: p.index,
             id: p.id,
@@ -388,6 +452,11 @@ export function useLiveControllerInput(
             axesCount: p.axes.length,
             mapping: p.mapping || 'non-standard',
             source: 'web',
+            protocolLabel: isXInput
+              ? 'Windows XInput'
+              : isStandard
+                ? 'USB Standard HID'
+                : 'USB DirectInput / HAT',
           });
         }
       }
@@ -405,6 +474,7 @@ export function useLiveControllerInput(
             axesCount: 4,
             mapping: dev.isExternal ? 'android-external' : 'android-integrated',
             source: 'android_native',
+            protocolLabel: 'Android HID',
           });
         }
       }
@@ -478,19 +548,26 @@ export function useLiveControllerInput(
       if (nativeAxisRef.current.y < -0.45) next.add(ArcadeControl.DPAD_UP);
       if (nativeAxisRef.current.y > 0.45) next.add(ArcadeControl.DPAD_DOWN);
 
-      // 3. HTML5 Gamepad API polling
+      // 3. HTML5 Gamepad API polling (Windows 11 XInput, USB Standard HID & DirectInput HAT)
       if (typeof navigator !== 'undefined' && navigator.getGamepads) {
         const pads = navigator.getGamepads();
         for (const pad of pads) {
           if (!pad || !pad.connected) continue;
+          if (
+            preferredGamepadIndex !== 'auto' &&
+            pad.index !== preferredGamepadIndex
+          ) {
+            continue;
+          }
 
           pad.buttons.forEach((btn, idx) => {
             const isDown = btn.pressed || btn.value > 0.5;
-            const wasDown = prevGamepadButtonsRef.current.get(idx) ?? false;
+            const edgeKey = `${pad.index}:${idx}`;
+            const wasDown = prevGamepadButtonsRef.current.get(edgeKey) ?? false;
             if (isDown && !wasDown && onRawPressRef.current) {
               onRawPressRef.current(idx);
             }
-            prevGamepadButtonsRef.current.set(idx, isDown);
+            prevGamepadButtonsRef.current.set(edgeKey, isDown);
           });
 
           for (const b of bindings) {
@@ -500,11 +577,8 @@ export function useLiveControllerInput(
             }
           }
 
-          if (pad.axes.length >= 2) {
-            if (pad.axes[0] < -0.45) next.add(ArcadeControl.DPAD_LEFT);
-            if (pad.axes[0] > 0.45) next.add(ArcadeControl.DPAD_RIGHT);
-            if (pad.axes[1] < -0.45) next.add(ArcadeControl.DPAD_UP);
-            if (pad.axes[1] > 0.45) next.add(ArcadeControl.DPAD_DOWN);
+          for (const dir of extractGamepadDirections(pad.axes)) {
+            next.add(dir);
           }
         }
       }
@@ -531,7 +605,7 @@ export function useLiveControllerInput(
         void remove().catch(() => {});
       }
     };
-  }, [bindings, enabled]);
+  }, [bindings, enabled, preferredGamepadIndex]);
 
   return { pressedControls, connectedGamepads };
 }

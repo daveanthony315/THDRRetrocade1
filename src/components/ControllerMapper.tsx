@@ -6,6 +6,8 @@ import {
   ControllerProfile,
   DEFAULT_CONTROL_BINDINGS,
   formatKeyboardCode,
+  loadPreferredGamepadIndex,
+  savePreferredGamepadIndex,
   useLiveControllerInput,
 } from '../input/controllerInput';
 
@@ -31,6 +33,9 @@ export function ControllerMapper({
     mode: 'keyboard' | 'gamepad';
   } | null>(null);
   const [newProfileName, setNewProfileName] = useState('');
+  const [preferredPad, setPreferredPad] = useState<number | 'auto'>(() =>
+    loadPreferredGamepadIndex(),
+  );
 
   const { pressedControls, connectedGamepads } = useLiveControllerInput(
     bindings,
@@ -46,6 +51,8 @@ export function ControllerMapper({
         setRemappingTarget(null);
       }
     },
+    false,
+    preferredPad,
   );
 
   useEffect(() => {
@@ -469,11 +476,30 @@ export function ControllerMapper({
         {/* Connected Hardware Summary */}
         <div className="lg:col-span-5 retro-panel rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
           <div>
-            <h2 className="text-sm font-bold text-amber-300">
-              Detected Controllers
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-amber-300">
+                Detected USB &amp; Bluetooth Controllers
+              </h2>
+              <select
+                value={String(preferredPad)}
+                onChange={(e) => {
+                  const val = e.target.value === 'auto' ? 'auto' : Number(e.target.value);
+                  setPreferredPad(val);
+                  savePreferredGamepadIndex(val);
+                }}
+                aria-label="Player 1 active controller port"
+                className="px-2 py-1 text-[11px] font-bold rounded-lg retro-panel-deep text-cyan-200 border border-cyan-400/40 focus:outline-none"
+              >
+                <option value="auto">P1: Auto (All Pads)</option>
+                {connectedGamepads.map((pad) => (
+                  <option key={pad.index} value={String(pad.index)}>
+                    P1: Port {pad.index + 1}
+                  </option>
+                ))}
+              </select>
+            </div>
             <p className="mt-1 text-xs text-slate-200">
-              Standard HID, Xbox, DualSense/DualShock, and 8BitDo controllers wake automatically when a button is pressed.
+              Supports Windows 11 XInput (Xbox), DualSense/DualShock, 8BitDo, and generic USB DirectInput / arcade stick HAT pads. Press any button to wake.
             </p>
 
             <div className="mt-3.5 space-y-2.5">
@@ -484,25 +510,32 @@ export function ControllerMapper({
                     No physical gamepad detected yet
                   </div>
                   <p className="mt-1 text-xs text-slate-300 leading-relaxed">
-                    Connect a controller via USB or Bluetooth and press any button. Keyboard bindings remain active at all times.
+                    Plug in a USB game controller (or pair via Bluetooth) and press any button. Keyboard bindings remain active at all times.
                   </p>
                 </div>
               ) : (
                 connectedGamepads.map((pad) => (
                   <div
                     key={pad.index}
-                    className="p-3.5 rounded-lg retro-panel-deep border-amber-400/40"
+                    className={`p-3.5 rounded-lg retro-panel-deep ${
+                      preferredPad === pad.index
+                        ? 'border-cyan-400/70'
+                        : 'border-amber-400/40'
+                    }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-white truncate">
                         Port {pad.index + 1} — {pad.id}
                       </span>
                       <span className="text-xs font-semibold text-emerald-300 whitespace-nowrap shrink-0">
-                        Connected
+                        {preferredPad === pad.index ? 'Active P1' : 'Connected'}
                       </span>
                     </div>
-                    <div className="mt-1 text-xs font-mono text-slate-300 tabular-nums">
-                      {pad.buttonsCount} buttons · {pad.axesCount} axes · {pad.mapping}
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-300 tabular-nums">
+                      <span>{pad.buttonsCount} buttons · {pad.axesCount} axes</span>
+                      <span className="text-[11px] text-cyan-300">
+                        {pad.protocolLabel ?? pad.mapping}
+                      </span>
                     </div>
                   </div>
                 ))

@@ -98,6 +98,8 @@ export interface GameEntry {
   sourceAttribution?: string;
   licenseLabel?: string;
   folderOrigin?: string;
+  usbDrivePath?: string;
+  usbDriveLabel?: string;
 }
 
 export interface BiosEntry {

@@ -111,6 +111,11 @@ export function isNativePlatform(): boolean {
 }
 
 export function getPlatformLabel(): string {
+  if (typeof window !== 'undefined' && window.thdrDesktop?.isElectron) {
+    return window.thdrDesktop.platform === 'win32'
+      ? 'Windows 11 Desktop (Electron)'
+      : `Desktop (${window.thdrDesktop.platform})`;
+  }
   if (isNativeAndroid()) return 'Android (Capacitor Native)';
   if (Capacitor.isNativePlatform()) return `Native (${Capacitor.getPlatform()})`;
   return 'Web / PWA';

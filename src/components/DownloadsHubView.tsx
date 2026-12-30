@@ -28,8 +28,9 @@ import {
 import { isCoreRunnable } from '../emulation/emulatorCore';
 import { resolveApiUrl } from '../platform/androidBridge';
 import { GitHubRepoView } from './GitHubRepoView';
+import { ScannedDriveRomItem, UsbDrivePanel } from './UsbDrivePanel';
 
-export type DownloadsSubTab = 'emudeck' | 'pdroms' | 'direct_url' | 'github';
+export type DownloadsSubTab = 'usb_drive' | 'emudeck' | 'pdroms' | 'direct_url' | 'github';
 type PdromsFeedKey = 'SNES' | 'NES' | 'GENESIS' | 'GB' | 'GBA' | 'PLAYSTATION';
 
 interface PdromsFeedItem {
@@ -57,6 +58,14 @@ interface DownloadsHubViewProps {
   onChangeGithubToken?: (token: string) => void;
   onGithubRomsLoaded?: (items: GitHubRomCatalogItem[]) => void;
   onImportRemoteFile: (file: File, options?: ImportOptions) => Promise<GameEntry | null>;
+  onMountUsbRoms?: (
+    roms: ScannedDriveRomItem[],
+    driveLabel: string,
+    rootPath: string,
+  ) => Promise<number>;
+  onImportUsbBios?: (biosItems: ScannedDriveRomItem[]) => Promise<number>;
+  onUnmountUsbRoms?: (driveLabel?: string) => Promise<number>;
+  onOpenLibrary?: () => void;
   onLaunchGame: (game: GameEntry) => void;
   onLaunchOnlineGame: (game: GameEntry, romBytes: ArrayBuffer) => void;
   onExportManifest: () => void;
@@ -342,6 +351,10 @@ export function DownloadsHubView({
   onChangeGithubToken,
   onGithubRomsLoaded,
   onImportRemoteFile,
+  onMountUsbRoms,
+  onImportUsbBios,
+  onUnmountUsbRoms,
+  onOpenLibrary,
   onLaunchGame,
   onLaunchOnlineGame,
   onExportManifest,
@@ -595,14 +608,15 @@ export function DownloadsHubView({
 
   return (
     <div className="space-y-3.5">
-      {/* Symmetrical 2x2 Sub-Navigation Tab Grid */}
+      {/* Sub-Navigation Tab Grid */}
       <div
         role="tablist"
-        aria-label="Homebrew download sources"
-        className="grid grid-cols-2 gap-2"
+        aria-label="ROM and USB drive sources"
+        className="grid grid-cols-2 sm:grid-cols-5 gap-2"
       >
         {(
           [
+            ['usb_drive', 'USB Hard Drive'],
             ['emudeck', 'Online Catalog'],
             ['pdroms', 'PDRoms RSS'],
             ['direct_url', 'Direct URL'],
@@ -626,6 +640,23 @@ export function DownloadsHubView({
           );
         })}
       </div>
+
+      {/* === SUBTAB 0: WINDOWS 11 / PC USB EXTERNAL GAMING HARD DRIVE === */}
+      {subTab === 'usb_drive' && (
+        <UsbDrivePanel
+          games={games}
+          onMountUsbRoms={
+            onMountUsbRoms ?? (async () => 0)
+          }
+          onImportUsbBios={
+            onImportUsbBios ?? (async () => 0)
+          }
+          onUnmountUsbRoms={
+            onUnmountUsbRoms ?? (async () => 0)
+          }
+          onOpenLibrary={onOpenLibrary ?? (() => {})}
+        />
+      )}
 
       {/* === SUBTAB 1: ONLINE HOMEBREW CATALOG === */}
       {subTab === 'emudeck' && (

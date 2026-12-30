@@ -17,7 +17,9 @@ import {
   base64ToArrayBuffer,
   ClassicArcadeStorage,
   isNativeAndroid,
+  resolveApiUrl,
 } from '../platform/androidBridge';
+import { getDesktopBridge } from '../platform/desktopBridge';
 
 const DB_NAME = 'classic_arcade_private_storage_v1';
 const DB_VERSION = 1;
@@ -426,6 +428,30 @@ export const gameRepository = {
    * Loads the raw ROM binary buffer for user-imported local files.
    */
   async getRomBuffer(game: GameEntry): Promise<ArrayBuffer | null> {
+    if (game.usbDrivePath) {
+      const desktopBridge = getDesktopBridge();
+      if (desktopBridge) {
+        try {
+          const direct = await desktopBridge.readUsbFileBase64(game.usbDrivePath);
+          if (direct?.base64) {
+            return base64ToArrayBuffer(direct.base64);
+          }
+        } catch {
+          // Fall through to local HTTP drive streamer
+        }
+      }
+      try {
+        const res = await fetch(
+          resolveApiUrl(`/api/drives/file?path=${encodeURIComponent(game.usbDrivePath)}`),
+        );
+        if (res.ok) {
+          return await res.arrayBuffer();
+        }
+      } catch {
+        // Fall through to IndexedDB fallback if any
+      }
+    }
+
     if (isNativeAndroid() && game.nativeStoragePath) {
       try {
         const res = await ClassicArcadeStorage.readPrivateFile({
@@ -1005,6 +1031,89 @@ export const gameRepository = {
       restored++;
     }
     return restored;
+  },
+
+  async mountUsbDriveRoms(
+    items: Array<{
+      fullPath: string;
+      relativePath: string;
+      fileName: string;
+      title: string;
+      extension: string;
+      sizeBytes: number;
+      systemId: string;
+      folderHint: string;
+    }>,
+    driveLabel: string,
+  ): Promise<number> {
+    const existing = await this.listGames();
+    const existingUsbPaths = new Set(
+      existing.map((g) => g.usbDrivePath).filter((p): p is string => Boolean(p)),
+    );
+
+    const entriesToInsert: GameEntry[] = [];
+    for (const item of items) {
+      if (existingUsbPaths.has(item.fullPath)) continue;
+      const systemId = normalizeLegacySystemId(item.systemId);
+      const hashHex = await computeSha256Hex(new TextEncoder().encode(item.fullPath).buffer);
+      const id = `usb_${hashHex}`;
+      entriesToInsert.push({
+        id,
+        title: item.title || deriveGameTitle(item.fileName),
+        fileName: item.fileName,
+        systemId,
+        extension: item.extension,
+        sizeBytes: item.sizeBytes,
+        sha256: hashHex,
+        headerInfo: {
+          formatLabel: `USB Drive (${item.extension.toUpperCase()})`,
+          details: `Streamed directly from ${driveLabel} (${item.relativePath})`,
+          validSignature: true,
+        },
+        importedAt: Date.now(),
+        lastPlayedAt: null,
+        favorite: false,
+        notes: '',
+        sourceAttribution: `USB Drive · ${driveLabel}`,
+        folderOrigin: item.folderHint || driveLabel,
+        usbDrivePath: item.fullPath,
+        usbDriveLabel: driveLabel,
+      });
+      existingUsbPaths.add(item.fullPath);
+    }
+
+    if (entriesToInsert.length === 0) return 0;
+
+    const db = await openDb();
+    const tx = db.transaction(STORE_GAMES, 'readwrite');
+    const store = tx.objectStore(STORE_GAMES);
+    for (const entry of entriesToInsert) {
+      store.put(entry);
+    }
+
+    await idbTransactionDone(tx);
+    db.close();
+    return entriesToInsert.length;
+  },
+
+  async unmountUsbDriveRoms(driveLabel?: string): Promise<number> {
+    const existing = await this.listGames();
+    const targets = existing.filter(
+      (g) =>
+        Boolean(g.usbDrivePath) &&
+        (!driveLabel || g.usbDriveLabel === driveLabel),
+    );
+    if (targets.length === 0) return 0;
+
+    const db = await openDb();
+    const tx = db.transaction(STORE_GAMES, 'readwrite');
+    const store = tx.objectStore(STORE_GAMES);
+    for (const g of targets) {
+      store.delete(g.id);
+    }
+    await idbTransactionDone(tx);
+    db.close();
+    return targets.length;
   },
 
   async clearAllStorage(): Promise<void> {

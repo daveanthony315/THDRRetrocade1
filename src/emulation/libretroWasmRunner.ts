@@ -135,6 +135,8 @@ function buildRetroArchInputConfig(
     notification_show_autoconfig: false,
     notification_show_remap_load: false,
     notification_show_config_override_load: false,
+    input_autodetect_enable: true,
+    input_player1_analog_dpad_mode: 1,
   };
 
   const controlToRa: Partial<Record<ArcadeControl, string>> = {
@@ -159,6 +161,9 @@ function buildRetroArchInputConfig(
     const mapped = browserKeyCodeToRetroArchKey(b.keyboardCode);
     if (raKey && mapped) {
       cfg[raKey] = mapped;
+    }
+    if (raKey && Number.isInteger(b.gamepadButtonIndex) && b.gamepadButtonIndex >= 0) {
+      cfg[`${raKey}_btn`] = String(b.gamepadButtonIndex);
     }
   }
   return cfg;

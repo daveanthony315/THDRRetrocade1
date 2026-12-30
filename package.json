@@ -15,8 +15,15 @@
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android",
     "android:test": "cd android && ./gradlew testDebugUnitTest",
-    "android:apk:debug": "vite build && npx cap sync android && cd android && ./gradlew assembleDebug"
+    "android:apk:debug": "vite build && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "build:electron": "esbuild electron/main.ts electron/preload.ts --bundle --platform=node --format=cjs --external:electron --outdir=dist-electron --out-extension:.js=.cjs",
+    "build:server": "esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-electron/server.mjs",
+    "win:build": "vite build && npm run build:electron && npm run build:server",
+    "win:dev": "concurrently -k \"cross-env THDR_DESKTOP=1 PORT=3000 tsx server.ts\" \"wait-on http://127.0.0.1:3000/api/health && npm run build:electron && electron .\"",
+    "win:dist": "npm run win:build && electron-builder --win",
+    "test:pc": "tsx --test tests/pc-features.test.ts"
   },
+  "main": "dist-electron/main.cjs",
   "dependencies": {
     "@capacitor/android": "^8.7.1",
     "@capacitor/app": "^8.0.0",
@@ -47,10 +54,15 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.27.3",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "wait-on": "^8.0.3"
   }
 }

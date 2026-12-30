@@ -5,6 +5,7 @@ import {
   Download,
   FolderPlus,
   Gamepad2,
+  HardDrive,
   LayoutGrid,
   Settings,
   SlidersHorizontal,
@@ -38,6 +39,7 @@ import {
   ClassicArcadeStorage,
   initAndroidChrome,
   isNativeAndroid,
+  resolveApiUrl,
 } from './platform/androidBridge';
 import {
   extractFilesFromDataTransfer,
@@ -46,12 +48,13 @@ import {
 import { ControllerMapper } from './components/ControllerMapper';
 import { CoresAndBiosView } from './components/CoresAndBiosView';
 import { DiagnosticCoreSurface } from './components/DiagnosticCoreSurface';
-import { DownloadsHubView } from './components/DownloadsHubView';
+import { DownloadsHubView, DownloadsSubTab } from './components/DownloadsHubView';
 import { GameDetailDrawer } from './components/GameDetailDrawer';
 import { PocketCabinetShelf } from './components/PocketCabinetShelf';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RomInstallerModal } from './components/RomInstallerModal';
 import { SystemCatalogView } from './components/SystemCatalogView';
+import { ScannedDriveRomItem } from './components/UsbDrivePanel';
 import {
   fetchGitHubRepoRomCatalog,
   GitHubRepoConfig,
@@ -73,9 +76,8 @@ interface ToastBanner {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('library');
-  const [downloadsSubTab, setDownloadsSubTab] = useState<
-    'emudeck' | 'pdroms' | 'direct_url' | 'github'
-  >('emudeck');
+  const [downloadsSubTab, setDownloadsSubTab] =
+    useState<DownloadsSubTab>('usb_drive');
   const [games, setGames] = useState<GameEntry[]>([]);
   const [biosList, setBiosList] = useState<BiosEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -570,6 +572,65 @@ export default function App() {
     notify('Cleared local imported ROMs, BIOS files, and save states.', 'info');
   }, [notify, refreshLibrary]);
 
+  const handleMountUsbRoms = useCallback(
+    async (
+      roms: ScannedDriveRomItem[],
+      driveLabel: string,
+      _rootPath: string,
+    ): Promise<number> => {
+      const mounted = await gameRepository.mountUsbDriveRoms(roms, driveLabel);
+      await refreshLibrary();
+      notify(
+        mounted > 0
+          ? `Mounted ${mounted} title${mounted === 1 ? '' : 's'} directly from ${driveLabel}.`
+          : `All scanned titles from ${driveLabel} are already mounted.`,
+        'success',
+      );
+      return mounted;
+    },
+    [notify, refreshLibrary],
+  );
+
+  const handleImportUsbBios = useCallback(
+    async (biosItems: ScannedDriveRomItem[]): Promise<number> => {
+      let importedCount = 0;
+      for (const item of biosItems) {
+        try {
+          const res = await fetch(
+            resolveApiUrl(`/api/drives/file?path=${encodeURIComponent(item.fullPath)}`),
+          );
+          if (!res.ok) continue;
+          const buf = await res.arrayBuffer();
+          const file = new File([buf], item.fileName, {
+            type: 'application/octet-stream',
+          });
+          await gameRepository.importBiosFile(file);
+          importedCount++;
+        } catch {
+          // Skip unreadable BIOS candidate
+        }
+      }
+      if (importedCount > 0) {
+        await refreshLibrary();
+      }
+      return importedCount;
+    },
+    [refreshLibrary],
+  );
+
+  const handleUnmountUsbRoms = useCallback(
+    async (driveLabel?: string): Promise<number> => {
+      const removed = await gameRepository.unmountUsbDriveRoms(driveLabel);
+      await refreshLibrary();
+      notify(
+        `Unmounted ${removed} USB drive title${removed === 1 ? '' : 's'}.`,
+        'info',
+      );
+      return removed;
+    },
+    [notify, refreshLibrary],
+  );
+
   const inspectedGame = useMemo(
     () => games.find((g) => g.id === inspectedGameId) ?? null,
     [games, inspectedGameId],
@@ -631,7 +692,7 @@ export default function App() {
 
       {/* Compact Mobile-Scaled Sticky 3D Header (3-Column Symmetrical Bar) */}
       <header className="sticky top-0 z-30 backdrop-blur-md border-b">
-        <div className="max-w-[1320px] mx-auto px-3 h-12 grid grid-cols-[84px_1fr_84px] items-center gap-2">
+        <div className="max-w-[1320px] mx-auto px-3 h-12 grid grid-cols-[90px_1fr_auto] sm:grid-cols-[180px_1fr_180px] items-center gap-2">
           <div className="flex items-center justify-start">
             {activeTab !== 'library' ? (
               <button
@@ -656,7 +717,21 @@ export default function App() {
             THDR <span className="text-[#00F0FF]">RETROCADE</span>
           </button>
 
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setInstallerOpen(false);
+                setDownloadsSubTab('usb_drive');
+                setActiveTab('downloads');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              title="Connect USB External Gaming Hard Drive"
+              className="min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#72FFF0] rounded-lg whitespace-nowrap"
+            >
+              <HardDrive className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">USB Drive</span>
+            </button>
             <button
               type="button"
               onClick={triggerFilePicker}
@@ -771,6 +846,10 @@ export default function App() {
             onChangeGithubToken={handleChangeGithubToken}
             onGithubRomsLoaded={setGithubRomItems}
             onImportRemoteFile={handleImportRemoteFile}
+            onMountUsbRoms={handleMountUsbRoms}
+            onImportUsbBios={handleImportUsbBios}
+            onUnmountUsbRoms={handleUnmountUsbRoms}
+            onOpenLibrary={() => setActiveTab('library')}
             onLaunchGame={handleLaunchGame}
             onLaunchOnlineGame={handleLaunchOnlineGame}
             onExportManifest={handleExportManifest}
