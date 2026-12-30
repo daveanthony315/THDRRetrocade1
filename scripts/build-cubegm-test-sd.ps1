@@ -170,8 +170,8 @@ try {
 
   $cyanBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(0, 240, 255))
   $goldBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(250, 204, 21))
-  $titleRect = New-Object System.Drawing.RectangleF([float]0, [float]($logoH * 0.30), [float]$logoW, [float]($logoH * 0.25))
-  $subRect = New-Object System.Drawing.RectangleF([float]0, [float]($logoH * 0.54), [float]$logoW, [float]($logoH * 0.16))
+  $titleRect = [System.Drawing.RectangleF]::new([float]0, [float]($logoH * 0.30), [float]$logoW, [float]($logoH * 0.25))
+  $subRect = [System.Drawing.RectangleF]::new([float]0, [float]($logoH * 0.54), [float]$logoW, [float]($logoH * 0.16))
   $g.DrawString("THDR RETROCADE", $titleFont, $cyanBrush, $titleRect, $sf)
   $g.DrawString("OFFLINE TV TEST EDITION", $subFont, $goldBrush, $subRect, $sf)
 } finally {
