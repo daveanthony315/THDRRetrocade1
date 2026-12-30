@@ -77,3 +77,54 @@ test('Windows 11 game controller direction extractor supports XInput sticks, Dir
   const hatNeutral = extractGamepadDirections([0, 0, 0, 0, 0, 0, 0, 0, 0, 3.2857]);
   assert.deepEqual(hatNeutral, []);
 });
+
+import {
+  buildCubegmTestFolderFromExtracted,
+  buildThdrBootLogoBmp,
+  buildUpgradedCubegmConfigXml,
+} from '../src/server/cubegmExporter.ts';
+
+test('CUBEGM TV Stick exporter builds valid CONFIG.XML, 24-bit BMP splash, and compact Test SD layout', () => {
+  const xml = buildUpgradedCubegmConfigXml(
+    new Set(['libemu_nes.so', 'libemu_snes9x.so', 'libemu_md.so', 'libemu_handy.so']),
+  );
+  assert.ok(xml.includes('libemu_nes.so'));
+  assert.ok(xml.includes('libemu_handy.so'));
+  assert.ok(xml.includes('<supported_extensions>GG</supported_extensions>'));
+  assert.ok(!xml.includes('libemu_wswan.so'));
+
+  const bmp = buildThdrBootLogoBmp(320, 240);
+  assert.equal(bmp.toString('ascii', 0, 2), 'BM');
+  assert.equal(bmp.readInt32LE(18), 320);
+  assert.equal(bmp.readInt32LE(22), 240);
+  assert.equal(bmp.readUInt16LE(28), 24);
+
+  const tmpSrc = fs.mkdtempSync(path.join(os.tmpdir(), 'thdr-cubegm-src-'));
+  const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'thdr-cubegm-out-'));
+  try {
+    fs.mkdirSync(path.join(tmpSrc, 'CUBEGM', 'CORES'), { recursive: true });
+    fs.mkdirSync(path.join(tmpSrc, 'CUBEGM', 'SAVES'), { recursive: true });
+    fs.mkdirSync(path.join(tmpSrc, 'ROMS', 'NES'), { recursive: true });
+    fs.writeFileSync(path.join(tmpSrc, 'CUBEGM', 'vmlinux.uImage'), Buffer.alloc(64, 9));
+    fs.writeFileSync(path.join(tmpSrc, 'CUBEGM', 'xgame-logo.bmp'), buildThdrBootLogoBmp(640, 360));
+    fs.writeFileSync(path.join(tmpSrc, 'CUBEGM', 'CORES', 'libemu_nes.so'), Buffer.alloc(32, 1));
+    fs.writeFileSync(path.join(tmpSrc, 'CUBEGM', 'SAVES', 'huge.sav'), Buffer.alloc(128, 7));
+    fs.writeFileSync(path.join(tmpSrc, 'ROMS', 'ROOT.DAT'), 'root');
+    for (let i = 1; i <= 8; i++) {
+      fs.writeFileSync(path.join(tmpSrc, 'ROMS', 'NES', `game${i}.nes`), Buffer.alloc(128, i));
+    }
+
+    const res = buildCubegmTestFolderFromExtracted(tmpSrc, tmpOut, {
+      romsPerSystem: 3,
+      systems: ['NES'],
+    });
+    assert.equal(res.copiedSampleRoms, 3);
+    assert.equal(res.logoDimensions, '640x360 24-bit BMP');
+    assert.ok(fs.existsSync(path.join(tmpOut, 'CUBEGM', 'vmlinux.uImage')));
+    assert.ok(fs.existsSync(path.join(tmpOut, 'CUBEGM', 'CORES', 'CONFIG.XML')));
+    assert.ok(!fs.existsSync(path.join(tmpOut, 'CUBEGM', 'SAVES', 'huge.sav')));
+  } finally {
+    fs.rmSync(tmpSrc, { recursive: true, force: true });
+    fs.rmSync(tmpOut, { recursive: true, force: true });
+  }
+});

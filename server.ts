@@ -11,6 +11,7 @@ import {
   listMountedDrives,
   scanDriveForRoms,
 } from './src/server/usbDriveScanner';
+import { buildCubegmTestFolderFromExtracted } from './src/server/cubegmExporter';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -348,6 +349,34 @@ async function startServer() {
       fs.createReadStream(safePath).pipe(res);
     } catch {
       res.status(404).json({ error: 'Unable to read ROM file from USB drive.' });
+    }
+  });
+
+  app.post('/api/cubegm/export-test', (req, res) => {
+    const sourceBackupDir = String(req.body?.sourceBackupDir || '').trim();
+    const outputDir = String(req.body?.outputDir || '').trim();
+    const romsPerSystem = Math.min(Math.max(Number(req.body?.romsPerSystem) || 5, 1), 25);
+    const systems = Array.isArray(req.body?.systems)
+      ? req.body.systems.map((s: unknown) => String(s)).filter(Boolean)
+      : undefined;
+
+    if (!sourceBackupDir || !outputDir) {
+      res.status(400).json({
+        error: 'Provide both sourceBackupDir (extracted retrobak folder) and outputDir (test SD destination).',
+      });
+      return;
+    }
+
+    try {
+      const result = buildCubegmTestFolderFromExtracted(sourceBackupDir, outputDir, {
+        romsPerSystem,
+        systems,
+      });
+      res.json(result);
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Unable to export CUBEGM TV test SD build.',
+      });
     }
   });
 

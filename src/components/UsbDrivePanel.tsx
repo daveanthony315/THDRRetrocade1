@@ -401,6 +401,120 @@ export function UsbDrivePanel({
           )}
         </div>
       )}
+
+      {/* Offline TV Stick (CUBEGM) Minimal Test SD Card Builder */}
+      <CubegmTestSdBuilderCard />
     </div>
+  );
+}
+
+function CubegmTestSdBuilderCard() {
+  const [sourceDir, setSourceDir] = useState('C:\\Users\\David\\Desktop\\retrobak');
+  const [outputDir, setOutputDir] = useState('C:\\Users\\David\\Desktop\\THDR_TV_Test_SD');
+  const [romsPerSystem, setRomsPerSystem] = useState(5);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  const handleBuildTestSd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setStatus(null);
+    setErr(null);
+    try {
+      const res = await fetch(resolveApiUrl('/api/cubegm/export-test'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sourceBackupDir: sourceDir,
+          outputDir,
+          romsPerSystem,
+        }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        outputDir?: string;
+        copiedFirmwareFiles?: number;
+        copiedSampleRoms?: number;
+        logoDimensions?: string;
+      };
+      if (!res.ok) throw new Error(data.error || 'Export failed.');
+      setStatus(
+        `Built offline TV test SD folder at ${data.outputDir} (${data.copiedFirmwareFiles} firmware/core files, ${data.copiedSampleRoms} sample ROMs, ${data.logoDimensions}). Copy CUBEGM & ROMS to your FAT32 second SD card!`,
+      );
+    } catch (ex) {
+      setErr(ex instanceof Error ? ex.message : 'Unable to build CUBEGM test SD folder.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(e) => void handleBuildTestSd(e)}
+      className="retro-panel rounded-xl p-4 space-y-3 border border-amber-400/35"
+    >
+      <div>
+        <h3 className="text-sm font-bold text-amber-300">
+          Offline TV Stick (CUBEGM) — Minimal Test SD Card Builder
+        </h3>
+        <p className="text-xs text-slate-300">
+          Packages your TV stick&apos;s CUBEGM boot firmware, upgraded CONFIG.XML, custom THDR RetroCade boot logo, and a small batch of sample ROMs so you can safely test on a second FAT32 SD card.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <label className="space-y-1 text-[11px] text-slate-300">
+          <span>Extracted Backup Folder (contains CUBEGM &amp; ROMS)</span>
+          <input
+            type="text"
+            value={sourceDir}
+            onChange={(e) => setSourceDir(e.target.value)}
+            className="w-full min-h-[36px] px-3 py-1.5 text-xs text-white retro-panel-deep rounded-lg font-mono focus:outline-none"
+          />
+        </label>
+        <label className="space-y-1 text-[11px] text-slate-300">
+          <span>Test SD Output Folder (or FAT32 Drive e.g. F:\)</span>
+          <input
+            type="text"
+            value={outputDir}
+            onChange={(e) => setOutputDir(e.target.value)}
+            className="w-full min-h-[36px] px-3 py-1.5 text-xs text-white retro-panel-deep rounded-lg font-mono focus:outline-none"
+          />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="inline-flex items-center gap-2 text-xs text-slate-300">
+          <span>Sample ROMs per console:</span>
+          <input
+            type="number"
+            min={1}
+            max={25}
+            value={romsPerSystem}
+            onChange={(e) => setRomsPerSystem(Number(e.target.value) || 5)}
+            className="w-16 px-2 py-1 text-xs text-white retro-panel-deep rounded font-mono text-center"
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={busy}
+          className="min-h-[36px] retro-btn-gold px-4 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50"
+        >
+          {busy ? 'Building Test SD...' : 'Build CUBEGM Test SD Folder'}
+        </button>
+      </div>
+
+      {err && (
+        <div className="p-2.5 rounded-lg bg-rose-950/75 border border-rose-400/50 text-xs text-rose-100">
+          {err}
+        </div>
+      )}
+      {status && (
+        <div className="p-2.5 rounded-lg bg-emerald-950/75 border border-emerald-400/50 text-xs text-emerald-100">
+          {status}
+        </div>
+      )}
+    </form>
   );
 }
