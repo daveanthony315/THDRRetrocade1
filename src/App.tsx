@@ -813,6 +813,10 @@ export default function App() {
           <CoresAndBiosView
             biosList={biosList}
             games={games}
+            githubConfig={githubConfig}
+            githubToken={githubToken}
+            githubRomItems={githubRomItems}
+            bindings={bindings}
             displayPrefs={displayPrefs}
             activeControllerProfileName={
               activeProfile?.name ?? 'Standard Gamepad / Arrows'

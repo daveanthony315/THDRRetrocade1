@@ -103,8 +103,21 @@ class ClassicArcadeGamepadPlugin : Plugin(), InputManager.InputDeviceListener {
         val released = event.action == KeyEvent.ACTION_UP
         if (!pressed && !released) return false
 
-        val keyCode = event.keyCode
-        val isArcadeKey = keyCode in setOf(
+        val normalizedKeyCode = when (event.keyCode) {
+            KeyEvent.KEYCODE_BUTTON_1 -> KeyEvent.KEYCODE_BUTTON_X
+            KeyEvent.KEYCODE_BUTTON_2 -> KeyEvent.KEYCODE_BUTTON_A
+            KeyEvent.KEYCODE_BUTTON_3 -> KeyEvent.KEYCODE_BUTTON_B
+            KeyEvent.KEYCODE_BUTTON_4 -> KeyEvent.KEYCODE_BUTTON_Y
+            KeyEvent.KEYCODE_BUTTON_5 -> KeyEvent.KEYCODE_BUTTON_L1
+            KeyEvent.KEYCODE_BUTTON_6 -> KeyEvent.KEYCODE_BUTTON_R1
+            KeyEvent.KEYCODE_BUTTON_7 -> KeyEvent.KEYCODE_BUTTON_L2
+            KeyEvent.KEYCODE_BUTTON_8 -> KeyEvent.KEYCODE_BUTTON_R2
+            KeyEvent.KEYCODE_BUTTON_9 -> KeyEvent.KEYCODE_BUTTON_SELECT
+            KeyEvent.KEYCODE_BUTTON_10 -> KeyEvent.KEYCODE_BUTTON_START
+            else -> event.keyCode
+        }
+
+        val isArcadeKey = normalizedKeyCode in setOf(
             KeyEvent.KEYCODE_DPAD_UP,
             KeyEvent.KEYCODE_DPAD_DOWN,
             KeyEvent.KEYCODE_DPAD_LEFT,
@@ -125,7 +138,7 @@ class ClassicArcadeGamepadPlugin : Plugin(), InputManager.InputDeviceListener {
         notifyListeners("gamepadKeyEvent", JSObject().apply {
             put("deviceId", dev.id)
             put("deviceName", dev.name ?: "Android Controller")
-            put("keyCode", keyCode)
+            put("keyCode", normalizedKeyCode)
             put("pressed", pressed)
         })
         return false

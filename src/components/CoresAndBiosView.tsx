@@ -47,11 +47,18 @@ import {
   normalizeBackendUrl,
   saveBackendSettings,
 } from '../platform/androidBridge';
+import { ControlBinding } from '../input/controllerInput';
+import { GitHubRepoConfig, GitHubRomCatalogItem } from '../data/githubRepo';
 import { PWAInstallButton } from './PWAInstallButton';
+import { SdCardExportPanel } from './SdCardExportPanel';
 
 interface CoresAndBiosViewProps {
   biosList: BiosEntry[];
   games: GameEntry[];
+  githubConfig?: GitHubRepoConfig;
+  githubToken?: string;
+  githubRomItems?: GitHubRomCatalogItem[];
+  bindings?: ControlBinding[];
   displayPrefs: DisplayPreferences;
   activeControllerProfileName: string;
   onChangeDisplayPrefs: (next: DisplayPreferences) => void;
@@ -68,6 +75,10 @@ interface CoresAndBiosViewProps {
 export function CoresAndBiosView({
   biosList,
   games,
+  githubConfig,
+  githubToken,
+  githubRomItems = [],
+  bindings,
   displayPrefs,
   activeControllerProfileName,
   onChangeDisplayPrefs,
@@ -259,6 +270,18 @@ export function CoresAndBiosView({
           </button>
         </div>
       </div>
+
+      {/* Full 32 GB SD Card Builder for Existing Handheld & Console Emulators */}
+      <SdCardExportPanel
+        games={games}
+        biosList={biosList}
+        githubConfig={githubConfig}
+        githubToken={githubToken}
+        githubItems={githubRomItems}
+        displayPrefs={displayPrefs}
+        bindings={bindings}
+        activeControllerProfileName={activeControllerProfileName}
+      />
 
       {/* Section 1: Runtime & Online Streaming Settings */}
       <section className="retro-panel rounded-xl p-4 space-y-3.5">
