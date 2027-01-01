@@ -8,7 +8,6 @@ import {
   HardDrive,
   LayoutGrid,
   Settings,
-  SlidersHorizontal,
   Upload,
 } from 'lucide-react';
 import {
@@ -45,8 +44,10 @@ import {
   extractFilesFromDataTransfer,
   ScanSourceItem,
 } from './data/romInstaller';
-import { ControllerMapper } from './components/ControllerMapper';
-import { CoresAndBiosView } from './components/CoresAndBiosView';
+import {
+  CoresAndBiosView,
+  SettingsHubSection,
+} from './components/CoresAndBiosView';
 import { DiagnosticCoreSurface } from './components/DiagnosticCoreSurface';
 import { DownloadsHubView, DownloadsSubTab } from './components/DownloadsHubView';
 import { GameDetailDrawer } from './components/GameDetailDrawer';
@@ -66,7 +67,7 @@ import {
 } from './data/githubRepo';
 import retroMuralBg from './assets/retro-mural-bg.jpeg';
 
-type NavTab = 'library' | 'systems' | 'downloads' | 'controllers' | 'cores';
+type NavTab = 'library' | 'systems' | 'downloads' | 'cores';
 
 interface ToastBanner {
   id: number;
@@ -76,6 +77,8 @@ interface ToastBanner {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('library');
+  const [settingsSection, setSettingsSection] =
+    useState<SettingsHubSection>('controls');
   const [downloadsSubTab, setDownloadsSubTab] =
     useState<DownloadsSubTab>('usb_drive');
   const [games, setGames] = useState<GameEntry[]>([]);
@@ -193,7 +196,7 @@ export default function App() {
   );
 
   const handleCreateProfile = useCallback(
-    (name: string) => {
+    (name: string, customBindings?: ControlBinding[]) => {
       const trimmed = name.trim();
       if (!trimmed) return;
       const newId = `profile_${Date.now()}`;
@@ -201,18 +204,50 @@ export default function App() {
         const current =
           prev.profiles.find((p) => p.id === prev.activeProfileId) ??
           prev.profiles[0];
+        const sourceBindings = customBindings ?? current?.bindings ?? DEFAULT_CONTROL_BINDINGS;
         const nextProfile: ControllerProfile = {
           id: newId,
           name: trimmed,
-          bindings: current
-            ? current.bindings.map((b) => ({ ...b }))
-            : DEFAULT_CONTROL_BINDINGS.map((b) => ({ ...b })),
+          bindings: sourceBindings.map((b) => ({ ...b })),
         };
         const updatedProfiles = [...prev.profiles, nextProfile];
         saveControllerProfiles(updatedProfiles, newId);
         return { profiles: updatedProfiles, activeProfileId: newId };
       });
       notify(`Saved new controller profile "${trimmed}".`, 'success');
+    },
+    [notify],
+  );
+
+  const handleRenameProfile = useCallback(
+    (profileId: string, newName: string) => {
+      const trimmed = newName.trim();
+      if (!trimmed) return;
+      setControllerState((prev) => {
+        const updatedProfiles = prev.profiles.map((p) =>
+          p.id === profileId ? { ...p, name: trimmed } : p,
+        );
+        saveControllerProfiles(updatedProfiles, prev.activeProfileId);
+        return { ...prev, profiles: updatedProfiles };
+      });
+      notify(`Renamed controller profile to "${trimmed}".`, 'info');
+    },
+    [notify],
+  );
+
+  const handleDeleteProfile = useCallback(
+    (profileId: string) => {
+      setControllerState((prev) => {
+        if (prev.profiles.length <= 1) return prev;
+        const remaining = prev.profiles.filter((p) => p.id !== profileId);
+        const nextActive =
+          prev.activeProfileId === profileId
+            ? remaining[0].id
+            : prev.activeProfileId;
+        saveControllerProfiles(remaining, nextActive);
+        return { profiles: remaining, activeProfileId: nextActive };
+      });
+      notify('Deleted controller profile.', 'info');
     },
     [notify],
   );
@@ -767,6 +802,7 @@ export default function App() {
               handleUpdateGame(game.id, { favorite: !game.favorite })
             }
             onOpenSettings={() => {
+              setSettingsSection('sdcard');
               setActiveTab('cores');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -798,36 +834,32 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'controllers' && (
-          <ControllerMapper
-            bindings={bindings}
-            profiles={controllerState.profiles}
-            activeProfileId={controllerState.activeProfileId}
-            onSelectProfile={handleSelectProfile}
-            onCreateProfile={handleCreateProfile}
-            onChangeBindings={handleChangeBindings}
-          />
-        )}
-
         {activeTab === 'cores' && (
           <CoresAndBiosView
+            initialSection={settingsSection}
             biosList={biosList}
             games={games}
             githubConfig={githubConfig}
             githubToken={githubToken}
             githubRomItems={githubRomItems}
             bindings={bindings}
+            profiles={controllerState.profiles}
+            activeProfileId={controllerState.activeProfileId}
             displayPrefs={displayPrefs}
             activeControllerProfileName={
               activeProfile?.name ?? 'Standard Gamepad / Arrows'
             }
+            onSelectProfile={handleSelectProfile}
+            onCreateProfile={handleCreateProfile}
+            onRenameProfile={handleRenameProfile}
+            onDeleteProfile={handleDeleteProfile}
+            onChangeBindings={handleChangeBindings}
             onChangeDisplayPrefs={handleChangeDisplayPrefs}
             onImportBios={handleImportBios}
             onDeleteBios={handleDeleteBios}
             onLaunchDiagnosticCore={() =>
               setActiveLaunch({ open: true, game: null, onlineRomBytes: null })
             }
-            onOpenControllers={() => setActiveTab('controllers')}
             onOpenSystemPage={(systemId) => {
               setActiveSystemId(systemId);
               setActiveTab('systems');
@@ -862,20 +894,19 @@ export default function App() {
         )}
       </main>
 
-      {/* Fixed Mobile Bottom 6-Slot Showcase Dock */}
+      {/* Fixed Mobile Bottom 5-Slot Showcase Dock (Combined Settings & Controls) */}
       <nav
         aria-label="Primary navigation"
         className="fixed bottom-0 inset-x-0 z-30 backdrop-blur-md border-t"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="max-w-[1320px] mx-auto px-1.5 sm:px-3 py-1.5 grid grid-cols-6 gap-1 sm:gap-1.5">
+        <div className="max-w-[1320px] mx-auto px-1.5 sm:px-3 py-1.5 grid grid-cols-5 gap-1 sm:gap-2">
           {(
             [
               ['library', 'Systems', LayoutGrid],
               ['systems', 'Titles', Gamepad2],
               ['downloads', 'Catalog', Download],
               ['vault', 'Vault', Archive],
-              ['controllers', 'Controls', SlidersHorizontal],
               ['cores', 'Settings', Settings],
             ] as const
           ).map(([key, label, Icon]) => {
@@ -894,6 +925,7 @@ export default function App() {
                   }
                   setInstallerOpen(false);
                   if (key === 'downloads') setDownloadsSubTab('emudeck');
+                  if (key === 'cores') setSettingsSection('controls');
                   setActiveTab(key);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}

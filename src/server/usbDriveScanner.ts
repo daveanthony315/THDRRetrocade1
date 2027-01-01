@@ -380,6 +380,15 @@ export function scanDriveForRoms(
   rootPath: string,
   options?: { maxDepth?: number; maxFiles?: number; driveLabel?: string },
 ): DriveScanResult {
+  if (
+    process.platform !== 'win32' &&
+    /^[A-Za-z]:[\\/]/.test(rootPath.trim())
+  ) {
+    throw new Error(
+      'This web server runs in the cloud and cannot access Windows drives like E:\\ directly. Use the Windows 11 desktop app for USB drive scanning, or use the browser File Explorer picker below.',
+    );
+  }
+
   const resolvedRoot = path.resolve(rootPath);
   if (!fs.existsSync(resolvedRoot)) {
     throw new Error(`Drive or folder not found: ${resolvedRoot}`);

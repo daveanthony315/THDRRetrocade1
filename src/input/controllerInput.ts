@@ -172,7 +172,7 @@ export const DEFAULT_CONTROL_BINDINGS: ControlBinding[] = [
   },
 ];
 
-const WASD_BINDINGS: ControlBinding[] = DEFAULT_CONTROL_BINDINGS.map((b) => {
+export const WASD_BINDINGS: ControlBinding[] = DEFAULT_CONTROL_BINDINGS.map((b) => {
   if (b.control === ArcadeControl.DPAD_UP) return { ...b, keyboardCode: 'KeyW' };
   if (b.control === ArcadeControl.DPAD_DOWN) return { ...b, keyboardCode: 'KeyS' };
   if (b.control === ArcadeControl.DPAD_LEFT) return { ...b, keyboardCode: 'KeyA' };
@@ -186,7 +186,7 @@ const WASD_BINDINGS: ControlBinding[] = DEFAULT_CONTROL_BINDINGS.map((b) => {
   return b;
 });
 
-const NINTENDO_SWAP_BINDINGS: ControlBinding[] = DEFAULT_CONTROL_BINDINGS.map((b) => {
+export const NINTENDO_SWAP_BINDINGS: ControlBinding[] = DEFAULT_CONTROL_BINDINGS.map((b) => {
   if (b.control === ArcadeControl.BUTTON_A) {
     return {
       ...b,
@@ -227,6 +227,47 @@ export const DEFAULT_CONTROLLER_PROFILES: ControllerProfile[] = [
 const STORAGE_KEY = 'classic_arcade_controller_bindings_v1';
 const PROFILES_KEY = 'classic_arcade_controller_profiles_v1';
 const ACTIVE_PROFILE_KEY = 'classic_arcade_active_controller_profile_v1';
+const AUTO_SAVE_KEY = 'classic_arcade_controller_autosave_v1';
+
+export const GAMEPAD_BUTTON_OPTIONS: ReadonlyArray<{
+  index: number;
+  label: string;
+}> = [
+  { index: 0, label: 'Btn 0 · Bottom (A / Cross)' },
+  { index: 1, label: 'Btn 1 · Right (B / Circle)' },
+  { index: 2, label: 'Btn 2 · Left (X / Square)' },
+  { index: 3, label: 'Btn 3 · Top (Y / Triangle)' },
+  { index: 4, label: 'Btn 4 · L1 / LB' },
+  { index: 5, label: 'Btn 5 · R1 / RB' },
+  { index: 6, label: 'Btn 6 · L2 / LT' },
+  { index: 7, label: 'Btn 7 · R2 / RT' },
+  { index: 8, label: 'Btn 8 · Select / Back' },
+  { index: 9, label: 'Btn 9 · Start / Menu' },
+  { index: 10, label: 'Btn 10 · L3 (Stick)' },
+  { index: 11, label: 'Btn 11 · R3 (Stick)' },
+  { index: 12, label: 'Btn 12 · D-Pad Up' },
+  { index: 13, label: 'Btn 13 · D-Pad Down' },
+  { index: 14, label: 'Btn 14 · D-Pad Left' },
+  { index: 15, label: 'Btn 15 · D-Pad Right' },
+];
+
+export function loadControllerAutoSave(): boolean {
+  try {
+    const raw = localStorage.getItem(AUTO_SAVE_KEY);
+    if (raw === null) return true;
+    return raw !== '0';
+  } catch {
+    return true;
+  }
+}
+
+export function saveControllerAutoSave(enabled: boolean): void {
+  try {
+    localStorage.setItem(AUTO_SAVE_KEY, enabled ? '1' : '0');
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 export function loadControllerProfiles(): {
   profiles: ControllerProfile[];

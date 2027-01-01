@@ -13,6 +13,7 @@ import {
 import { DisplayPreferences } from '../emulation/emulatorCore';
 import { ArcadeControl, ControlBinding } from '../input/controllerInput';
 import { base64ToArrayBuffer } from '../platform/androidBridge';
+import { getDesktopBridge } from '../platform/desktopBridge';
 import {
   EmuDeckHomebrewItem,
   getEmuDeckFileUrl,
@@ -211,6 +212,7 @@ export interface SdCardExportSummary {
   skippedCount: number;
   totalBytes: number;
   targetLabel: string;
+  targetPath?: string;
 }
 
 interface PlannedSdFile {
@@ -264,8 +266,30 @@ export function hasDirectoryPickerApi(): boolean {
   );
 }
 
+export function hasNativeDesktopSdWrite(): boolean {
+  const bridge = getDesktopBridge();
+  return Boolean(
+    bridge?.pickSdCardOutputFolder &&
+      bridge?.writeSdCardFileBase64 &&
+      bridge?.ensureSdCardDir,
+  );
+}
+
 export function supportsDirectSdCardWrite(): boolean {
-  return hasDirectoryPickerApi() && !isCrossOriginSubframe();
+  return (
+    hasNativeDesktopSdWrite() ||
+    (hasDirectoryPickerApi() && !isCrossOriginSubframe())
+  );
+}
+
+function uint8ToBase64(bytes: Uint8Array): string {
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i += chunkSize) {
+    const slice = bytes.subarray(i, Math.min(i + chunkSize, bytes.byteLength));
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
 }
 
 export class DirectWriteBlockedError extends Error {
@@ -1113,31 +1137,71 @@ export async function exportToSdCardDirectory(
     throw new Error('Nothing selected to write onto the SD card.');
   }
 
-  const picker = (
-    window as unknown as {
-      showDirectoryPicker: (opts?: {
-        id?: string;
-        mode?: 'read' | 'readwrite';
-      }) => Promise<DirectoryHandleLike>;
-    }
-  ).showDirectoryPicker;
+  const preset = SD_CARD_PRESETS[options.presetId];
+  const desktopBridge = getDesktopBridge();
+  let targetLabel = '32 GB SD Card';
+  let targetPath: string | undefined;
+  let writeFileFn: (relativePath: string, bytes: Uint8Array) => Promise<void>;
+  let ensureDirFn: (relativeDir: string) => Promise<void>;
 
-  let rootHandle: DirectoryHandleLike;
-  try {
-    rootHandle = await picker({
-      id: 'retrocade-32gb-sd-card',
-      mode: 'readwrite',
-    });
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'SecurityError') {
-      throw new DirectWriteBlockedError(
-        'Direct SD card folder writing was blocked by your browser frame policy. Open this app in its own browser tab to stream up to 32 GB directly, or use Download Full SD Card ZIP.',
-      );
+  if (
+    desktopBridge?.pickSdCardOutputFolder &&
+    desktopBridge.writeSdCardFileBase64 &&
+    desktopBridge.ensureSdCardDir
+  ) {
+    const chosenDir = await desktopBridge.pickSdCardOutputFolder();
+    if (!chosenDir) {
+      throw new DOMException('Folder selection canceled.', 'AbortError');
     }
-    throw err;
+    targetLabel = chosenDir;
+    targetPath = chosenDir;
+    const writeIpc = desktopBridge.writeSdCardFileBase64;
+    const ensureIpc = desktopBridge.ensureSdCardDir;
+    writeFileFn = async (rel, bytes) => {
+      const ok = await writeIpc(chosenDir, rel, uint8ToBase64(bytes));
+      if (!ok) {
+        throw new Error(`Unable to write ${rel} to ${chosenDir}`);
+      }
+    };
+    ensureDirFn = async (relDir) => {
+      await ensureIpc(chosenDir, relDir);
+    };
+  } else {
+    const picker = (
+      window as unknown as {
+        showDirectoryPicker: (opts?: {
+          mode?: 'read' | 'readwrite';
+        }) => Promise<DirectoryHandleLike>;
+      }
+    ).showDirectoryPicker;
+
+    let rootHandle: DirectoryHandleLike;
+    try {
+      // Omit `id` so Chrome/Edge always opens cleanly instead of pinning a removed SD drive letter
+      rootHandle = await picker({ mode: 'readwrite' });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'SecurityError') {
+        throw new DirectWriteBlockedError(
+          'Direct SD card folder writing was blocked by your browser frame policy. Open this app in its own browser tab to stream up to 32 GB directly, or use Download Full SD Card ZIP.',
+        );
+      }
+      if (err instanceof DOMException && err.name === 'NotAllowedError') {
+        throw new Error(
+          'Write permission was denied for that SD card folder. Make sure the SD card lock switch is unlocked and grant Edit/Write access when prompted.',
+        );
+      }
+      throw err;
+    }
+
+    targetLabel = rootHandle.name || '32 GB SD Card';
+    writeFileFn = async (rel, bytes) => {
+      await writeFileToDirectoryTree(rootHandle, rel, bytes);
+    };
+    ensureDirFn = async (relDir) => {
+      await rootHandle.getDirectoryHandle(relDir, { create: true });
+    };
   }
 
-  const preset = SD_CARD_PRESETS[options.presetId];
   let exportedRoms = 0;
   let exportedBios = 0;
   let exportedThemeFiles = 0;
@@ -1163,7 +1227,7 @@ export async function exportToSdCardDirectory(
         skippedCount++;
         continue;
       }
-      await writeFileToDirectoryTree(rootHandle, item.relativePath, bytes);
+      await writeFileFn(item.relativePath, bytes);
       totalBytes += bytes.byteLength;
       if (item.kind === 'rom') {
         exportedRoms++;
@@ -1201,8 +1265,7 @@ export async function exportToSdCardDirectory(
         })),
       );
       const xmlBytes = new TextEncoder().encode(xml);
-      await writeFileToDirectoryTree(
-        rootHandle,
+      await writeFileFn(
         `${getSdSystemPath(preset, sysId)}/gamelist.xml`,
         xmlBytes,
       );
@@ -1215,7 +1278,7 @@ export async function exportToSdCardDirectory(
     const saveFiles = await collectSaveStateFiles(preset, exportedRomItems);
     for (const sf of saveFiles) {
       try {
-        await writeFileToDirectoryTree(rootHandle, sf.relativePath, sf.bytes);
+        await writeFileFn(sf.relativePath, sf.bytes);
         exportedSaves++;
         totalBytes += sf.bytes.byteLength;
       } catch {
@@ -1226,7 +1289,7 @@ export async function exportToSdCardDirectory(
 
   // Ensure Saves directory exists and write setup guide
   try {
-    await rootHandle.getDirectoryHandle(preset.savesDir, { create: true });
+    await ensureDirFn(preset.savesDir);
     const guideBytes = new TextEncoder().encode(
       buildInstallGuideText(
         preset,
@@ -1242,11 +1305,7 @@ export async function exportToSdCardDirectory(
         Array.from(systemsExported),
       ),
     );
-    await writeFileToDirectoryTree(
-      rootHandle,
-      'INSTALL_ON_EMULATOR.txt',
-      guideBytes,
-    );
+    await writeFileFn('INSTALL_ON_EMULATOR.txt', guideBytes);
   } catch {
     // Non-fatal
   }
@@ -1266,7 +1325,8 @@ export async function exportToSdCardDirectory(
     exportedSaves,
     skippedCount,
     totalBytes,
-    targetLabel: rootHandle.name || '32 GB SD Card',
+    targetLabel,
+    targetPath,
   };
 }
 

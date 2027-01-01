@@ -212,6 +212,16 @@ export function buildCubegmTestFolderFromExtracted(
   outputDir: string,
   options?: { romsPerSystem?: number; systems?: string[] },
 ): CubegmTestExportResult {
+  if (
+    process.platform !== 'win32' &&
+    (/^[A-Za-z]:[\\/]/.test(sourceBackupDir.trim()) ||
+      /^[A-Za-z]:[\\/]/.test(outputDir.trim()))
+  ) {
+    throw new Error(
+      'This web server runs in the cloud and cannot read Windows paths like C:\\ or F:\\ directly. Refresh/republish to use the browser File Explorer picker ("Browse Backup Folder" & "Select SD Card & Build"), or run the Windows 11 desktop app.',
+    );
+  }
+
   const srcRoot = path.resolve(sourceBackupDir);
   const srcCubegm = path.join(srcRoot, 'CUBEGM');
   const srcRoms = path.join(srcRoot, 'ROMS');

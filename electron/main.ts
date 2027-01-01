@@ -7,6 +7,23 @@ import path from 'node:path';
 let mainWindow: BrowserWindow | null = null;
 let serverProcess: ChildProcess | null = null;
 const authorizedUsbRoots = new Set<string>();
+const authorizedSdWriteRoots = new Set<string>();
+
+function isPathWithinRoots(candidate: string, roots: Set<string>): boolean {
+  const resolved = path.resolve(candidate);
+  const normCandidate =
+    process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+  for (const root of roots) {
+    const normRoot = process.platform === 'win32' ? root.toLowerCase() : root;
+    const prefix = normRoot.endsWith(path.sep)
+      ? normRoot
+      : `${normRoot}${path.sep}`;
+    if (normCandidate === normRoot || normCandidate.startsWith(prefix)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function getCoresDir(): string {
   return path.join(app.getPath('userData'), 'cores');
@@ -117,6 +134,53 @@ ipcMain.handle('desktop:pick-usb-folder', async () => {
   authorizedUsbRoots.add(picked);
   return picked;
 });
+
+ipcMain.handle('desktop:pick-sd-folder', async () => {
+  if (!mainWindow) return null;
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Select SD Card Drive or Output Folder',
+    properties: ['openDirectory', 'createDirectory'],
+  });
+  if (result.canceled || result.filePaths.length === 0) return null;
+  const picked = path.resolve(result.filePaths[0]);
+  authorizedSdWriteRoots.add(picked);
+  return picked;
+});
+
+ipcMain.handle(
+  'desktop:ensure-sd-dir',
+  async (_event, rootDir: string, relativeDir: string) => {
+    if (!rootDir || !relativeDir) return false;
+    if (!authorizedSdWriteRoots.has(path.resolve(rootDir))) return false;
+    const cleanRel = relativeDir.replace(/\\/g, '/').replace(/^\/+/, '');
+    if (cleanRel.includes('..')) return false;
+    const target = path.resolve(rootDir, cleanRel);
+    if (!isPathWithinRoots(target, authorizedSdWriteRoots)) return false;
+    await fs.mkdir(target, { recursive: true });
+    return true;
+  },
+);
+
+ipcMain.handle(
+  'desktop:write-sd-file',
+  async (
+    _event,
+    rootDir: string,
+    relativePath: string,
+    dataBase64: string,
+  ) => {
+    if (!rootDir || !relativePath || typeof dataBase64 !== 'string') return false;
+    const resolvedRoot = path.resolve(rootDir);
+    if (!authorizedSdWriteRoots.has(resolvedRoot)) return false;
+    const cleanRel = relativePath.replace(/\\/g, '/').replace(/^\/+/, '');
+    if (!cleanRel || cleanRel.includes('..')) return false;
+    const target = path.resolve(resolvedRoot, cleanRel);
+    if (!isPathWithinRoots(target, new Set([resolvedRoot]))) return false;
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, Buffer.from(dataBase64, 'base64'));
+    return true;
+  },
+);
 
 ipcMain.handle('desktop:open-path', async (_event, targetPath: string) => {
   if (!targetPath) return false;

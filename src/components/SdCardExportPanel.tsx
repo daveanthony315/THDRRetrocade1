@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
+  FolderOpen,
   FolderOutput,
   FolderPlus,
   HardDrive,
@@ -31,6 +32,7 @@ import {
   exportToSdCardZip,
   ExtraDiskRomFile,
   hasDirectoryPickerApi,
+  hasNativeDesktopSdWrite,
   isCrossOriginSubframe,
   previewSdCardExport,
   SD_CARD_32GB_USABLE_BYTES,
@@ -40,6 +42,7 @@ import {
   SdCardPresetId,
   supportsDirectSdCardWrite,
 } from '../data/sdCardExporter';
+import { getDesktopBridge } from '../platform/desktopBridge';
 
 interface SdCardExportPanelProps {
   games: GameEntry[];
@@ -96,13 +99,17 @@ export function SdCardExportPanel({
   const [summary, setSummary] = useState<SdCardExportSummary | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [directWriteBlocked, setDirectWriteBlocked] = useState(() =>
-    isCrossOriginSubframe(),
+  const desktopBridge = useMemo(() => getDesktopBridge(), []);
+  const isNativeDesktopWrite = useMemo(() => hasNativeDesktopSdWrite(), []);
+  const [directWriteBlocked, setDirectWriteBlocked] = useState(
+    () => !hasNativeDesktopSdWrite() && isCrossOriginSubframe(),
   );
   const hasPickerApi = useMemo(() => hasDirectoryPickerApi(), []);
   const canDirectWrite = useMemo(
-    () => supportsDirectSdCardWrite() && !directWriteBlocked,
-    [directWriteBlocked],
+    () =>
+      isNativeDesktopWrite ||
+      (supportsDirectSdCardWrite() && !directWriteBlocked),
+    [directWriteBlocked, isNativeDesktopWrite],
   );
   const currentPageUrl =
     typeof window !== 'undefined' ? window.location.href : '';
@@ -598,15 +605,29 @@ export function SdCardExportPanel({
       {summary && (
         <div className="p-3 rounded-lg bg-emerald-950/55 border border-emerald-400/50 text-xs text-emerald-100 flex items-start gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
-          <div className="leading-relaxed">
-            Built in{' '}
-            <span className="font-mono font-bold">{summary.targetLabel}</span>:{' '}
-            {summary.exportedRoms} ROMs, {summary.exportedBios} BIOS,{' '}
-            {summary.exportedThemeFiles} theme files, {summary.exportedArtwork}{' '}
-            covers, {summary.exportedSaves} saves (
-            {formatBytes(summary.totalBytes)}). Insert the SD card into your
-            emulator and select the{' '}
-            <span className="font-mono font-bold">THDR-RetroCade</span> theme.
+          <div className="leading-relaxed space-y-2">
+            <div>
+              Built in{' '}
+              <span className="font-mono font-bold">{summary.targetLabel}</span>:{' '}
+              {summary.exportedRoms} ROMs, {summary.exportedBios} BIOS,{' '}
+              {summary.exportedThemeFiles} theme files, {summary.exportedArtwork}{' '}
+              covers, {summary.exportedSaves} saves (
+              {formatBytes(summary.totalBytes)}). Insert the SD card into your
+              emulator and select the{' '}
+              <span className="font-mono font-bold">THDR-RetroCade</span> theme.
+            </div>
+            {summary.targetPath && desktopBridge && (
+              <button
+                type="button"
+                onClick={() =>
+                  void desktopBridge.openPathInExplorer(summary.targetPath!)
+                }
+                className="min-h-[32px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold text-cyan-200 rounded-md"
+              >
+                <FolderOpen className="w-3.5 h-3.5 shrink-0" />
+                Open SD Card in File Explorer
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -648,13 +669,14 @@ export function SdCardExportPanel({
             <FolderOutput className="w-4 h-4 shrink-0" />
             {busyMode === 'dir'
               ? 'Writing to 32 GB SD Card...'
-              : 'Write Directly to 32 GB SD Card'}
+              : isNativeDesktopWrite
+                ? 'Choose SD Card in File Explorer'
+                : 'Write Directly to 32 GB SD Card'}
           </button>
         ) : (
           directWriteBlocked &&
           hasPickerApi &&
-          currentPageUrl &&
-          preview.exceedsSafeZip && (
+          currentPageUrl && (
             <a
               href={currentPageUrl}
               target="_blank"
@@ -662,7 +684,7 @@ export function SdCardExportPanel({
               className="min-h-[42px] rc-cta-cyan inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap"
             >
               <ExternalLink className="w-4 h-4 shrink-0" />
-              Open Full Tab for 32 GB Write
+              Open Full Tab to Pick SD Card
             </a>
           )
         )}

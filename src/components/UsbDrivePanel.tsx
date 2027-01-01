@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  Download,
+  ExternalLink,
   FolderOpen,
+  FolderOutput,
   HardDrive,
   RefreshCw,
   ShieldCheck,
@@ -11,6 +14,17 @@ import {
 import { formatBytes, GameEntry, SYSTEM_BY_ID, SystemId } from '../domain/game';
 import { resolveApiUrl } from '../platform/androidBridge';
 import { getDesktopBridge } from '../platform/desktopBridge';
+import {
+  buildCubegmTestFromStaged,
+  indexStagedCubegmBackup,
+  StagedCubegmBackup,
+} from '../data/cubegmBrowserBuilder';
+import {
+  DirectWriteBlockedError,
+  hasDirectoryPickerApi,
+  isCrossOriginSubframe,
+  supportsDirectSdCardWrite,
+} from '../data/sdCardExporter';
 
 export interface MountedDriveInfo {
   id: string;
@@ -76,11 +90,25 @@ export function UsbDrivePanel({
   const desktopBridge = getDesktopBridge();
   const usbMountedGames = games.filter((g) => Boolean(g.usbDrivePath));
 
+  const [serverMode, setServerMode] = useState<'desktop' | 'online' | null>(null);
+  const [serverPlatform, setServerPlatform] = useState<string | null>(null);
+
   const refreshDrives = useCallback(async () => {
     setLoadingDrives(true);
     setErrorMsg(null);
     try {
-      const res = await fetch(resolveApiUrl('/api/drives'));
+      const [healthRes, res] = await Promise.all([
+        fetch(resolveApiUrl('/api/health')).catch(() => null),
+        fetch(resolveApiUrl('/api/drives')),
+      ]);
+      if (healthRes?.ok) {
+        const health = (await healthRes.json()) as {
+          mode?: 'desktop' | 'online';
+          platform?: string;
+        };
+        setServerMode(health.mode ?? null);
+        setServerPlatform(health.platform ?? null);
+      }
       if (!res.ok) {
         throw new Error(`Drive listing failed (HTTP ${res.status}).`);
       }
@@ -403,31 +431,150 @@ export function UsbDrivePanel({
       )}
 
       {/* Offline TV Stick (CUBEGM) Minimal Test SD Card Builder */}
-      <CubegmTestSdBuilderCard />
+      <CubegmTestSdBuilderCard
+        drives={drives}
+        isLocalWindowsHost={
+          Boolean(desktopBridge) ||
+          serverMode === 'desktop' ||
+          serverPlatform === 'win32'
+        }
+        onRefreshDrives={refreshDrives}
+      />
     </div>
   );
 }
 
-function CubegmTestSdBuilderCard() {
-  const [sourceDir, setSourceDir] = useState('C:\\Users\\David\\Desktop\\retrobak');
-  const [outputDir, setOutputDir] = useState('C:\\Users\\David\\Desktop\\THDR_TV_Test_SD');
+interface CubegmTestSdBuilderCardProps {
+  drives: MountedDriveInfo[];
+  isLocalWindowsHost: boolean;
+  onRefreshDrives: () => Promise<void>;
+}
+
+function CubegmTestSdBuilderCard({
+  drives,
+  isLocalWindowsHost,
+  onRefreshDrives,
+}: CubegmTestSdBuilderCardProps) {
+  const desktopBridge = getDesktopBridge();
+  const backupInputRef = useRef<HTMLInputElement>(null);
+  const [sourceDir, setSourceDir] = useState('');
+  const [outputDir, setOutputDir] = useState('');
   const [romsPerSystem, setRomsPerSystem] = useState(5);
+  const [stagedBackup, setStagedBackup] = useState<StagedCubegmBackup | null>(
+    null,
+  );
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [lastOutputDir, setLastOutputDir] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  const handleBuildTestSd = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const canDirectBrowserWrite = supportsDirectSdCardWrite();
+  const inCrossOriginFrame = isCrossOriginSubframe();
+  const hasPickerApi = hasDirectoryPickerApi();
+  const currentPageUrl =
+    typeof window !== 'undefined' ? window.location.href : '';
+  const externalDrives = drives.filter((d) => d.isExternal);
+
+  const handleBrowseSource = async () => {
+    setErr(null);
+    if (desktopBridge) {
+      const picked = await desktopBridge.pickUsbDriveFolder();
+      if (picked) setSourceDir(picked);
+      return;
+    }
+    backupInputRef.current?.click();
+  };
+
+  const handleBrowseOutput = async () => {
+    setErr(null);
+    if (desktopBridge) {
+      const picked = desktopBridge.pickSdCardOutputFolder
+        ? await desktopBridge.pickSdCardOutputFolder()
+        : await desktopBridge.pickUsbDriveFolder();
+      if (picked) setOutputDir(picked);
+    }
+  };
+
+  const handleBrowserBackupPicked = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setErr(null);
+    setStatus(null);
+    const indexed = indexStagedCubegmBackup(files);
+    if (!indexed.hasCubegm || !indexed.hasRoms) {
+      setStagedBackup(null);
+      setErr(
+        `Folder "${indexed.folderLabel}" is missing CUBEGM or ROMS subfolders. Extract retrobak.zip and pick the extracted folder.`,
+      );
+      return;
+    }
+    setStagedBackup(indexed);
+    setSourceDir(indexed.folderLabel);
+    setStatus(
+      `Loaded "${indexed.folderLabel}" (${indexed.firmwareFiles.length} firmware files, ${indexed.coreCount} cores, ${indexed.romFiles.length} ROMs indexed). Now pick your FAT32 SD card below!`,
+    );
+    if (backupInputRef.current) backupInputRef.current.value = '';
+  };
+
+  const handleBuildBrowser = async (mode: 'dir' | 'zip') => {
+    if (!stagedBackup) {
+      backupInputRef.current?.click();
+      return;
+    }
     setBusy(true);
     setStatus(null);
     setErr(null);
+    setLastOutputDir(null);
+    try {
+      const result = await buildCubegmTestFromStaged(
+        stagedBackup,
+        mode,
+        romsPerSystem,
+      );
+      setStatus(
+        mode === 'dir'
+          ? `Wrote offline TV test SD build directly to "${result.outputDir}" (${result.copiedFirmwareFiles} firmware/core files, ${result.copiedSampleRoms} sample ROMs, ${result.logoDimensions}).`
+          : `Downloaded ${result.outputDir} (${result.copiedFirmwareFiles} firmware/core files, ${result.copiedSampleRoms} sample ROMs, ${result.logoDimensions}). Extract CUBEGM & ROMS onto your FAT32 SD card!`,
+      );
+    } catch (ex) {
+      if (ex instanceof DOMException && ex.name === 'AbortError') {
+        setErr(null);
+      } else if (ex instanceof DirectWriteBlockedError) {
+        setErr(ex.message);
+      } else {
+        setErr(
+          ex instanceof Error
+            ? ex.message
+            : 'Unable to build CUBEGM test SD card.',
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleBuildTestSd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isLocalWindowsHost) {
+      await handleBuildBrowser(canDirectBrowserWrite ? 'dir' : 'zip');
+      return;
+    }
+    if (!sourceDir.trim() || !outputDir.trim()) {
+      setErr(
+        'Select both your extracted backup folder and your SD card / output folder using Browse.',
+      );
+      return;
+    }
+    setBusy(true);
+    setStatus(null);
+    setErr(null);
+    setLastOutputDir(null);
     try {
       const res = await fetch(resolveApiUrl('/api/cubegm/export-test'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sourceBackupDir: sourceDir,
-          outputDir,
+          sourceBackupDir: sourceDir.trim(),
+          outputDir: outputDir.trim(),
           romsPerSystem,
         }),
       });
@@ -439,11 +586,14 @@ function CubegmTestSdBuilderCard() {
         logoDimensions?: string;
       };
       if (!res.ok) throw new Error(data.error || 'Export failed.');
+      setLastOutputDir(data.outputDir || outputDir.trim());
       setStatus(
         `Built offline TV test SD folder at ${data.outputDir} (${data.copiedFirmwareFiles} firmware/core files, ${data.copiedSampleRoms} sample ROMs, ${data.logoDimensions}). Copy CUBEGM & ROMS to your FAT32 second SD card!`,
       );
     } catch (ex) {
-      setErr(ex instanceof Error ? ex.message : 'Unable to build CUBEGM test SD folder.');
+      setErr(
+        ex instanceof Error ? ex.message : 'Unable to build CUBEGM test SD folder.',
+      );
     } finally {
       setBusy(false);
     }
@@ -454,56 +604,215 @@ function CubegmTestSdBuilderCard() {
       onSubmit={(e) => void handleBuildTestSd(e)}
       className="retro-panel rounded-xl p-4 space-y-3 border border-amber-400/35"
     >
-      <div>
-        <h3 className="text-sm font-bold text-amber-300">
-          Offline TV Stick (CUBEGM) — Minimal Test SD Card Builder
-        </h3>
-        <p className="text-xs text-slate-300">
-          Packages your TV stick&apos;s CUBEGM boot firmware, upgraded CONFIG.XML, custom THDR RetroCade boot logo, and a small batch of sample ROMs so you can safely test on a second FAT32 SD card.
-        </p>
+      <input
+        ref={backupInputRef}
+        type="file"
+        multiple
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore webkitdirectory is supported across desktop/Android Chrome
+        webkitdirectory=""
+        onChange={(e) => handleBrowserBackupPicked(e.target.files)}
+        className="hidden"
+      />
+
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-bold text-amber-300">
+            Offline TV Stick (CUBEGM) — Minimal Test SD Card Builder
+          </h3>
+          <p className="text-xs text-slate-300">
+            Packages your TV stick&apos;s CUBEGM boot firmware, upgraded CONFIG.XML, custom THDR RetroCade boot logo, and a small batch of sample ROMs so you can safely test on a second FAT32 SD card.
+          </p>
+        </div>
+        {isLocalWindowsHost && (
+          <button
+            type="button"
+            onClick={() => void onRefreshDrives()}
+            className="min-h-[32px] retro-btn-cobalt inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-cyan-200 rounded-md whitespace-nowrap"
+          >
+            <RefreshCw className="w-3 h-3" />
+            Find SD Card
+          </button>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-        <label className="space-y-1 text-[11px] text-slate-300">
-          <span>Extracted Backup Folder (contains CUBEGM &amp; ROMS)</span>
-          <input
-            type="text"
-            value={sourceDir}
-            onChange={(e) => setSourceDir(e.target.value)}
-            className="w-full min-h-[36px] px-3 py-1.5 text-xs text-white retro-panel-deep rounded-lg font-mono focus:outline-none"
-          />
-        </label>
-        <label className="space-y-1 text-[11px] text-slate-300">
-          <span>Test SD Output Folder (or FAT32 Drive e.g. F:\)</span>
-          <input
-            type="text"
-            value={outputDir}
-            onChange={(e) => setOutputDir(e.target.value)}
-            className="w-full min-h-[36px] px-3 py-1.5 text-xs text-white retro-panel-deep rounded-lg font-mono focus:outline-none"
-          />
-        </label>
-      </div>
+      {/* Mode 1: Windows 11 Desktop / Local PC Backend — Native File Explorer + Drive Chips */}
+      {isLocalWindowsHost ? (
+        <>
+          {externalDrives.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-semibold text-cyan-200">
+                Detected SD Cards &amp; USB Drives (click to set as Test SD Output):
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {externalDrives.map((d) => {
+                  const selected =
+                    outputDir.trim().toLowerCase() ===
+                    d.rootPath.trim().toLowerCase();
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => setOutputDir(d.rootPath)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border transition-colors ${
+                        selected
+                          ? 'bg-cyan-400/25 border-cyan-300 text-cyan-100'
+                          : 'retro-panel-deep border-slate-600/70 text-slate-200 hover:border-cyan-400/60'
+                      }`}
+                    >
+                      {d.label}
+                      {d.fileSystem ? ` · ${d.fileSystem}` : ''}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="inline-flex items-center gap-2 text-xs text-slate-300">
-          <span>Sample ROMs per console:</span>
-          <input
-            type="number"
-            min={1}
-            max={25}
-            value={romsPerSystem}
-            onChange={(e) => setRomsPerSystem(Number(e.target.value) || 5)}
-            className="w-16 px-2 py-1 text-xs text-white retro-panel-deep rounded font-mono text-center"
-          />
-        </label>
-        <button
-          type="submit"
-          disabled={busy}
-          className="min-h-[36px] retro-btn-gold px-4 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50"
-        >
-          {busy ? 'Building Test SD...' : 'Build CUBEGM Test SD Folder'}
-        </button>
-      </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div className="space-y-1 text-[11px] text-slate-300">
+              <span>Extracted Backup Folder (contains CUBEGM &amp; ROMS)</span>
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={sourceDir}
+                  onChange={(e) => setSourceDir(e.target.value)}
+                  placeholder="e.g. C:\Users\You\Desktop\retrobak"
+                  className="flex-1 min-w-0 min-h-[36px] px-3 py-1.5 text-xs text-white placeholder:text-slate-500 retro-panel-deep rounded-lg font-mono focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleBrowseSource()}
+                  className="min-h-[36px] shrink-0 retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-amber-200 rounded-lg"
+                >
+                  <FolderOpen className="w-3.5 h-3.5" />
+                  Browse
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-1 text-[11px] text-slate-300">
+              <span>Test SD Output Folder (or FAT32 Drive e.g. F:\)</span>
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={outputDir}
+                  onChange={(e) => setOutputDir(e.target.value)}
+                  placeholder="e.g. F:\ or Desktop\THDR_TV_Test_SD"
+                  className="flex-1 min-w-0 min-h-[36px] px-3 py-1.5 text-xs text-white placeholder:text-slate-500 retro-panel-deep rounded-lg font-mono focus:outline-none"
+                />
+                {desktopBridge && (
+                  <button
+                    type="button"
+                    onClick={() => void handleBrowseOutput()}
+                    className="min-h-[36px] shrink-0 retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-cyan-200 rounded-lg"
+                  >
+                    <FolderOpen className="w-3.5 h-3.5" />
+                    Browse
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="inline-flex items-center gap-2 text-xs text-slate-300">
+              <span>Sample ROMs per console:</span>
+              <input
+                type="number"
+                min={1}
+                max={25}
+                value={romsPerSystem}
+                onChange={(e) => setRomsPerSystem(Number(e.target.value) || 5)}
+                className="w-16 px-2 py-1 text-xs text-white retro-panel-deep rounded font-mono text-center"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={busy}
+              className="min-h-[36px] retro-btn-gold px-4 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50"
+            >
+              {busy ? 'Building Test SD...' : 'Build CUBEGM Test SD Folder'}
+            </button>
+          </div>
+        </>
+      ) : (
+        /* Mode 2: Web Browser (uses real File Explorer via webkitdirectory + showDirectoryPicker / ZIP) */
+        <div className="space-y-3">
+          <div className="retro-panel-deep rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-xs font-semibold text-white">
+                Step 1: Select Extracted Backup Folder (retrobak)
+              </div>
+              <div className="text-[11px] text-slate-300 font-mono truncate">
+                {stagedBackup
+                  ? `${stagedBackup.folderLabel} (${stagedBackup.firmwareFiles.length} firmware files, ${stagedBackup.coreCount} cores, ${stagedBackup.romFiles.length} ROMs)`
+                  : 'No folder selected yet — opens File Explorer directly on your PC'}
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => backupInputRef.current?.click()}
+              className="min-h-[36px] shrink-0 retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-200 rounded-lg"
+            >
+              <FolderOpen className="w-3.5 h-3.5" />
+              {stagedBackup ? 'Change Folder' : 'Browse Backup Folder'}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="inline-flex items-center gap-2 text-xs text-slate-300">
+              <span>Sample ROMs per console:</span>
+              <input
+                type="number"
+                min={1}
+                max={25}
+                value={romsPerSystem}
+                onChange={(e) => setRomsPerSystem(Number(e.target.value) || 5)}
+                className="w-16 px-2 py-1 text-xs text-white retro-panel-deep rounded font-mono text-center"
+              />
+            </label>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {canDirectBrowserWrite ? (
+                <button
+                  type="button"
+                  disabled={busy || !stagedBackup}
+                  onClick={() => void handleBuildBrowser('dir')}
+                  className="min-h-[36px] rc-cta-cyan inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50"
+                >
+                  <FolderOutput className="w-3.5 h-3.5" />
+                  {busy ? 'Writing to SD Card...' : 'Select SD Card & Build'}
+                </button>
+              ) : (
+                inCrossOriginFrame &&
+                hasPickerApi &&
+                currentPageUrl && (
+                  <a
+                    href={currentPageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[36px] rc-cta-cyan inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Open Full Tab to Pick SD Card
+                  </a>
+                )
+              )}
+              <button
+                type="button"
+                disabled={busy || !stagedBackup}
+                onClick={() => void handleBuildBrowser('zip')}
+                className="min-h-[36px] retro-btn-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download Test SD ZIP
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {err && (
         <div className="p-2.5 rounded-lg bg-rose-950/75 border border-rose-400/50 text-xs text-rose-100">
@@ -511,8 +820,18 @@ function CubegmTestSdBuilderCard() {
         </div>
       )}
       {status && (
-        <div className="p-2.5 rounded-lg bg-emerald-950/75 border border-emerald-400/50 text-xs text-emerald-100">
-          {status}
+        <div className="p-2.5 rounded-lg bg-emerald-950/75 border border-emerald-400/50 text-xs text-emerald-100 space-y-2">
+          <div>{status}</div>
+          {lastOutputDir && desktopBridge && (
+            <button
+              type="button"
+              onClick={() => void desktopBridge.openPathInExplorer(lastOutputDir)}
+              className="min-h-[32px] retro-btn-cobalt inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold text-cyan-200 rounded-md"
+            >
+              <FolderOpen className="w-3.5 h-3.5" />
+              Open in File Explorer
+            </button>
+          )}
         </div>
       )}
     </form>

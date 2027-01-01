@@ -3,6 +3,13 @@ export interface DesktopBridgeApi {
   platform: string;
   coresDir: string;
   pickUsbDriveFolder: () => Promise<string | null>;
+  pickSdCardOutputFolder?: () => Promise<string | null>;
+  ensureSdCardDir?: (rootDir: string, relativeDir: string) => Promise<boolean>;
+  writeSdCardFileBase64?: (
+    rootDir: string,
+    relativePath: string,
+    dataBase64: string,
+  ) => Promise<boolean>;
   openPathInExplorer: (targetPath: string) => Promise<boolean>;
   readUsbFileBase64: (filePath: string) => Promise<{ base64: string; sizeBytes: number } | null>;
 }
