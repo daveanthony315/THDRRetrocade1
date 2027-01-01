@@ -1,9 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ClassicArcadeGamepad,
   isNativeAndroid,
   NativeAndroidController,
 } from '../platform/androidBridge';
+import {
+  extractVidPidFromId,
+  isLikely24GhzUsbController,
+  usb24GhzControllerManager,
+} from './usb24GhzController';
 
 export enum ArcadeControl {
   DPAD_UP = 'DPAD_UP',
@@ -318,8 +323,10 @@ export interface ConnectedGamepadInfo {
   buttonsCount: number;
   axesCount: number;
   mapping: string;
-  source: 'web' | 'android_native';
+  source: 'web' | 'android_native' | 'webhid_24ghz';
   protocolLabel?: string;
+  is24GhzUsb?: boolean;
+  vidPid?: string;
 }
 
 const PREFERRED_GAMEPAD_KEY = 'classic_arcade_preferred_gamepad_v1';
@@ -388,6 +395,7 @@ export function useLiveControllerInput(
   onRawGamepadButtonPress?: (buttonIndex: number) => void,
   preventDefaultKeys = false,
   preferredGamepadIndex: number | 'auto' = loadPreferredGamepadIndex(),
+  enableKeyboard = true,
 ) {
   const [pressedControls, setPressedControls] = useState<Set<ArcadeControl>>(
     new Set(),
@@ -395,12 +403,16 @@ export function useLiveControllerInput(
   const [connectedGamepads, setConnectedGamepads] = useState<
     ConnectedGamepadInfo[]
   >([]);
+  const [rescanTick, setRescanTick] = useState(0);
   const pressedKeysRef = useRef<Set<string>>(new Set());
   const nativePressedKeyCodesRef = useRef<Set<number>>(new Set());
   const nativeAxisRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const prevGamepadButtonsRef = useRef<Map<string, boolean>>(new Map());
   const onRawPressRef = useRef(onRawGamepadButtonPress);
   onRawPressRef.current = onRawGamepadButtonPress;
+  const rescanControllers = useCallback(() => {
+    setRescanTick((t) => t + 1);
+  }, []);
 
   useEffect(() => {
     if (!enabled) return;
@@ -408,6 +420,7 @@ export function useLiveControllerInput(
     const boundCodes = new Set(bindings.map((b) => b.keyboardCode));
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!enableKeyboard) return;
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
@@ -422,6 +435,7 @@ export function useLiveControllerInput(
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
+      if (!enableKeyboard) return;
       if (preventDefaultKeys && boundCodes.has(e.code)) {
         e.preventDefault();
       }
@@ -445,6 +459,7 @@ export function useLiveControllerInput(
         for (const p of pads) {
           const isStandard = p.mapping === 'standard';
           const isXInput = /xinput|xbox/i.test(p.id);
+          const vidPid = extractVidPidFromId(p.id);
           webPads.push({
             index: p.index,
             id: p.id,
@@ -457,6 +472,8 @@ export function useLiveControllerInput(
               : isStandard
                 ? 'USB Standard HID'
                 : 'USB DirectInput / HAT',
+            is24GhzUsb: isLikely24GhzUsbController(p.id),
+            vidPid,
           });
         }
       }
@@ -478,8 +495,30 @@ export function useLiveControllerInput(
           });
         }
       }
+      for (const hidDev of usb24GhzControllerManager.getConnectedDevices()) {
+        const dup = combined.some(
+          (c) => c.vidPid && c.vidPid === hidDev.vidPid,
+        );
+        if (!dup) {
+          combined.push({
+            index: combined.length,
+            id: hidDev.productName,
+            buttonsCount: 16,
+            axesCount: 4,
+            mapping: 'webhid-24ghz',
+            source: 'webhid_24ghz',
+            protocolLabel: '2.4 GHz USB HID',
+            is24GhzUsb: true,
+            vidPid: hidDev.vidPid,
+          });
+        }
+      }
       setConnectedGamepads(combined);
     };
+
+    const unsubscribeHid =
+      usb24GhzControllerManager.subscribe(mergeConnectedGamepads);
+    void usb24GhzControllerManager.restoreAuthorizedDevices();
 
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
@@ -529,9 +568,11 @@ export function useLiveControllerInput(
       const next = new Set<ArcadeControl>();
 
       // 1. Keyboard bindings
-      for (const b of bindings) {
-        if (pressedKeysRef.current.has(b.keyboardCode)) {
-          next.add(b.control);
+      if (enableKeyboard) {
+        for (const b of bindings) {
+          if (pressedKeysRef.current.has(b.keyboardCode)) {
+            next.add(b.control);
+          }
         }
       }
 
@@ -549,10 +590,13 @@ export function useLiveControllerInput(
       if (nativeAxisRef.current.y > 0.45) next.add(ArcadeControl.DPAD_DOWN);
 
       // 3. HTML5 Gamepad API polling (Windows 11 XInput, USB Standard HID & DirectInput HAT)
+      const activeGamepadVidPids = new Set<string>();
       if (typeof navigator !== 'undefined' && navigator.getGamepads) {
         const pads = navigator.getGamepads();
         for (const pad of pads) {
           if (!pad || !pad.connected) continue;
+          const padVidPid = extractVidPidFromId(pad.id);
+          if (padVidPid) activeGamepadVidPids.add(padVidPid);
           if (
             preferredGamepadIndex !== 'auto' &&
             pad.index !== preferredGamepadIndex
@@ -583,6 +627,17 @@ export function useLiveControllerInput(
         }
       }
 
+      // 4. WebHID 2.4 GHz USB receivers not already exposed by navigator.getGamepads()
+      const hidPressed = usb24GhzControllerManager.collectPressedControls(
+        bindings,
+        activeGamepadVidPids,
+        onRawPressRef.current ? (idx) => onRawPressRef.current?.(idx) : undefined,
+        prevGamepadButtonsRef.current,
+      );
+      for (const ctrl of hidPressed) {
+        next.add(ctrl);
+      }
+
       const sig = Array.from(next).sort().join(',');
       if (sig !== lastSignature) {
         lastSignature = sig;
@@ -596,6 +651,7 @@ export function useLiveControllerInput(
 
     return () => {
       cancelAnimationFrame(rafId);
+      unsubscribeHid();
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('blur', handleBlur);
@@ -605,7 +661,7 @@ export function useLiveControllerInput(
         void remove().catch(() => {});
       }
     };
-  }, [bindings, enabled, preferredGamepadIndex]);
+  }, [bindings, enableKeyboard, enabled, preferredGamepadIndex, preventDefaultKeys, rescanTick]);
 
-  return { pressedControls, connectedGamepads };
+  return { pressedControls, connectedGamepads, rescanControllers };
 }

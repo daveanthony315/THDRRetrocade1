@@ -10,8 +10,8 @@ import {
   isPathInsideAllowedRoots,
   listMountedDrives,
   scanDriveForRoms,
-} from './src/server/usbDriveScanner';
-import { buildCubegmTestFolderFromExtracted } from './src/server/cubegmExporter';
+} from './src/server/usbDriveScanner.ts';
+import { buildCubegmTestFolderFromExtracted } from './src/server/cubegmExporter.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

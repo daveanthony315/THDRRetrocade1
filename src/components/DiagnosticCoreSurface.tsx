@@ -306,6 +306,7 @@ export function DiagnosticCoreSurface({
       isRunningCore,
       undefined,
       surfaceMode !== 'libretro_wasm',
+      undefined,
       surfaceMode !== 'libretro_wasm',
     );
   const pressedRef = useRef<Set<ArcadeControl>>(pressedControls);
