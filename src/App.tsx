@@ -725,18 +725,18 @@ export default function App() {
         className="hidden"
       />
 
-      {/* Compact Mobile-Scaled Sticky 3D Header (3-Column Symmetrical Bar) */}
-      <header className="sticky top-0 z-30 backdrop-blur-md border-b">
-        <div className="max-w-[1320px] mx-auto px-3 h-12 grid grid-cols-[90px_1fr_auto] sm:grid-cols-[180px_1fr_180px] items-center gap-2">
+      {/* Symmetric Sticky Neon Header (Centered Brand Lockup) */}
+      <header className="sticky top-0 z-30 backdrop-blur-md">
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-14 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
           <div className="flex items-center justify-start">
             {activeTab !== 'library' ? (
               <button
                 type="button"
                 onClick={() => setActiveTab('library')}
-                className="min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#72FFF0] rounded-lg whitespace-nowrap"
+                className="min-h-[38px] retro-btn-cobalt inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#9ce8ff] rounded-lg whitespace-nowrap"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                Home
+                <span>Home</span>
               </button>
             ) : (
               <PWAInstallButton compact />
@@ -746,13 +746,13 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('library')}
-            className="text-center text-sm sm:text-base font-bold italic tracking-[0.12em] text-[#f6f0ff] whitespace-nowrap hover:text-[#8cfff5] transition-colors"
+            className="text-center text-sm sm:text-lg font-bold italic tracking-[0.14em] text-[#7ee3ff] whitespace-nowrap hover:brightness-110 transition-all"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            THDR <span className="text-[#00F0FF]">RETROCADE</span>
+            THDR <span className="text-[#ff9a38] drop-shadow-[0_0_12px_rgba(255,115,0,0.8)]">RETROCADE</span>
           </button>
 
-          <div className="flex items-center justify-end gap-1.5">
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => {
@@ -762,7 +762,7 @@ export default function App() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               title="Connect USB External Gaming Hard Drive"
-              className="min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#72FFF0] rounded-lg whitespace-nowrap"
+              className="min-h-[36px] retro-btn-cobalt inline-flex items-center justify-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#7be0ff] rounded-lg whitespace-nowrap"
             >
               <HardDrive className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">USB Drive</span>
@@ -780,7 +780,7 @@ export default function App() {
       </header>
 
       {/* Main Content Viewport */}
-      <main className="relative z-10 flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-28">
+      <main className="relative z-10 flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28">
         {storageError && (
           <div className="mb-3 p-3 rounded-xl bg-rose-950/85 backdrop-blur-md border-2 border-[#FACC15] text-xs text-center text-rose-100">
             {storageError}
@@ -897,10 +897,10 @@ export default function App() {
       {/* Fixed Mobile Bottom 5-Slot Showcase Dock (Combined Settings & Controls) */}
       <nav
         aria-label="Primary navigation"
-        className="fixed bottom-0 inset-x-0 z-30 backdrop-blur-md border-t"
+        className="fixed bottom-0 inset-x-0 z-30 backdrop-blur-md"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="max-w-[1320px] mx-auto px-1.5 sm:px-3 py-1.5 grid grid-cols-5 gap-1 sm:gap-2">
+        <div className="max-w-[1360px] mx-auto px-2 sm:px-4 py-1.5 grid grid-cols-5 gap-1.5 sm:gap-2.5">
           {(
             [
               ['library', 'Systems', LayoutGrid],
@@ -930,10 +930,10 @@ export default function App() {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`min-h-[48px] px-1 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-all ${
+                className={`min-h-[50px] px-1 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-xs font-bold transition-all ${
                   active
                     ? 'tab-3d-active'
-                    : 'text-[#C2BED8] hover:text-[#72FFF0]'
+                    : 'text-[#cde2ff] hover:text-[#ffab5e]'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -946,7 +946,7 @@ export default function App() {
 
       {/* Drag & Drop Full-Viewport Import Overlay */}
       {isDraggingOver && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#090D22]/75 backdrop-blur-sm p-6 pointer-events-none">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#030a1e]/75 backdrop-blur-sm p-6 pointer-events-none">
           <div className="max-w-md w-full p-7 rounded-xl border-2 border-dashed border-amber-400 retro-panel text-center space-y-2">
             <Upload className="w-8 h-8 text-amber-300 mx-auto" />
             <div className="text-lg font-bold text-white">

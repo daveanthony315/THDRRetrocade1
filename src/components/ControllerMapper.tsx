@@ -215,22 +215,22 @@ export function ControllerMapper({
   const isListening = (control: ArcadeControl) =>
     remappingTarget?.control === control;
 
-  const activeFill = (control: ArcadeControl, accent = '#22D3EE') =>
+  const activeFill = (control: ArcadeControl, accent = '#24D2FF') =>
     isListening(control)
-      ? '#FACC15'
+      ? '#FF922B'
       : isPressed(control)
         ? accent
-        : '#1E2636';
+        : '#091B3D';
 
-  const activeStroke = (control: ArcadeControl, accent = '#22D3EE') =>
+  const activeStroke = (control: ArcadeControl, accent = '#24D2FF') =>
     isListening(control)
       ? '#FFFFFF'
       : isPressed(control)
         ? accent
-        : '#334155';
+        : '#009DFF';
 
   const activeText = (control: ArcadeControl) =>
-    isListening(control) || isPressed(control) ? '#090C12' : '#94A3B8';
+    isListening(control) || isPressed(control) ? '#040C1E' : '#DCEEFF';
 
   const handleSvgButtonClick = (control: ArcadeControl) => {
     setRemappingTarget((curr) =>
@@ -733,29 +733,29 @@ export function ControllerMapper({
               {/* Chassis */}
               <path
                 d="M142 82 H498 C554 82 592 128 586 186 C581 240 544 288 496 288 C458 288 434 252 410 232 H230 C206 252 182 288 144 288 C96 288 59 240 54 186 C48 128 86 82 142 82 Z"
-                fill="#141A26"
-                stroke="#293448"
-                strokeWidth="2"
+                fill="#071636"
+                stroke="#00B4FF"
+                strokeWidth="2.2"
               />
 
               {/* D-Pad Well & Clickable Directions */}
               <circle
                 cx="164"
-                cy="172"
-                r="56"
-                fill="#0E131D"
-                stroke="#222C3E"
+                cy="182"
+                r="60"
+                fill="#040D22"
+                stroke="#009DFF"
                 strokeWidth="1.5"
               />
-              <rect x="148" y="156" width="32" height="32" fill="#1B2333" />
+              <rect x="146" y="164" width="36" height="36" fill="#091D42" />
               <rect
                 className="cursor-pointer"
                 onClick={() => handleSvgButtonClick(ArcadeControl.DPAD_UP)}
-                x="148"
-                y="124"
-                width="32"
-                height="32"
-                rx="5"
+                x="146"
+                y="128"
+                width="36"
+                height="36"
+                rx="6"
                 fill={activeFill(ArcadeControl.DPAD_UP)}
                 stroke={activeStroke(ArcadeControl.DPAD_UP)}
                 strokeWidth="1.5"
@@ -763,11 +763,11 @@ export function ControllerMapper({
               <rect
                 className="cursor-pointer"
                 onClick={() => handleSvgButtonClick(ArcadeControl.DPAD_DOWN)}
-                x="148"
-                y="188"
-                width="32"
-                height="32"
-                rx="5"
+                x="146"
+                y="200"
+                width="36"
+                height="36"
+                rx="6"
                 fill={activeFill(ArcadeControl.DPAD_DOWN)}
                 stroke={activeStroke(ArcadeControl.DPAD_DOWN)}
                 strokeWidth="1.5"
@@ -775,11 +775,11 @@ export function ControllerMapper({
               <rect
                 className="cursor-pointer"
                 onClick={() => handleSvgButtonClick(ArcadeControl.DPAD_LEFT)}
-                x="116"
-                y="156"
-                width="32"
-                height="32"
-                rx="5"
+                x="110"
+                y="164"
+                width="36"
+                height="36"
+                rx="6"
                 fill={activeFill(ArcadeControl.DPAD_LEFT)}
                 stroke={activeStroke(ArcadeControl.DPAD_LEFT)}
                 strokeWidth="1.5"
@@ -787,38 +787,39 @@ export function ControllerMapper({
               <rect
                 className="cursor-pointer"
                 onClick={() => handleSvgButtonClick(ArcadeControl.DPAD_RIGHT)}
-                x="180"
-                y="156"
-                width="32"
-                height="32"
-                rx="5"
+                x="182"
+                y="164"
+                width="36"
+                height="36"
+                rx="6"
                 fill={activeFill(ArcadeControl.DPAD_RIGHT)}
                 stroke={activeStroke(ArcadeControl.DPAD_RIGHT)}
                 strokeWidth="1.5"
               />
 
-              {/* Select / Start */}
+              {/* Select (Upper-Left) / Start (Upper-Right) — Removed from center */}
               <g
                 className="cursor-pointer"
                 onClick={() => handleSvgButtonClick(ArcadeControl.SELECT)}
               >
                 <rect
-                  x="266"
-                  y="170"
-                  width="46"
-                  height="18"
-                  rx="9"
-                  fill={activeFill(ArcadeControl.SELECT, '#F59E0B')}
-                  stroke={activeStroke(ArcadeControl.SELECT, '#F59E0B')}
+                  x="130"
+                  y="94"
+                  width="68"
+                  height="22"
+                  rx="11"
+                  fill={activeFill(ArcadeControl.SELECT, '#FF7A18')}
+                  stroke={activeStroke(ArcadeControl.SELECT, '#FF7A18')}
                   strokeWidth="1.5"
                 />
                 <text
-                  x="289"
-                  y="203"
+                  x="164"
+                  y="109"
                   textAnchor="middle"
                   fontSize="10"
                   fontFamily="JetBrains Mono, monospace"
-                  fill="#94A3B8"
+                  fontWeight="700"
+                  fill={activeText(ArcadeControl.SELECT)}
                 >
                   SELECT
                 </text>
@@ -828,79 +829,56 @@ export function ControllerMapper({
                 onClick={() => handleSvgButtonClick(ArcadeControl.START)}
               >
                 <rect
-                  x="328"
-                  y="170"
-                  width="46"
-                  height="18"
-                  rx="9"
-                  fill={activeFill(ArcadeControl.START, '#10B981')}
-                  stroke={activeStroke(ArcadeControl.START, '#10B981')}
+                  x="442"
+                  y="94"
+                  width="68"
+                  height="22"
+                  rx="11"
+                  fill={activeFill(ArcadeControl.START, '#FF7A18')}
+                  stroke={activeStroke(ArcadeControl.START, '#FF7A18')}
                   strokeWidth="1.5"
                 />
                 <text
-                  x="351"
-                  y="203"
+                  x="476"
+                  y="109"
                   textAnchor="middle"
                   fontSize="10"
                   fontFamily="JetBrains Mono, monospace"
-                  fill="#94A3B8"
+                  fontWeight="700"
+                  fill={activeText(ArcadeControl.START)}
                 >
                   START
                 </text>
               </g>
 
-              {/* Face Buttons */}
+              {/* Face Buttons — Authentic Diamond (X top, Y left, A right, B bottom) */}
               <circle
                 cx="476"
-                cy="172"
-                r="56"
-                fill="#0E131D"
-                stroke="#222C3E"
+                cy="182"
+                r="60"
+                fill="#040D22"
+                stroke="#FF7A18"
                 strokeWidth="1.5"
               />
-              <g
-                className="cursor-pointer"
-                onClick={() => handleSvgButtonClick(ArcadeControl.BUTTON_Y)}
-              >
-                <circle
-                  cx="476"
-                  cy="136"
-                  r="17"
-                  fill={activeFill(ArcadeControl.BUTTON_Y, '#F59E0B')}
-                  stroke={activeStroke(ArcadeControl.BUTTON_Y, '#F59E0B')}
-                  strokeWidth="1.5"
-                />
-                <text
-                  x="476"
-                  y="140"
-                  textAnchor="middle"
-                  fontSize="12"
-                  fontFamily="JetBrains Mono, monospace"
-                  fontWeight="600"
-                  fill={activeText(ArcadeControl.BUTTON_Y)}
-                >
-                  Y
-                </text>
-              </g>
               <g
                 className="cursor-pointer"
                 onClick={() => handleSvgButtonClick(ArcadeControl.BUTTON_X)}
               >
                 <circle
-                  cx="440"
-                  cy="172"
-                  r="17"
-                  fill={activeFill(ArcadeControl.BUTTON_X, '#38BDF8')}
-                  stroke={activeStroke(ArcadeControl.BUTTON_X, '#38BDF8')}
-                  strokeWidth="1.5"
+                  cx="476"
+                  cy="141"
+                  r="18"
+                  fill={activeFill(ArcadeControl.BUTTON_X, '#167EFF')}
+                  stroke={activeStroke(ArcadeControl.BUTTON_X, '#5EB8FF')}
+                  strokeWidth="1.8"
                 />
                 <text
-                  x="440"
-                  y="176"
+                  x="476"
+                  y="145"
                   textAnchor="middle"
                   fontSize="12"
                   fontFamily="JetBrains Mono, monospace"
-                  fontWeight="600"
+                  fontWeight="700"
                   fill={activeText(ArcadeControl.BUTTON_X)}
                 >
                   X
@@ -908,26 +886,26 @@ export function ControllerMapper({
               </g>
               <g
                 className="cursor-pointer"
-                onClick={() => handleSvgButtonClick(ArcadeControl.BUTTON_B)}
+                onClick={() => handleSvgButtonClick(ArcadeControl.BUTTON_Y)}
               >
                 <circle
-                  cx="512"
-                  cy="172"
-                  r="17"
-                  fill={activeFill(ArcadeControl.BUTTON_B, '#F43F5E')}
-                  stroke={activeStroke(ArcadeControl.BUTTON_B, '#F43F5E')}
-                  strokeWidth="1.5"
+                  cx="435"
+                  cy="182"
+                  r="18"
+                  fill={activeFill(ArcadeControl.BUTTON_Y, '#FF9500')}
+                  stroke={activeStroke(ArcadeControl.BUTTON_Y, '#FFD066')}
+                  strokeWidth="1.8"
                 />
                 <text
-                  x="512"
-                  y="176"
+                  x="435"
+                  y="186"
                   textAnchor="middle"
                   fontSize="12"
                   fontFamily="JetBrains Mono, monospace"
-                  fontWeight="600"
-                  fill={activeText(ArcadeControl.BUTTON_B)}
+                  fontWeight="700"
+                  fill={activeText(ArcadeControl.BUTTON_Y)}
                 >
-                  B
+                  Y
                 </text>
               </g>
               <g
@@ -935,23 +913,47 @@ export function ControllerMapper({
                 onClick={() => handleSvgButtonClick(ArcadeControl.BUTTON_A)}
               >
                 <circle
-                  cx="476"
-                  cy="208"
-                  r="17"
-                  fill={activeFill(ArcadeControl.BUTTON_A, '#10B981')}
-                  stroke={activeStroke(ArcadeControl.BUTTON_A, '#10B981')}
-                  strokeWidth="1.5"
+                  cx="517"
+                  cy="182"
+                  r="18"
+                  fill={activeFill(ArcadeControl.BUTTON_A, '#FF6A00')}
+                  stroke={activeStroke(ArcadeControl.BUTTON_A, '#FFB454')}
+                  strokeWidth="1.8"
                 />
                 <text
-                  x="476"
-                  y="212"
+                  x="517"
+                  y="186"
                   textAnchor="middle"
                   fontSize="12"
                   fontFamily="JetBrains Mono, monospace"
-                  fontWeight="600"
+                  fontWeight="700"
                   fill={activeText(ArcadeControl.BUTTON_A)}
                 >
                   A
+                </text>
+              </g>
+              <g
+                className="cursor-pointer"
+                onClick={() => handleSvgButtonClick(ArcadeControl.BUTTON_B)}
+              >
+                <circle
+                  cx="476"
+                  cy="223"
+                  r="18"
+                  fill={activeFill(ArcadeControl.BUTTON_B, '#0FB8FF')}
+                  stroke={activeStroke(ArcadeControl.BUTTON_B, '#66E4FF')}
+                  strokeWidth="1.8"
+                />
+                <text
+                  x="476"
+                  y="227"
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontFamily="JetBrains Mono, monospace"
+                  fontWeight="700"
+                  fill={activeText(ArcadeControl.BUTTON_B)}
+                >
+                  B
                 </text>
               </g>
             </svg>

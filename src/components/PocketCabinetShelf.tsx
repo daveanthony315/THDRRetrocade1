@@ -38,10 +38,8 @@ interface PocketCabinetShelfProps {
 }
 
 const SYSTEM_ACCENT_CLASSES = [
-  'rc-card-accent-cayenne',
-  'rc-card-accent-cyan',
-  'rc-card-accent-purple',
-  'rc-card-accent-cyan',
+  'rc-card-accent-blue',
+  'rc-card-accent-orange',
 ] as const;
 
 export function PocketCabinetShelf({
@@ -186,11 +184,11 @@ export function PocketCabinetShelf({
     return (
       <div className="space-y-4">
         <div className="h-56 rounded-2xl retro-panel animate-pulse" />
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
             <div
               key={n}
-              className="h-[192px] rounded-2xl retro-panel animate-pulse"
+              className="h-[232px] rounded-2xl retro-panel animate-pulse"
             />
           ))}
         </div>
@@ -204,6 +202,7 @@ export function PocketCabinetShelf({
   ) => {
     const count = titleCountBySystem[sys.id] ?? 0;
     const imgFailed = failedSystemImages.has(sys.id);
+    const isOrange = index % 2 === 1;
     const accentClass =
       SYSTEM_ACCENT_CLASSES[index % SYSTEM_ACCENT_CLASSES.length];
 
@@ -213,10 +212,10 @@ export function PocketCabinetShelf({
         type="button"
         onClick={() => onOpenSystemPage(sys.id)}
         aria-label={`Open ${sys.fullName} (${count} titles)`}
-        className={`group retro-card-glass ${accentClass} rounded-2xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform`}
+        className={`group h-full ${isOrange ? 'rc-card-orange' : 'retro-card-glass'} ${accentClass} rounded-2xl overflow-hidden flex flex-col text-center cursor-pointer active:scale-[0.98] transition-transform`}
       >
         {/* Recessed Neon Hardware Artwork Stage */}
-        <div className="rc-system-card-stage relative h-[112px] w-full flex items-center justify-center p-3 overflow-hidden">
+        <div className="rc-system-card-stage relative h-[136px] w-full flex items-center justify-center p-3.5 overflow-hidden">
           {!imgFailed ? (
             <img
               src={sys.imagePath}
@@ -228,23 +227,51 @@ export function PocketCabinetShelf({
               className="max-h-full max-w-full object-contain artwork-sharp group-hover:scale-[1.06] transition-transform duration-200"
             />
           ) : (
-            <span className="text-sm font-bold text-[#8cfff5] px-2">
+            <span
+              className={`text-base font-bold px-2 ${
+                isOrange ? 'text-[#ffb466]' : 'text-[#9ce8ff]'
+              }`}
+            >
               {sys.shortName}
             </span>
           )}
         </div>
 
         {/* Centered Metadata Footer */}
-        <div className="rc-system-card-footer w-full px-2.5 py-2.5 border-t flex flex-col items-center justify-between gap-1 flex-1">
-          <div className="text-sm sm:text-base font-bold text-white group-hover:text-[#8cfff5] leading-tight line-clamp-1 w-full">
+        <div
+          className={`w-full px-3 py-3 border-t flex flex-col items-center justify-between gap-1.5 flex-1 ${
+            isOrange
+              ? 'rc-system-card-footer-orange'
+              : 'rc-system-card-footer'
+          }`}
+        >
+          <div
+            className={`text-base sm:text-lg font-bold text-white leading-tight line-clamp-1 w-full transition-colors ${
+              isOrange
+                ? 'group-hover:text-[#ffab5e]'
+                : 'group-hover:text-[#8be4ff]'
+            }`}
+          >
             {sys.shortName}
           </div>
-          <div className="text-[11px] font-mono text-[#75f7ef] font-semibold tabular-nums">
+          <div
+            className={`text-xs font-mono font-semibold tabular-nums ${
+              isOrange ? 'text-[#ffaa52]' : 'text-[#7be0ff]'
+            }`}
+          >
             {count} {count === 1 ? 'Title' : 'Titles'}
           </div>
-          <div className="inline-flex items-center justify-center gap-1 text-[10px] font-bold">
-            <Globe className="w-3 h-3 text-[#72FFF0] shrink-0" />
-            <span className="text-[#72FFF0]">Play Online</span>
+          <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold">
+            <Globe
+              className={`w-3.5 h-3.5 shrink-0 ${
+                isOrange ? 'text-[#7be0ff]' : 'text-[#ff9c3d]'
+              }`}
+            />
+            <span
+              className={isOrange ? 'text-[#7be0ff]' : 'text-[#ff9c3d]'}
+            >
+              Play Online
+            </span>
           </div>
         </div>
       </button>
@@ -260,7 +287,7 @@ export function PocketCabinetShelf({
       return (
         <section className="retro-panel rounded-2xl p-6 text-center space-y-3">
           <h2 className="text-base font-bold text-white">{emptyTitle}</h2>
-          <p className="text-xs sm:text-sm text-[#c4bdd8] max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-[#b3c7e6] max-w-md mx-auto">
             {emptyBody}
           </p>
           <button
@@ -277,15 +304,20 @@ export function PocketCabinetShelf({
 
     return (
       <section aria-label={emptyTitle} className="space-y-2.5">
-        {items.map((game) => {
+        {items.map((game, idx) => {
           const sys = SYSTEM_BY_ID[game.systemId];
+          const isOrange = idx % 2 === 1;
           return (
             <div
               key={game.id}
-              className="retro-card-glass rc-card-accent-cyan rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-3"
+              className={`${
+                isOrange
+                  ? 'rc-card-orange rc-card-accent-orange'
+                  : 'retro-card-glass rc-card-accent-blue'
+              } rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3.5`}
             >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-16 h-12 sm:w-20 sm:h-14 rounded-xl artwork-stage-3d border border-fuchsia-400/35 flex items-center justify-center p-1 shrink-0 overflow-hidden">
+              <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                <div className="w-20 h-[58px] sm:w-24 sm:h-[68px] rounded-xl artwork-stage-3d border border-sky-400/40 flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
                   {game.customCoverDataUrl ? (
                     <img
                       src={game.customCoverDataUrl}
@@ -293,23 +325,23 @@ export function PocketCabinetShelf({
                       className="max-h-full max-w-full object-contain artwork-sharp"
                     />
                   ) : (
-                    <span className="text-[10px] font-mono font-bold text-[#75f7ef]">
+                    <span className="text-xs font-mono font-bold text-[#75f7ef]">
                       {sys.shortName}
                     </span>
                   )}
                 </div>
 
-                <div className="min-w-0 text-left">
-                  <div className="text-sm sm:text-base font-bold text-white truncate">
+                <div className="min-w-0 text-left space-y-0.5">
+                  <div className="text-base sm:text-lg font-bold text-white truncate">
                     {game.title}
                   </div>
-                  <div className="text-[11px] font-mono text-[#75f7ef] truncate">
+                  <div className="text-xs font-mono text-[#75f7ef] truncate">
                     {sys.fullName}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0">
                 {onToggleFavorite && (
                   <button
                     type="button"
@@ -319,10 +351,10 @@ export function PocketCabinetShelf({
                         ? `Remove ${game.title} from favorites`
                         : `Add ${game.title} to favorites`
                     }
-                    className="min-w-[40px] min-h-[40px] rounded-xl bg-white/5 border border-fuchsia-400/40 inline-flex items-center justify-center text-fuchsia-200 hover:border-[#00f0ff] hover:text-[#00f0ff] transition-colors"
+                    className="min-w-[48px] min-h-[48px] rounded-xl bg-white/5 border border-sky-400/45 inline-flex items-center justify-center text-sky-200 hover:border-[#ff8c24] hover:text-[#ff9c3d] transition-colors"
                   >
                     <Heart
-                      className={`w-4 h-4 ${
+                      className={`w-5 h-5 ${
                         game.favorite
                           ? 'fill-[#ff5722] text-[#ff5722]'
                           : ''
@@ -336,9 +368,11 @@ export function PocketCabinetShelf({
                     type="button"
                     onClick={() => onLaunchGame(game)}
                     aria-label={`Play ${game.title}`}
-                    className="rc-cta-cyan min-w-[44px] min-h-[40px] px-3.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-xs font-bold whitespace-nowrap"
+                    className={`${
+                      idx % 2 === 1 ? 'rc-btn-orange' : 'rc-cta-cyan'
+                    } min-w-[52px] min-h-[48px] px-4 rounded-xl inline-flex items-center justify-center gap-1.5 text-sm font-bold whitespace-nowrap`}
                   >
-                    <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+                    <Play className="w-4 h-4 fill-current shrink-0" />
                     <span className="hidden sm:inline">Play</span>
                   </button>
                 )}
@@ -359,31 +393,31 @@ export function PocketCabinetShelf({
           <svg
             aria-hidden="true"
             viewBox="0 0 260 44"
-            className="w-52 sm:w-64 h-8 sm:h-10 -mb-2 drop-shadow-[0_0_12px_rgba(196,74,255,0.75)]"
+            className="w-52 sm:w-64 h-8 sm:h-10 -mb-2 drop-shadow-[0_0_12px_rgba(0,180,255,0.75)]"
             fill="none"
           >
             <path
               d="M12 36 L108 8 L156 20"
-              stroke="#d946ef"
+              stroke="#ff7a18"
               strokeWidth="4"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
               d="M148 22 C156 10 172 8 184 12 L212 12 C226 8 240 16 244 29 C246 36 239 40 232 37 L220 31 L176 31 L164 37 C157 40 146 34 148 22 Z"
-              fill="rgba(26, 11, 52, 0.9)"
-              stroke="#c058ff"
+              fill="rgba(5, 20, 50, 0.92)"
+              stroke="#24c4ff"
               strokeWidth="2.8"
             />
             <path
               d="M172 19 V27 M168 23 H176"
-              stroke="#00f0ff"
+              stroke="#ff922b"
               strokeWidth="2.6"
               strokeLinecap="round"
             />
-            <circle cx="218" cy="20" r="2.2" fill="#00f0ff" />
-            <circle cx="225" cy="25" r="2.2" fill="#ff5722" />
-            <circle cx="211" cy="25" r="2.2" fill="#c058ff" />
+            <circle cx="218" cy="20" r="2.2" fill="#24d2ff" />
+            <circle cx="225" cy="25" r="2.2" fill="#ff6a00" />
+            <circle cx="211" cy="25" r="2.2" fill="#ffa94d" />
           </svg>
           <h1 className="rc-wordmark tracking-tight">
             THDR <span>RETROCADE</span>
@@ -391,45 +425,47 @@ export function PocketCabinetShelf({
         </div>
 
         {/* Showcase Segmented Sub-Navigation Strip */}
-        <div
-          role="tablist"
-          aria-label="Showcase sections"
-          className="relative z-10 rc-subnav-bar rounded-2xl p-1 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1 max-w-3xl mx-auto"
-        >
-          {(
-            [
-              ['arcade', 'Classic Arcade', Home],
-              ['favorites', 'Favorites', Star],
-              ['recent', 'Recently Played', Clock],
-              ['collections', 'Collections', Layers],
-            ] as const
-          ).map(([id, label, Icon]) => {
-            const active = shelfMode === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setShelfMode(id)}
-                className={`min-h-[40px] flex-1 px-2.5 sm:px-3 py-1.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all ${
-                  active
-                    ? 'tab-3d-active'
-                    : 'text-[#e9e3ff] hover:text-[#75f7ef] hover:bg-white/5'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+        <div className="relative z-10 flex items-center justify-center gap-2 max-w-3xl mx-auto">
+          <div
+            role="tablist"
+            aria-label="Showcase sections"
+            className="rc-subnav-bar rounded-2xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 flex-1"
+          >
+            {(
+              [
+                ['arcade', 'Classic Arcade', Home],
+                ['favorites', 'Favorites', Star],
+                ['recent', 'Recently Played', Clock],
+                ['collections', 'Collections', Layers],
+              ] as const
+            ).map(([id, label, Icon]) => {
+              const active = shelfMode === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setShelfMode(id)}
+                  className={`min-h-[42px] px-2.5 sm:px-3 py-1.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all ${
+                    active
+                      ? 'tab-3d-active'
+                      : 'text-[#dcecff] hover:text-[#ffab5e] hover:bg-white/5'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
 
           {onOpenSettings && (
             <button
               type="button"
               onClick={onOpenSettings}
               aria-label="Open Settings"
-              className="min-h-[40px] min-w-[40px] px-2.5 rounded-xl inline-flex items-center justify-center text-[#e9e3ff] hover:text-[#00f0ff] hover:bg-white/5 transition-colors shrink-0"
+              className="rc-subnav-bar min-h-[48px] min-w-[48px] px-2.5 rounded-2xl inline-flex items-center justify-center text-[#dcecff] hover:text-[#ff922b] transition-colors shrink-0"
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -437,19 +473,31 @@ export function PocketCabinetShelf({
         </div>
 
         {/* Centered Headline & Clean Live Totals */}
-        <div className="relative z-10 space-y-2 pt-1">
+        <div className="relative z-10 space-y-2.5 pt-1 max-w-2xl mx-auto">
+          <div className="rc-divider-dual max-w-sm mx-auto" />
           <div className="rc-classic-title text-2xl sm:text-4xl uppercase leading-none">
-            CLASSIC ARCADE
+            CLASSIC <span className="text-[#ff9c3d]">ARCADE</span>
           </div>
 
-          <div className="text-xs sm:text-sm font-mono font-bold tracking-[0.14em] uppercase text-[#e9e3ff] tabular-nums">
-            {availableSystems.length}{' '}
-            {availableSystems.length === 1 ? 'SYSTEM' : 'SYSTEMS'} ·{' '}
-            {totalUniqueTitles}{' '}
-            {totalUniqueTitles === 1 ? 'TITLE' : 'TITLES'} · ONLINE
+          <div className="text-xs sm:text-sm font-mono font-bold tracking-[0.14em] uppercase tabular-nums flex flex-wrap items-center justify-center gap-2">
+            <span className="text-[#85e4ff]">
+              {availableSystems.length}{' '}
+              {availableSystems.length === 1 ? 'SYSTEM' : 'SYSTEMS'}
+            </span>
+            <span aria-hidden="true" className="text-white/40">
+              ·
+            </span>
+            <span className="text-[#ffaa52]">
+              {totalUniqueTitles}{' '}
+              {totalUniqueTitles === 1 ? 'TITLE' : 'TITLES'}
+            </span>
+            <span aria-hidden="true" className="text-white/40">
+              ·
+            </span>
+            <span className="text-[#85e4ff]">ONLINE</span>
           </div>
 
-          <p className="text-xs sm:text-sm text-[#d6cff0] max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-[#d2e0f5] max-w-md mx-auto">
             Stream and play classic retro console and arcade games online.
           </p>
         </div>
@@ -488,7 +536,7 @@ export function PocketCabinetShelf({
                     {familySystems.length} Systems · {familyTitles} Titles
                   </span>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
                   {familySystems.map((sys, idx) => renderSystemCard(sys, idx))}
                 </div>
               </section>
@@ -544,16 +592,16 @@ export function PocketCabinetShelf({
           {/* System Hardware Cards — 2-Column Mobile, 4-Column Desktop */}
           <section aria-label="Gaming systems grid">
             {visibleSystems.length === 0 && catalogLoading ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <div
                     key={n}
-                    className="h-[192px] rounded-2xl retro-panel animate-pulse"
+                    className="h-[232px] rounded-2xl retro-panel animate-pulse"
                   />
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
                 {visibleSystems.map((sys, idx) => renderSystemCard(sys, idx))}
               </div>
             )}

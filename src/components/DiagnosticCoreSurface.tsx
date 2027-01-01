@@ -1475,12 +1475,58 @@ export function DiagnosticCoreSurface({
 
   // Compute optimal aspect-preserved game screen dimensions within the full screen stage
   const availGameH = isLandscapeControls
-    ? Math.max(200, stageHeight - 4)
-    : Math.max(200, Math.round(stageHeight * 0.48));
-  const availGameW = Math.max(240, stageWidth - 4);
+    ? Math.max(200, stageHeight - 6)
+    : Math.max(190, Math.round(stageHeight * 0.44));
+  const availGameW = Math.max(240, stageWidth - 6);
   const fittedGameH = Math.min(availGameH, availGameW / targetAspect);
   const fittedGameW = Math.round(fittedGameH * targetAspect);
   const fittedGameHRounded = Math.round(fittedGameH);
+
+  // Authentic original console button layout selector
+  const padSystemId = game?.systemId ?? SystemId.NES;
+  const padLayout: 'two_btn' | 'two_btn_lr' | 'genesis_arc' | 'diamond_lr' =
+    surfaceMode === 'nes_core' || surfaceMode === 'diagnostic'
+      ? 'two_btn'
+      : padSystemId === SystemId.GBA
+        ? 'two_btn_lr'
+        : padSystemId === SystemId.GENESIS
+          ? 'genesis_arc'
+          : padSystemId === SystemId.NES ||
+              padSystemId === SystemId.GB ||
+              padSystemId === SystemId.GBC ||
+              padSystemId === SystemId.GAMEGEAR ||
+              padSystemId === SystemId.ATARI2600 ||
+              padSystemId === SystemId.ATARI5200 ||
+              padSystemId === SystemId.ATARI7800 ||
+              padSystemId === SystemId.ATARILYNX ||
+              padSystemId === SystemId.PCENGINE ||
+              padSystemId === SystemId.AMSTRADCPC ||
+              padSystemId === SystemId.NGPC
+            ? 'two_btn'
+            : 'diamond_lr';
+  const hasShoulders = padLayout === 'two_btn_lr' || padLayout === 'diamond_lr';
+
+  // Responsive scale guarantees +10% larger buttons + extra spacing fit cleanly in BOTH landscape and portrait
+  const availPortraitPadH = Math.max(200, stageHeight - fittedGameHRounded - 26);
+  const padScale = isLandscapeControls
+    ? Math.max(0.68, Math.min(1.06, stageHeight / 380, stageWidth / 760))
+    : Math.max(
+        0.66,
+        Math.min(1.04, (stageWidth - 16) / 428, availPortraitPadH / 264),
+      );
+  const px = (n: number) => `${Math.round(n * padScale)}px`;
+
+  // +10% enlarged button sizes with +5%+ extra spacing between every control
+  const dpadSize = Math.round(176 * padScale);
+  const dpadArm = Math.round(54 * padScale);
+  const dpadGap = Math.max(6, Math.round(9 * padScale));
+  const abSizePx = Math.round(70 * padScale);
+  const xySizePx = Math.round(62 * padScale);
+  const faceGapPx = Math.max(10, Math.round(14 * padScale));
+  const sysBtnH = Math.round(48 * padScale);
+  const sysBtnW = Math.round(98 * padScale);
+  const shoulderW = Math.round(76 * padScale);
+  const topClusterGap = Math.max(8, Math.round(12 * padScale));
 
   const renderSaveSlotsGrid = () => (
     <div className="space-y-3">
@@ -1492,7 +1538,7 @@ export function DiagnosticCoreSurface({
           {saveSlots.length}/8 Used
         </span>
       </div>
-      <p className="text-xs text-[#c4bdd8]">
+      <p className="text-xs text-[#b3c7e6]">
         Snapshots save the live emulator state and capture the current CRT frame directly onto the back of the game&apos;s box.
       </p>
 
@@ -1505,9 +1551,9 @@ export function DiagnosticCoreSurface({
           return (
             <div
               key={slotIdx}
-              className="rounded-xl bg-[#0a061b] border border-fuchsia-400/35 overflow-hidden flex flex-col justify-between"
+              className="rounded-xl bg-[#040f28] border border-sky-400/35 overflow-hidden flex flex-col justify-between"
             >
-              <div className="relative aspect-[16/10] bg-[#04030c] border-b border-fuchsia-400/20 flex items-center justify-center overflow-hidden">
+              <div className="relative aspect-[16/10] bg-[#020816] border-b border-sky-400/25 flex items-center justify-center overflow-hidden">
                 {existing?.thumbnailDataUrl ? (
                   <img
                     src={existing.thumbnailDataUrl}
@@ -1533,16 +1579,16 @@ export function DiagnosticCoreSurface({
                     type="button"
                     disabled={disableSaveLoad}
                     onClick={() => void handleSaveSlot(slotIdx)}
-                    className="inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-semibold text-slate-100 bg-[#231445] hover:bg-[#321d61] disabled:opacity-35 rounded-md transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-semibold text-slate-100 bg-[#0d2452] hover:bg-[#153470] disabled:opacity-35 rounded-md transition-colors whitespace-nowrap"
                   >
-                    <Save className="w-3 h-3 text-[#00f0ff]" />
+                    <Save className="w-3 h-3 text-[#24d2ff]" />
                     Save
                   </button>
                   <button
                     type="button"
                     disabled={!existing || disableSaveLoad}
                     onClick={() => existing && void handleLoadSlot(existing)}
-                    className="inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-semibold text-slate-100 bg-[#231445] hover:bg-[#321d61] disabled:opacity-35 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-semibold text-slate-100 bg-[#0d2452] hover:bg-[#153470] disabled:opacity-35 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap"
                   >
                     <Upload className="w-3 h-3 text-emerald-400" />
                     Load
@@ -1556,8 +1602,16 @@ export function DiagnosticCoreSurface({
     </div>
   );
 
-  const renderDpad = (sizeClass: string) => (
-    <div className={`grid grid-cols-3 gap-1.5 shrink-0 ${sizeClass}`}>
+  // Connected authentic cross D-pad with center pivot dimple & responsive sizing
+  const renderDpad = () => (
+    <div
+      style={{
+        width: `${dpadSize}px`,
+        height: `${dpadSize}px`,
+        gap: `${dpadGap}px`,
+      }}
+      className="grid grid-cols-3 grid-rows-3 shrink-0"
+    >
       <div />
       <button
         type="button"
@@ -1566,7 +1620,8 @@ export function DiagnosticCoreSurface({
         onPointerCancel={() => setTouchControl(ArcadeControl.DPAD_UP, false)}
         onPointerLeave={() => setTouchControl(ArcadeControl.DPAD_UP, false)}
         aria-label="D-Pad Up"
-        className="rc-pad-dpad rounded-lg text-sm font-bold flex items-center justify-center"
+        style={{ fontSize: px(16) }}
+        className="rc-pad-dpad rounded-t-xl rounded-b-sm font-bold flex items-center justify-center"
       >
         ▲
       </button>
@@ -1578,11 +1633,20 @@ export function DiagnosticCoreSurface({
         onPointerCancel={() => setTouchControl(ArcadeControl.DPAD_LEFT, false)}
         onPointerLeave={() => setTouchControl(ArcadeControl.DPAD_LEFT, false)}
         aria-label="D-Pad Left"
-        className="rc-pad-dpad rounded-lg text-sm font-bold flex items-center justify-center"
+        style={{ fontSize: px(16) }}
+        className="rc-pad-dpad rounded-l-xl rounded-r-sm font-bold flex items-center justify-center"
       >
         ◀
       </button>
-      <div className="rounded-md bg-[#120a26]/90 border border-fuchsia-400/25" />
+      <div className="rounded-md bg-[#041430]/95 border border-[#00b4ff]/45 flex items-center justify-center">
+        <span
+          style={{
+            width: `${Math.round(dpadArm * 0.44)}px`,
+            height: `${Math.round(dpadArm * 0.44)}px`,
+          }}
+          className="rounded-full bg-[#020a1a] border border-[#ff7a18]/50 shadow-inner"
+        />
+      </div>
       <button
         type="button"
         onPointerDown={() => setTouchControl(ArcadeControl.DPAD_RIGHT, true)}
@@ -1590,7 +1654,8 @@ export function DiagnosticCoreSurface({
         onPointerCancel={() => setTouchControl(ArcadeControl.DPAD_RIGHT, false)}
         onPointerLeave={() => setTouchControl(ArcadeControl.DPAD_RIGHT, false)}
         aria-label="D-Pad Right"
-        className="rc-pad-dpad rounded-lg text-sm font-bold flex items-center justify-center"
+        style={{ fontSize: px(16) }}
+        className="rc-pad-dpad rounded-r-xl rounded-l-sm font-bold flex items-center justify-center"
       >
         ▶
       </button>
@@ -1602,7 +1667,8 @@ export function DiagnosticCoreSurface({
         onPointerCancel={() => setTouchControl(ArcadeControl.DPAD_DOWN, false)}
         onPointerLeave={() => setTouchControl(ArcadeControl.DPAD_DOWN, false)}
         aria-label="D-Pad Down"
-        className="rc-pad-dpad rounded-lg text-sm font-bold flex items-center justify-center"
+        style={{ fontSize: px(16) }}
+        className="rc-pad-dpad rounded-b-xl rounded-t-sm font-bold flex items-center justify-center"
       >
         ▼
       </button>
@@ -1610,80 +1676,256 @@ export function DiagnosticCoreSurface({
     </div>
   );
 
-  const renderActionButtons = (compact = false) => {
-    const abSize = compact
-      ? 'w-[64px] h-[64px] text-lg'
-      : 'w-[64px] h-[64px] text-lg';
-    const xySize = compact
-      ? 'w-[54px] h-[54px] text-sm'
-      : 'w-[54px] h-[54px] text-sm';
-    return (
-      <div className="flex flex-col items-end gap-2.5 pt-2 shrink-0">
-        {surfaceMode === 'libretro_wasm' && (
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onPointerDown={() => setTouchControl(ArcadeControl.BUTTON_Y, true)}
-              onPointerUp={() => setTouchControl(ArcadeControl.BUTTON_Y, false)}
-              onPointerCancel={() =>
-                setTouchControl(ArcadeControl.BUTTON_Y, false)
-              }
-              onPointerLeave={() =>
-                setTouchControl(ArcadeControl.BUTTON_Y, false)
-              }
-              className={`${xySize} rounded-full rc-pad-btn-y font-bold flex items-center justify-center`}
-            >
-              Y
-            </button>
-            <button
-              type="button"
-              onPointerDown={() => setTouchControl(ArcadeControl.BUTTON_X, true)}
-              onPointerUp={() => setTouchControl(ArcadeControl.BUTTON_X, false)}
-              onPointerCancel={() =>
-                setTouchControl(ArcadeControl.BUTTON_X, false)
-              }
-              onPointerLeave={() =>
-                setTouchControl(ArcadeControl.BUTTON_X, false)
-              }
-              className={`${xySize} rounded-full rc-pad-btn-x font-bold flex items-center justify-center -mt-3`}
-            >
-              X
-            </button>
+  // Authentic original face button layouts per system
+  const renderActionButtons = () => {
+    const faceBtn = (
+      control: ArcadeControl,
+      label: string,
+      sizePx: number,
+      styleClass: string,
+      fontPx: number,
+    ) => (
+      <button
+        type="button"
+        onPointerDown={() => setTouchControl(control, true)}
+        onPointerUp={() => setTouchControl(control, false)}
+        onPointerCancel={() => setTouchControl(control, false)}
+        onPointerLeave={() => setTouchControl(control, false)}
+        style={{
+          width: `${sizePx}px`,
+          height: `${sizePx}px`,
+          fontSize: `${fontPx}px`,
+        }}
+        className={`rounded-full font-extrabold flex items-center justify-center shrink-0 ${styleClass}`}
+      >
+        {label}
+      </button>
+    );
+
+    if (padLayout === 'diamond_lr') {
+      // Classic authentic Nintendo/SNES/PlayStation diamond: X top, Y left, A right, B bottom
+      const diamondStep = xySizePx + faceGapPx;
+      const diamondBox = diamondStep * 2 + xySizePx;
+      return (
+        <div
+          style={{ width: `${diamondBox}px`, height: `${diamondBox}px` }}
+          className="relative shrink-0"
+        >
+          <div
+            style={{ top: 0, left: '50%', transform: 'translateX(-50%)' }}
+            className="absolute"
+          >
+            {faceBtn(
+              ArcadeControl.BUTTON_X,
+              'X',
+              xySizePx,
+              'rc-pad-btn-x',
+              Math.round(16 * padScale),
+            )}
           </div>
-        )}
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onPointerDown={() => setTouchControl(ArcadeControl.BUTTON_B, true)}
-            onPointerUp={() => setTouchControl(ArcadeControl.BUTTON_B, false)}
-            onPointerCancel={() =>
-              setTouchControl(ArcadeControl.BUTTON_B, false)
-            }
-            onPointerLeave={() =>
-              setTouchControl(ArcadeControl.BUTTON_B, false)
-            }
-            className={`${abSize} rounded-full rc-pad-btn-b font-extrabold flex items-center justify-center`}
+          <div
+            style={{ left: 0, top: '50%', transform: 'translateY(-50%)' }}
+            className="absolute"
           >
-            B
-          </button>
-          <button
-            type="button"
-            onPointerDown={() => setTouchControl(ArcadeControl.BUTTON_A, true)}
-            onPointerUp={() => setTouchControl(ArcadeControl.BUTTON_A, false)}
-            onPointerCancel={() =>
-              setTouchControl(ArcadeControl.BUTTON_A, false)
-            }
-            onPointerLeave={() =>
-              setTouchControl(ArcadeControl.BUTTON_A, false)
-            }
-            className={`${abSize} rounded-full rc-pad-btn-a font-extrabold flex items-center justify-center -mt-3`}
+            {faceBtn(
+              ArcadeControl.BUTTON_Y,
+              'Y',
+              xySizePx,
+              'rc-pad-btn-y',
+              Math.round(16 * padScale),
+            )}
+          </div>
+          <div
+            style={{ right: 0, top: '50%', transform: 'translateY(-50%)' }}
+            className="absolute"
           >
-            A
-          </button>
+            {faceBtn(
+              ArcadeControl.BUTTON_A,
+              'A',
+              abSizePx,
+              'rc-pad-btn-a',
+              Math.round(19 * padScale),
+            )}
+          </div>
+          <div
+            style={{ bottom: 0, left: '50%', transform: 'translateX(-50%)' }}
+            className="absolute"
+          >
+            {faceBtn(
+              ArcadeControl.BUTTON_B,
+              'B',
+              abSizePx,
+              'rc-pad-btn-b',
+              Math.round(19 * padScale),
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    if (padLayout === 'genesis_arc') {
+      // Classic Sega Genesis curved ergonomic arc: Y/X upper arc, B/A lower arc
+      return (
+        <div
+          style={{ gap: `${faceGapPx + 4}px` }}
+          className="flex flex-col items-end shrink-0"
+        >
+          <div style={{ gap: `${faceGapPx}px` }} className="flex items-end">
+            <div style={{ transform: `translateY(${Math.round(10 * padScale)}px)` }}>
+              {faceBtn(
+                ArcadeControl.BUTTON_Y,
+                'Y',
+                xySizePx,
+                'rc-pad-btn-y',
+                Math.round(16 * padScale),
+              )}
+            </div>
+            <div>
+              {faceBtn(
+                ArcadeControl.BUTTON_X,
+                'X',
+                xySizePx,
+                'rc-pad-btn-x',
+                Math.round(16 * padScale),
+              )}
+            </div>
+          </div>
+          <div style={{ gap: `${faceGapPx}px` }} className="flex items-end">
+            <div style={{ transform: `translateY(${Math.round(10 * padScale)}px)` }}>
+              {faceBtn(
+                ArcadeControl.BUTTON_B,
+                'B',
+                abSizePx,
+                'rc-pad-btn-b',
+                Math.round(19 * padScale),
+              )}
+            </div>
+            <div>
+              {faceBtn(
+                ArcadeControl.BUTTON_A,
+                'A',
+                abSizePx,
+                'rc-pad-btn-a',
+                Math.round(19 * padScale),
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Classic angled 2-button layout (NES / Game Boy / GBA / Game Gear / Atari / PC Engine)
+    return (
+      <div
+        style={{ gap: `${faceGapPx + 4}px` }}
+        className="flex items-end shrink-0"
+      >
+        <div style={{ transform: `translateY(${Math.round(8 * padScale)}px)` }}>
+          {faceBtn(
+            ArcadeControl.BUTTON_B,
+            'B',
+            abSizePx + Math.round(6 * padScale),
+            'rc-pad-btn-b',
+            Math.round(20 * padScale),
+          )}
+        </div>
+        <div style={{ transform: `translateY(-${Math.round(14 * padScale)}px)` }}>
+          {faceBtn(
+            ArcadeControl.BUTTON_A,
+            'A',
+            abSizePx + Math.round(6 * padScale),
+            'rc-pad-btn-a',
+            Math.round(20 * padScale),
+          )}
         </div>
       </div>
     );
   };
+
+  // Top-left cluster (L + SELECT pushed up to top-left) & top-right cluster (START + R pushed up to top-right)
+  const renderTopLeftControls = (translucent = false) => (
+    <div
+      style={{ gap: `${topClusterGap}px` }}
+      className={`pointer-events-auto flex items-center ${
+        translucent ? 'opacity-85 active:opacity-100' : ''
+      }`}
+    >
+      {hasShoulders && (
+        <button
+          type="button"
+          onPointerDown={() => setTouchControl(ArcadeControl.L1, true)}
+          onPointerUp={() => setTouchControl(ArcadeControl.L1, false)}
+          onPointerCancel={() => setTouchControl(ArcadeControl.L1, false)}
+          onPointerLeave={() => setTouchControl(ArcadeControl.L1, false)}
+          style={{
+            minWidth: `${shoulderW}px`,
+            minHeight: `${sysBtnH}px`,
+            fontSize: px(14),
+          }}
+          className="px-4 py-2 rounded-xl rc-pad-dpad font-mono font-bold"
+        >
+          L
+        </button>
+      )}
+      <button
+        type="button"
+        onPointerDown={() => setTouchControl(ArcadeControl.SELECT, true)}
+        onPointerUp={() => setTouchControl(ArcadeControl.SELECT, false)}
+        onPointerCancel={() => setTouchControl(ArcadeControl.SELECT, false)}
+        onPointerLeave={() => setTouchControl(ArcadeControl.SELECT, false)}
+        style={{
+          minWidth: `${sysBtnW}px`,
+          minHeight: `${sysBtnH}px`,
+          fontSize: px(12),
+        }}
+        className="px-4 py-2 rounded-full rc-pad-dpad font-mono font-bold whitespace-nowrap"
+      >
+        SELECT
+      </button>
+    </div>
+  );
+
+  const renderTopRightControls = (translucent = false) => (
+    <div
+      style={{ gap: `${topClusterGap}px` }}
+      className={`pointer-events-auto flex items-center ${
+        translucent ? 'opacity-85 active:opacity-100' : ''
+      }`}
+    >
+      <button
+        type="button"
+        onPointerDown={() => setTouchControl(ArcadeControl.START, true)}
+        onPointerUp={() => setTouchControl(ArcadeControl.START, false)}
+        onPointerCancel={() => setTouchControl(ArcadeControl.START, false)}
+        onPointerLeave={() => setTouchControl(ArcadeControl.START, false)}
+        style={{
+          minWidth: `${sysBtnW}px`,
+          minHeight: `${sysBtnH}px`,
+          fontSize: px(12),
+        }}
+        className="px-4 py-2 rounded-full rc-pad-dpad font-mono font-bold whitespace-nowrap"
+      >
+        START
+      </button>
+      {hasShoulders && (
+        <button
+          type="button"
+          onPointerDown={() => setTouchControl(ArcadeControl.R1, true)}
+          onPointerUp={() => setTouchControl(ArcadeControl.R1, false)}
+          onPointerCancel={() => setTouchControl(ArcadeControl.R1, false)}
+          onPointerLeave={() => setTouchControl(ArcadeControl.R1, false)}
+          style={{
+            minWidth: `${shoulderW}px`,
+            minHeight: `${sysBtnH}px`,
+            fontSize: px(14),
+          }}
+          className="px-4 py-2 rounded-xl rc-pad-dpad font-mono font-bold"
+        >
+          R
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <div
@@ -1733,12 +1975,12 @@ export function DiagnosticCoreSurface({
           <span className="w-10 h-1 rounded-full bg-white/70" />
         </button>
 
-        {/* Main Viewport Container: ONLY Game + Controller Buttons */}
+        {/* Main Viewport Container: ONLY Game + Authentic Controller Buttons */}
         <div
           className={`w-full h-full relative flex ${
             isLandscapeControls
               ? 'flex-col items-center justify-center'
-              : 'flex-col items-center justify-between pt-4 pb-5 px-2'
+              : 'flex-col items-center justify-between pt-4 pb-4 px-2'
           }`}
         >
           {/* Centered Game Screen (Crisp Pixel Aspect Ratio, Zero Extra Chrome) */}
@@ -1747,7 +1989,7 @@ export function DiagnosticCoreSurface({
               width: `${fittedGameW}px`,
               height: `${fittedGameHRounded}px`,
             }}
-            className="relative overflow-hidden rounded-lg border border-fuchsia-500/35 bg-black shrink-0"
+            className="relative overflow-hidden rounded-lg border border-sky-400/50 bg-black shrink-0"
           >
             {surfaceMode === 'nes_core' ? (
               <>
@@ -1763,16 +2005,16 @@ export function DiagnosticCoreSurface({
                   className="w-full h-full block pixel-art cursor-pointer focus:outline-none"
                 />
                 {nesLoading && (
-                  <div className="absolute inset-0 bg-[#05030D]/90 flex flex-col items-center justify-center text-center p-4 space-y-2">
-                    <Cpu className="w-7 h-7 text-[#00f0ff] animate-spin" />
+                  <div className="absolute inset-0 bg-[#020816]/90 flex flex-col items-center justify-center text-center p-4 space-y-2">
+                    <Cpu className="w-7 h-7 text-[#24d2ff] animate-spin" />
                     <div className="text-sm font-bold text-white">
                       Loading NES ROM...
                     </div>
                   </div>
                 )}
                 {nesError && (
-                  <div className="absolute inset-0 bg-[#09051A]/95 flex flex-col items-center justify-center text-center p-5 space-y-3">
-                    <AlertTriangle className="w-8 h-8 text-[#00f0ff]" />
+                  <div className="absolute inset-0 bg-[#030a1e]/95 flex flex-col items-center justify-center text-center p-5 space-y-3">
+                    <AlertTriangle className="w-8 h-8 text-[#ff8c24]" />
                     <div className="text-base font-bold text-white">
                       NES Core Launch Error
                     </div>
@@ -1812,16 +2054,16 @@ export function DiagnosticCoreSurface({
                   className="!w-full !h-full block pixel-art cursor-pointer focus:outline-none"
                 />
                 {nesLoading && (
-                  <div className="absolute inset-0 bg-[#05030D]/92 flex flex-col items-center justify-center text-center p-4 space-y-2">
-                    <Cpu className="w-7 h-7 text-[#00f0ff] animate-spin" />
+                  <div className="absolute inset-0 bg-[#020816]/92 flex flex-col items-center justify-center text-center p-4 space-y-2">
+                    <Cpu className="w-7 h-7 text-[#24d2ff] animate-spin" />
                     <div className="text-sm font-bold text-white">
                       Booting {activeCore?.displayName || 'Core'}...
                     </div>
                   </div>
                 )}
                 {nesError && (
-                  <div className="absolute inset-0 bg-[#09051A]/95 flex flex-col items-center justify-center text-center p-5 space-y-3">
-                    <AlertTriangle className="w-8 h-8 text-[#00f0ff]" />
+                  <div className="absolute inset-0 bg-[#030a1e]/95 flex flex-col items-center justify-center text-center p-5 space-y-3">
+                    <AlertTriangle className="w-8 h-8 text-[#ff8c24]" />
                     <div className="text-base font-bold text-white">
                       Core Launch Error
                     </div>
@@ -1862,207 +2104,42 @@ export function DiagnosticCoreSurface({
             )}
 
             {statusMessage && (
-              <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#09051A]/90 border border-[#00f0ff]/60 text-xs font-mono text-[#8cfff7] whitespace-nowrap">
+              <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#030c22]/92 border border-[#24d2ff]/65 text-xs font-mono text-[#9ce8ff] whitespace-nowrap">
                 {statusMessage}
               </div>
             )}
           </div>
 
-          {/* Landscape Handheld Controller Buttons (Direct Overlay — No Wrapping Cards or Extra Buttons) */}
+          {/* Landscape Handheld Controller Buttons — Top-Left L/SELECT, Top-Right START/R, Bottom D-Pad & Face */}
           {showTouchPad && isLandscapeControls && (
             <>
-              {/* Left Controller Side: shifted slightly farther left (left-0.5) */}
-              <div className="pointer-events-none absolute left-0.5 inset-y-2 z-20 flex flex-col justify-between items-start pl-0.5 touch-none select-none">
-                <div className="pointer-events-auto flex items-center gap-2 pl-0.5">
-                  {surfaceMode === 'libretro_wasm' && (
-                    <button
-                      type="button"
-                      onPointerDown={() =>
-                        setTouchControl(ArcadeControl.L1, true)
-                      }
-                      onPointerUp={() =>
-                        setTouchControl(ArcadeControl.L1, false)
-                      }
-                      onPointerCancel={() =>
-                        setTouchControl(ArcadeControl.L1, false)
-                      }
-                      onPointerLeave={() =>
-                        setTouchControl(ArcadeControl.L1, false)
-                      }
-                      className="min-w-[68px] min-h-[44px] px-5 py-2 rounded-xl rc-pad-dpad text-sm font-mono font-bold opacity-85 active:opacity-100"
-                    >
-                      L
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.SELECT, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.SELECT, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.SELECT, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.SELECT, false)
-                    }
-                    className="min-w-[90px] min-h-[44px] px-5 py-2 rounded-full rc-pad-dpad text-xs font-mono font-bold opacity-85 active:opacity-100 whitespace-nowrap"
-                  >
-                    SELECT
-                  </button>
-                </div>
-
+              <div className="pointer-events-none absolute left-1 inset-y-2 z-20 flex flex-col justify-between items-start pl-0.5 touch-none select-none">
+                {renderTopLeftControls(true)}
                 <div className="pointer-events-auto mb-1 opacity-85 active:opacity-100">
-                  {renderDpad('w-[158px] h-[158px]')}
+                  {renderDpad()}
                 </div>
               </div>
 
-              {/* Right Controller Side: START / R top, B / A (+ X / Y) bottom */}
               <div className="pointer-events-none absolute right-2 inset-y-2 z-20 flex flex-col justify-between items-end touch-none select-none">
-                <div className="pointer-events-auto flex items-center gap-2">
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.START, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.START, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.START, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.START, false)
-                    }
-                    className="min-w-[90px] min-h-[44px] px-5 py-2 rounded-full rc-pad-dpad text-xs font-mono font-bold opacity-85 active:opacity-100 whitespace-nowrap"
-                  >
-                    START
-                  </button>
-
-                  {surfaceMode === 'libretro_wasm' && (
-                    <button
-                      type="button"
-                      onPointerDown={() =>
-                        setTouchControl(ArcadeControl.R1, true)
-                      }
-                      onPointerUp={() =>
-                        setTouchControl(ArcadeControl.R1, false)
-                      }
-                      onPointerCancel={() =>
-                        setTouchControl(ArcadeControl.R1, false)
-                      }
-                      onPointerLeave={() =>
-                        setTouchControl(ArcadeControl.R1, false)
-                      }
-                      className="min-w-[68px] min-h-[44px] px-5 py-2 rounded-xl rc-pad-dpad text-sm font-mono font-bold opacity-85 active:opacity-100"
-                    >
-                      R
-                    </button>
-                  )}
-                </div>
-
+                {renderTopRightControls(true)}
                 <div className="pointer-events-auto mb-1 opacity-90 active:opacity-100">
-                  {renderActionButtons(true)}
+                  {renderActionButtons()}
                 </div>
               </div>
             </>
           )}
 
-          {/* Portrait Controller Buttons (If user manually disables Landscape — ZERO Card Box, ZERO Utility Buttons) */}
+          {/* Portrait Controller Buttons — SELECT/L pushed to Top-Left, START/R pushed to Top-Right, ZERO center clutter */}
           {showTouchPad && !isLandscapeControls && (
-            <div className="w-full max-w-[640px] flex-1 flex flex-col justify-center gap-5 px-1.5 select-none touch-none">
-              <div className="flex items-center justify-between gap-2 px-0.5">
-                <div className="flex items-center gap-2">
-                  {surfaceMode === 'libretro_wasm' && (
-                    <button
-                      type="button"
-                      onPointerDown={() =>
-                        setTouchControl(ArcadeControl.L1, true)
-                      }
-                      onPointerUp={() =>
-                        setTouchControl(ArcadeControl.L1, false)
-                      }
-                      onPointerCancel={() =>
-                        setTouchControl(ArcadeControl.L1, false)
-                      }
-                      onPointerLeave={() =>
-                        setTouchControl(ArcadeControl.L1, false)
-                      }
-                      className="min-w-[60px] min-h-[42px] px-5 py-2 rounded-xl rc-pad-dpad text-xs font-mono font-bold"
-                    >
-                      L
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.SELECT, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.SELECT, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.SELECT, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.SELECT, false)
-                    }
-                    className="min-w-[84px] min-h-[42px] px-4 py-2 rounded-full rc-pad-dpad text-xs font-mono font-bold whitespace-nowrap"
-                  >
-                    SELECT
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onPointerDown={() =>
-                      setTouchControl(ArcadeControl.START, true)
-                    }
-                    onPointerUp={() =>
-                      setTouchControl(ArcadeControl.START, false)
-                    }
-                    onPointerCancel={() =>
-                      setTouchControl(ArcadeControl.START, false)
-                    }
-                    onPointerLeave={() =>
-                      setTouchControl(ArcadeControl.START, false)
-                    }
-                    className="min-w-[84px] min-h-[42px] px-4 py-2 rounded-full rc-pad-dpad text-xs font-mono font-bold whitespace-nowrap"
-                  >
-                    START
-                  </button>
-                  {surfaceMode === 'libretro_wasm' && (
-                    <button
-                      type="button"
-                      onPointerDown={() =>
-                        setTouchControl(ArcadeControl.R1, true)
-                      }
-                      onPointerUp={() =>
-                        setTouchControl(ArcadeControl.R1, false)
-                      }
-                      onPointerCancel={() =>
-                        setTouchControl(ArcadeControl.R1, false)
-                      }
-                      onPointerLeave={() =>
-                        setTouchControl(ArcadeControl.R1, false)
-                      }
-                      className="min-w-[60px] min-h-[42px] px-5 py-2 rounded-xl rc-pad-dpad text-xs font-mono font-bold"
-                    >
-                      R
-                    </button>
-                  )}
-                </div>
+            <div className="w-full max-w-[680px] flex-1 flex flex-col justify-between pt-3 pb-3 px-1 select-none touch-none">
+              <div className="flex items-start justify-between gap-2 w-full">
+                {renderTopLeftControls(false)}
+                {renderTopRightControls(false)}
               </div>
 
-              <div className="flex items-center justify-between gap-2">
-                <div className="-ml-1">
-                  {renderDpad('w-[162px] h-[162px]')}
-                </div>
-                <div className="pr-1">{renderActionButtons(false)}</div>
+              <div className="flex items-center justify-between gap-3 w-full my-auto pt-2">
+                <div className="-ml-0.5">{renderDpad()}</div>
+                <div className="pr-0.5">{renderActionButtons()}</div>
               </div>
             </div>
           )}
@@ -2070,9 +2147,9 @@ export function DiagnosticCoreSurface({
 
         {/* On-Demand Pause, Save Slots & Display Overlay (Only visible when opened via Esc, SELECT+START, or top-edge handle) */}
         {(showPauseMenu || (isPaused && !nesError)) && (
-          <div className="absolute inset-0 z-40 bg-[#060312]/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+          <div className="absolute inset-0 z-40 bg-[#02081a]/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
             <div className="w-full max-w-2xl max-h-full overflow-y-auto retro-panel rounded-2xl p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-2 border-b border-fuchsia-400/25">
+              <div className="flex items-center justify-between gap-3 pb-2 border-b border-sky-400/30">
                 <div className="min-w-0">
                   <h2 className="text-base font-bold text-white truncate">
                     {game ? game.title : 'Vector Pulse'}
@@ -2107,12 +2184,12 @@ export function DiagnosticCoreSurface({
                 >
                   {isPaused ? (
                     <>
-                      <Play className="w-3.5 h-3.5 text-[#00f0ff]" />
+                      <Play className="w-3.5 h-3.5 text-[#24d2ff]" />
                       Unpause
                     </>
                   ) : (
                     <>
-                      <Pause className="w-3.5 h-3.5 text-[#00f0ff]" />
+                      <Pause className="w-3.5 h-3.5 text-[#24d2ff]" />
                       Pause
                     </>
                   )}
@@ -2179,7 +2256,7 @@ export function DiagnosticCoreSurface({
                   }
                   className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border ${
                     displayPrefs.crtScanlines
-                      ? 'bg-[#00f0ff]/20 text-[#8cfff7] border-[#00f0ff]/60'
+                      ? 'bg-[#00b4ff]/25 text-[#9ce8ff] border-[#24d2ff]/70'
                       : 'retro-btn-cobalt text-slate-300'
                   }`}
                 >
@@ -2200,7 +2277,7 @@ export function DiagnosticCoreSurface({
                 >
                   {displayPrefs.audioEnabled ? (
                     <>
-                      <Volume2 className="w-3.5 h-3.5 text-[#00f0ff]" />
+                      <Volume2 className="w-3.5 h-3.5 text-[#24d2ff]" />
                       Sound On
                     </>
                   ) : (
@@ -2221,11 +2298,11 @@ export function DiagnosticCoreSurface({
                 </button>
               </div>
 
-              <div className="pt-2 border-t border-fuchsia-400/20">
+              <div className="pt-2 border-t border-sky-400/25">
                 {renderSaveSlotsGrid()}
               </div>
 
-              <div className="pt-2 border-t border-fuchsia-400/15 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#c4bdd8] font-mono">
+              <div className="pt-2 border-t border-sky-400/20 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#b3c7e6] font-mono">
                 <span>
                   Move:{' '}
                   {formatKeyboardCode(leftBinding?.keyboardCode ?? 'ArrowLeft')}/

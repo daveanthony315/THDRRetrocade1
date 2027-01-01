@@ -301,7 +301,7 @@ export function SdCardExportPanel({
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-3 border-b border-white/[0.12]">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2">
-            <HardDrive className="w-4 h-4 text-[#00f0ff] shrink-0" />
+            <HardDrive className="w-4 h-4 text-[#24d2ff] shrink-0" />
             <h2 className="text-base font-bold text-amber-300">
               Full 32 GB SD Card Builder (Existing Emulators)
             </h2>
@@ -341,7 +341,7 @@ export function SdCardExportPanel({
                 ? 'bg-rose-500'
                 : preview.percentOf32Gb > 85
                   ? 'bg-amber-400'
-                  : 'bg-[#00f0ff]'
+                  : 'bg-[#00b4ff]'
             }`}
             style={{ width: `${Math.max(2, preview.percentOf32Gb)}%` }}
           />
@@ -551,7 +551,7 @@ export function SdCardExportPanel({
             onChange={(e) =>
               setSelectedSystem(e.target.value as SystemId | 'ALL')
             }
-            className="sm:max-w-xs w-full min-h-[36px] px-2.5 py-1.5 rounded-lg bg-[#09071A] border border-fuchsia-400/45 text-xs text-white focus:outline-none"
+            className="sm:max-w-xs w-full min-h-[36px] px-2.5 py-1.5 rounded-lg bg-[#040d24] border border-sky-400/50 text-xs text-white focus:border-[#ff8c24] focus:outline-none"
           >
             <option value="ALL">
               All Systems ({availableSystems.length})
@@ -580,7 +580,7 @@ export function SdCardExportPanel({
           </div>
           <div className="w-full h-1.5 rounded-full bg-black/50 overflow-hidden">
             <div
-              className="h-full bg-[#00f0ff] transition-all duration-150"
+              className="h-full bg-gradient-to-r from-[#00b4ff] to-[#ff7a18] transition-all duration-150"
               style={{
                 width: `${
                   progress.total > 0

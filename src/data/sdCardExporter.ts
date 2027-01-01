@@ -524,38 +524,38 @@ function buildOnionGarlicThemeConfigJson(): string {
       name: 'THDR RetroCade',
       author: 'THDR RetroCade',
       description:
-        'Neon purple & electric cyan retro arcade wallpaper theme exported from THDR RetroCade.',
+        'Electric neon blue & orange retro arcade wallpaper theme exported from THDR RetroCade.',
       hideLabels: { icons: false, hints: false },
       batteryPercentage: {
         visible: true,
-        color: '#00F0FF',
+        color: '#24D2FF',
         size: 24,
       },
       title: {
-        color: '#00F0FF',
+        color: '#24D2FF',
         size: 30,
       },
       hint: {
-        color: '#C4BDD8',
+        color: '#B3C7E6',
         size: 22,
       },
       currentpage: {
-        color: '#FF5722',
+        color: '#FF7314',
         size: 24,
       },
       total: {
-        color: '#C4BDD8',
+        color: '#B3C7E6',
         size: 24,
       },
       grid: {
-        selectedcolor: '#00F0FF',
-        color: '#F8F6FF',
+        selectedcolor: '#FF7314',
+        color: '#F4F8FF',
         grid1x4: 26,
         grid3x4: 20,
       },
       list: {
-        color: '#F8F6FF',
-        selectedcolor: '#00F0FF',
+        color: '#F4F8FF',
+        selectedcolor: '#24D2FF',
         size: 24,
       },
     },
